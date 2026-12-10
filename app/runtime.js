@@ -82,7 +82,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
 let STATE_CACHE=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
-  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:'no-store'});
+  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
 }
@@ -247,9 +247,7 @@ const loadStudyData=async()=>{
     try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
   }
   if(page==='active-recall'){
-    await Promise.all([loadPool('activeRecall'),loadPool('questions')]);
-    const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    await loadPool('activeRecall');
   }
   if(page==='home')prepareHomeDecision();
   safeRender();
@@ -437,7 +435,6 @@ function activeRecall(){
   if(!root)return;
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Recall — '+m.title+' — UGC NET Psychology';
-  const qs=practiceFor(u.id,t.id,m.id);
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
   const promptCards=prompts.map((item,index)=>
     '<article class="active-recall-card card" data-recall-card="'+index+'">'+
@@ -504,7 +501,7 @@ function renderNetCountdown(summary=progressSummary()){
   const root=$('#netCountdown');
   if(!root)return;
   const coverage=summary.coverage||0,total=summary.total||0,started=summary.started||0;
-  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'default'}).then(r=>r.ok?r.json():null).then(cfg=>{
     const configured=cfg?.next_exam||{},now=new Date();
     let exam={...configured};
     let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
