@@ -66,6 +66,9 @@ assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank c
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
+assert.match(runtime, /function recordPracticeAnswer\(/, 'Practice workflows must share one authoritative answer-recording helper.');
+assert.match(runtime, /function isMasteredProgress\(/, 'Mastery evaluation must be shared between spaced revision and practice recording.');
+assert.doesNotMatch(runtime, /function wireMCQ\(/, 'Unused wireMCQ dead code must remain removed.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
