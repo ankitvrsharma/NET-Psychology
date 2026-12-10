@@ -251,7 +251,7 @@ const loadStudyData=async()=>{
     const qpool=CONTENT_POOLS.questions;
     PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
   }
-  if(page==='home')prepareHomeDecision();
+  if(page==='home'||page==='start')prepareHomeDecision();
   safeRender();
   scheduleProgressivePrefetch(page);
   return true;
@@ -290,6 +290,10 @@ const all=()=>syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).fil
 const dailyLearningItems=()=>all().filter(x=>hasLearningContent(x.m));
 const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
+function dailySessionKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');return stored?.date===todayKeyString()&&Array.isArray(stored.items)?stored.items:[]}catch(e){return []}}
+function dailySessionItems(){const pool=CONTENT_POOLS.microtopics?dailyLearningItems():syllabusItems();return dailySessionKeys().map(k=>pool.find(x=>x.k===k)).filter(Boolean)}
+function firstIncompleteDailyItem(){return dailySessionItems().find(x=>{const p=getP(x.k);return !p.recallCompletedAt&&p.status!=='MASTERED'})||null}
+function dailyStartHref(){const item=firstIncompleteDailyItem();return item?microtopicHref(item.u,item.t,item.m,{from:'daily3'}):'daily3.html'}
 const microtopicHref=(u,t,m,extra={})=>{if(u?.id==null||t?.id==null||m?.id==null)throw new Error('Cannot build a micro-topic route without unit, topic and micro-topic IDs');const url=new URL('microtopic.html',document.baseURI);url.searchParams.set('unit',String(u.id));url.searchParams.set('topic',String(t.id));url.searchParams.set('micro',String(m.id));Object.entries(extra).forEach(([name,value])=>{if(value!=null)url.searchParams.set(name,String(value))});return url.href};
 const routeId=name=>{const value=Q.get(name);return value!==null&&/^\d+$/.test(value)?Number(value):null};
 const find=()=>{const unitId=routeId('unit'),topicId=routeId('topic'),microParam=Q.get('micro'),u=unitId===null?null:units().find(x=>Number(x.id)===unitId),t=u&&topicId!==null?u.topics.find(x=>Number(x.id)===topicId):null,ref=t&&microParam!==null?t.microtopics.find(x=>String(x.id)===microParam||key(u.id,t.id,x.id)===microParam):null,k=u&&t&&ref?key(u.id,t.id,ref.id):null,m=k?microtopicItem(u,t,ref):null;return {u,t,m,k}};
@@ -320,7 +324,8 @@ function startPage(){
   document.title='Start Learning — UGC NET Psychology';
   const root=$('#startPage');
   if(!root)return;
-  root.innerHTML='<section class="start-hero"><div class="eyebrow">UGC NET PSYCHOLOGY</div><h1>Start with the next concept.</h1><p>Follow the syllabus, understand one micro-topic at a time, retrieve what you learn, and return for scheduled revision and practice.</p><a class="btn primary" href="learner.html">START LEARNING →</a></section>';
+  const startHref=dailyStartHref();
+  root.innerHTML='<section class="start-hero"><div class="eyebrow">UGC NET PSYCHOLOGY</div><h1>Start with the next concept.</h1><p>Follow the syllabus, understand one micro-topic at a time, retrieve what you learn, and return for scheduled revision and practice.</p><a class="btn primary" href="'+startHref+'">START LEARNING →</a></section>';
 }
 function learnPage(){
   document.title='Learn — UGC NET Psychology';
@@ -358,7 +363,7 @@ function learnPage(){
     : context==='complete'
       ? {eyebrow:'SAVE YOUR PROGRESS',title:'Keep what you just completed.',text:'Your learning progress is currently saved only on this device. Sign in or create a free account so this progress can follow you across devices.'}
       : {eyebrow:'SAVE YOUR LEARNING',title:'Keep your learning progress.',text:'Your progress is currently saved only on this device. If you clear browser data or change devices, it may not be available there. Sign in or create a free account to keep it synced.'};
-  return '<section class="learning-account-prompt card"><div><div class="eyebrow">'+copy.eyebrow+'</div><h2>'+copy.title+'</h2><p>'+copy.text+'</p></div><a class="btn primary" href="login.html">SIGN IN / CREATE ACCOUNT →</a></section>';
+  return '<section class="learning-account-prompt card"><div><div class="eyebrow">'+copy.eyebrow+'</div><h2>'+copy.title+'</h2><p>'+copy.text+'</p></div><a class="btn" href="login.html">SIGN IN / CREATE ACCOUNT →</a></section>';
 }
 function learnerPage(){
   document.title='My Learning — UGC NET Psychology';
@@ -371,11 +376,12 @@ function learnerPage(){
   const upcoming=all().filter(x=>!dailyKeys.has(x.k)).slice(Math.max(0,currentIndex+1),Math.max(0,currentIndex+1)+3);
   const due=dueItems().slice(0,3);
   const dailyDone=Array.from(dailyKeys).filter(k=>{const item=all().find(x=>x.k===k),pp=item?getP(item.k):null;return !!pp?.recallCompletedAt||pp?.status==='MASTERED'}).length;
-  root.innerHTML='<section class="learn-journey-hero"><div class="eyebrow">MY LEARNING</div><h1>What should you do next?</h1><p>Your learning page is your action queue. Continue the current concept, complete today’s learning, or return to concepts that are due.</p></section>'+learningAccountPrompt('learning')+
+  root.innerHTML='<section class="learn-journey-hero"><div class="eyebrow">MY LEARNING</div><h1>What should you do next?</h1><p>Your learning page is your action queue. Continue the current concept, complete today’s learning, or return to concepts that are due.</p></section>'+
   '<section class="learn-current card"><div class="learn-current-head"><div><div class="eyebrow">CONTINUE LEARNING</div><h2>'+esc(current.m.title)+'</h2><p>'+esc(current.t.title)+' · Unit '+esc(current.u.id)+'</p></div><span class="learn-current-progress">'+(p.recallCompletedAt?'READY FOR REVISION':p.status&&p.status!=='NEW'?'IN PROGRESS':'NOT STARTED')+'</span></div><p class="learn-current-note">Pick up from the concept you last worked on.</p><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(current.u.id)+'&topic='+encodeURIComponent(current.t.id)+'&micro='+encodeURIComponent(current.m.id)+'">CONTINUE LEARNING →</a></section>'+
   '<section class="learning-action-grid"><article class="learning-action-card card"><div class="eyebrow">TODAY’S LEARNING</div><h2>3 concepts</h2><p>'+dailyDone+' of 3 concepts completed in today’s set.</p><a class="btn" href="daily3.html">CONTINUE TODAY →</a></article>'+
   '<article class="learning-action-card card"><div class="eyebrow">TODAY’S PRACTICE</div><h2>10 questions</h2><p>Complete the fixed daily practice when you are ready.</p><a class="btn" href="daily-practice.html">START PRACTICE →</a></article>'+
   '<article class="learning-action-card card"><div class="eyebrow">REVISION</div><h2>'+due.length+' due now</h2><p>'+(due.length?'Return to the concepts waiting for revision.':'Nothing is due right now.')+'</p><a class="btn" href="revision.html">'+(due.length?'REVISE NOW →':'VIEW REVISION →')+'</a></article></section>'+
+  learningAccountPrompt('learning')+
   (upcoming.length?'<section class="learn-up-next"><div class="section-head"><div><div class="eyebrow">UP NEXT</div><h2>Continue through the syllabus.</h2></div></div>'+upcoming.map(x=>'<a class="learn-up-next-item" href="microtopic.html?unit='+encodeURIComponent(x.u.id)+'&topic='+encodeURIComponent(x.t.id)+'&micro='+encodeURIComponent(x.m.id)+'"><span><small>UNIT '+esc(x.u.id)+' · '+esc(x.t.title)+'</small><strong>'+esc(x.m.title)+'</strong></span><b>→</b></a>').join('')+'</section>':'')+
   '<section class="learn-up-next compact-section"><div class="section-head"><div><div class="eyebrow">OTHER LEARNING TOOLS</div><h2>Choose when you need them.</h2></div></div><div class="hero-actions"><a class="btn" href="practice.html">PRACTICE</a><a class="btn" href="revision.html">REVISION</a><a class="btn" href="progress.html">PROGRESS</a></div></section>';
 }
@@ -400,17 +406,21 @@ function deepDive(){
   if(!root)return;
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Deep Dive — '+m.title+' — UGC NET Psychology';
+  const fromParam=Q.get('from');
+  const fromExtra=fromParam==='daily3'||fromParam==='revision'?{from:fromParam}:{};
+  const backHref=microtopicHref(u,t,m,fromExtra);
+  const recallQuery=fromExtra.from?'&from='+encodeURIComponent(fromExtra.from):'';
   const entry=CONTENT_POOLS.deepDive?.[k]||{};
   const deep=String(entry.detailed_explanation||entry.deep_learning||entry.deep||'').trim();
-  if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+microtopicHref(u,t,m)+'">BACK TO MICRO-TOPIC →</a></section>';return}
+  if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+backHref+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
-    '<div class="micro-breadcrumb"><a href="'+microtopicHref(u,t,m)+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
+    '<div class="micro-breadcrumb"><a href="'+backHref+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
     '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(deep)+'</div></article>'+
     '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
-      '<a class="micro-learning-next-link" href="'+microtopicHref(u,t,m)+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
-      '<a class="micro-learning-next-link primary" href="active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
-      '<a class="micro-learning-next-link" href="'+microtopicHref(u,t,m)+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
+      '<a class="micro-learning-next-link" href="'+backHref+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
+      '<a class="micro-learning-next-link primary" href="active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+recallQuery+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      '<a class="micro-learning-next-link" href="'+backHref+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
 }
@@ -488,9 +498,11 @@ function activeRecall(){
     if(fromRevision){
       complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
     }else if(nextItem){
-      complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>Ready for the next concept?</h2><p>Move forward or finish today’s recall work.</p><div class="complete-actions"><a class="btn" href="microtopic.html?unit='+encodeURIComponent(nextItem.u.id)+'&topic='+encodeURIComponent(nextItem.t.id)+'&micro='+encodeURIComponent(nextItem.m.id)+'">CONTINUE LEARNING →</a><a class="btn primary" href="learner.html">FINISH</a></div>';
+      const nextDailyHref=microtopicHref(nextItem.u,nextItem.t,nextItem.m,{from:'daily3'});
+      complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>Ready for the next concept?</h2><p>Move to the next concept in today’s daily set or pause here.</p><div class="complete-actions"><a class="btn primary" href="'+nextDailyHref+'">NEXT DAILY CONCEPT →</a><a class="btn" href="learner.html">FINISH</a></div>';
     }else{
-      complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>You’ve completed today’s learning.</h2><p>Your concepts are now in the revision cycle. Continue learning or finish here.</p>'+learningAccountPrompt('complete')+'<div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="learner.html">FINISH</a></div>';
+      const dueCount=dueItems().length;
+      complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>You’ve completed today’s learning.</h2><p>Your concepts are now in the revision cycle. Move straight into today’s practice or revisit due concepts.</p><div class="complete-actions"><a class="btn primary" href="daily-practice.html">START DAILY PRACTICE →</a>'+(dueCount>0?'<a class="btn" href="revision.html">REVISE DUE CONCEPTS →</a>':'')+'<a class="text-link complete-back-link" href="learner.html">BACK TO MY LEARNING</a></div>'+learningAccountPrompt('complete');
     }
     complete.hidden=false;
     complete.scrollIntoView({behavior:'smooth',block:'center'});
@@ -554,12 +566,15 @@ function home(){
   const practiceActivity=Array.isArray(state()._practiceHistory)&&state()._practiceHistory.length>0;
   const hasStarted=started.length>0||practiceActivity,hero=$('#homeHero'),resume=started[0],summary=progressSummary();
   const continueHref='learner.html';
+  const startHref=dailyStartHref();
   if(hasStarted){
     hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">YOUR NEXT STEP</div></div><h1>KEEP BUILDING KNOWLEDGE YOU CAN RECALL.</h1><p>Learn at your own pace, strengthen recall, revise at the right time, and practice what you know.</p><div class="hero-actions"><a class="hero-cta" href="'+continueHref+'"><span>CONTINUE LEARNING</span><b>→</b></a></div>';
   }else{
-    hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="start.html"><span>START LEARNING</span></a></div>';
+    hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="'+startHref+'"><span>START LEARNING</span></a></div>';
   }
-  // Apply owner-approved homepage copy from Site Studio; learning actions and progress logic remain code-controlled.\n  fetch('./data/site-studio.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{const s=cfg?.site;if(!s)return;const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;if(description&&s.home_hero_description)description.textContent=s.home_hero_description;if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;if(!hasStarted&&cta){const label=cta.querySelector('span');if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;const url=String(s.home_hero_cta_url||'start.html');if(/^https:\/\//i.test(url)||/^[a-z0-9-]+\\.html(?:[?#].*)?$/i.test(url))cta.href=url;}}).catch(()=>{});\n  renderNetCountdown(summary);
+  // Apply owner-approved homepage copy from Site Studio; learning actions and progress logic remain code-controlled.
+  fetch('./data/site-studio.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{const s=cfg?.site;if(!s)return;const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;if(description&&s.home_hero_description)description.textContent=s.home_hero_description;if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;if(!hasStarted&&cta){const label=cta.querySelector('span');if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;const url=String(s.home_hero_cta_url||'').trim();if(url&&(/^https:\/\//i.test(url)||/^[a-z0-9-]+\.html(?:[?#].*)?$/i.test(url)))cta.href=url;}}).catch(()=>{});
+  renderNetCountdown(summary);
   const dueCount=dueItems().length;
   const cards={learn:'<a class="daily-focus-card" href="daily3.html"><strong>LEARN</strong><span>→</span></a>',practice:'<a class="daily-focus-card" href="daily-practice.html"><strong>PRACTICE</strong><span>→</span></a>',revision:'<a class="daily-focus-card daily-focus-revision" href="revision.html" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'};
   const sequence=[cards.learn,cards.revision,cards.practice];
@@ -574,7 +589,7 @@ function daily3(){
   let existingToday=null;
   try{const storedToday=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');if(storedToday?.date===todayKey&&Array.isArray(storedToday.items))existingToday=storedToday.items.map(k=>allItems.find(x=>x.k===k)).filter(Boolean)}catch(e){}
   if(existingToday?.length){
-    $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';return done?'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">COMPLETED ✓</a>':'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
+    $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';const href=microtopicHref(x.u,x.t,x.m,{from:'daily3'});return done?'<a class="btn primary" href="'+href+'">COMPLETED ✓</a>':'<a class="btn primary" href="'+href+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
     return;
   }
   let rotation={served:[],cycle:0,lastDate:null};
@@ -590,7 +605,7 @@ function daily3(){
   if(!session.length){$('#daily3App').innerHTML='<section class="panel empty"><h2>No concepts available</h2><p>Choose a topic from Learn when you are ready to continue.</p></section>';return}
   const nextServed=[...served,...session.map(x=>x.k)],completedCycle=nextServed.length>=allItems.length;
   try{localStorage.setItem('netPsychDaily3',JSON.stringify({date:todayKey,items:session.map(x=>x.k)}));localStorage.setItem(keyName,JSON.stringify({served:completedCycle?[]:nextServed,cycle:completedCycle?rotation.cycle+1:rotation.cycle,lastDate:todayKey}))}catch(e){}
-  $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+session.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div><a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a></article>').join('')+'</section><section class="panel daily3-note"><b>Why three concepts?</b><span>Three concepts give you a manageable study load while helping you keep moving through the syllabus. Your scheduled revisions remain available separately when concepts are due.</span></section>';
+  $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+session.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div><a class="btn primary" href="'+microtopicHref(x.u,x.t,x.m,{from:'daily3'})+'">START LEARNING</a></article>').join('')+'</section><section class="panel daily3-note"><b>Why three concepts?</b><span>Three concepts give you a manageable study load while helping you keep moving through the syllabus. Your scheduled revisions remain available separately when concepts are due.</span></section>';
 }
 function nextLink(){const ps=state(),due=all().find(x=>ps[x.k]?.next&&new Date(ps[x.k].next)<=new Date());if(due)return microtopicHref(due.u,due.t,due.m);const started=all().find(x=>ps[x.k]?.status&&ps[x.k].status!=='NEW');if(started)return microtopicHref(started.u,started.t,started.m);return 'unit.html?id=1'}
 function dueItems(){const now=Date.now();return all().filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=now).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next))}
@@ -816,9 +831,17 @@ function micro(){
     root.innerHTML='<section class="panel empty"><div class="eyebrow">COMING SOON</div><h1>This learning content is not available yet.</h1><p>We have the syllabus entry, but the learner-ready content has not been released for this concept.</p><a class="btn primary" href="learn.html">BACK TO LEARN</a></section>';
     return;
   }
-  const items=all(),idx=items.findIndex(x=>x.k===k),next=items[idx+1];
+  const fromParam=Q.get('from');
+  const dailyKeys=dailySessionKeys();
+  const dailyIndex=dailyKeys.indexOf(k);
+  const inDailySession=fromParam!=='revision'&&(fromParam==='daily3'||dailyIndex>=0)&&dailyKeys.length>0;
+  const items=all(),idx=items.findIndex(x=>x.k===k);
+  const nextDaily=inDailySession?dailySessionNext(k):null;
+  const next=inDailySession?nextDaily:items[idx+1];
   const explanation=String(m.expert_explanation||m.content_notes||m.study_notes||m.detailed_explanation||m.deep_learning||m.deep||m.title).trim();
-  const nextHref=next?microtopicHref(next.u,next.t,next.m):'learn.html';
+  const nextHref=inDailySession
+    ?(nextDaily?microtopicHref(nextDaily.u,nextDaily.t,nextDaily.m,{from:'daily3'}):'daily-practice.html')
+    :(next?microtopicHref(next.u,next.t,next.m):'learn.html');
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
   const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
@@ -828,10 +851,34 @@ function micro(){
   const deepContent=detailed
     ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
     : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
-  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const recallQuery=inDailySession?'&from=daily3':(fromParam==='revision'?'&from=revision':'');
+  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+recallQuery;
+  const dailyStep=dailyIndex+1,dailyTotal=dailyKeys.length;
+  const dailySegments=inDailySession&&dailyIndex>=0?dailyKeys.map((dk,i)=>{
+    const dp=getP(dk);
+    const filled=i<=dailyIndex||!!dp.recallCompletedAt||dp.status==='MASTERED';
+    return '<span class="micro-daily-segment'+(filled?' is-active':'')+'" aria-hidden="true"></span>';
+  }).join(''):'';
+  const dailyBanner=inDailySession&&dailyIndex>=0
+    ?'<section class="micro-daily-banner" aria-label="Daily loop progress"><div class="micro-daily-banner-main"><div class="micro-daily-banner-label"><span class="micro-daily-dot" aria-hidden="true"></span><span class="eyebrow">TODAY’S DAILY LOOP · Daily Concept '+dailyStep+' of '+dailyTotal+'</span></div><div class="micro-daily-progress" aria-label="Daily Concept '+dailyStep+' of '+dailyTotal+'">'+dailySegments+'</div></div><a class="micro-daily-all" href="daily3.html">All '+dailyTotal+' concepts</a></section>'
+    :'';
+  const breadcrumb=inDailySession
+    ?'<div class="micro-breadcrumb"><a href="daily3.html">Daily Learning</a><span>›</span><span>'+esc(t.title)+'</span></div>'
+    :'<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>';
+  const nextDailyPos=nextDaily?dailyKeys.indexOf(nextDaily.k)+1:0;
+  const nextLinksHtml=inDailySession
+    ?'<section class="micro-daily-handoff" aria-label="Micro-topic next steps">'+
+      '<a class="micro-handoff-card primary" href="'+recallHref+'"><span class="eyebrow">DAILY RECALL</span><strong>CHECK ACTIVE RECALL →</strong></a>'+
+      '<a class="micro-handoff-card" href="'+nextHref+'"><span class="eyebrow">'+(nextDaily?'NEXT MICRO-TOPIC · UP NEXT IN TODAY’S '+dailyTotal:'NEXT STEP')+'</span><strong>'+(nextDaily?'Concept '+(nextDailyPos||dailyStep+1)+': '+esc(nextDaily.m.title)+' →':'START DAILY PRACTICE →')+'</strong></a>'+
+    '</section>'
+    :'<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
+      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
+    '</section>';
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
-    '<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
+    dailyBanner+
+    breadcrumb+
     '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
     '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
@@ -839,10 +886,7 @@ function micro(){
       '<article class="micro-support-card"><div class="eyebrow">02 · SELF-CHECK</div><h2>I Understand</h2><div class="micro-support-copy">'+renderLearningRichText(understandPrompt)+'</div><p class="micro-support-hint">Try explaining the idea without looking at the explanation.</p><a class="btn primary" href="'+recallHref+'">CHECK MY RECALL →</a></article>'+
       '<article class="micro-support-card"><div class="eyebrow">03 · GO DEEPER</div><h2>Detailed Explanation</h2>'+deepContent+'</article>'+
     '</section>'+
-    '<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
-      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
-      '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
-    '</section>'+
+    nextLinksHtml+
     '</section>';
 }
 function practice(){

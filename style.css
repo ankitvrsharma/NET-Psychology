@@ -2220,3 +2220,31 @@ body[data-page="home"] .daily-focus-card:focus-visible,
 .micro-support-details .micro-deep-dive-copy h2,.micro-support-details .micro-deep-dive-copy h3{font-size:16px}
 @media(max-width:900px){.micro-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.micro-support-card:last-child{grid-column:1/-1}}
 @media(max-width:620px){.micro-support-grid{grid-template-columns:1fr;gap:10px;margin-top:22px}.micro-support-card:last-child{grid-column:auto}.micro-support-card{padding:16px}}
+
+/* Daily loop progress strip and queue-aware handoff cards on micro-topic pages */
+.micro-daily-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:13px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.micro-daily-banner-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.micro-daily-banner-label{display:inline-flex;align-items:center;gap:8px}
+.micro-daily-dot{width:8px;height:8px;border-radius:999px;background:var(--blue);flex:0 0 auto}
+.micro-daily-progress{display:inline-flex;align-items:center;gap:6px}
+.micro-daily-segment{display:block;width:30px;height:6px;border-radius:999px;background:#dce6f8}
+.micro-daily-segment.is-active{background:var(--blue)}
+.micro-daily-all{color:var(--muted);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.micro-daily-all:hover{color:var(--blue)}
+.micro-daily-handoff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 12px}
+.micro-handoff-card{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--navy);text-decoration:none;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.micro-handoff-card:hover{transform:translateY(-1px);border-color:#c9d6f2;box-shadow:0 10px 24px rgba(37,57,100,.08)}
+.micro-handoff-card strong{font-size:16px;line-height:1.35;color:var(--navy)}
+.micro-handoff-card.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.micro-handoff-card.primary .eyebrow{color:rgba(255,255,255,.82)}
+.micro-handoff-card.primary strong{color:#fff}
+.micro-handoff-card.primary:hover{background:#3157c7;border-color:#3157c7}
+.complete-actions{align-items:center}
+.complete-back-link{margin-left:6px;padding:8px 4px;font-size:12px;letter-spacing:.04em}
+@media(max-width:620px){
+  .micro-daily-banner{padding:12px 14px;gap:10px}
+  .micro-daily-handoff{grid-template-columns:1fr;gap:10px}
+  .micro-handoff-card{padding:16px 18px}
+  .complete-back-link{margin-left:0;width:100%}
+}
+
