@@ -84,6 +84,13 @@ assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an underst
 assert.match(runtime, /Detailed Explanation/, 'Micro-topic pages must expose progressive detailed explanation.');
 assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)await loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
 assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
+assert.match(runtime, /function structuredQuestionHTML\(q\)/, 'structuredQuestionHTML(q) must be defined for question and review rendering.');
+assert.doesNotMatch(runtime, /\bpracticeQuestionHTML\s*\(/, 'Runtime review rendering must use structuredQuestionHTML(q), not the undefined practiceQuestionHTML(q).');
+const dailyPracticeMatch = runtime.match(/function dailyPractice\(\)\{[\s\S]*?\n\}(?=\nfunction |\s*$)/);
+assert.ok(dailyPracticeMatch, 'Expected dailyPractice() to be defined in app/runtime.js.');
+assert.doesNotMatch(dailyPracticeMatch[0], /\bconst\b[^;]*\banswered\s*=/, 'dailyPractice() must not declare answered with const before reassigning it.');
+assert.match(dailyPracticeMatch[0], /\blet\b[^;]*\banswered\s*=/, 'dailyPractice() must declare answered with let so answer clicks can update it.');
+assert.match(dailyPracticeMatch[0], /structuredQuestionHTML\(q\)/, 'dailyPractice() review rendering must call structuredQuestionHTML(q).');
 assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation must compare coverage and mastery using the same syllabus-wide denominator.');
 const syllabus = JSON.parse(fs.readFileSync(path.join(root, 'data/syllabus-index.json'), 'utf8'));
 const microContent = JSON.parse(fs.readFileSync(path.join(root, 'content/microtopics/micro_topics.json'), 'utf8'));
