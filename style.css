@@ -1147,8 +1147,38 @@ body[data-page="home"] .hero-cta span{font-size:clamp(18px,1.8vw,27px);letter-sp
 /* Learn page: direct learner flow and roomier unit cards */
 .learn-hub-hero{padding-bottom:16px}
 .learn-units-section{padding-top:8px}
-.learn-search-full{display:flex;width:100%;max-width:none;margin:0 0 22px}
-.learn-search-full input{width:100%}
+.learn-search-full{display:flex;align-items:center;width:100%;max-width:none;margin:0 0 22px;padding:10px 14px;border-radius:13px;box-shadow:0 1px 3px rgba(15,23,42,.03);transition:border-color .15s ease,box-shadow .15s ease}
+.learn-search-full:focus-within{border-color:var(--blue);box-shadow:var(--focus)}
+.learn-search-full input{width:100%;font-size:15px;color:var(--navy);background:transparent}
+.learn-search-full input:focus,.learn-search-full input:focus-visible{outline:none;box-shadow:none}
+.learn-search-clear{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.learn-search-clear:hover{background:#f0f3f9;color:var(--navy)}
+.learn-search-clear[hidden]{display:none}
+.learn-unit-grid.learn-search-active{display:grid;grid-template-columns:1fr;gap:24px}
+.learn-results-heading{margin:0 0 11px;padding-left:2px}
+.learn-micro-results-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);overflow:hidden}
+.learn-micro-results-list{list-style:none;margin:0;padding:0}
+.learn-micro-results-list li+li{border-top:1px solid #eef2f8}
+.learn-micro-result-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 22px;color:inherit;text-decoration:none;transition:background-color .15s ease}
+a.learn-micro-result-row:hover{background:#f8faff}
+a.learn-micro-result-row:hover strong{color:var(--blue)}
+.learn-micro-result-copy{display:grid;gap:2px;min-width:0}
+.learn-micro-result-copy strong{color:var(--navy);font-size:15px;font-weight:750;line-height:1.35;transition:color .15s ease}
+.learn-micro-result-copy small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.learn-micro-result-arrow{flex:0 0 auto;color:var(--blue);font-size:16px;font-weight:700;transition:transform .15s ease}
+a.learn-micro-result-row:hover .learn-micro-result-arrow{transform:translateX(2px)}
+.learn-micro-result-row.is-unavailable{opacity:.78;cursor:default}
+.learn-micro-result-status{flex:0 0 auto;font-size:11px;font-weight:750;color:var(--muted);background:#f0f3f9;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.learn-micro-results-footer{padding:12px 22px;border-top:1px solid #eef2f8;background:#fafcff}
+.learn-results-toggle{border:0;background:transparent;padding:0;color:var(--blue);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.learn-results-toggle:hover{text-decoration:underline}
+.learn-topic-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:25px 25px 24px;border:1px solid var(--line);border-radius:17px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 5px 18px rgba(18,40,79,.035);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+a.learn-topic-card:hover{transform:translateY(-2px);border-color:#cbd5ea;box-shadow:0 9px 24px rgba(18,40,79,.07)}
+.learn-topic-card h3{margin:10px 0 6px;font-size:20px;line-height:1.25;color:var(--navy)}
+.learn-topic-meta{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.learn-topic-cta{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:750;color:var(--blue)}
+.learn-topic-status{display:inline-block;align-self:flex-start;font-size:11px;font-weight:750;color:var(--muted);background:#f0f3f9;padding:4px 9px;border-radius:999px}
+.learn-search-empty{margin:0}
 .learn-unit-card{padding:25px 25px 24px}
 .learn-unit-card h2{margin:14px 0 14px}
 .learn-unit-progress>div:first-child{margin-bottom:8px}
@@ -1156,6 +1186,10 @@ body[data-page="home"] .hero-cta span{font-size:clamp(18px,1.8vw,27px);letter-sp
   .learn-hub-hero{padding-bottom:14px}
   .learn-units-section{padding-top:6px}
   .learn-search-full{margin-bottom:18px}
+  .learn-unit-grid.learn-search-active{gap:20px}
+  .learn-micro-result-row{padding:14px 16px;gap:12px}
+  .learn-micro-results-footer{padding:11px 16px}
+  .learn-topic-card{padding:23px 20px 22px}
   .learn-unit-card{padding:23px 20px 22px}
   .learn-unit-card h2{margin:13px 0 14px}
 }
