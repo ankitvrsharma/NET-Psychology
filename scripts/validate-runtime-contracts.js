@@ -67,8 +67,35 @@ assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+for (const iconAsset of [
+  './assets/icons/icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-512-maskable.png',
+  './assets/icons/apple-touch-icon.png'
+]) {
+  assert.ok(fs.existsSync(path.join(root, iconAsset)), 'Missing required PWA icon file: ' + iconAsset);
+  assert.ok(serviceWorker.includes("'" + iconAsset + "'") || serviceWorker.includes('"' + iconAsset + '"'), 'sw.js must precache ' + iconAsset);
+}
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+assert.ok(Array.isArray(manifest.icons), 'manifest.webmanifest must declare an icons array.');
+for (const icon of manifest.icons) {
+  assertLocalTargetExists(icon.src, 'manifest.webmanifest');
+}
+assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '192x192'), 'manifest.webmanifest must include a 192x192 PNG icon.');
+assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || 'any').split(/\s+/).includes('any')), 'manifest.webmanifest must include a 512x512 PNG icon.');
+assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || '').split(/\s+/).includes('maskable')), 'manifest.webmanifest must include a 512x512 maskable PNG icon.');
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  assert.match(html, /<link\b[^>]*\brel=["']manifest["'][^>]*\bhref=["']manifest\.webmanifest["']/i, file + ' must link manifest.webmanifest.');
+  assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["']assets\/icons\/apple-touch-icon\.png["']/i, file + ' must link apple-touch-icon.png.');
+  assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']assets\/icons\/icon(?:-192\.png|\.svg)["']/i, file + ' must declare an icon link.');
+}
+assert.match(runtime, /function initInstallPrompt\(\)/, 'Shared runtime must define initInstallPrompt.');
+assert.match(runtime, /beforeinstallprompt/, 'Shared runtime must handle beforeinstallprompt events.');
+assert.match(runtime, /appinstalled/, 'Shared runtime must handle appinstalled events.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
 assert.match(runtime, /Start with the next concept|START LEARNING/, 'The start page must take learners directly to the learning dashboard without profiling.');

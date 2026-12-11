@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.11.21';
 const SHELL=[
   './',
   './index.html',
@@ -23,7 +23,12 @@ const SHELL=[
   './app/runtime.js',
   './feedback-config.js',
   './content-version.js',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './assets/icons/icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-512-maskable.png',
+  './assets/icons/apple-touch-icon.png'
 ];
 // Cache only explicitly listed learner shell files and public study-data pools.
 // Authentication and preview requests remain outside this allowlist by default.

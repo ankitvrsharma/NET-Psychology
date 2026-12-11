@@ -2220,3 +2220,17 @@ body[data-page="home"] .daily-focus-card:focus-visible,
 .micro-support-details .micro-deep-dive-copy h2,.micro-support-details .micro-deep-dive-copy h3{font-size:16px}
 @media(max-width:900px){.micro-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.micro-support-card:last-child{grid-column:1/-1}}
 @media(max-width:620px){.micro-support-grid{grid-template-columns:1fr;gap:10px;margin-top:22px}.micro-support-card:last-child{grid-column:auto}.micro-support-card{padding:16px}}
+
+/* PWA install banner: compact fixed bottom card using existing surface and card tokens. */
+.pwa-install-banner{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:45;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;box-shadow:0 12px 28px rgba(23,51,95,.14)}
+.pwa-install-body{display:flex;align-items:flex-start;gap:12px}
+.pwa-install-icon{width:40px;height:40px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;flex-shrink:0;margin-top:2px;font-family:Georgia,ui-serif,serif;font-size:21px;font-weight:700;line-height:1}
+.pwa-install-content{flex:1;min-width:0}
+.pwa-install-title{margin:0;color:var(--navy);font-size:15px;font-weight:700;line-height:1.35}
+.pwa-install-desc{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.pwa-install-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+.pwa-install-dismiss{border:0;background:transparent;color:var(--muted);padding:7px 12px;border-radius:var(--radius-sm);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s ease,color .15s ease}
+.pwa-install-dismiss:hover{background:var(--soft);color:var(--navy)}
+.pwa-install-btn{border:1px solid var(--blue);background:var(--blue);color:#fff;padding:7px 14px;border-radius:var(--radius-sm);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:filter .15s ease}
+.pwa-install-btn:hover{filter:brightness(.94)}
+.pwa-install-dismiss:focus-visible,.pwa-install-btn:focus-visible{outline:none;box-shadow:var(--focus)}
