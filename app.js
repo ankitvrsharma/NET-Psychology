@@ -7,6 +7,22 @@
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
 const VERSION='1.2.3';
+function loadAnalytics(){
+  const aCfg=document.createElement('script');
+  aCfg.src='./analytics-config.js?v='+VERSION;
+  aCfg.async=true;
+  const loadHelper=()=>{
+    const helper=document.createElement('script');
+    helper.src='./app/analytics.js?v='+VERSION;
+    helper.async=true;
+    helper.onerror=()=>{};
+    document.head.appendChild(helper);
+  };
+  aCfg.onload=loadHelper;
+  aCfg.onerror=loadHelper;
+  document.head.appendChild(aCfg);
+}
+loadAnalytics();
 const config=document.createElement('script');
 config.src='./supabase-config.js?v='+VERSION;
 config.async=false;
