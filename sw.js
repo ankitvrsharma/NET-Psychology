@@ -36,6 +36,7 @@ const RUNTIME_DATA=new Set([
   'questions.json',
   'home-learning.json',
   'mcq_mapping.json',
+  'question-counts.json',
   'verification-state.json'
 ]);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
