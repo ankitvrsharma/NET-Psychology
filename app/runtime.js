@@ -333,13 +333,93 @@ function learnPage(){
     const due=items.filter(p=>p.next&&new Date(p.next)<=new Date()).length;
     return {started,mastered,due,total:items.length,percent:items.length?Math.round(started/items.length*100):0};
   };
-  const draw=q=>{
-    q=(q||'').trim().toLowerCase();
-    const list=units().filter(u=>!q||JSON.stringify({title:u.title,description:u.description,topics:u.topics.map(t=>({title:t.title,explanation:t.explanation}))}).toLowerCase().includes(q));
-    $('#learnUnits').innerHTML=list.map(u=>{
-      const s=stats(u);
-      return `<a class="learn-unit-card" href="unit.html?id=${u.id}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span></div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
-    }).join('')||'<div class="panel empty"><h3>No units found</h3><p>Try a different search.</p></div>';
+  const INITIAL_MICRO_LIMIT=12;
+  let activeQuery='',showAllMicro=false;
+  const rankTitle=(title,q)=>{
+    const t=String(title||'').toLowerCase();
+    if(t===q)return 0;
+    if(t.startsWith(q))return 1;
+    if((' '+t).includes(' '+q)||t.includes('-'+q))return 2;
+    if(t.includes(q))return 3;
+    return 4;
+  };
+  const renderUnitCard=u=>{
+    const s=stats(u);
+    return `<a class="learn-unit-card" href="unit.html?id=${u.id}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span></div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
+  };
+  const renderTopicCard=({u,t})=>{
+    const total=(t.microtopics||[]).length;
+    const available=(t.microtopics||[]).some(m=>microAvailable(u,t,m));
+    const meta=`Unit ${String(u.id).padStart(2,'0')} · Topic ${t.id} · ${total} ${total===1?'micro-topic':'micro-topics'}`;
+    if(!available){
+      return `<article class="learn-topic-card content-unavailable"><div><span class="eyebrow">MATCHING TOPIC</span><h3>${esc(t.title)}</h3><p class="learn-topic-meta">${esc(meta)}</p></div><span class="learn-topic-status">Coming soon</span></article>`;
+    }
+    return `<a class="learn-topic-card" href="topic.html?unit=${u.id}&topic=${t.id}"><div><span class="eyebrow">MATCHING TOPIC</span><h3>${esc(t.title)}</h3><p class="learn-topic-meta">${esc(meta)}</p></div><span class="learn-topic-cta">Open topic <span aria-hidden="true">→</span></span></a>`;
+  };
+  const renderMicroRow=({u,t,m})=>{
+    const breadcrumb=`Unit ${String(u.id).padStart(2,'0')} · ${t.title}`;
+    if(!microAvailable(u,t,m)){
+      return `<li><div class="learn-micro-result-row is-unavailable"><span class="learn-micro-result-copy"><strong>${esc(m.title)}</strong><small>${esc(breadcrumb)}</small></span><span class="learn-micro-result-status">Coming soon</span></div></li>`;
+    }
+    return `<li><a class="learn-micro-result-row" href="${esc(microtopicHref(u,t,m))}"><span class="learn-micro-result-copy"><strong>${esc(m.title)}</strong><small>${esc(breadcrumb)}</small></span><span class="learn-micro-result-arrow" aria-hidden="true">→</span></a></li>`;
+  };
+  const clearBtn=document.querySelector('#learnSearchClear');
+  const draw=raw=>{
+    const nextQuery=String(raw||'').trim().toLowerCase();
+    if(nextQuery!==activeQuery){activeQuery=nextQuery;showAllMicro=false;}
+    const q=activeQuery;
+    if(clearBtn)clearBtn.hidden=!String(raw||'').length;
+    const container=$('#learnUnits');
+    if(!container)return;
+    container.classList.toggle('learn-search-active',Boolean(q));
+    if(!q){
+      container.innerHTML=units().map(renderUnitCard).join('')||'<div class="panel empty"><h3>No units found</h3><p>Try a different search.</p></div>';
+      return;
+    }
+    const microMatches=[],topicMatches=[],unitMatches=[];
+    units().forEach((u,uIdx)=>{
+      let unitBestRank=5;
+      if(String(u.title||'').toLowerCase().includes(q))unitBestRank=Math.min(unitBestRank,rankTitle(u.title,q));
+      else if(String(u.description||'').toLowerCase().includes(q))unitBestRank=Math.min(unitBestRank,4);
+      (u.topics||[]).forEach((t,tIdx)=>{
+        let topicRank=5;
+        if(String(t.title||'').toLowerCase().includes(q))topicRank=rankTitle(t.title,q);
+        else if(String(t.explanation||'').toLowerCase().includes(q))topicRank=4;
+        if(topicRank<5){
+          topicMatches.push({u,t,rank:topicRank,uIdx,tIdx});
+          unitBestRank=Math.min(unitBestRank,4);
+        }
+        (t.microtopics||[]).forEach((m,mIdx)=>{
+          if(String(m.title||'').toLowerCase().includes(q)){
+            microMatches.push({u,t,m,rank:rankTitle(m.title,q),uIdx,tIdx,mIdx});
+            unitBestRank=Math.min(unitBestRank,4);
+          }
+        });
+      });
+      if(unitBestRank<5)unitMatches.push({u,rank:unitBestRank,uIdx});
+    });
+    microMatches.sort((a,b)=>a.rank-b.rank||a.uIdx-b.uIdx||a.tIdx-b.tIdx||a.mIdx-b.mIdx);
+    topicMatches.sort((a,b)=>a.rank-b.rank||a.uIdx-b.uIdx||a.tIdx-b.tIdx);
+    unitMatches.sort((a,b)=>a.rank-b.rank||a.uIdx-b.uIdx);
+    if(!microMatches.length&&!topicMatches.length&&!unitMatches.length){
+      container.innerHTML='<div class="panel empty learn-search-empty"><h3>No matching concepts found</h3><p>Try a different unit, topic, or micro-topic keyword.</p></div>';
+      return;
+    }
+    const sections=[];
+    if(microMatches.length){
+      const visible=showAllMicro?microMatches:microMatches.slice(0,INITIAL_MICRO_LIMIT);
+      const toggle=microMatches.length>INITIAL_MICRO_LIMIT
+        ? `<div class="learn-micro-results-footer"><button type="button" class="learn-results-toggle" data-action="toggle-micro">${showAllMicro?'Show fewer micro-topics':'Show all '+microMatches.length+' micro-topics'}</button></div>`
+        : '';
+      sections.push(`<section class="learn-results-group" aria-label="Matching micro-topics"><h2 class="eyebrow learn-results-heading">MICRO-TOPICS (${microMatches.length})</h2><div class="learn-micro-results-card"><ul class="learn-micro-results-list">${visible.map(renderMicroRow).join('')}</ul>${toggle}</div></section>`);
+    }
+    if(topicMatches.length||unitMatches.length){
+      const cards=[...topicMatches.map(renderTopicCard),...unitMatches.map(x=>renderUnitCard(x.u))].join('');
+      sections.push(`<section class="learn-results-group" aria-label="Matching topics and units"><div class="learn-unit-grid">${cards}</div></section>`);
+    }
+    container.innerHTML=sections.join('');
+    const toggleBtn=container.querySelector('[data-action="toggle-micro"]');
+    if(toggleBtn)toggleBtn.onclick=()=>{showAllMicro=!showAllMicro;draw($('#learnSearch')?.value??activeQuery);};
   };
   const r=document.querySelector('#learnResume');
   if(r&&resume){
@@ -347,7 +427,9 @@ function learnPage(){
     r.hidden=false;
   }else if(r) r.hidden=true;
   draw('');
-  $('#learnSearch')?.addEventListener('input',e=>draw(e.target.value));
+  const searchInput=$('#learnSearch');
+  searchInput?.addEventListener('input',e=>draw(e.target.value));
+  clearBtn?.addEventListener('click',()=>{if(searchInput){searchInput.value='';searchInput.focus();}draw('');});
 }function learningAccountPrompt(context='learning'){
   const signedIn=Boolean(window.NETPSY_AUTH?.getUser?.());
   // When signed in, the shared navigation already provides the Account destination.
