@@ -51,6 +51,7 @@ jobs:
           QUIZ_POST_MINUTE_IST: "0"
           TARGET_QUIZZES_AHEAD: "7"
           MAX_SCHEDULED_MESSAGES: "80"
+          WEB_APP_BASE_URL: ${{ vars.WEB_APP_BASE_URL || 'https://ankitvrsharma.github.io/NET-Psychology/' }}
           QUIZ_TEST_MODE: ${{ inputs.quiz_test_mode }}
           REFRESH_LEGACY_QUIZ_QUEUE: ${{ inputs.refresh_legacy_queue }}
         run: python schedule_quiz.py
