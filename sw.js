@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.12.0';
 const SHELL=[
   './',
   './index.html',
@@ -34,11 +34,17 @@ const RUNTIME_DATA=new Set([
   'micro_topics.json',
   'deep_dive.json',
   'questions.json',
+  'questions-index.json',
   'home-learning.json',
   'mcq_mapping.json',
   'verification-state.json'
 ]);
+const UNIT_SHARD_PATTERN=/\/content\/(?:microtopics|deep-dive|active-recall|questions)\/units\/unit-(?:\d+|unmapped)\.json$/;
+const isUnitShard=pathname=>UNIT_SHARD_PATTERN.test(pathname);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
+const cacheKeyFor=(url,isRuntimeData)=>isRuntimeData&&url.searchParams.has('v')
+  ? new Request(url.origin+url.pathname+'?v='+encodeURIComponent(url.searchParams.get('v')),{method:'GET'})
+  : canonicalRequest(url);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
@@ -54,9 +60,14 @@ self.addEventListener('message',event=>{
       try{
         const url=new URL(raw,self.location.origin);
         if(url.origin!==self.location.origin)continue;
-        const request=new Request(url.href,{cache:'no-store'});
+        if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData'))continue;
+        const name=url.pathname.split('/').pop();
+        const isRuntimeData=RUNTIME_DATA.has(name)||isUnitShard(url.pathname);
+        const cacheKey=cacheKeyFor(url,isRuntimeData);
+        if(await cache.match(cacheKey))continue;
+        const request=new Request(url.href);
         const response=await fetch(request);
-        if(response.ok)await cache.put(canonicalRequest(url),response.clone());
+        if(response.ok)await cache.put(cacheKey,response.clone());
       }catch(e){}
     }
   })());
@@ -69,12 +80,13 @@ self.addEventListener('fetch',event=>{
   if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
   const name=url.pathname.split('/').pop();
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
-  const isRuntimeData=RUNTIME_DATA.has(name);
+  const isRuntimeData=RUNTIME_DATA.has(name)||isUnitShard(url.pathname);
   if(!isShell&&!isRuntimeData)return;
-  const cacheKey=canonicalRequest(url);
+  const cacheKey=cacheKeyFor(url,isRuntimeData);
   event.respondWith((async()=>{
     const cached=await caches.match(cacheKey);
-    const refresh=fetch(req,{cache:'no-store'}).then(res=>{
+    if(cached&&isRuntimeData&&url.searchParams.has('v'))return cached;
+    const refresh=fetch(req).then(res=>{
       if(!res.ok)throw new Error('Network response '+res.status);
       const copy=res.clone();
       event.waitUntil(caches.open(CACHE).then(cache=>cache.put(cacheKey,copy)));
