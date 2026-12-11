@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.11.21';
 const SHELL=[
   './',
   './index.html',
@@ -38,6 +38,7 @@ const RUNTIME_DATA=new Set([
   'mcq_mapping.json',
   'verification-state.json'
 ]);
+const QUICK_LEARN_SHARD_RE=/\/content\/quick-learn\/shards\/unit-(?:[1-9]|10)\.json$/;
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -69,7 +70,7 @@ self.addEventListener('fetch',event=>{
   if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
   const name=url.pathname.split('/').pop();
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
-  const isRuntimeData=RUNTIME_DATA.has(name);
+  const isRuntimeData=RUNTIME_DATA.has(name)||QUICK_LEARN_SHARD_RE.test(url.pathname);
   if(!isShell&&!isRuntimeData)return;
   const cacheKey=canonicalRequest(url);
   event.respondWith((async()=>{

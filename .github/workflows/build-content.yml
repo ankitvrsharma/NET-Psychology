@@ -83,6 +83,15 @@ jobs:
           quick_micro_ids={str(v.get('unit'))+'-'+str(v.get('topic'))+'-'+str(v.get('micro')) for v in quick.values()}
           stale_quick=[k for k in quick_micro_ids if k not in canonical]
           print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
+          sharded_quick={}
+          for unit_num in range(1,11):
+              shard_path=Path(f"content/quick-learn/shards/unit-{unit_num}.json")
+              assert shard_path.exists(), f"Missing Quick Learn unit shard: {shard_path}"
+              shard=json.loads(shard_path.read_text(encoding='utf-8'))
+              assert isinstance(shard,dict) and shard, f"Invalid Quick Learn shard: {shard_path}"
+              sharded_quick.update(shard)
+          assert len(sharded_quick)==len(quick) and sharded_quick==quick, f"Quick Learn unit shards drifted from quick_cards.json ({len(sharded_quick)} vs {len(quick)})"
+          print(f"quickLearn shards: 10 shards totaling {len(sharded_quick)} cards; OK")
 
           questions=json.loads(Path('content/questions/questions.json').read_text(encoding='utf-8'))
           questions = questions if isinstance(questions,list) else [*questions.get('pyq',[]),*questions.get('practice',[])]

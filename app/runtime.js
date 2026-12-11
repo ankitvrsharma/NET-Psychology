@@ -79,6 +79,55 @@ const CONTENT_POOL_PATHS=Object.freeze({
   questions:'content/questions/questions.json',
   homeLearning:'content/home/home-learning.json'
 });
+const QUICK_LEARN_CYCLE_KEY='netPsychQuickLearnCycle';
+const QUICK_LEARN_UNIT_COUNT=10;
+let QUICK_LEARN_LOADED_UNIT=null;
+let CURRENT_QUICK_LEARN=null;
+function normalizeQuickLearnUnit(value){
+  const unit=Number(value);
+  return Number.isInteger(unit)&&unit>=1&&unit<=QUICK_LEARN_UNIT_COUNT?unit:1;
+}
+function readQuickLearnCycle(){
+  const fallback={unit:1,seenByUnit:{},cycle:0};
+  try{
+    const stored=JSON.parse(localStorage.getItem(QUICK_LEARN_CYCLE_KEY)||'null');
+    if(!stored||typeof stored!=='object')return fallback;
+    const seenByUnit={};
+    if(stored.seenByUnit&&typeof stored.seenByUnit==='object'&&!Array.isArray(stored.seenByUnit)){
+      for(const [u,list] of Object.entries(stored.seenByUnit)){
+        if(Array.isArray(list))seenByUnit[String(u)]=list.map(String);
+      }
+    }else if(Array.isArray(stored.seen)){
+      for(const id of stored.seen){
+        const match=String(id).match(/^(\d+)-/);
+        const u=match?String(normalizeQuickLearnUnit(match[1])):'1';
+        if(!seenByUnit[u])seenByUnit[u]=[];
+        seenByUnit[u].push(String(id));
+      }
+    }
+    return {
+      unit:normalizeQuickLearnUnit(stored.unit),
+      seenByUnit,
+      cycle:Math.max(0,Number(stored.cycle)||0)
+    };
+  }catch(e){return fallback;}
+}
+function writeQuickLearnCycle(stateObj){
+  try{localStorage.setItem(QUICK_LEARN_CYCLE_KEY,JSON.stringify(stateObj));}catch(e){}
+}
+async function loadQuickLearnShard(){
+  const cycle=readQuickLearnCycle();
+  const unit=normalizeQuickLearnUnit(cycle.unit);
+  QUICK_LEARN_LOADED_UNIT=unit;
+  CURRENT_QUICK_LEARN=null;
+  try{
+    const value=await fetchJSON('content/quick-learn/shards/unit-'+unit+'.json','Quick Learn unit '+unit+' shard');
+    CONTENT_POOLS.quickLearn=value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+  }catch(e){
+    CONTENT_POOLS.quickLearn=null;
+  }
+  return CONTENT_POOLS.quickLearn;
+}
 let STATE_CACHE=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
@@ -158,7 +207,8 @@ function prepareHomeDecision(){
       }catch(e){}
     }
   }
-  const quickId=CONTENT_POOLS.homeLearning?.quick_learn?.id||'';
+  CURRENT_QUICK_LEARN=quickLearnItem();
+  const quickId=CURRENT_QUICK_LEARN?.id||CONTENT_POOLS.homeLearning?.quick_learn?.id||'';
   const seed=dailyPracticeSeed(today);
   try{
     const daily=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');
@@ -235,7 +285,7 @@ const loadStudyData=async()=>{
   const microPages=new Set(['learn','learner','daily3','unit','topic','microtopic','deep-dive','active-recall','revision','progress']);
   if(microPages.has(page))await loadPool('microtopics');
   if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
-  if(page==='home')await loadPool('homeLearning');
+  if(page==='home')await Promise.all([loadPool('homeLearning'),loadQuickLearnShard()]);
   if(page==='practice'){
     await loadPool('questions');
     const qpool=CONTENT_POOLS.questions;
@@ -534,19 +584,33 @@ function renderNetCountdown(summary=progressSummary()){
 }
 function quickLearnItem(){
   const pool=CONTENT_POOLS.quickLearn;
-  const bank=pool&&typeof pool==='object'?Object.values(pool).filter(x=>x&&x.id):[];
+  const bank=pool&&typeof pool==='object'&&!Array.isArray(pool)?Object.values(pool).filter(x=>x&&x.id):[];
   const fallback=CONTENT_POOLS.homeLearning?.quick_learn;
   if(!bank.length&&fallback?.id){
     return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:fallback.href||microtopicHref({id:fallback.unit},{id:fallback.topic},{id:fallback.micro})};
   }
   if(!bank.length)return null;
-  const keyName='netPsychQuickLearnCycle';let cycle={seen:[],cycle:0};
-  try{const stored=JSON.parse(localStorage.getItem(keyName)||'null');if(stored&&Array.isArray(stored.seen))cycle={seen:stored.seen,cycle:Number(stored.cycle)||0}}catch(e){}
-  const validIds=new Set(bank.map(x=>x.id));let seen=cycle.seen.filter(id=>validIds.has(id));let unseen=bank.filter(x=>!seen.includes(x.id));
-  if(!unseen.length){cycle={seen:[],cycle:cycle.cycle+1};seen=[];unseen=bank.slice()}
-  const last=seen[seen.length-1];let poolItems=unseen.filter(x=>x.id!==last);if(!poolItems.length)poolItems=unseen;
-  const item=poolItems[Math.floor(Math.random()*poolItems.length)];seen=[...seen,item.id];
-  try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
+  const cycle=readQuickLearnCycle();
+  const currentUnit=normalizeQuickLearnUnit(QUICK_LEARN_LOADED_UNIT||cycle.unit);
+  const unitKey=String(currentUnit);
+  const validIds=new Set(bank.map(x=>x.id));
+  const prevSeen=Array.isArray(cycle.seenByUnit[unitKey])?cycle.seenByUnit[unitKey]:[];
+  let seen=prevSeen.filter(id=>validIds.has(id));
+  let unseen=bank.filter(x=>!seen.includes(x.id));
+  let cycleCount=cycle.cycle;
+  if(!unseen.length){
+    seen=[];
+    unseen=bank.slice();
+    cycleCount+=1;
+  }
+  const last=seen[seen.length-1];
+  let poolItems=unseen.filter(x=>x.id!==last);
+  if(!poolItems.length)poolItems=unseen;
+  const item=poolItems[Math.floor(Math.random()*poolItems.length)];
+  seen=[...seen,item.id];
+  const nextUnit=(currentUnit%QUICK_LEARN_UNIT_COUNT)+1;
+  const nextSeenByUnit={...cycle.seenByUnit,[unitKey]:seen};
+  writeQuickLearnCycle({unit:nextUnit,cycle:cycleCount,seenByUnit:nextSeenByUnit});
   return {...item,category:item.category||item.angle||'CONCEPT',href:item.href||microtopicHref({id:item.unit},{id:item.topic},{id:item.micro})};
 }
 function home(){
@@ -564,7 +628,7 @@ function home(){
   const cards={learn:'<a class="daily-focus-card" href="daily3.html"><strong>LEARN</strong><span>→</span></a>',practice:'<a class="daily-focus-card" href="daily-practice.html"><strong>PRACTICE</strong><span>→</span></a>',revision:'<a class="daily-focus-card daily-focus-revision" href="revision.html" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'};
   const sequence=[cards.learn,cards.revision,cards.practice];
   $('#today').innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join('')+'</div></section>';
-  const quick=quickLearnItem(),quickBox=$('#quickLearn');
+  const quick=CURRENT_QUICK_LEARN||quickLearnItem(),quickBox=$('#quickLearn');
   if(quickBox&&quick) quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(quick.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(quick.title)+'</h3><p>'+esc(quick.explanation)+'</p>'+(quick.visual||'')+'</div><a class="quick-learn-link" href="'+quick.href+'">Explore this concept →</a></section>';
 }
 function daily3(){

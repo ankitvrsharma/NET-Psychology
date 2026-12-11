@@ -12,6 +12,8 @@ EXTRACTOR_VERSION="4"
 SUPPORTED_SOURCE_SUFFIXES={".pdf",".docx",".pptx",".txt",".md",".csv",".tsv",".json"}
 SYLLABUS=ROOT/"data/syllabus-index.json"
 QUICK=ROOT/"content/quick-learn/quick_cards.json"
+QUICK_SHARDS_DIR=ROOT/"content/quick-learn/shards"
+QUICK_SHARD_UNITS=tuple(range(1,11))
 QUESTIONS=ROOT/"content/questions/questions.json"
 REVISION=ROOT/"content/revision/revision_guidance.json"
 MICRO=ROOT/"content/microtopics/micro_topics.json"
@@ -23,6 +25,25 @@ def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p,o):
     Path(p).parent.mkdir(parents=True,exist_ok=True)
     Path(p).write_text(json.dumps(o,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+def write_quick_card_shards(quick_pool=None,shards_dir=QUICK_SHARDS_DIR):
+    """Write compact unit-1.json..unit-10.json shards from the canonical quick_cards pool."""
+    pool=load(QUICK) if quick_pool is None else quick_pool
+    if not isinstance(pool,dict):
+        raise SystemExit("Quick Learn pool must be an object keyed by card ID.")
+    shards={unit:{} for unit in QUICK_SHARD_UNITS}
+    for card_id,card in pool.items():
+        unit=card.get("unit") if isinstance(card,dict) else None
+        if not isinstance(unit,int) or unit not in shards:
+            raise SystemExit(f"Quick Learn card {card_id!r} has invalid unit {unit!r}.")
+        shards[unit][card_id]=card
+    out_dir=Path(shards_dir)
+    out_dir.mkdir(parents=True,exist_ok=True)
+    counts={}
+    for unit in QUICK_SHARD_UNITS:
+        target=out_dir/f"unit-{unit}.json"
+        target.write_text(json.dumps(shards[unit],ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        counts[unit]=len(shards[unit])
+    return counts
 def norm(s): return re.sub(r"[^a-z0-9]+"," ",str(s).lower()).strip()
 def sha(p):
     h=hashlib.sha256()
@@ -206,14 +227,19 @@ def candidate_refs(text,refs,n=8):
 def main():
     parser=argparse.ArgumentParser(description="Extract/cache approved repository sources or apply validated ChatGPT content.")
     parser.add_argument("--prepare-source-cache",action="store_true",help="Extract/cache repository sources; no content generation.")
+    parser.add_argument("--shard-quick-cards",action="store_true",help="Generate content/quick-learn/shards/unit-1.json..unit-10.json from quick_cards.json.")
     parser.add_argument("--apply-staged",action="store_true",help="Apply the validated manual ChatGPT response.")
     args=parser.parse_args()
     if args.prepare_source_cache:
         _,_,stats=load_source_library()
         print("Source extraction cache prepared: "+json.dumps(stats,sort_keys=True))
         return 0
+    if args.shard_quick_cards:
+        counts=write_quick_card_shards()
+        print("Quick Learn unit shards written: "+json.dumps({"units":len(counts),"total":sum(counts.values())},sort_keys=True))
+        return 0
     if not args.apply_staged:
-        raise SystemExit("Choose --prepare-source-cache or --apply-staged. Automated model generation is no longer supported.")
+        raise SystemExit("Choose --prepare-source-cache, --shard-quick-cards, or --apply-staged. Automated model generation is no longer supported.")
     _,source_meta,stats=load_source_library()
     approved_path=STAGING/"canonical-content-approved.json"
     if not approved_path.exists(): raise SystemExit("Missing validated content-staging/canonical-content-approved.json.")
@@ -239,6 +265,7 @@ def main():
             if not isinstance(current,dict): raise SystemExit("Quick Learn card disappeared after validation: "+rid)
             current.update(row["updates"]); applied["quick_cards"]+=1
         save(QUICK,quick_pool)
+        write_quick_card_shards(quick_pool)
     if question_updates:
         qstore=load(QUESTIONS)
         groups=list(qstore.values()) if isinstance(qstore,dict) else [qstore]

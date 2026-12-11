@@ -39,6 +39,20 @@ quick_micro_ids={f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in q
 stale_quick=[k for k in quick_micro_ids if k not in canonical]
 print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
 
+sharded_quick={}
+for unit_num in range(1,11):
+    shard_path=Path(f"content/quick-learn/shards/unit-{unit_num}.json")
+    assert shard_path.exists(), f"quickLearn shards: missing {shard_path}"
+    shard=load(shard_path)
+    assert isinstance(shard,dict) and shard, f"quickLearn shards: {shard_path} must be a non-empty JSON object"
+    for card_id,card in shard.items():
+        assert isinstance(card,dict) and card.get("unit")==unit_num, f"quickLearn shards: {shard_path} has card {card_id!r} with unit {card.get('unit') if isinstance(card,dict) else None!r}"
+        assert card_id not in sharded_quick, f"quickLearn shards: duplicate card id {card_id!r}"
+        sharded_quick[card_id]=card
+assert len(sharded_quick)==len(quick), f"quickLearn shards: total cards {len(sharded_quick)} != quick_cards.json {len(quick)}"
+assert sharded_quick==quick, "quickLearn shards: shard contents drifted from content/quick-learn/quick_cards.json"
+print(f"quickLearn shards: 10 unit shards totaling {len(sharded_quick)} cards; OK")
+
 practice=load("content/practice/practice_mcqs.json")
 assert isinstance(practice,dict), "practice_mcqs.json: expected object/map"
 practice_missing=[k for k in practice if k not in canonical]
