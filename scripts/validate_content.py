@@ -1,8 +1,44 @@
 import json
+import sys
 from pathlib import Path
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+def question_category(q, fallback=""):
+    raw = str(q.get("questionCategory") or q.get("type") or fallback).strip().lower()
+    if raw == "pyq" or "previous year" in raw or "previous-year" in raw:
+        return "pyq"
+    if raw in ("mcq", "practice", "practice mcq"):
+        return "mcq"
+    return fallback
+
+def compute_question_counts(questions_raw):
+    counts = {}
+    if isinstance(questions_raw, list):
+        tagged = [(q, question_category(q)) for q in questions_raw]
+    else:
+        tagged = [
+            *[(q, "pyq") for q in questions_raw.get("pyq", [])],
+            *[(q, "mcq") for q in questions_raw.get("practice", [])],
+        ]
+    for q, cat in tagged:
+        unit, topic, micro = q.get("unit"), q.get("topic"), q.get("micro")
+        if unit is None or topic is None or micro is None:
+            continue
+        k = f"{unit}-{topic}-{micro}"
+        entry = counts.setdefault(k, {"pyq": 0, "mcq": 0, "total": 0})
+        if cat == "pyq":
+            entry["pyq"] += 1
+        elif cat == "mcq":
+            entry["mcq"] += 1
+        entry["total"] += 1
+    def sort_key(item):
+        parts = item[0].split("-")
+        return tuple(int(p) if p.isdigit() else p for p in parts)
+    return dict(sorted(counts.items(), key=sort_key))
+
+write_counts = "--write-counts" in sys.argv[1:]
 
 syllabus=load("data/syllabus-index.json")
 assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
@@ -53,8 +89,8 @@ for mid,item in practice.items():
         assert str(q.get("explanation","")).strip(), f"practice {mid}: missing explanation"
 print(f"Practice packages: {len(practice)}; OK")
 
-questions=load("content/questions/questions.json")
-questions=questions if isinstance(questions,list) else [*questions.get("pyq",[]),*questions.get("practice",[])]
+questions_raw=load("content/questions/questions.json")
+questions=questions_raw if isinstance(questions_raw,list) else [*questions_raw.get("pyq",[]),*questions_raw.get("practice",[])]
 assert questions, "questions.json: empty question pool"
 ids=[q.get("id") for q in questions]
 assert all(ids), "questions: missing question id"
@@ -78,3 +114,13 @@ print(f"Unmapped questions: {unmapped}")
 print(f"Non-canonical question mappings: {len(bad_mapping)}")
 print(f"Missing question explanations: {missing_explanations}")
 assert missing_explanations == 0, "questions: missing explanations"
+
+expected_counts = compute_question_counts(questions_raw)
+counts_path = Path("data/question-counts.json")
+if write_counts:
+    counts_path.write_text(json.dumps(expected_counts, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {counts_path} with {len(expected_counts)} mapped micro-topics")
+assert counts_path.exists(), "data/question-counts.json is missing; run python scripts/validate_content.py --write-counts"
+actual_counts = load(counts_path)
+assert actual_counts == expected_counts, "data/question-counts.json is out of sync with content/questions/questions.json; run python scripts/validate_content.py --write-counts"
+print(f"Question counts: {len(actual_counts)} mapped micro-topics; OK")

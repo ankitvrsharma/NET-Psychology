@@ -69,6 +69,29 @@ assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+assert.match(serviceWorker, /['"]question-counts\.json['"]/, 'question-counts.json must be registered in service worker RUNTIME_DATA.');
+assert.match(runtime, /function questionCountFor\(u,t,m\)/, 'Runtime must define questionCountFor to read the lightweight question count map.');
+assert.match(runtime, /qCount=questionCountFor\(u\.id,t\.id,m\.id\)/, 'topicPage and micro must use questionCountFor for mapped question counts.');
+assert.match(runtime, /MCQs \(Coming soon\)/, 'practice must disable the MCQs button when standalone MCQs are empty.');
+assert.match(runtime, /PYQs are pre-selected\. Standalone MCQs are coming soon\./, 'practice must explain that PYQs are pre-selected while standalone MCQs are coming soon.');
+assert.match(runtime, /practice-session\.html\?unit='\+encodeURIComponent\(u\.id\)\+'&topic='\+encodeURIComponent\(t\.id\)\+'&micro='\+encodeURIComponent\(/, 'micro must link to practice-session.html with unit, topic, and micro params when mapped PYQs exist.');
+const questionCountsPath = path.join(root, 'data/question-counts.json');
+assert.ok(fs.existsSync(questionCountsPath), 'data/question-counts.json must exist.');
+const questionCounts = JSON.parse(fs.readFileSync(questionCountsPath, 'utf8'));
+const rawQuestions = JSON.parse(fs.readFileSync(path.join(root, 'content/questions/questions.json'), 'utf8'));
+const expectedCounts = {};
+const taggedQuestions = Array.isArray(rawQuestions)
+  ? rawQuestions.map(q => [q, String(q.questionCategory || q.type || '').toLowerCase().includes('pyq') ? 'pyq' : 'mcq'])
+  : [...(rawQuestions.pyq || []).map(q => [q, 'pyq']), ...(rawQuestions.practice || []).map(q => [q, 'mcq'])];
+for (const [q, cat] of taggedQuestions) {
+  if (q.unit == null || q.topic == null || q.micro == null) continue;
+  const k = `${q.unit}-${q.topic}-${q.micro}`;
+  if (!expectedCounts[k]) expectedCounts[k] = { pyq: 0, mcq: 0, total: 0 };
+  if (cat === 'pyq') expectedCounts[k].pyq += 1;
+  else if (cat === 'mcq') expectedCounts[k].mcq += 1;
+  expectedCounts[k].total += 1;
+}
+assert.deepEqual(questionCounts, expectedCounts, 'data/question-counts.json must match content/questions/questions.json.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
 assert.match(runtime, /Start with the next concept|START LEARNING/, 'The start page must take learners directly to the learning dashboard without profiling.');

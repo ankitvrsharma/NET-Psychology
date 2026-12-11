@@ -66,7 +66,7 @@ function initDataActions(){
   });
 }
 
-const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={};
+const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={},QUESTION_COUNTS=null;
 const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.4.2';
 const KEY='netPsychProgress';
 let VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};
@@ -194,8 +194,9 @@ async function prepareDailyPracticeQuestions(){
   PRACTICE_QUESTIONS=allQuestions.filter(q=>wanted.has(String(q.id)));
 }
 async function preparePracticeSessionQuestions(){
+  const hasMicroParams=Boolean(practiceSessionMicroParams());
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  if(!saved)return;
+  if(!saved&&!hasMicroParams)return;
   await loadPool('questions');
   const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
   PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
@@ -236,20 +237,23 @@ const loadStudyData=async()=>{
   if(microPages.has(page))await loadPool('microtopics');
   if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
   if(page==='home')await loadPool('homeLearning');
+  if(page==='topic'||page==='microtopic'){
+    try{QUESTION_COUNTS=await fetchJSON('data/question-counts.json','Question counts');}catch(e){QUESTION_COUNTS=null;}
+  }
   if(page==='practice'){
     await loadPool('questions');
     const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
-  if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
+  if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);}else await preparePracticeSessionQuestions();}
   if(page==='microtopic'){
     try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
   }
   if(page==='active-recall'){
     await Promise.all([loadPool('activeRecall'),loadPool('questions')]);
     const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
   }
   if(page==='home')prepareHomeDecision();
   safeRender();
@@ -437,7 +441,6 @@ function activeRecall(){
   if(!root)return;
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Recall — '+m.title+' — UGC NET Psychology';
-  const qs=practiceFor(u.id,t.id,m.id);
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
   const promptCards=prompts.map((item,index)=>
     '<article class="active-recall-card card" data-recall-card="'+index+'">'+
@@ -647,8 +650,8 @@ function topicPage(){
     const s=progress(),pinned=firstOpen();
     const list=topicItems.filter(m=>{const p=getP(key(u.id,t.id,m.id));if(filter==='new')return p.status==='NEW';if(filter==='learning')return p.status==='LEARNING'||p.status==='RETENTION';if(filter==='mastered')return p.status==='MASTERED';if(filter==='due')return p.next&&new Date(p.next)<=new Date();return true});
     const cards=list.map(m=>{
-      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qs=practiceFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
-      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qs.length+' practice '+(qs.length===1?'question':'questions')+'</span></div>';
+      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qCount=questionCountFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
+      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qCount+' practice '+(qCount===1?'question':'questions')+'</span></div>';
       if(!available)return '<article class="micro-card topic-micro-card content-unavailable">'+body+'<span class="link content-soon-link">COMING SOON <b>•</b></span></article>';
       return '<a class="micro-card topic-micro-card" href="microtopic.html?unit='+u.id+'&topic='+t.id+'&micro='+m.id+'">'+body+'<span class="link">'+(p.status==='NEW'?'Start learning':due?'Review now':'Continue learning')+' <b>→</b></span></a>';
     }).join('');
@@ -659,8 +662,29 @@ function topicPage(){
   };
   render('all');
 }
+const microNumericId=(u,t,m)=>{
+  const s=String(m??'').trim(),prefix=`${u}-${t}-`;
+  const raw=s.startsWith(prefix)?s.slice(prefix.length):s;
+  return /^\d+$/.test(raw)?Number(raw):Number(m);
+};
+const microKey=(u,t,m)=>{
+  const s=String(m??'').trim(),prefix=`${u}-${t}-`;
+  return s.startsWith(prefix)?s:key(u,t,m);
+};
+function practiceSessionMicroParams(){
+  const unit=routeId('unit'),topic=routeId('topic'),rawMicro=Q.get('micro');
+  if(unit===null||topic===null||rawMicro===null)return null;
+  const micro=microNumericId(unit,topic,rawMicro);
+  return Number.isInteger(micro)?{unit,topic,micro}:null;
+}
 function practiceFor(u,t,m){
-  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(m));
+  const mid=microNumericId(u,t,m);
+  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===mid);
+}
+function questionCountFor(u,t,m){
+  const entry=QUESTION_COUNTS?.[microKey(u,t,m)];
+  if(entry&&typeof entry==='object'&&Number.isFinite(Number(entry.total)))return Number(entry.total);
+  return practiceFor(u,t,m).length;
 }
 
 function cleanPracticeText(value){
@@ -829,6 +853,8 @@ function micro(){
     ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
     : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
   const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const qCount=questionCountFor(u.id,t.id,m.id);
+  const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     '<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
@@ -841,6 +867,7 @@ function micro(){
     '</section>'+
     '<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
       '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      (qCount>0?'<a class="micro-learning-next-link" href="'+practiceHref+'"><span>PRACTICE '+qCount+' MAPPED '+(qCount===1?'PYQ':'PYQS')+'</span><b>→</b></a>':'')+
       '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
@@ -859,10 +886,16 @@ function practice(){
     const partOptions=unitParts(u).map(part=>`<button class="practice-unit-option practice-part-option" type="button" data-practice-choice data-choice-group="scope" data-multi="true" data-scope="part" data-unit="${esc(u.id)}" data-value="${esc(part.id)}" aria-pressed="false"><span>Part ${esc(part.id)} — ${esc(part.title)}</span></button>`).join('');
     return `<div class="practice-unit-group" data-unit-group="${esc(u.id)}">${unit}${partOptions? `<div class="practice-unit-parts">${partOptions}</div>`:''}</div>`;
   }).join('');
+  const mcqCount=PRACTICE_QUESTIONS.filter(q=>questionCategory(q)==='mcq').length;
+  const hasMcqs=mcqCount>0;
+  const typeChoicesHTML=hasMcqs
+    ? '<button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false">MCQs</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="false">PYQs</button>'
+    : '<button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false" disabled>MCQs (Coming soon)</button><button class="practice-choice selected" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="true">PYQs</button>';
+  const typeHelpText=hasMcqs?'Select one or both.':'PYQs are pre-selected. Standalone MCQs are coming soon.';
   const scopeHTML=`<button class="practice-unit-trigger" id="practiceUnitTrigger" type="button" aria-expanded="false" aria-controls="practiceUnitList"><span class="practice-unit-summary" id="practiceUnitSummary">No units selected</span></button><div class="practice-unit-list" id="practiceUnitList" hidden><button class="practice-unit-option practice-all-option" type="button" data-practice-choice data-choice-group="scope" data-multi="true" data-scope="all" data-value="all" aria-pressed="false"><span><b>All Units</b></span></button>${unitOptions}</div>`;
   box.innerHTML=`<section class="page-hero practice-hero"><h1>How well can you use what you know?</h1><p>Choose what you want to practice, answer one question at a time, and use the feedback to improve.</p></section><section class="practice-config card"><div class="practice-config-head"><div><div class="eyebrow">PLAN YOUR PRACTICE SESSION</div><p class="practice-config-intro">Choose what you want to practice, then work through the questions one at a time. In timed practice, you can skip a question and return to it before you finish.</p></div></div><div class="practice-toolbar">
 <div class="practice-unit-field"><span class="practice-field-label">Select unit</span>${scopeHTML}</div>
-<div class="practice-choice-field"><span class="practice-field-label">Type of questions</span><div class="practice-choice-group" id="practiceTypeChoices" role="group" aria-label="Question types"><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false">MCQs</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="false">PYQs</button></div><small class="practice-choice-help">Select one or both.</small></div>
+<div class="practice-choice-field"><span class="practice-field-label">Type of questions</span><div class="practice-choice-group" id="practiceTypeChoices" role="group" aria-label="Question types">${typeChoicesHTML}</div><small class="practice-choice-help">${typeHelpText}</small></div>
 <div class="practice-choice-field"><span class="practice-field-label">Practice mode</span><div class="practice-choice-group" id="practiceModeChoices" role="group" aria-label="Practice mode"><button class="practice-choice" type="button" data-practice-choice data-choice-group="mode" data-value="self-paced" aria-pressed="false">SELF-PACED</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="mode" data-value="timed" aria-pressed="false">TIMED</button></div></div>
 <div class="practice-choice-field" id="practiceSizeField"><span class="practice-field-label">Number of questions</span><div class="practice-choice-group practice-size-group" id="practiceSizeChoices" role="group" aria-label="Number of questions"><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="10" aria-pressed="false">10</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="25" aria-pressed="false">25</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="50" aria-pressed="false">50</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="100" aria-pressed="false">100</button></div></div>
 </div></div><section class="practice-expect"><div class="eyebrow">WHAT TO EXPECT</div><p id="practiceExpectation">Choose your settings to shape the practice session around what you want to work on.</p></section><div class="practice-start"><button class="btn primary" id="startSet" type="button" disabled>START PRACTICE →</button></div></section><div id="practiceSet"></div>`;
@@ -946,6 +979,7 @@ function practice(){
     }
   };
   qsa('[data-practice-choice]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(btn.disabled)return;
     const group=btn.dataset.choiceGroup;
     if(group==='scope'){
       const isAll=btn.dataset.scope==='all';
@@ -1000,36 +1034,48 @@ function practice(){
     const s=Math.max(0,seconds),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
     return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
   };
-  function draw(){
+  function draw(customSession=null){
     unitList.hidden=true;
     unitTrigger.setAttribute('aria-expanded','false');
-    const selectedMode=selectedPracticeChoice('mode'),selectedTypes=selectedPracticeChoices('type'),selectedScopes=selectedScope();
-    const unitCount=new Set(selectedScopes.filter(x=>x.dataset.scope==='unit').map(x=>String(x.dataset.value))).size;
-    const hasAll=selectedScopes.some(x=>x.dataset.scope==='all');
-    const hideSize=!hasAll&&((selectedTypes.length===1&&unitCount>0&&unitCount<=5)||(selectedTypes.length===2&&unitCount>0&&unitCount<=3));
-    const selectedSize=hideSize?'10':selectedPracticeChoice('size');
-    if(!selectedSize||!selectedTypes.length||!selectedMode||!selectedScopes.length)return;
-    if(getPracticePool(selectedTypes,selectedScopes).length<Number(selectedSize)){
-      $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Not enough questions available.</h2><p>Try another question type or choose more units, then start again.</p></section>';
-      return;
+    let qs=[],mode='self-paced';
+    if(customSession){
+      stopTimer();
+      qs=Array.isArray(customSession.questions)?customSession.questions.slice():[];
+      mode=customSession.mode||'self-paced';
+      if(!qs.length){
+        $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>No mapped PYQs found for this micro-topic.</h2><p>This micro-topic does not have mapped previous year questions yet. You can start a broader practice session instead.</p><a class="btn primary" href="practice.html">BACK TO PRACTICE →</a></section>';
+        return;
+      }
+    }else{
+      const selectedMode=selectedPracticeChoice('mode'),selectedTypes=selectedPracticeChoices('type'),selectedScopes=selectedScope();
+      const unitCount=new Set(selectedScopes.filter(x=>x.dataset.scope==='unit').map(x=>String(x.dataset.value))).size;
+      const hasAll=selectedScopes.some(x=>x.dataset.scope==='all');
+      const hideSize=!hasAll&&((selectedTypes.length===1&&unitCount>0&&unitCount<=5)||(selectedTypes.length===2&&unitCount>0&&unitCount<=3));
+      const selectedSize=hideSize?'10':selectedPracticeChoice('size');
+      if(!selectedSize||!selectedTypes.length||!selectedMode||!selectedScopes.length)return;
+      if(getPracticePool(selectedTypes,selectedScopes).length<Number(selectedSize)){
+        $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Not enough questions available.</h2><p>Try another question type or choose more units, then start again.</p></section>';
+        return;
+      }
+      stopTimer();
+      qs=getPracticePool(selectedPracticeChoices('type'),selectedScopes);
+      const limit=+selectedSize;
+      const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
+      const unitScope=selectedScopes;
+      const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
+      let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
+      const idOf=q=>String(q.id??q.question??'').trim();
+      const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seen.includes(id)});
+      const pool=fresh.length>=limit?fresh:qs;
+      qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
+      try{const next=[...seen,...qs.map(idOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
+      if(!qs.length){
+        $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>We couldn’t find questions for this selection.</h2><p>Try another question type or choose more units, then start again.</p></section>';
+        return;
+      }
+      mode=selectedMode;
     }
-    stopTimer();
-    let qs=getPracticePool(selectedPracticeChoices('type'),selectedScopes);
-    const limit=+selectedSize;
-    const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
-    const unitScope=selectedScopes;
-    const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
-    const idOf=q=>String(q.id??q.question??'').trim();
-    const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seen.includes(id)});
-    const pool=fresh.length>=limit?fresh:qs;
-    qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
-    try{const next=[...seen,...qs.map(idOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
-    if(!qs.length){
-      $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>We couldn’t find questions for this selection.</h2><p>Try another question type or choose more units, then start again.</p></section>';
-      return;
-    }
-    const mode=selectedMode,timed=mode==='timed';
+    const timed=mode==='timed';
     const totalSeconds=timed?Math.round(qs.length*(180*60/100)):0;
     let remaining=totalSeconds,current=0,correct=0,answered=false,ended=false,answers={},skipped=new Set();
     const recordPracticeAnswer=wasCorrect=>{
@@ -1119,8 +1165,17 @@ function practice(){
     location.href='practice-session.html';
   };
   if(document.body.dataset.page==='practice-session'){
+    const microParams=practiceSessionMicroParams();
     const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch{return null}})();
-    if(saved){
+    if(microParams){
+      $('.practice-config').classList.add('session-hidden');
+      const mapped=practiceFor(microParams.unit,microParams.topic,microParams.micro);
+      if(!mapped.length){
+        $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>No mapped PYQs found for this micro-topic.</h2><p>This micro-topic does not have mapped previous year questions yet. You can start a broader practice session instead.</p><a class="btn primary" href="practice.html">BACK TO PRACTICE →</a></section>';
+      }else{
+        draw({questions:mapped,mode:'self-paced'});
+      }
+    }else if(saved){
       setPracticeChoices('size',[String(saved.size||'')]);setPracticeChoices('type',String(saved.type||'').split(',').filter(Boolean));setPracticeChoices('mode',[String(saved.mode||'')]);
       document.querySelectorAll('[data-practice-choice][data-choice-group="scope"]').forEach(option=>{
         const match=(saved.units||[]).some(u=>u.scope===option.dataset.scope&&String(u.unit||'')===String(option.dataset.unit||'')&&String(u.value)===String(option.dataset.scope==='all'?'all':option.dataset.scope==='unit'?String(option.dataset.unit):String(option.dataset.value).split(':').slice(2).join(':')));
