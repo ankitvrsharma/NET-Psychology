@@ -67,7 +67,8 @@ assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /content\\\/quick-learn\\\/shards\\\/unit-/, 'The service worker must cache Quick Learn unit shards.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
@@ -88,6 +89,24 @@ assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation mu
 const syllabus = JSON.parse(fs.readFileSync(path.join(root, 'data/syllabus-index.json'), 'utf8'));
 const microContent = JSON.parse(fs.readFileSync(path.join(root, 'content/microtopics/micro_topics.json'), 'utf8'));
 assert.ok(syllabus.units.length === 10, 'The syllabus must retain all ten navigational units.');
+assert.match(runtime, /content\/quick-learn\/shards\/unit-/, 'The homepage runtime must load per-unit Quick Learn shards.');
+const quickCards = JSON.parse(fs.readFileSync(path.join(root, 'content/quick-learn/quick_cards.json'), 'utf8'));
+const quickCardKeys = Object.keys(quickCards);
+const shardKeys = new Set();
+for (let unit = 1; unit <= 10; unit += 1) {
+  const shardPath = path.join(root, 'content/quick-learn/shards/unit-' + unit + '.json');
+  assert.ok(fs.existsSync(shardPath), 'Missing Quick Learn unit shard: ' + shardPath);
+  let shard;
+  assert.doesNotThrow(() => { shard = JSON.parse(fs.readFileSync(shardPath, 'utf8')); }, 'Quick Learn unit shard must be valid JSON: ' + shardPath);
+  assert.ok(shard && typeof shard === 'object' && !Array.isArray(shard) && Object.keys(shard).length > 0, 'Quick Learn unit shard must be a non-empty JSON object: ' + shardPath);
+  for (const [id, card] of Object.entries(shard)) {
+    assert.equal(card?.unit, unit, 'Quick Learn shard unit-' + unit + '.json contains card from wrong unit: ' + id);
+    assert.ok(!shardKeys.has(id), 'Duplicate Quick Learn card across shards: ' + id);
+    shardKeys.add(id);
+  }
+}
+assert.equal(shardKeys.size, quickCardKeys.length, 'Quick Learn unit shards must match total card count in quick_cards.json.');
+assert.ok(quickCardKeys.every(id => shardKeys.has(id)), 'Quick Learn unit shards must contain every card ID from quick_cards.json.');
 assert.ok(microContent && typeof microContent === 'object' && !Array.isArray(microContent), 'The micro-topic content pool must be valid JSON, even when no lessons are published yet.');
 const expectedMicroKeys = new Set(syllabus.units.flatMap(unit => (unit.topics || []).flatMap(topic => (topic.microtopics || []).map(micro => [unit.id, topic.id, micro.id].join('-')))));
 const orphanContentKeys = Object.keys(microContent).filter(key => !expectedMicroKeys.has(key));
