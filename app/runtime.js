@@ -8,6 +8,13 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const qsa=s=>Array.from(document.querySelectorAll(s));
+const BASE=(()=>{const b=document.body?.dataset?.base||window.NETPSY_BASE||'./';return b.endsWith('/')?b:b+'/';})();
+const urlFor=p=>BASE+String(p||'').replace(/^\.\//,'');
+const useStaticRoutes=()=>document.body?.dataset?.staticRoutes==='1'||Boolean(document.body?.dataset?.base);
+const slugify=value=>String(value??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80).replace(/-+$/g,'')||'item';
+const unitHref=u=>useStaticRoutes()?urlFor(`units/unit-${u.id}-${slugify(u.title)}/`):urlFor(`unit.html?id=${encodeURIComponent(u.id)}`);
+const topicHref=(u,t)=>useStaticRoutes()?urlFor(`topics/${u.id}-${t.id}-${slugify(t.title)}/`):urlFor(`topic.html?unit=${encodeURIComponent(u.id)}&topic=${encodeURIComponent(t.id)}`);
+const microId=(u,t,m)=>{const raw=String(m?.id??'');const prefix=`${u?.id}-${t?.id}-`;return raw.startsWith(prefix)?raw.slice(prefix.length):raw;};
 function initMobileNavigation(){
   const toggle=document.querySelector('.menu-toggle');
   const nav=document.querySelector('#site-navigation');
@@ -33,7 +40,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='signin';
-    a.href='login.html';
+    a.href=urlFor('login.html');
     a.textContent='Sign in';
     nav.appendChild(a);
   }
@@ -41,7 +48,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='account';
-    a.href='account.html';
+    a.href=urlFor('account.html');
     a.textContent='Account';
     nav.appendChild(a);
   }
@@ -49,7 +56,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='admin';
-    a.href='admin.html';
+    a.href=urlFor('admin.html');
     a.textContent='Admin';
     nav.appendChild(a);
   }
@@ -82,7 +89,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
 let STATE_CACHE=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
-  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:'no-store'});
+  const response=await fetch(urlFor(path)+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:'no-store'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
 }
@@ -202,7 +209,7 @@ async function preparePracticeSessionQuestions(){
 }
 function progressivePrefetch(paths){
   if(!paths.length||!progressivePrefetchAllowed())return;
-  const urls=paths.map(path=>new URL('./'+path+'?v='+DATA_VERSION,document.baseURI).href);
+  const urls=paths.map(path=>new URL(urlFor(path)+'?v='+DATA_VERSION,document.baseURI).href);
   const run=async()=>{
     try{
       if('serviceWorker' in navigator){
@@ -290,9 +297,9 @@ const all=()=>syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).fil
 const dailyLearningItems=()=>all().filter(x=>hasLearningContent(x.m));
 const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
-const microtopicHref=(u,t,m,extra={})=>{if(u?.id==null||t?.id==null||m?.id==null)throw new Error('Cannot build a micro-topic route without unit, topic and micro-topic IDs');const url=new URL('microtopic.html',document.baseURI);url.searchParams.set('unit',String(u.id));url.searchParams.set('topic',String(t.id));url.searchParams.set('micro',String(m.id));Object.entries(extra).forEach(([name,value])=>{if(value!=null)url.searchParams.set(name,String(value))});return url.href};
-const routeId=name=>{const value=Q.get(name);return value!==null&&/^\d+$/.test(value)?Number(value):null};
-const find=()=>{const unitId=routeId('unit'),topicId=routeId('topic'),microParam=Q.get('micro'),u=unitId===null?null:units().find(x=>Number(x.id)===unitId),t=u&&topicId!==null?u.topics.find(x=>Number(x.id)===topicId):null,ref=t&&microParam!==null?t.microtopics.find(x=>String(x.id)===microParam||key(u.id,t.id,x.id)===microParam):null,k=u&&t&&ref?key(u.id,t.id,ref.id):null,m=k?microtopicItem(u,t,ref):null;return {u,t,m,k}};
+const microtopicHref=(u,t,m,extra={})=>{if(u?.id==null||t?.id==null||m?.id==null)throw new Error('Cannot build a micro-topic route without unit, topic and micro-topic IDs');const mid=microId(u,t,m);const hasExtra=Object.values(extra).some(v=>v!=null);if(useStaticRoutes()&&!hasExtra&&m.title){return urlFor(`micro-topics/${u.id}-${t.id}-${mid}-${slugify(m.title)}/`)}const url=new URL(urlFor('microtopic.html'),document.baseURI);url.searchParams.set('unit',String(u.id));url.searchParams.set('topic',String(t.id));url.searchParams.set('micro',String(mid));Object.entries(extra).forEach(([name,value])=>{if(value!=null)url.searchParams.set(name,String(value))});return url.href};
+const routeId=name=>{const value=Q.get(name)??document.body?.dataset?.[name]??null;return value!==null&&/^\d+$/.test(String(value))?Number(value):null};
+const find=()=>{const unitId=routeId('unit'),topicId=routeId('topic'),microParam=Q.get('micro')??document.body?.dataset?.micro??null,u=unitId===null?null:units().find(x=>Number(x.id)===unitId),t=u&&topicId!==null?u.topics.find(x=>Number(x.id)===topicId):null,ref=t&&microParam!==null?t.microtopics.find(x=>String(x.id)===String(microParam)||key(u.id,t.id,x.id)===String(microParam)):null,k=u&&t&&ref?key(u.id,t.id,ref.id):null,m=k?microtopicItem(u,t,ref):null;return {u,t,m,k}};
 const section=(s,a,b)=>{s=String(s||'');const i=s.indexOf(a);if(i<0)return '';const j=b?s.indexOf(b,i+a.length):-1;return s.slice(i+a.length,j<0?s.length:j).trim()};
 const bullets=s=>String(s||'').split('\n').map(x=>x.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
 const date=x=>x?new Date(x).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Not scheduled';
@@ -338,12 +345,12 @@ function learnPage(){
     const list=units().filter(u=>!q||JSON.stringify({title:u.title,description:u.description,topics:u.topics.map(t=>({title:t.title,explanation:t.explanation}))}).toLowerCase().includes(q));
     $('#learnUnits').innerHTML=list.map(u=>{
       const s=stats(u);
-      return `<a class="learn-unit-card" href="unit.html?id=${u.id}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span></div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
+      return `<a class="learn-unit-card" href="${unitHref(u)}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span></div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
     }).join('')||'<div class="panel empty"><h3>No units found</h3><p>Try a different search.</p></div>';
   };
   const r=document.querySelector('#learnResume');
   if(r&&resume){
-    r.innerHTML=`<div><div class="eyebrow">YOUR CURRENT POSITION</div><strong>${esc(resume.m.title)}</strong><span>${esc(resume.t.title)} · Unit ${resume.u.id}</span></div><a class="btn primary" href="microtopic.html?unit=${resume.u.id}&topic=${resume.t.id}&micro=${resume.m.id}">Resume →</a>`;
+    r.innerHTML=`<div><div class="eyebrow">YOUR CURRENT POSITION</div><strong>${esc(resume.m.title)}</strong><span>${esc(resume.t.title)} · Unit ${resume.u.id}</span></div><a class="btn primary" href="${microtopicHref(resume.u,resume.t,resume.m)}">Resume →</a>`;
     r.hidden=false;
   }else if(r) r.hidden=true;
   draw('');
@@ -504,7 +511,7 @@ function renderNetCountdown(summary=progressSummary()){
   const root=$('#netCountdown');
   if(!root)return;
   const coverage=summary.coverage||0,total=summary.total||0,started=summary.started||0;
-  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+  fetch(urlFor('exam_schedule.json')+'?v='+DATA_VERSION,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
     const configured=cfg?.next_exam||{},now=new Date();
     let exam={...configured};
     let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
@@ -617,12 +624,11 @@ function dailyPractice(){
   renderQuestion();
 }
 function unitPage(){
-  const u=units().find(x=>String(x.id)===String(Q.get('id')||1));
+  const targetUnitId=Q.get('id')??Q.get('unit')??document.body?.dataset?.unit??1;
+  const u=units().find(x=>String(x.id)===String(targetUnitId));
   if(!u)return $('#unitPage').innerHTML='<div class="panel empty">Unit not found.</div>';
-  document.title=`${u.title} — UGC NET Psychology`;
+  document.title=`Unit ${u.id}: ${u.title} — UGC NET Psychology`;
   const pos=units().findIndex(x=>String(x.id)===String(u.id)),prev=units()[pos-1],next=units()[pos+1];
-  const prevLink=prev?`<a href="unit.html?id=${prev.id}">← Previous</a>`:'<span class="disabled">← Previous</span>';
-  const nextLink=next?`<a href="unit.html?id=${next.id}">Next →</a>`:'<span class="disabled">Next →</span>';
   const explored=u.topics.reduce((n,t)=>n+t.microtopics.filter(m=>{const p=getP(key(u.id,t.id,m.id));return !!p.learnedAt||!!p.recallCompletedAt}).length,0);
   const availableCount=u.topics.reduce((n,t)=>n+t.microtopics.filter(m=>microAvailable(u,t,m)).length,0);
   const topicCard=t=>{
@@ -630,10 +636,10 @@ function unitPage(){
     const meta='<div class="topic-card-meta"><span class="eyebrow">TOPIC '+t.id+'</span><span class="topic-progress">'+available+' of '+total+' concepts available</span></div>';
     const body='<h3>'+esc(t.title)+'</h3>';
     if(!available)return '<article class="topic-card content-unavailable">'+meta+body+'<span class="content-status-badge">COMING SOON</span></article>';
-    return '<a class="topic-card" href="topic.html?unit='+u.id+'&topic='+t.id+'">'+meta+body+'<span class="content-status-badge available">'+done+' explored · OPEN TOPIC →</span></a>';
+    return '<a class="topic-card" href="'+topicHref(u,t)+'">'+meta+body+'<span class="content-status-badge available">'+done+' explored · OPEN TOPIC →</span></a>';
   };
   const topicContent=unitParts(u).length?unitParts(u).map(part=>`<section class="unit-part-section panel"><div class="eyebrow">PART ${esc(part.id)}</div><h2>${esc(part.title)}</h2><p>${esc(part.description||'Focused learning section within this unit.')}</p><div class="topic-grid">${u.topics.filter(t=>part.topic_ids?.map(String).includes(String(t.id))).map(topicCard).join('')}</div></section>`).join(''):`<div class="topic-grid">${u.topics.map(topicCard).join('')}</div>`;
-  $('#unitPage').innerHTML=`<div class="breadcrumbs"><a href="learn.html">Learn</a><span>›</span><span>Unit ${u.id}</span></div><section class="page-hero unit-hero"><h1>${esc(u.title)}</h1><p>${esc(u.description||'Build your understanding of this unit and connect its topics into a clear exam-ready framework.')}</p><div class="unit-progress"><strong>${explored} of ${countMicro(u)} concepts learned</strong>${unitParts(u).length?`<span>${unitParts(u).length} parts</span>`:''}</div>${availableCount===0?'<div class="unit-content-status" role="status"><strong>CONTENT COMING SOON</strong><span>Study content for this unit is currently being prepared.</span></div>':''}</section><div class="unit-navigation"><a class="unit-nav-prev" href="${prev?`unit.html?id=${prev.id}`:'#'}">← Previous</a><a class="unit-nav-all" href="learn.html">All units</a><a class="unit-nav-next" href="${next?`unit.html?id=${next.id}`:'#'}">Next →</a></div>${topicContent}`;
+  $('#unitPage').innerHTML=`<div class="breadcrumbs"><a href="${urlFor('learn.html')}">Learn</a><span>›</span><span>Unit ${u.id}</span></div><section class="page-hero unit-hero"><h1>${esc(u.title)}</h1><p>${esc(u.description||'Build your understanding of this unit and connect its topics into a clear exam-ready framework.')}</p><div class="unit-progress"><strong>${explored} of ${countMicro(u)} concepts learned</strong>${unitParts(u).length?`<span>${unitParts(u).length} parts</span>`:''}</div>${availableCount===0?'<div class="unit-content-status" role="status"><strong>CONTENT COMING SOON</strong><span>Study content for this unit is currently being prepared.</span></div>':''}</section><div class="unit-navigation"><a class="unit-nav-prev" href="${prev?unitHref(prev):'#'}">← Previous</a><a class="unit-nav-all" href="${urlFor('learn.html')}">All units</a><a class="unit-nav-next" href="${next?unitHref(next):'#'}">Next →</a></div>${topicContent}`;
 }
 function topicPage(){
   const {u,t}=find();
@@ -650,11 +656,11 @@ function topicPage(){
       const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qs=practiceFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
       const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qs.length+' practice '+(qs.length===1?'question':'questions')+'</span></div>';
       if(!available)return '<article class="micro-card topic-micro-card content-unavailable">'+body+'<span class="link content-soon-link">COMING SOON <b>•</b></span></article>';
-      return '<a class="micro-card topic-micro-card" href="microtopic.html?unit='+u.id+'&topic='+t.id+'&micro='+m.id+'">'+body+'<span class="link">'+(p.status==='NEW'?'Start learning':due?'Review now':'Continue learning')+' <b>→</b></span></a>';
+      return '<a class="micro-card topic-micro-card" href="'+microtopicHref(u,t,m)+'">'+body+'<span class="link">'+(p.status==='NEW'?'Start learning':due?'Review now':'Continue learning')+' <b>→</b></span></a>';
     }).join('');
     const filters=['all','new','learning','mastered','due'].map(f=>`<button class="topic-filter ${filter===f?'active':''}" data-filter="${f}">${f==='all'?'All':f[0].toUpperCase()+f.slice(1)}${f==='due'&&s.due?' · '+s.due:''}</button>`).join('');
-    const startButton=pinned?'<a class="btn primary" href="microtopic.html?unit='+u.id+'&topic='+t.id+'&micro='+pinned.id+'">'+(s.started?'Continue Learning':'Start Learning')+' <span>→</span></a>':'<span class="btn content-disabled-button">CONTENT COMING SOON</span>';
-    $('#topicPage').innerHTML=`<div class="breadcrumbs"><a href="unit.html?id=${u.id}">Unit ${u.id}</a>${partForTopic(u,t)?`<span>›</span><span>Part ${esc(partForTopic(u,t).id)}</span>`:''}<span>›</span><span>Topic ${t.id}</span></div><section class="topic-learning-hero"><div class="topic-learning-copy"><div class="eyebrow">UNIT ${u.id}${partForTopic(u,t)?` · PART ${esc(partForTopic(u,t).id)}`:''} · TOPIC ${t.id}</div><h1>${esc(t.title)}</h1><p>${esc(t.explanation||'Build a clear understanding of this topic and its key distinctions.')}</p><div class="topic-hero-actions">${startButton}<a class="btn" href="practice.html">Practice Questions</a></div></div><div class="topic-progress-card"><div class="eyebrow">TOPIC PROGRESS</div><strong>${s.percent}%</strong><div class="bar"><i style="width:${s.percent}%"></i></div><div class="topic-progress-stats"><span>${s.started}/${s.total} learned</span><span>${s.mastered} mastered</span></div></div></section><section class="card topic-notes-card"><div class="eyebrow">TOPIC NOTES</div><div class="notes topic-notes">${esc(t.notes||'Build the topic map first, then learn each micro-topic.')}</div></section><section class="topic-study-strip"><div><div class="eyebrow">LEARNING PATH</div><h2>Learn → Recall → Revise → Practice</h2></div></section><section class="topic-micro-section"><div class="topic-section-head"><div><div class="eyebrow">MICRO-TOPICS</div><h2>${topicItems.length} concepts to work through</h2><p>Choose one concept at a time, learn it fully, and use your progress to see what you have already worked through.</p></div><div class="topic-filters" role="tablist">${filters}</div></div><div class="micro-grid topic-micro-grid">${cards||'<div class="panel empty topic-empty"><h3>No micro-topics in this filter</h3><p>Try another filter or return to All.</p></div>'}</div></section>`;
+    const startButton=pinned?'<a class="btn primary" href="'+microtopicHref(u,t,pinned)+'">'+(s.started?'Continue Learning':'Start Learning')+' <span>→</span></a>':'<span class="btn content-disabled-button">CONTENT COMING SOON</span>';
+    $('#topicPage').innerHTML=`<div class="breadcrumbs"><a href="${urlFor('learn.html')}">Learn</a><span>›</span><a href="${unitHref(u)}">Unit ${u.id}</a>${partForTopic(u,t)?`<span>›</span><span>Part ${esc(partForTopic(u,t).id)}</span>`:''}<span>›</span><span>Topic ${t.id}</span></div><section class="topic-learning-hero"><div class="topic-learning-copy"><div class="eyebrow">UNIT ${u.id}${partForTopic(u,t)?` · PART ${esc(partForTopic(u,t).id)}`:''} · TOPIC ${t.id}</div><h1>${esc(t.title)}</h1><p>${esc(t.explanation||'Build a clear understanding of this topic and its key distinctions.')}</p><div class="topic-hero-actions">${startButton}<a class="btn" href="${urlFor('practice.html')}">Practice Questions</a></div></div><div class="topic-progress-card"><div class="eyebrow">TOPIC PROGRESS</div><strong>${s.percent}%</strong><div class="bar"><i style="width:${s.percent}%"></i></div><div class="topic-progress-stats"><span>${s.started}/${s.total} learned</span><span>${s.mastered} mastered</span></div></div></section><section class="card topic-notes-card"><div class="eyebrow">TOPIC NOTES</div><div class="notes topic-notes">${esc(t.notes||'Build the topic map first, then learn each micro-topic.')}</div></section><section class="topic-study-strip"><div><div class="eyebrow">LEARNING PATH</div><h2>Learn → Recall → Revise → Practice</h2></div></section><section class="topic-micro-section"><div class="topic-section-head"><div><div class="eyebrow">MICRO-TOPICS</div><h2>${topicItems.length} concepts to work through</h2><p>Choose one concept at a time, learn it fully, and use your progress to see what you have already worked through.</p></div><div class="topic-filters" role="tablist">${filters}</div></div><div class="micro-grid topic-micro-grid">${cards||'<div class="panel empty topic-empty"><h3>No micro-topics in this filter</h3><p>Try another filter or return to All.</p></div>'}</div></section>`;
     qsa('.topic-filter').forEach(b=>b.onclick=()=>render(b.dataset.filter));
   };
   render('all');
@@ -813,12 +819,13 @@ function micro(){
   const p=getP(k);
   document.title=m.title+' — UGC NET Psychology';
   if(!hasLearningContent(m)){
-    root.innerHTML='<section class="panel empty"><div class="eyebrow">COMING SOON</div><h1>This learning content is not available yet.</h1><p>We have the syllabus entry, but the learner-ready content has not been released for this concept.</p><a class="btn primary" href="learn.html">BACK TO LEARN</a></section>';
+    root.innerHTML='<section class="panel empty"><div class="eyebrow">COMING SOON</div><h1>This learning content is not available yet.</h1><p>We have the syllabus entry, but the learner-ready content has not been released for this concept.</p><a class="btn primary" href="'+urlFor('learn.html')+'">BACK TO LEARN</a></section>';
     return;
   }
-  const items=all(),idx=items.findIndex(x=>x.k===k),next=items[idx+1];
+  const items=all(),idx=items.findIndex(x=>x.k===k),prev=items[idx-1],next=items[idx+1];
   const explanation=String(m.expert_explanation||m.content_notes||m.study_notes||m.detailed_explanation||m.deep_learning||m.deep||m.title).trim();
-  const nextHref=next?microtopicHref(next.u,next.t,next.m):'learn.html';
+  const prevHref=prev?microtopicHref(prev.u,prev.t,prev.m):null;
+  const nextHref=next?microtopicHref(next.u,next.t,next.m):urlFor('learn.html');
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
   const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
@@ -828,11 +835,11 @@ function micro(){
   const deepContent=detailed
     ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
     : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
-  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const recallHref=urlFor('active-recall.html')+'?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microId(u,t,m));
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
-    '<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
-    '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
+    '<div class="micro-breadcrumb"><a href="'+urlFor('learn.html')+'">Learn</a><span>›</span><a href="'+unitHref(u)+'">Unit '+esc(u.id)+'</a><span>›</span><a href="'+topicHref(u,t)+'">'+esc(t.title)+'</a></div>'+
+    '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent"><a href="'+topicHref(u,t)+'">'+esc(t.title)+'</a> · <a href="'+unitHref(u)+'">'+esc(u.title)+'</a></p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
     '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
       '<article class="micro-support-card"><div class="eyebrow">01 · CONSOLIDATE</div><h2>Short Notes</h2><div class="micro-support-copy">'+shortNotes+'</div></article>'+
@@ -841,6 +848,7 @@ function micro(){
     '</section>'+
     '<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
       '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      (prevHref?'<a class="micro-learning-next-link" href="'+prevHref+'"><span>PREVIOUS MICRO-TOPIC</span><b>←</b></a>':'')+
       '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
@@ -1222,7 +1230,7 @@ function safeRender(){
     if(root&&!root.innerHTML.trim()) root.innerHTML='<section class="panel empty"><h1>This section could not be rendered.</h1><p>Please refresh once the site connection is available.</p><button class="btn primary" type="button" data-action="reload">Retry</button></section>';
   }
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register(urlFor('sw.js')).catch(()=>{}));}
 
 loadStudyData().catch(err=>{
   console.error('NET Psychology data loading failed:',err);
