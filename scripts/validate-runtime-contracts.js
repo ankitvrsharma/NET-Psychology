@@ -112,4 +112,143 @@ const emptyShortNotes = Object.values(microContent).filter(record => !Array.isAr
 assert.ok(genericExplanationLessons.length < expectedMicroKeys.size * 0.2, 'Generic placeholder explanations must remain below 20% of the syllabus content pool.');
 assert.equal(sourceMappedLessons.length, publishedLessons.length, 'Every learner-ready micro-topic must retain at least one source ID.');
 console.log('Micro-topic audit: ' + publishedLessons.length + '/' + expectedMicroKeys.size + ' learner-ready records; ' + sourceMappedLessons.length + ' with source IDs; ' + genericExplanationLessons.length + ' generic explanations; ' + genericRevisionChecks + ' generic revision prompts; ' + emptyShortNotes + ' records with empty short-note key points; ' + placeholderLessons.length + ' containing syllabus-scaffold labels.');
+
+// Legacy parameterized shells must carry noindex,follow so search engines index only canonical static URLs.
+const legacyShells = ['unit.html', 'topic.html', 'microtopic.html', 'deep-dive.html', 'active-recall.html'];
+for (const shellFile of legacyShells) {
+  const shellHtml = fs.readFileSync(path.join(root, shellFile), 'utf8');
+  assert.match(
+    shellHtml,
+    /<meta\s+name=["']robots["']\s+content=["']noindex,follow["']/i,
+    shellFile + ' must include <meta name="robots" content="noindex,follow">.'
+  );
+}
+
+// Validate pre-rendered static syllabus output in www/.
+const wwwDir = path.join(root, 'www');
+assert.ok(fs.existsSync(wwwDir), 'Built www/ directory is missing. Run `node scripts/build-web.mjs` first.');
+for (const requiredAsset of [
+  'data/syllabus-index.json',
+  'content/microtopics/micro_topics.json',
+  'content/deep-dive/deep_dive.json',
+  'content/active-recall/active_recall.json',
+  'content/questions/questions.json',
+  'app/runtime.js',
+  'sw.js'
+]) {
+  assert.ok(fs.existsSync(path.join(wwwDir, requiredAsset)), 'Built www/ is missing required runtime asset: ' + requiredAsset);
+}
+const SITE_BASE = 'https://ankitvrsharma.github.io/NET-Psychology/';
+const slugify = value =>
+  String(value ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '') || 'item';
+
+const expectedStaticPages = [];
+const expectedUnitLinks = [];
+for (const u of syllabus.units) {
+  const uRel = `units/unit-${u.id}-${slugify(u.title)}/`;
+  expectedUnitLinks.push(uRel);
+  expectedStaticPages.push({ kind: 'unit', rel: uRel, unit: String(u.id) });
+  for (const t of u.topics || []) {
+    const tRel = `topics/${u.id}-${t.id}-${slugify(t.title)}/`;
+    expectedStaticPages.push({ kind: 'topic', rel: tRel, unit: String(u.id), topic: String(t.id) });
+    for (const m of t.microtopics || []) {
+      const mRel = `micro-topics/${u.id}-${t.id}-${m.id}-${slugify(m.title)}/`;
+      expectedStaticPages.push({ kind: 'microtopic', rel: mRel, unit: String(u.id), topic: String(t.id), micro: String(m.id) });
+    }
+  }
+}
+
+const unitPageCount = expectedStaticPages.filter(p => p.kind === 'unit').length;
+const topicPageCount = expectedStaticPages.filter(p => p.kind === 'topic').length;
+const microPageCount = expectedStaticPages.filter(p => p.kind === 'microtopic').length;
+assert.equal(unitPageCount, 10, 'Expected 10 static unit pages.');
+assert.equal(topicPageCount, 118, 'Expected 118 static topic pages.');
+assert.equal(microPageCount, 549, 'Expected 549 static micro-topic pages.');
+assert.equal(expectedStaticPages.length, 677, 'Expected 677 total static syllabus pages.');
+
+const seenTitles = new Set();
+const seenDescriptions = new Set();
+const seenCanonicals = new Set();
+
+for (const entry of expectedStaticPages) {
+  const filePath = path.join(wwwDir, entry.rel, 'index.html');
+  assert.ok(fs.existsSync(filePath), 'Missing generated static page: ' + entry.rel + 'index.html');
+  const html = fs.readFileSync(filePath, 'utf8');
+
+  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  assert.ok(mainMatch, entry.rel + ' is missing <main>.');
+  const visibleMainText = mainMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(visibleMainText.length > 40, entry.rel + ' has empty or insufficient <main> content.');
+
+  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+  assert.ok(titleMatch && titleMatch[1].trim().length > 0, entry.rel + ' is missing <title>.');
+  assert.ok(!seenTitles.has(titleMatch[1].trim()), 'Duplicate <title> on ' + entry.rel + ': ' + titleMatch[1]);
+  seenTitles.add(titleMatch[1].trim());
+
+  const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i);
+  assert.ok(descMatch && descMatch[1].trim().length > 20, entry.rel + ' is missing <meta name="description">.');
+  assert.ok(!seenDescriptions.has(descMatch[1].trim()), 'Duplicate meta description on ' + entry.rel + ': ' + descMatch[1]);
+  seenDescriptions.add(descMatch[1].trim());
+
+  const expectedCanonical = SITE_BASE + entry.rel;
+  const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
+  assert.ok(canonicalMatch, entry.rel + ' is missing canonical link.');
+  assert.equal(canonicalMatch[1], expectedCanonical, entry.rel + ' canonical must be self-referencing.');
+  seenCanonicals.add(canonicalMatch[1]);
+
+  assert.match(html, /<meta\s+property=["']og:title["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:title.');
+  assert.match(html, /<meta\s+property=["']og:description["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:description.');
+  assert.ok(
+    html.includes(`property="og:url" content="${expectedCanonical}"`),
+    entry.rel + ' missing matching og:url.'
+  );
+
+  const ldMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
+  assert.ok(ldMatches.length >= 2, entry.rel + ' must include LearningResource and BreadcrumbList JSON-LD blocks.');
+  const ldTypes = new Set();
+  for (const m of ldMatches) {
+    const parsed = JSON.parse(m[1]);
+    if (parsed['@type']) ldTypes.add(parsed['@type']);
+  }
+  assert.ok(ldTypes.has('LearningResource'), entry.rel + ' JSON-LD missing LearningResource.');
+  assert.ok(ldTypes.has('BreadcrumbList'), entry.rel + ' JSON-LD missing BreadcrumbList.');
+
+  assert.match(html, /<body\b[^>]*\bdata-base=["']\.\.\/\.\.\/["']/i, entry.rel + ' missing body data-base="../../".');
+  assert.ok(html.includes(`data-unit="${entry.unit}"`), entry.rel + ' missing body data-unit.');
+  if (entry.topic) assert.ok(html.includes(`data-topic="${entry.topic}"`), entry.rel + ' missing body data-topic.');
+  if (entry.micro) assert.ok(html.includes(`data-micro="${entry.micro}"`), entry.rel + ' missing body data-micro.');
+}
+
+// Verify www/learn.html and www/index.html include static links for all 10 units.
+for (const hubFile of ['learn.html', 'index.html']) {
+  const hubHtml = fs.readFileSync(path.join(wwwDir, hubFile), 'utf8');
+  for (const uRel of expectedUnitLinks) {
+    assert.ok(
+      hubHtml.includes(`href="${uRel}"`),
+      `www/${hubFile} must include static link to ${uRel}`
+    );
+  }
+}
+
+// Verify www/sitemap.xml is well-formed and lists all 684 unique HTTPS URLs (7 core + 677 syllabus).
+const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
+assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
+assert.match(sitemapXml, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
+const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
+const uniqueLocs = new Set(locMatches);
+assert.equal(locMatches.length, 684, 'www/sitemap.xml must contain exactly 684 URLs.');
+assert.equal(uniqueLocs.size, 684, 'www/sitemap.xml URLs must all be unique.');
+assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
+for (const canonical of seenCanonicals) {
+  assert.ok(uniqueLocs.has(canonical), 'www/sitemap.xml is missing static syllabus URL: ' + canonical);
+}
+
+console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
