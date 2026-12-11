@@ -169,6 +169,15 @@ function prepareHomeDecision(){
     }
   }catch(e){}
 }
+function updateHomeDecisionQuickLearn(quickId){
+  if(!quickId)return;
+  try{
+    const decision=JSON.parse(localStorage.getItem('netPsychHomeDecision')||'null');
+    if(decision&&typeof decision==='object'){
+      localStorage.setItem('netPsychHomeDecision',JSON.stringify({...decision,quickLearnId:quickId}));
+    }
+  }catch(e){}
+}
 function progressivePrefetchAllowed(){
   const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
   if(navigator.onLine===false)return false;
@@ -219,7 +228,7 @@ function progressivePrefetch(paths){
 }
 function scheduleProgressivePrefetch(page){
   const next={
-    home:['data/syllabus-index.json','content/questions/questions.json'],
+    home:['data/syllabus-index.json','content/questions/questions.json','content/quick-learn/quick_cards.json'],
     daily3:['content/active-recall/active_recall.json','content/questions/questions.json'],
     'active-recall':['content/microtopics/micro_topics.json'],
     revision:['content/microtopics/micro_topics.json'],
@@ -253,6 +262,9 @@ const loadStudyData=async()=>{
   }
   if(page==='home')prepareHomeDecision();
   safeRender();
+  if(page==='home'){
+    loadPool('quickLearn').then(()=>{renderQuickLearn();}).catch(()=>{});
+  }
   scheduleProgressivePrefetch(page);
   return true;
 };
@@ -549,6 +561,13 @@ function quickLearnItem(){
   try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
   return {...item,category:item.category||item.angle||'CONCEPT',href:item.href||microtopicHref({id:item.unit},{id:item.topic},{id:item.micro})};
 }
+function renderQuickLearn(){
+  const quick=quickLearnItem(),quickBox=$('#quickLearn');
+  if(quickBox&&quick) quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(quick.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(quick.title)+'</h3><p>'+esc(quick.explanation)+'</p>'+(quick.visual||'')+'</div><a class="quick-learn-link" href="'+quick.href+'">Explore this concept →</a></section>';
+  const quickId=quick?.id||'';
+  updateHomeDecisionQuickLearn(quickId);
+  return quickId;
+}
 function home(){
   const started=startedMicrotopics().sort((a,b)=>new Date(getP(b.k).lastRevision||getP(b.k).last||0)-new Date(getP(a.k).lastRevision||getP(a.k).last||0));
   const practiceActivity=Array.isArray(state()._practiceHistory)&&state()._practiceHistory.length>0;
@@ -564,8 +583,7 @@ function home(){
   const cards={learn:'<a class="daily-focus-card" href="daily3.html"><strong>LEARN</strong><span>→</span></a>',practice:'<a class="daily-focus-card" href="daily-practice.html"><strong>PRACTICE</strong><span>→</span></a>',revision:'<a class="daily-focus-card daily-focus-revision" href="revision.html" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'};
   const sequence=[cards.learn,cards.revision,cards.practice];
   $('#today').innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join('')+'</div></section>';
-  const quick=quickLearnItem(),quickBox=$('#quickLearn');
-  if(quickBox&&quick) quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(quick.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(quick.title)+'</h3><p>'+esc(quick.explanation)+'</p>'+(quick.visual||'')+'</div><a class="quick-learn-link" href="'+quick.href+'">Explore this concept →</a></section>';
+  renderQuickLearn();
 }
 function daily3(){
   document.title='Daily Learning — UGC NET Psychology';
