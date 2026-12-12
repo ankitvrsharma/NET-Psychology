@@ -80,9 +80,10 @@ const CONTENT_POOL_PATHS=Object.freeze({
   homeLearning:'content/home/home-learning.json'
 });
 let STATE_CACHE=null;
+let AVAILABLE_KEYS=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
-  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:'no-store'});
+  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
 }
@@ -93,6 +94,44 @@ async function loadPool(name){
   const value=await fetchJSON(path,'Content pool '+name);
   CONTENT_POOLS[name]=value;
   return value;
+}
+async function loadAvailability(){
+  if(AVAILABLE_KEYS)return AVAILABLE_KEYS;
+  const manifest=await fetchJSON('content/availability.json','Content availability');
+  const keys=Array.isArray(manifest)?manifest:Array.isArray(manifest?.available)?manifest.available:[];
+  AVAILABLE_KEYS=new Set(keys.map(String));
+  return AVAILABLE_KEYS;
+}
+async function loadMicrotopicShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.microtopics)CONTENT_POOLS.microtopics=Object.create(null);
+  if(CONTENT_POOLS.microtopics[k]!=null)return CONTENT_POOLS.microtopics[k];
+  const item=await fetchJSON('content/microtopics/items/'+k+'.json','Micro-topic '+k);
+  CONTENT_POOLS.microtopics[k]=item;
+  return item;
+}
+async function loadTopicShard(topicKey){
+  if(!topicKey)return null;
+  const shard=await fetchJSON('content/microtopics/topics/'+topicKey+'.json','Topic '+topicKey);
+  if(!CONTENT_POOLS.microtopics)CONTENT_POOLS.microtopics=Object.create(null);
+  if(shard&&typeof shard==='object')Object.assign(CONTENT_POOLS.microtopics,shard);
+  return shard;
+}
+async function loadDeepDiveShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.deepDive)CONTENT_POOLS.deepDive=Object.create(null);
+  if(CONTENT_POOLS.deepDive[k]!=null)return CONTENT_POOLS.deepDive[k];
+  const item=await fetchJSON('content/deep-dive/items/'+k+'.json','Deep Dive '+k);
+  CONTENT_POOLS.deepDive[k]=item;
+  return item;
+}
+async function loadActiveRecallShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.activeRecall)CONTENT_POOLS.activeRecall=Object.create(null);
+  if(CONTENT_POOLS.activeRecall[k]!=null)return CONTENT_POOLS.activeRecall[k];
+  const item=await fetchJSON('content/active-recall/items/'+k+'.json','Active Recall '+k);
+  CONTENT_POOLS.activeRecall[k]=item;
+  return item;
 }
 function normalizeQuestionPool(pool){
   if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
@@ -218,23 +257,56 @@ function progressivePrefetch(paths){
   idle(()=>run());
 }
 function scheduleProgressivePrefetch(page){
-  const next={
-    home:['data/syllabus-index.json','content/questions/questions.json'],
-    daily3:['content/active-recall/active_recall.json','content/questions/questions.json'],
-    'active-recall':['content/microtopics/micro_topics.json'],
-    revision:['content/microtopics/micro_topics.json'],
-    microtopic:['content/active-recall/active_recall.json'],
-    'deep-dive':['content/active-recall/active_recall.json']
-  };
-  progressivePrefetch(next[page]||[]);
+  const paths=[];
+  if(page==='home'){
+    paths.push('content/availability.json');
+  }else if(page==='microtopic'||page==='deep-dive'){
+    const {k}=find();
+    if(k)paths.push('content/active-recall/items/'+k+'.json');
+  }else if(page==='active-recall'){
+    const {k}=find();
+    const nextItem=k?dailySessionNext(k):null;
+    if(nextItem?.k)paths.push('content/microtopics/items/'+nextItem.k+'.json');
+  }else if(page==='revision'){
+    const firstDue=dueItems()[0];
+    if(firstDue?.k)paths.push('content/microtopics/items/'+firstDue.k+'.json');
+  }else if(page==='daily3'){
+    const firstKey=Array.from(todayLearningKeys()).find(k=>{const p=getP(k);return !p.recallCompletedAt&&p.status!=='MASTERED'});
+    if(firstKey)paths.push('content/microtopics/items/'+firstKey+'.json');
+  }
+  progressivePrefetch(paths);
 }
 const loadStudyData=async()=>{
   const page=document.body?.dataset?.page||'';
   D=await fetchJSON('data/syllabus-index.json','Syllabus index');
   if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
-  const microPages=new Set(['learn','learner','daily3','unit','topic','microtopic','deep-dive','active-recall','revision','progress']);
-  if(microPages.has(page))await loadPool('microtopics');
-  if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
+  const summaryPages=new Set(['learn','learner','daily3','unit','revision','progress']);
+  if(summaryPages.has(page))await loadAvailability();
+  if(page==='topic'){
+    const {u,t}=find();
+    const tasks=[loadAvailability()];
+    if(u&&t)tasks.push(loadTopicShard(`${u.id}-${t.id}`));
+    await Promise.all(tasks);
+  }
+  if(page==='microtopic'){
+    const {k}=find();
+    const tasks=[
+      loadAvailability(),
+      fetchJSON('data/verification-state.json','Verification state').then(v=>{VERIFICATION_STATE=v;}).catch(()=>{VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};})
+    ];
+    if(k)tasks.push(loadMicrotopicShard(k),loadDeepDiveShard(k));
+    await Promise.all(tasks);
+  }
+  if(page==='deep-dive'){
+    const {k}=find();
+    if(k)await loadDeepDiveShard(k);
+  }
+  if(page==='active-recall'){
+    const {k}=find();
+    const tasks=[loadAvailability()];
+    if(k)tasks.push(loadActiveRecallShard(k));
+    await Promise.all(tasks);
+  }
   if(page==='home')await loadPool('homeLearning');
   if(page==='practice'){
     await loadPool('questions');
@@ -243,14 +315,6 @@ const loadStudyData=async()=>{
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
-  if(page==='microtopic'){
-    try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
-  }
-  if(page==='active-recall'){
-    await Promise.all([loadPool('activeRecall'),loadPool('questions')]);
-    const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
-  }
   if(page==='home')prepareHomeDecision();
   safeRender();
   scheduleProgressivePrefetch(page);
@@ -276,6 +340,7 @@ const submitLearnerFeedback=async(type,id,rating)=>{
 const units=()=>D?.units||[];
 const hasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
+  if(m?.has_learning_content===false)return false;
   const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
   const text=values.map(v=>{
     if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' ');
@@ -286,9 +351,20 @@ const hasLearningContent=m=>{
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
-const all=()=>syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>hasLearningContent(x.m));
-const dailyLearningItems=()=>all().filter(x=>hasLearningContent(x.m));
-const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
+const microKey=(u,t,m)=>{
+  const raw=String(m?.id??'');
+  const prefix=`${u.id}-${t.id}-`;
+  return raw.startsWith(prefix)?raw:key(u.id,t.id,raw);
+};
+const isAvailableItem=(k,m)=>{
+  const loaded=CONTENT_POOLS.microtopics?.[k];
+  if(loaded)return hasLearningContent(loaded);
+  if(AVAILABLE_KEYS)return AVAILABLE_KEYS.has(k);
+  return hasLearningContent(m);
+};
+const all=()=>syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>isAvailableItem(x.k,x.m));
+const dailyLearningItems=()=>all();
+const microAvailable=(u,t,m)=>isAvailableItem(microKey(u,t,m),m);
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
 const microtopicHref=(u,t,m,extra={})=>{if(u?.id==null||t?.id==null||m?.id==null)throw new Error('Cannot build a micro-topic route without unit, topic and micro-topic IDs');const url=new URL('microtopic.html',document.baseURI);url.searchParams.set('unit',String(u.id));url.searchParams.set('topic',String(t.id));url.searchParams.set('micro',String(m.id));Object.entries(extra).forEach(([name,value])=>{if(value!=null)url.searchParams.set(name,String(value))});return url.href};
 const routeId=name=>{const value=Q.get(name);return value!==null&&/^\d+$/.test(value)?Number(value):null};
@@ -437,7 +513,6 @@ function activeRecall(){
   if(!root)return;
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Recall — '+m.title+' — UGC NET Psychology';
-  const qs=practiceFor(u.id,t.id,m.id);
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
   const promptCards=prompts.map((item,index)=>
     '<article class="active-recall-card card" data-recall-card="'+index+'">'+

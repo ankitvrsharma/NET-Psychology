@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.11.21';
 const SHELL=[
   './',
   './index.html',
@@ -29,6 +29,7 @@ const SHELL=[
 // Authentication and preview requests remain outside this allowlist by default.
 const RUNTIME_DATA=new Set([
   'syllabus-index.json',
+  'availability.json',
   'active_recall.json',
   'quick_cards.json',
   'micro_topics.json',
@@ -38,6 +39,7 @@ const RUNTIME_DATA=new Set([
   'mcq_mapping.json',
   'verification-state.json'
 ]);
+const RUNTIME_SHARD_PATTERN=/\/content\/(?:availability\.json|(?:microtopics\/(?:items|topics)|deep-dive\/items|active-recall\/items)\/[0-9]+-[0-9]+(?:-[0-9]+)?\.json)$/;
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -54,7 +56,7 @@ self.addEventListener('message',event=>{
       try{
         const url=new URL(raw,self.location.origin);
         if(url.origin!==self.location.origin)continue;
-        const request=new Request(url.href,{cache:'no-store'});
+        const request=new Request(url.href,{cache:'default'});
         const response=await fetch(request);
         if(response.ok)await cache.put(canonicalRequest(url),response.clone());
       }catch(e){}
@@ -69,12 +71,12 @@ self.addEventListener('fetch',event=>{
   if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
   const name=url.pathname.split('/').pop();
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
-  const isRuntimeData=RUNTIME_DATA.has(name);
+  const isRuntimeData=RUNTIME_DATA.has(name)||RUNTIME_SHARD_PATTERN.test(url.pathname);
   if(!isShell&&!isRuntimeData)return;
   const cacheKey=canonicalRequest(url);
   event.respondWith((async()=>{
     const cached=await caches.match(cacheKey);
-    const refresh=fetch(req,{cache:'no-store'}).then(res=>{
+    const refresh=fetch(req,{cache:'default'}).then(res=>{
       if(!res.ok)throw new Error('Network response '+res.status);
       const copy=res.clone();
       event.waitUntil(caches.open(CACHE).then(cache=>cache.put(cacheKey,copy)));
