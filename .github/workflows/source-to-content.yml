@@ -27,8 +27,19 @@ jobs:
       - name: Detect source or admin request changes
         id: detect
         shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
         run: |
-          CHANGED="$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")"
+          if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            CHANGED="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
+          elif git rev-parse --verify origin/main >/dev/null 2>&1 && [ "$(git merge-base origin/main "$CURRENT_SHA")" != "$(git rev-parse "$CURRENT_SHA")" ]; then
+            CHANGED="$(git diff --name-only "$(git merge-base origin/main "$CURRENT_SHA")" "$CURRENT_SHA")"
+          elif git rev-parse --verify "${CURRENT_SHA}^" >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only "${CURRENT_SHA}^" "$CURRENT_SHA")"
+          else
+            CHANGED="$(git diff-tree --no-commit-id --name-only -r --root "$CURRENT_SHA")"
+          fi
           echo "$CHANGED"
           if echo "$CHANGED" | grep -Eq '^(data/content-generation-request\.json|sources/inbox/)'; then
             echo "prepare=true" >> "$GITHUB_OUTPUT"
@@ -102,8 +113,19 @@ jobs:
       - name: Detect ChatGPT response
         id: detect
         shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
         run: |
-          CHANGED="$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")"
+          if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            CHANGED="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
+          elif git rev-parse --verify origin/main >/dev/null 2>&1 && [ "$(git merge-base origin/main "$CURRENT_SHA")" != "$(git rev-parse "$CURRENT_SHA")" ]; then
+            CHANGED="$(git diff --name-only "$(git merge-base origin/main "$CURRENT_SHA")" "$CURRENT_SHA")"
+          elif git rev-parse --verify "${CURRENT_SHA}^" >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only "${CURRENT_SHA}^" "$CURRENT_SHA")"
+          else
+            CHANGED="$(git diff-tree --no-commit-id --name-only -r --root "$CURRENT_SHA")"
+          fi
           if echo "$CHANGED" | grep -q '^content-staging/chatgpt-response\.json$'; then
             echo "response=true" >> "$GITHUB_OUTPUT"
           else
