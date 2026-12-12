@@ -532,12 +532,32 @@ function renderNetCountdown(summary=progressSummary()){
     root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div><div class="net-countdown-copy"><div class="eyebrow">NEXT UGC NET</div><strong>'+days+' <span>DAYS TO GO</span></strong><p>UGC NET '+esc(cycle.label)+' · Reference date: '+esc(cycle.dateLabel)+'</p></div><div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong><div class="coverage-bar"><i style="width:'+coverage+'%"></i></div><span>'+started+' of '+total+' micro-topics started</span></div></div>';
   });
 }
+function quickLearnFallbackHref(item){
+  if(item&&item.unit!=null&&item.topic!=null&&item.micro!=null&&String(item.unit).trim()!==''&&String(item.topic).trim()!==''&&String(item.micro).trim()!==''){
+    try{return microtopicHref({id:item.unit},{id:item.topic},{id:item.micro});}catch(e){}
+  }
+  return 'learn.html';
+}
+function safeQuickLearnHref(rawHref,fallbackHref='learn.html'){
+  if(typeof rawHref!=='string')return fallbackHref;
+  const trimmed=rawHref.trim();
+  if(!trimmed||trimmed.startsWith('//')||/[\u0000-\u001f\u007f\s"'<>\\]/.test(trimmed))return fallbackHref;
+  if(/^https:\/\//i.test(trimmed)){
+    try{
+      const parsed=new URL(trimmed);
+      if(parsed.protocol==='https:')return parsed.href;
+    }catch(e){}
+    return fallbackHref;
+  }
+  if(/^[a-z0-9-]+\.html(?:[?#][^\s"'<>\\]*)?$/i.test(trimmed))return trimmed;
+  return fallbackHref;
+}
 function quickLearnItem(){
   const pool=CONTENT_POOLS.quickLearn;
   const bank=pool&&typeof pool==='object'?Object.values(pool).filter(x=>x&&x.id):[];
   const fallback=CONTENT_POOLS.homeLearning?.quick_learn;
   if(!bank.length&&fallback?.id){
-    return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:fallback.href||microtopicHref({id:fallback.unit},{id:fallback.topic},{id:fallback.micro})};
+    return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:safeQuickLearnHref(fallback.href,quickLearnFallbackHref(fallback))};
   }
   if(!bank.length)return null;
   const keyName='netPsychQuickLearnCycle';let cycle={seen:[],cycle:0};
@@ -547,7 +567,7 @@ function quickLearnItem(){
   const last=seen[seen.length-1];let poolItems=unseen.filter(x=>x.id!==last);if(!poolItems.length)poolItems=unseen;
   const item=poolItems[Math.floor(Math.random()*poolItems.length)];seen=[...seen,item.id];
   try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
-  return {...item,category:item.category||item.angle||'CONCEPT',href:item.href||microtopicHref({id:item.unit},{id:item.topic},{id:item.micro})};
+  return {...item,category:item.category||item.angle||'CONCEPT',href:safeQuickLearnHref(item.href,quickLearnFallbackHref(item))};
 }
 function home(){
   const started=startedMicrotopics().sort((a,b)=>new Date(getP(b.k).lastRevision||getP(b.k).last||0)-new Date(getP(a.k).lastRevision||getP(a.k).last||0));
@@ -565,7 +585,27 @@ function home(){
   const sequence=[cards.learn,cards.revision,cards.practice];
   $('#today').innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join('')+'</div></section>';
   const quick=quickLearnItem(),quickBox=$('#quickLearn');
-  if(quickBox&&quick) quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(quick.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(quick.title)+'</h3><p>'+esc(quick.explanation)+'</p>'+(quick.visual||'')+'</div><a class="quick-learn-link" href="'+quick.href+'">Explore this concept →</a></section>';
+  if(quickBox&&quick){
+    quickBox.textContent='';
+    const card=document.createElement('section');card.className='quick-learn-card';
+    const top=document.createElement('div');top.className='quick-learn-top';
+    const eyebrow=document.createElement('div');eyebrow.className='eyebrow';eyebrow.textContent='QUICK LEARN';
+    const type=document.createElement('span');type.className='quick-learn-type';type.textContent=String(quick.category??'');
+    top.append(eyebrow,type);
+    const body=document.createElement('div');body.className='quick-learn-body';
+    const heading=document.createElement('h3');heading.textContent=String(quick.title??'');
+    const copy=document.createElement('p');copy.textContent=String(quick.explanation??'');
+    body.append(heading,copy);
+    if(quick.visual!=null&&String(quick.visual).trim()){
+      const visual=document.createElement('p');visual.className='quick-learn-secondary';visual.textContent=String(quick.visual);
+      body.append(visual);
+    }
+    const link=document.createElement('a');link.className='quick-learn-link';
+    link.setAttribute('href',safeQuickLearnHref(quick.href,quickLearnFallbackHref(quick)));
+    link.textContent='Explore this concept →';
+    card.append(top,body,link);
+    quickBox.append(card);
+  }
 }
 function daily3(){
   document.title='Daily Learning — UGC NET Psychology';
