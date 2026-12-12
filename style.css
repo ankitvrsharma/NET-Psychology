@@ -1674,14 +1674,17 @@ body[data-page="practice-session"] .practice-hero{display:none}
  .deep-dive-next{display:grid;padding:22px}
  .deep-dive-next .btn{width:100%;text-align:center}
 }
-/* Timed-practice skipped-question navigation. */
-.timed-skipped-panel{margin:20px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#f8faff}
-.timed-skipped-panel p{margin:5px 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
-.timed-skipped-list{display:flex;flex-wrap:wrap;gap:8px}
-.timed-skipped-question{min-width:0;padding:9px 12px;font-size:11px}
+/* Practice skipped-question navigation banner (self-paced and timed). */
+.timed-skipped-panel{margin:18px 0 0;padding:11px 16px;border:1px solid #dce5f9;border-radius:12px;background:#f4f7ff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.timed-skipped-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.timed-skipped-copy .eyebrow{margin:0;color:var(--navy)}
+.timed-skipped-panel p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.timed-skipped-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.timed-skipped-question{min-width:0;padding:7px 12px;font-size:11px;background:#fff;border-color:#cbd5e1;color:var(--navy)}
+.timed-skipped-question:hover{background:#f8fafc}
 @media(max-width:620px){
-  .timed-skipped-panel{padding:14px}
-  .timed-skipped-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timed-skipped-panel{padding:13px 14px;align-items:stretch}
+  .timed-skipped-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .timed-skipped-question{width:100%}
 }
 
@@ -2220,3 +2223,25 @@ body[data-page="home"] .daily-focus-card:focus-visible,
 .micro-support-details .micro-deep-dive-copy h2,.micro-support-details .micro-deep-dive-copy h3{font-size:16px}
 @media(max-width:900px){.micro-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.micro-support-card:last-child{grid-column:1/-1}}
 @media(max-width:620px){.micro-support-grid{grid-template-columns:1fr;gap:10px;margin-top:22px}.micro-support-card:last-child{grid-column:auto}.micro-support-card{padding:16px}}
+
+/* Local checkpointed practice sessions, resume banner, and recovery card. */
+.session-scope-label{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45;font-weight:550}
+.session-save-status{color:#94a3b8;font-size:12px;font-weight:550;white-space:nowrap}
+.practice-resume-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px;padding:18px 22px;border:1px solid #dce5f9;border-radius:16px;background:#f4f7ff}
+.practice-resume-copy{min-width:0;flex:1 1 280px}
+.practice-resume-copy h2{margin:4px 0 4px;color:var(--navy);font-size:18px;line-height:1.3}
+.practice-resume-copy p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.practice-resume-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.practice-recovery{margin-top:12px;padding:28px;text-align:left}
+.practice-recovery h2{margin:6px 0 8px;color:var(--navy)}
+.practice-recovery p{margin:0;color:var(--muted);max-width:620px;line-height:1.6}
+.practice-recovery .complete-actions{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.mcq-option.is-selected{border-color:var(--blue);background:#eef3ff}
+.mcq-option.is-selected .option-letter{background:var(--blue);color:#fff}
+.active-recall-card [hidden]{display:none!important}
+@media(max-width:620px){
+  .practice-resume-banner{padding:16px}
+  .practice-resume-actions{width:100%;display:grid;grid-template-columns:1fr}
+  .practice-resume-actions .btn{width:100%;justify-content:center}
+  .practice-recovery{padding:22px 18px}
+}
