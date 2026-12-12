@@ -53,8 +53,20 @@ for (const file of htmlFiles) {
   }
 }
 const appPages = [];
+const navPages = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
+  if (/\bid=["']site-navigation["']/i.test(html)) {
+    assert.ok(
+      /<button\b[^>]*\bclass=["'][^"']*\bmenu-toggle\b[^"']*["']/i.test(html),
+      file + ' declares #site-navigation but is missing a .menu-toggle button.'
+    );
+    assert.ok(
+      /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html),
+      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js.'
+    );
+    navPages.push(file);
+  }
   if (!/<script\b[^>]*\bsrc=["'][^"']*app\.js(?:\?[^"']*)?["']/i.test(html)) continue;
   const page = html.match(/<body\b[^>]*\bdata-page=["']([^"']+)["']/i)?.[1];
   assert.ok(page, file + ' loads app.js but has no body data-page.');
@@ -62,12 +74,13 @@ for (const file of htmlFiles) {
   appPages.push(file);
 }
 assert.ok(appPages.length > 0, 'Expected to validate at least one app.js-powered page.');
+assert.ok(navPages.length > 0, 'Expected to validate at least one page declaring #site-navigation.');
 assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank collections must preserve canonical MCQ/PYQ categories.');
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
