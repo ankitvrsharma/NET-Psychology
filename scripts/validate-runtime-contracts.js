@@ -111,5 +111,100 @@ const genericRevisionChecks = Object.values(microContent).filter(record =>
 const emptyShortNotes = Object.values(microContent).filter(record => !Array.isArray(record?.key_points) || record.key_points.length === 0).length;
 assert.ok(genericExplanationLessons.length < expectedMicroKeys.size * 0.2, 'Generic placeholder explanations must remain below 20% of the syllabus content pool.');
 assert.equal(sourceMappedLessons.length, publishedLessons.length, 'Every learner-ready micro-topic must retain at least one source ID.');
+
+const styleCss = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const strippedCss = styleCss.replace(/\/\*[\s\S]*?\*\//g, '');
+function extractCssRules(cssText) {
+  const rules = [];
+  let i = 0;
+  const len = cssText.length;
+  function scanBlock(mediaContext) {
+    let header = '';
+    while (i < len) {
+      const ch = cssText[i];
+      if (ch === '}') {
+        i++;
+        return;
+      }
+      if (ch === '{') {
+        i++;
+        const selector = header.trim();
+        header = '';
+        if (/^@(?:media|supports|layer|container|document)\b/i.test(selector)) {
+          scanBlock(selector);
+        } else {
+          let depth = 1;
+          let body = '';
+          while (i < len && depth > 0) {
+            if (cssText[i] === '{') depth++;
+            else if (cssText[i] === '}') depth--;
+            if (depth > 0) body += cssText[i];
+            i++;
+          }
+          if (selector) rules.push({ media: mediaContext, selector, body });
+        }
+      } else {
+        header += ch;
+        i++;
+      }
+    }
+  }
+  scanBlock('');
+  return rules;
+}
+
+const cssRules = extractCssRules(strippedCss);
+const globalFocusRule = cssRules.find(
+  rule => !rule.media && /:where\([^)]*\):focus-visible/i.test(rule.selector)
+);
+assert.ok(globalFocusRule, 'style.css must define a global :where(...):focus-visible rule.');
+assert.match(
+  globalFocusRule.body,
+  /\boutline\s*:\s*(?!none\b|0(?:\s|;|!|$))[^;]+/i,
+  'The global :focus-visible rule must declare a visible outline.'
+);
+assert.match(
+  globalFocusRule.body,
+  /\bbox-shadow\s*:\s*(?!none\b)[^;]+/i,
+  'The global :focus-visible rule must declare a contrast separation box-shadow.'
+);
+
+const forcedColorsRules = cssRules.filter(rule => /@media\s*\(\s*forced-colors\s*:\s*active\s*\)/i.test(rule.media));
+assert.ok(
+  forcedColorsRules.length > 0,
+  'style.css must include a @media (forced-colors: active) block for Windows High Contrast mode.'
+);
+assert.ok(
+  forcedColorsRules.some(
+    rule => /:focus-visible/i.test(rule.selector) && /\boutline\s*:\s*[^;]*\bHighlight\b/i.test(rule.body)
+  ),
+  '@media (forced-colors: active) must define a :focus-visible outline using the system Highlight color.'
+);
+
+const suppressedFocusRules = cssRules.filter(rule => {
+  if (!/:focus(?:-visible)?\b/i.test(rule.selector)) return false;
+  return (
+    /\boutline\s*:\s*(?:none|0(?:px|em|rem|%)?)(?:\s*!important)?\s*(?:;|$)/i.test(rule.body) ||
+    /\boutline-style\s*:\s*none(?:\s*!important)?\s*(?:;|$)/i.test(rule.body) ||
+    /\boutline-width\s*:\s*0(?:px|em|rem|%)?(?:\s*!important)?\s*(?:;|$)/i.test(rule.body)
+  );
+});
+assert.deepEqual(
+  suppressedFocusRules.map(rule => rule.selector),
+  [],
+  'style.css must not suppress outlines (outline: none / outline: 0) inside :focus or :focus-visible rules.'
+);
+
+const lowOpacityFocusOutlines = cssRules.filter(rule => {
+  if (!/:focus(?:-visible)?\b/i.test(rule.selector)) return false;
+  const outlineMatch = rule.body.match(/\boutline\s*:[^;]*rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([0-9.]+)\s*\)/i);
+  return Boolean(outlineMatch && Number(outlineMatch[1]) < 0.8);
+});
+assert.deepEqual(
+  lowOpacityFocusOutlines.map(rule => rule.selector),
+  [],
+  'style.css must not use low-opacity rgba() outlines inside :focus or :focus-visible rules.'
+);
+
 console.log('Micro-topic audit: ' + publishedLessons.length + '/' + expectedMicroKeys.size + ' learner-ready records; ' + sourceMappedLessons.length + ' with source IDs; ' + genericExplanationLessons.length + ' generic explanations; ' + genericRevisionChecks + ' generic revision prompts; ' + emptyShortNotes + ' records with empty short-note key points; ' + placeholderLessons.length + ' containing syllabus-scaffold labels.');
-console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator, focus-visibility CSS contracts, and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
