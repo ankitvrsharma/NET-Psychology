@@ -1,2 +1,10 @@
 # Local persistent source extraction cache; never commit extracted book text.
 .cache/source-extraction/
+
+# Build-time generated content shards and web bundle (rebuilt by scripts/build-content-shards.mjs and scripts/build-web.mjs)
+content/availability.json
+content/microtopics/items/
+content/microtopics/topics/
+content/deep-dive/items/
+content/active-recall/items/
+www/
