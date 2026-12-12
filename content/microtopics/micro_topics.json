@@ -3250,16 +3250,16 @@
   "2-14-1": {
     "id": "2-14-1",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal.",
+    "explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Key exam-relevant concepts include sample size adequacy, KMO & Bartlett's test, linearity and factorability, absence of extreme multicollinearity. A key distinction is: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "key_points": [
-      "identification of latent dimensions underlying correlations among observed variables factors",
-      "A key distinction is that A factor is not automatically causal",
-      "PowerWithin provides the NET-facing research-method framework"
+      "Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity",
+      "Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios",
+      "Extreme multicollinearity (determinant near zero) and severe outliers distort factor loadings and communalities"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "A factor is not automatically causal."
+        "text": "Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors."
       }
     ],
     "sources": [
@@ -3269,26 +3269,26 @@
       "kaplan-ap"
     ],
     "source_notes": "PowerWithin provides the NET-facing research-method framework. Ciccarelli & White and the Self-Teaching Guide reinforce the logic of operational definitions, design, measurement and interpretation, while Kaplan supplies an exam-oriented way to identify variables and design features.",
-    "content_notes": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal.",
-    "distinction": "",
-    "exam_takeaway": "Factors → hidden dimensions",
-    "revision_cue": "Factors → hidden dimensions",
-    "revision_check": "Recall Assumptions of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
-    "expert_explanation": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal."
+    "content_notes": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Key exam-relevant concepts include sample size adequacy, KMO & Bartlett's test, linearity and factorability, absence of extreme multicollinearity. A key distinction is: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
+    "distinction": "Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
+    "exam_takeaway": "KMO, Bartlett's sphericity, sample size, linearity, and factorability",
+    "revision_cue": "Recall Assumptions of factor analysis: sample size adequacy; KMO & Bartlett's test.",
+    "revision_check": "Recall the core idea of Assumptions of factor analysis and explain this distinction: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
+    "expert_explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Key exam-relevant concepts include sample size adequacy, KMO & Bartlett's test, linearity and factorability, absence of extreme multicollinearity. A key distinction is: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors."
   },
   "2-14-2": {
     "id": "2-14-2",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal.",
+    "explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. Key exam-relevant concepts include Principal Component Analysis (PCA), Principal Axis Factoring (PAF), Maximum Likelihood (ML), EFA vs CFA. A key distinction is: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "key_points": [
-      "identification of latent dimensions underlying correlations among observed variables factors",
-      "A key distinction is that A factor is not automatically causal",
-      "PowerWithin provides the NET-facing research-method framework"
+      "PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components",
+      "Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs",
+      "EFA discovers unknown factor structures empirically, whereas CFA tests a theoretically specified measurement model"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "A factor is not automatically causal."
+        "text": "Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs."
       }
     ],
     "sources": [
@@ -3298,12 +3298,12 @@
       "kaplan-ap"
     ],
     "source_notes": "PowerWithin provides the NET-facing research-method framework. Ciccarelli & White and the Self-Teaching Guide reinforce the logic of operational definitions, design, measurement and interpretation, while Kaplan supplies an exam-oriented way to identify variables and design features.",
-    "content_notes": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal.",
-    "distinction": "",
-    "exam_takeaway": "Factors → hidden dimensions",
-    "revision_cue": "Factors → hidden dimensions",
-    "revision_check": "Recall Methods of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
-    "expert_explanation": "identification of latent dimensions underlying correlations among observed variables factors; loadings; common variance. A key distinction is that A factor is not automatically causal."
+    "content_notes": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. Key exam-relevant concepts include Principal Component Analysis (PCA), Principal Axis Factoring (PAF), Maximum Likelihood (ML), EFA vs CFA. A key distinction is: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
+    "distinction": "Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
+    "exam_takeaway": "PCA (total variance) vs PAF/ML common factor extraction and EFA vs CFA",
+    "revision_cue": "Recall Methods of factor analysis: Principal Component Analysis (PCA); Principal Axis Factoring (PAF).",
+    "revision_check": "Recall the core idea of Methods of factor analysis and explain this distinction: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
+    "expert_explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. Key exam-relevant concepts include Principal Component Analysis (PCA), Principal Axis Factoring (PAF), Maximum Likelihood (ML), EFA vs CFA. A key distinction is: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs."
   },
   "2-14-3": {
     "id": "2-14-3",
@@ -3390,64 +3390,6 @@
     "revision_cue": "Factor extraction: definition, mechanism or classification, and the key contrast.",
     "revision_check": "What question does Factor extraction answer? State the type of data or evidence it uses, the key interpretation, and how it differs from the closest alternative.",
     "expert_explanation": "Factor extraction is the stage of factor analysis in which a smaller set of latent dimensions is estimated from patterns of correlations among observed variables. The extraction method and retention criteria influence the solution; extracted factors are statistical dimensions that require interpretation, not automatically established causal entities."
-  },
-  "2-14-6": {
-    "id": "2-14-6",
-    "title": "Main effects and interaction",
-    "explanation": "A main effect is the effect of one independent variable on the dependent variable averaged across the levels of other factors. An interaction occurs when the effect of one independent variable changes across levels of another. In factorial designs, a significant interaction qualifies interpretation of the main effects.",
-    "key_points": [
-      "A main effect is the effect of one independent variable on the dependent variable averaged across the levels of other factors",
-      "An interaction occurs when the effect of one independent variable changes across levels of another",
-      "In factorial designs, a significant interaction qualifies interpretation of the main effects"
-    ],
-    "inline_nudges": [
-      {
-        "label": "Exam caution",
-        "text": "Use source terminology and do not infer beyond the study material."
-      }
-    ],
-    "sources": [
-      "powerwithin",
-      "ciccarelli-white",
-      "baron-misra",
-      "self-teaching-guide"
-    ],
-    "source_notes": "Source association retained from the uploaded source set; page-level provenance has not been asserted.",
-    "content_notes": "A main effect is the effect of one independent variable on the dependent variable averaged across the levels of other factors. An interaction occurs when the effect of one independent variable changes across levels of another. In factorial designs, a significant interaction qualifies interpretation of the main effects.",
-    "distinction": "See the explanation's explicit contrast with the nearest related concept.",
-    "exam_takeaway": "An interaction occurs when the effect of one independent variable changes across levels of another.",
-    "revision_cue": "Main effects and interaction: definition, mechanism or classification, and the key contrast.",
-    "revision_check": "Define Main effects and interaction in your own words. What psychological process produces it, and how would you recognise it in a short everyday or research example?",
-    "expert_explanation": "A main effect is the effect of one independent variable on the dependent variable averaged across the levels of other factors. An interaction occurs when the effect of one independent variable changes across levels of another. In factorial designs, a significant interaction qualifies interpretation of the main effects."
-  },
-  "2-14-7": {
-    "id": "2-14-7",
-    "title": "Post-hoc comparisons",
-    "explanation": "Post-hoc comparisons are follow-up tests used after an omnibus analysis indicates differences among multiple group means. They identify which groups differ while controlling the increased familywise Type I error associated with repeated comparisons. They differ from planned contrasts, which are specified before examining the results.",
-    "key_points": [
-      "Post-hoc comparisons are follow-up tests used after an omnibus analysis indicates differences among multiple group means",
-      "They identify which groups differ while controlling the increased familywise Type I error associated with repeated comparisons",
-      "They differ from planned contrasts, which are specified before examining the results"
-    ],
-    "inline_nudges": [
-      {
-        "label": "Exam caution",
-        "text": "Use source terminology and do not infer beyond the study material."
-      }
-    ],
-    "sources": [
-      "powerwithin",
-      "ciccarelli-white",
-      "baron-misra",
-      "self-teaching-guide"
-    ],
-    "source_notes": "Source association retained from the uploaded source set; page-level provenance has not been asserted.",
-    "content_notes": "Post-hoc comparisons are follow-up tests used after an omnibus analysis indicates differences among multiple group means. They identify which groups differ while controlling the increased familywise Type I error associated with repeated comparisons. They differ from planned contrasts, which are specified before examining the results.",
-    "distinction": "See the explanation's explicit contrast with the nearest related concept.",
-    "exam_takeaway": "They identify which groups differ while controlling the increased familywise Type I error associated with repeated comparisons.",
-    "revision_cue": "Post-hoc comparisons: definition, mechanism or classification, and the key contrast.",
-    "revision_check": "Define Post-hoc comparisons, describe its key components or process, and give one example that distinguishes it from a related concept.",
-    "expert_explanation": "Post-hoc comparisons are follow-up tests used after an omnibus analysis indicates differences among multiple group means. They identify which groups differ while controlling the increased familywise Type I error associated with repeated comparisons. They differ from planned contrasts, which are specified before examining the results."
   },
   "2-15-4": {
     "id": "2-15-4",
@@ -6216,16 +6158,16 @@
   "5-7-1": {
     "id": "5-7-1",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). Key exam-relevant concepts include noise vs signal-plus-noise distributions, sensitivity (d-prime), decision criterion (beta/c), no fixed absolute threshold. A key distinction is: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
     "key_points": [
-      "framework separating sensitivity to signals from decision criterion under uncertainty hit",
-      "A key distinction is that A liberal criterion can raise both hits and false alarms",
-      "PowerWithin provides the NET learning framework"
+      "SDT assumes internal sensory evidence is continuous and probabilistic, modeled by overlapping noise and signal-plus-noise distributions",
+      "Sensitivity (d-prime) measures the separation between the noise and signal-plus-noise distributions independently of bias",
+      "Response bias (decision criterion) shifts with signal probability, expectations, and payoff matrices without altering true sensory sensitivity"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "A liberal criterion can raise both hits and false alarms."
+        "text": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise."
       }
     ],
     "sources": [
@@ -6235,26 +6177,26 @@
       "kaplan-ap"
     ],
     "source_notes": "PowerWithin provides the NET learning framework. Ciccarelli & White and the Self-Teaching Guide clarify the conditioning and learning mechanisms, while Kaplan adds exam-oriented distinctions among cues, consequences, schedules and observational learning.",
-    "content_notes": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms.",
-    "distinction": "",
-    "exam_takeaway": "SDT → sensitivity + criterion",
-    "revision_cue": "SDT → sensitivity + criterion",
-    "revision_check": "Recall Assumptions of signal detection theory first, then explain the following caution in your own words: A liberal criterion can raise both hits and false alarms.",
-    "expert_explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms."
+    "content_notes": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). Key exam-relevant concepts include noise vs signal-plus-noise distributions, sensitivity (d-prime), decision criterion (beta/c), no fixed absolute threshold. A key distinction is: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
+    "distinction": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
+    "exam_takeaway": "overlapping noise/signal distributions separating sensitivity (d') from criterion",
+    "revision_cue": "Recall Assumptions of signal detection theory: noise vs signal-plus-noise distributions; sensitivity (d-prime).",
+    "revision_check": "Recall the core idea of Assumptions of signal detection theory and explain this distinction: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
+    "expert_explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). Key exam-relevant concepts include noise vs signal-plus-noise distributions, sensitivity (d-prime), decision criterion (beta/c), no fixed absolute threshold. A key distinction is: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise."
   },
   "5-7-2": {
     "id": "5-7-2",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. Key exam-relevant concepts include ROC curve analysis, medical & radiological screening, vigilance and radar monitoring, recognition memory & eyewitness ID. A key distinction is: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
     "key_points": [
-      "framework separating sensitivity to signals from decision criterion under uncertainty hit",
-      "A key distinction is that A liberal criterion can raise both hits and false alarms",
-      "PowerWithin provides the NET learning framework"
+      "In medical diagnosis and radiology, SDT distinguishes a clinician's true diagnostic accuracy from cautious or aggressive reporting thresholds",
+      "In vigilance and radar monitoring, SDT explains vigilance decrements as shifts toward a more conservative criterion or drops in sensitivity",
+      "In recognition memory and eyewitness lineups, SDT separates genuine memory strength from guessing or lineup bias"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "A liberal criterion can raise both hits and false alarms."
+        "text": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself."
       }
     ],
     "sources": [
@@ -6264,12 +6206,12 @@
       "kaplan-ap"
     ],
     "source_notes": "PowerWithin provides the NET learning framework. Ciccarelli & White and the Self-Teaching Guide clarify the conditioning and learning mechanisms, while Kaplan adds exam-oriented distinctions among cues, consequences, schedules and observational learning.",
-    "content_notes": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms.",
-    "distinction": "",
-    "exam_takeaway": "SDT → sensitivity + criterion",
-    "revision_cue": "SDT → sensitivity + criterion",
-    "revision_check": "Recall Applications of signal detection theory first, then explain the following caution in your own words: A liberal criterion can raise both hits and false alarms.",
-    "expert_explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit; miss; false alarm; correct rejection. A key distinction is that A liberal criterion can raise both hits and false alarms."
+    "content_notes": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. Key exam-relevant concepts include ROC curve analysis, medical & radiological screening, vigilance and radar monitoring, recognition memory & eyewitness ID. A key distinction is: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
+    "distinction": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
+    "exam_takeaway": "ROC curves and hit/false-alarm tradeoffs in radiology, vigilance, and memory",
+    "revision_cue": "Recall Applications of signal detection theory: ROC curve analysis; medical & radiological screening.",
+    "revision_check": "Recall the core idea of Applications of signal detection theory and explain this distinction: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
+    "expert_explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. Key exam-relevant concepts include ROC curve analysis, medical & radiological screening, vigilance and radar monitoring, recognition memory & eyewitness ID. A key distinction is: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself."
   },
   "5-8-1": {
     "id": "5-8-1",
@@ -6718,16 +6660,16 @@
   "5-10-6": {
     "id": "5-10-6",
     "title": "Generalization and discrimination",
-    "explanation": "Discrimination involves differential treatment or outcomes based on social-category membership and can affect opportunity, stress, identity and wellbeing. The exam-relevant terms and relationships to retain are unequal treatment, social categories, consequences. A key distinction is that Distinguish discrimination from prejudice and stereotyping.",
+    "explanation": "In classical conditioning, stimulus generalization occurs when stimuli similar to the conditioned stimulus (CS) elicit the conditioned response (CR), whereas stimulus discrimination occurs when the organism responds selectively to the reinforced CS+ and inhibits responding to unreinforced similar stimuli (CS-). Key exam-relevant concepts include stimulus generalization gradient, stimulus discrimination (CS+ vs CS-), differential conditioning. A key distinction is: Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
     "key_points": [
-      "Discrimination involves differential treatment or outcomes based on social-category membership and can affect opportunity, stress, identity and wellbeing",
-      "The exam-relevant terms and relationships to retain are unequal treatment, social categories, consequences",
-      "A key distinction is that Distinguish discrimination from prejudice and stereotyping"
+      "Generalization follows a similarity gradient: the closer a novel stimulus is to the original CS, the stronger the CR",
+      "Discrimination is established through differential conditioning in which CS+ is paired with the UCS while CS- is presented alone",
+      "Excessive generalization without discrimination can underlie broad conditioned fear responses"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Distinguish discrimination from prejudice and stereotyping."
+        "text": "Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS)."
       }
     ],
     "sources": [
@@ -6737,12 +6679,12 @@
       "self-teaching-guide"
     ],
     "source_notes": "Source basis: powerwithin, ciccarelli-white, baron-misra, self-teaching-guide. Synthesized conservatively from the uploaded study material.",
-    "content_notes": "Discrimination involves differential treatment or outcomes based on social-category membership and can affect opportunity, stress, identity and wellbeing. The exam-relevant terms and relationships to retain are unequal treatment, social categories, consequences. A key distinction is that Distinguish discrimination from prejudice and stereotyping.",
-    "distinction": "",
-    "exam_takeaway": "unequal treatment",
-    "revision_cue": "Recall Generalization and discrimination: unequal treatment; social categories.",
-    "revision_check": "Recall the core idea and explain why this caution matters: Distinguish discrimination from prejudice and stereotyping.",
-    "expert_explanation": "Discrimination involves differential treatment or outcomes based on social-category membership and can affect opportunity, stress, identity and wellbeing. The exam-relevant terms and relationships to retain are unequal treatment, social categories, consequences. A key distinction is that Distinguish discrimination from prejudice and stereotyping."
+    "content_notes": "In classical conditioning, stimulus generalization occurs when stimuli similar to the conditioned stimulus (CS) elicit the conditioned response (CR), whereas stimulus discrimination occurs when the organism responds selectively to the reinforced CS+ and inhibits responding to unreinforced similar stimuli (CS-). Key exam-relevant concepts include stimulus generalization gradient, stimulus discrimination (CS+ vs CS-), differential conditioning. A key distinction is: Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
+    "distinction": "Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
+    "exam_takeaway": "generalization gradient vs differential CS+/CS- discrimination",
+    "revision_cue": "Recall Generalization and discrimination: stimulus generalization gradient; stimulus discrimination (CS+ vs CS-).",
+    "revision_check": "Recall the core idea of Generalization and discrimination and explain this distinction: Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
+    "expert_explanation": "In classical conditioning, stimulus generalization occurs when stimuli similar to the conditioned stimulus (CS) elicit the conditioned response (CR), whereas stimulus discrimination occurs when the organism responds selectively to the reinforced CS+ and inhibits responding to unreinforced similar stimuli (CS-). Key exam-relevant concepts include stimulus generalization gradient, stimulus discrimination (CS+ vs CS-), differential conditioning. A key distinction is: Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS)."
   },
   "5-10-7": {
     "id": "5-10-7",
@@ -6950,18 +6892,16 @@
   "5-12-1": {
     "id": "5-12-1",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs independent; dependent; extraneous; control; moderator/mediator. A key distinction is that Confounding is an uncontrolled alternative explanation.",
+    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Key exam-relevant concepts include reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency. A key distinction is: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "key_points": [
-      "characteristics that can take different values and structure research designs independent",
-      "A key distinction is that Confounding is an uncontrolled alternative explanation",
-      "Kaplan distinguishes reinforcement from punishment by their effect on behaviour: reinforcement increases behaviour and punishment decreases it.",
-      "It also stresses the importance of clear and timely consequences.",
-      "Simply Psychology provides a complementary explanation of consequence-based operant conditioning."
+      "Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay",
+      "Larger magnitude and higher quality of reinforcement generally increase response vigor and preference",
+      "Deprivation increases a reinforcer's motivating value, whereas satiation temporarily reduces its effectiveness"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Confounding is an uncontrolled alternative explanation."
+        "text": "Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables)."
       }
     ],
     "sources": [
@@ -6972,12 +6912,12 @@
       "self-teaching-guide"
     ],
     "source_notes": "Kaplan distinguishes reinforcement from punishment by their effect on behaviour: reinforcement increases behaviour and punishment decreases it. It also stresses the importance of clear and timely consequences. Simply Psychology provides a complementary explanation of consequence-based operant conditioning. Keep the NET distinction precise: reinforcement strengthens behaviour; punishment is intended to reduce it.",
-    "content_notes": "characteristics that can take different values and structure research designs independent; dependent; extraneous; control; moderator/mediator. A key distinction is that Confounding is an uncontrolled alternative explanation.",
-    "distinction": "",
-    "exam_takeaway": "IV → DV",
-    "revision_cue": "IV → DV",
-    "revision_check": "Recall Basic reinforcement variables first, then explain why this caution matters: Confounding is an uncontrolled alternative explanation.",
-    "expert_explanation": "characteristics that can take different values and structure research designs independent; dependent; extraneous; control; moderator/mediator. A key distinction is that Confounding is an uncontrolled alternative explanation."
+    "content_notes": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Key exam-relevant concepts include reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency. A key distinction is: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
+    "distinction": "Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
+    "exam_takeaway": "immediacy, magnitude, quality, deprivation, and contingency",
+    "revision_cue": "Recall Basic reinforcement variables: reinforcement magnitude; delay of reinforcement.",
+    "revision_check": "Recall the core idea of Basic reinforcement variables and explain this distinction: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
+    "expert_explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Key exam-relevant concepts include reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency. A key distinction is: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables)."
   },
   "5-12-2": {
     "id": "5-12-2",
@@ -7199,17 +7139,16 @@
   "5-15-2": {
     "id": "5-15-2",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership stereotype = belief; prejudice = evaluation; discrimination = behavior. A key distinction is that Keep the three concepts distinct.",
+    "explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). Key exam-relevant concepts include discriminative stimulus (S+/SD), differential reinforcement, stimulus control. A key distinction is: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "key_points": [
-      "differential treatment based on group membership or perceived group membership stereotype = belief",
-      "A key distinction is that Keep the three concepts distinct",
-      "The NET source supplies the exam framework",
-      "the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology"
+      "Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta)",
+      "Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli",
+      "Discrimination training sharpens generalization gradients and supports complex perceptual and verbal learning"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Keep the three concepts distinct."
+        "text": "Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology)."
       }
     ],
     "sources": [
@@ -7219,12 +7158,12 @@
       "kaplan-ap"
     ],
     "source_notes": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology.",
-    "content_notes": "differential treatment based on group membership or perceived group membership stereotype = belief; prejudice = evaluation; discrimination = behavior. A key distinction is that Keep the three concepts distinct.",
-    "distinction": "",
-    "exam_takeaway": "Belief → evaluation → action",
-    "revision_cue": "Belief → evaluation → action",
-    "revision_check": "Recall Discrimination learning first, then explain why this caution matters: Keep the three concepts distinct.",
-    "expert_explanation": "differential treatment based on group membership or perceived group membership stereotype = belief; prejudice = evaluation; discrimination = behavior. A key distinction is that Keep the three concepts distinct."
+    "content_notes": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). Key exam-relevant concepts include discriminative stimulus (S+/SD), differential reinforcement, stimulus control. A key distinction is: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
+    "distinction": "Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
+    "exam_takeaway": "discriminative stimulus (S+/SD) and differential reinforcement",
+    "revision_cue": "Recall Discrimination learning: discriminative stimulus (S+/SD); differential reinforcement.",
+    "revision_check": "Recall the core idea of Discrimination learning and explain this distinction: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
+    "expert_explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). Key exam-relevant concepts include discriminative stimulus (S+/SD), differential reinforcement, stimulus control. A key distinction is: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology)."
   },
   "5-16-1": {
     "id": "5-16-1",
@@ -8127,15 +8066,18 @@
   "6-4-4": {
     "id": "6-4-4",
     "title": "Stages of problem solving",
-    "explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making requires alternatives and a choice; Choices may be made under different levels of information and uncertainty; Cognitive biases can affect decisions; Decision-making models describe how alternatives are evaluated; PowerWithin Psychology — Decision Making: Types and Models; Ciccarelli & White. The exam-relevant terms and relationships to retain are Decision making requires alternatives and a choice., Choices may be made under different levels of information and uncertainty., Cognitive biases can affect decisions., Decision-making models describe how alternatives are evaluated",
+    "explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Key exam-relevant concepts include problem identification, problem representation, strategy formulation, solution evaluation. A key distinction is: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
     "key_points": [
-      "Decision making involves selecting among alternatives.",
-      "The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic.",
-      "Decision making requires alternatives and a choice",
-      "Choices may be made under different levels of information and uncertainty",
-      "Cognitive biases can affect decisions"
+      "Accurate problem representation defines the initial state, goal state, operators, and constraints",
+      "Strategy formulation selects between algorithmic and heuristic approaches before executing steps",
+      "Evaluation checks whether the outcome satisfies the goal state and feeds back into reformulation if needed"
     ],
-    "inline_nudges": [],
+    "inline_nudges": [
+      {
+        "label": "Exam caution",
+        "text": "Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option."
+      }
+    ],
     "sources": [
       "powerwithin",
       "ciccarelli-white",
@@ -8143,25 +8085,28 @@
       "kaplan-ap"
     ],
     "source_notes": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology.",
-    "content_notes": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making requires alternatives and a choice; Choices may be made under different levels of information and uncertainty; Cognitive biases can affect decisions; Decision-making models describe how alternatives are evaluated; PowerWithin Psychology — Decision Making: Types and Models; Ciccarelli & White. The exam-relevant terms and relationships to retain are Decision making requires alternatives and a choice., Choices may be made under different levels of information and uncertainty., Cognitive biases can affect decisions., Decision-making models describe how alternatives are evaluated",
-    "distinction": "",
-    "exam_takeaway": "Types of decision-making → Decision making requires alternatives and a choice • Choices may be made under different levels of information and uncertainty • Cognitive biases can affect decisions",
-    "revision_cue": "Types of decision-making → Decision making requires alternatives and a choice • Choices may be made under different levels of information and uncertainty • Cognitive biases can affect decisions",
-    "revision_check": "Define Stages of problem solving, describe its key components or process, and give one example that distinguishes it from a related concept.",
-    "expert_explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making requires alternatives and a choice; Choices may be made under different levels of information and uncertainty; Cognitive biases can affect decisions; Decision-making models describe how alternatives are evaluated; PowerWithin Psychology — Decision Making: Types and Models; Ciccarelli & White. The exam-relevant terms and relationships to retain are Decision making requires alternatives and a choice., Choices may be made under different levels of information and uncertainty., Cognitive biases can affect decisions., Decision-making models describe how alternatives are evaluated"
+    "content_notes": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Key exam-relevant concepts include problem identification, problem representation, strategy formulation, solution evaluation. A key distinction is: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
+    "distinction": "Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
+    "exam_takeaway": "identification, representation, strategy planning, execution, and evaluation",
+    "revision_cue": "Recall Stages of problem solving: problem identification; problem representation.",
+    "revision_check": "Recall the core idea of Stages of problem solving and explain this distinction: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
+    "expert_explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Key exam-relevant concepts include problem identification, problem representation, strategy formulation, solution evaluation. A key distinction is: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option."
   },
   "6-4-5": {
     "id": "6-4-5",
     "title": "Algorithms",
-    "explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Models specify how alternatives are represented and evaluated; Information availability affects choice; People may use simplifying strategies rather than exhaustive analysis; A model is useful for identifying the process assumed by a question; PowerWithin Psychology — Decision Making: Types and Models; Kaplan AP Psychology — cognition and decision making. The exam-relevant terms and relationships to retain are Models specify how alternatives are represented and evaluated., Information availability affects choice., People may use simplifying strategies rather than exhaustive analysis., A model is useful for identifying the process assumed by a question",
+    "explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. Key exam-relevant concepts include step-by-step procedure, guaranteed solution, well-defined problems, algorithm vs heuristic. A key distinction is: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
     "key_points": [
-      "Decision-making models describe how alternatives are evaluated and selected.",
-      "The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared.",
-      "Models specify how alternatives are represented and evaluated",
-      "Information availability affects choice",
-      "People may use simplifying strategies rather than exhaustive analysis"
+      "An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable",
+      "Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators",
+      "Compared with heuristics, algorithms trade speed and cognitive economy for certainty and accuracy"
     ],
-    "inline_nudges": [],
+    "inline_nudges": [
+      {
+        "label": "Exam caution",
+        "text": "Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy."
+      }
+    ],
     "sources": [
       "powerwithin",
       "ciccarelli-white",
@@ -8169,12 +8114,12 @@
       "kaplan-ap"
     ],
     "source_notes": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology.",
-    "content_notes": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Models specify how alternatives are represented and evaluated; Information availability affects choice; People may use simplifying strategies rather than exhaustive analysis; A model is useful for identifying the process assumed by a question; PowerWithin Psychology — Decision Making: Types and Models; Kaplan AP Psychology — cognition and decision making. The exam-relevant terms and relationships to retain are Models specify how alternatives are represented and evaluated., Information availability affects choice., People may use simplifying strategies rather than exhaustive analysis., A model is useful for identifying the process assumed by a question",
-    "distinction": "",
-    "exam_takeaway": "Decision-making models → Models specify how alternatives are represented and evaluated • Information availability affects choice • People may use simplifying strategies rather than exhaustive analysis",
-    "revision_cue": "Decision-making models → Models specify how alternatives are represented and evaluated • Information availability affects choice • People may use simplifying strategies rather than exhaustive analysis",
-    "revision_check": "Define Algorithms, describe its key components or process, and give one example that distinguishes it from a related concept.",
-    "expert_explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Models specify how alternatives are represented and evaluated; Information availability affects choice; People may use simplifying strategies rather than exhaustive analysis; A model is useful for identifying the process assumed by a question; PowerWithin Psychology — Decision Making: Types and Models; Kaplan AP Psychology — cognition and decision making. The exam-relevant terms and relationships to retain are Models specify how alternatives are represented and evaluated., Information availability affects choice., People may use simplifying strategies rather than exhaustive analysis., A model is useful for identifying the process assumed by a question"
+    "content_notes": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. Key exam-relevant concepts include step-by-step procedure, guaranteed solution, well-defined problems, algorithm vs heuristic. A key distinction is: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
+    "distinction": "Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
+    "exam_takeaway": "step-by-step rules guaranteeing a solution in well-defined problems",
+    "revision_cue": "Recall Algorithms: step-by-step procedure; guaranteed solution.",
+    "revision_check": "Recall the core idea of Algorithms and explain this distinction: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
+    "expert_explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. Key exam-relevant concepts include step-by-step procedure, guaranteed solution, well-defined problems, algorithm vs heuristic. A key distinction is: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy."
   },
   "6-4-6": {
     "id": "6-4-6",
@@ -8971,17 +8916,16 @@
   "7-2-2": {
     "id": "7-2-2",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego; defense mechanisms; psychosexual development. A key distinction is that Freud is not the founder of behaviorism.",
+    "explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Key exam-relevant concepts include Adler (inferiority & social interest), Jung (collective unconscious), Horney (basic anxiety), Erikson (psychosocial stages). A key distinction is: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "key_points": [
-      "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego",
-      "A key distinction is that Freud is not the founder of behaviorism",
-      "The NET source supplies the exam framework",
-      "the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology"
+      "Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants",
+      "Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes",
+      "Horney focused on basic anxiety and neurotic interpersonal trends; Erikson and Fromm highlighted lifespan psychosocial and cultural influences"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Freud is not the founder of behaviorism."
+        "text": "Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context."
       }
     ],
     "sources": [
@@ -8990,12 +8934,12 @@
       "ciccarelli-white"
     ],
     "source_notes": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology.",
-    "content_notes": "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego; defense mechanisms; psychosexual development. A key distinction is that Freud is not the founder of behaviorism.",
-    "distinction": "",
-    "exam_takeaway": "Freud → unconscious",
-    "revision_cue": "Freud → unconscious",
-    "revision_check": "Recall Neo-Freudian approach first, then explain why this caution matters: Freud is not the founder of behaviorism.",
-    "expert_explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego; defense mechanisms; psychosexual development. A key distinction is that Freud is not the founder of behaviorism."
+    "content_notes": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Key exam-relevant concepts include Adler (inferiority & social interest), Jung (collective unconscious), Horney (basic anxiety), Erikson (psychosocial stages). A key distinction is: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
+    "distinction": "Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
+    "exam_takeaway": "social, cultural, and ego-centered revisions of Freudian theory",
+    "revision_cue": "Recall Neo-Freudian approach: Adler (inferiority & social interest); Jung (collective unconscious).",
+    "revision_check": "Recall the core idea of Neo-Freudian approach and explain this distinction: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
+    "expert_explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Key exam-relevant concepts include Adler (inferiority & social interest), Jung (collective unconscious), Horney (basic anxiety), Erikson (psychosocial stages). A key distinction is: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context."
   },
   "7-2-3": {
     "id": "7-2-3",
@@ -14807,16 +14751,16 @@
   "10-3-6": {
     "id": "10-3-6",
     "title": "Macro-level conflict resolution",
-    "explanation": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence.",
+    "explanation": "Macro-level conflict resolution addresses large-scale disputes between nations, ethnic groups, communities, or social institutions through diplomatic negotiation, third-party mediation, arbitration, Track II citizen diplomacy, reconciliation processes, and structural-institutional reform. Key exam-relevant concepts include intergroup & structural conflict, Track I and Track II diplomacy, mediation and reconciliation, structural peacebuilding. A key distinction is: Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
     "key_points": [
-      "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change",
-      "The exam-relevant terms and relationships to retain are group conflict, structural change",
-      "A key distinction is that Resolution is broader than ending overt violence"
+      "Macro-level resolution operates at societal, intergroup, and international scales rather than purely interpersonal dyads",
+      "Track I (official state diplomacy) and Track II (informal citizen, academic, and NGO dialogue) complement each other in de-escalation",
+      "Sustainable macro-level peace requires addressing structural inequality, justice, and institutional grievances—not merely halting overt violence"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Resolution is broader than ending overt violence."
+        "text": "Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling."
       }
     ],
     "sources": [
@@ -14826,26 +14770,26 @@
       "self-teaching-guide"
     ],
     "source_notes": "Source basis: powerwithin, ciccarelli-white, baron-misra, self-teaching-guide. Synthesized conservatively from the uploaded study material.",
-    "content_notes": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence.",
-    "distinction": "",
-    "exam_takeaway": "group conflict",
-    "revision_cue": "Recall Macro-level conflict resolution: group conflict; dialogue.",
-    "revision_check": "Recall the core idea and explain why this caution matters: Resolution is broader than ending overt violence.",
-    "expert_explanation": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence."
+    "content_notes": "Macro-level conflict resolution addresses large-scale disputes between nations, ethnic groups, communities, or social institutions through diplomatic negotiation, third-party mediation, arbitration, Track II citizen diplomacy, reconciliation processes, and structural-institutional reform. Key exam-relevant concepts include intergroup & structural conflict, Track I and Track II diplomacy, mediation and reconciliation, structural peacebuilding. A key distinction is: Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
+    "distinction": "Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
+    "exam_takeaway": "Track I/II diplomacy, mediation, reconciliation, and structural reform",
+    "revision_cue": "Recall Macro-level conflict resolution: intergroup & structural conflict; Track I and Track II diplomacy.",
+    "revision_check": "Recall the core idea of Macro-level conflict resolution and explain this distinction: Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
+    "expert_explanation": "Macro-level conflict resolution addresses large-scale disputes between nations, ethnic groups, communities, or social institutions through diplomatic negotiation, third-party mediation, arbitration, Track II citizen diplomacy, reconciliation processes, and structural-institutional reform. Key exam-relevant concepts include intergroup & structural conflict, Track I and Track II diplomacy, mediation and reconciliation, structural peacebuilding. A key distinction is: Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling."
   },
   "10-3-7": {
     "id": "10-3-7",
     "title": "Media and conflict resolution",
-    "explanation": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence.",
+    "explanation": "Media and conflict resolution examines how mass and digital media either escalate intergroup hostility through sensationalist framing, propaganda, and stereotyping or promote peacebuilding through peace journalism, balanced narratives, counter-stereotyping, and constructive public dialogue. Key exam-relevant concepts include peace journalism vs war journalism, media framing and agenda-setting, counter-stereotyping, de-escalation communication. A key distinction is: While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
     "key_points": [
-      "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change",
-      "The exam-relevant terms and relationships to retain are group conflict, structural change",
-      "A key distinction is that Resolution is broader than ending overt violence"
+      "War journalism polarizes groups into 'us versus them' and amplifies threat, whereas peace journalism highlights root causes, shared humanity, and non-violent solutions",
+      "Media framing, agenda-setting, and selective reporting shape public perceptions of conflict legitimacy and outgroup intentions",
+      "Constructive media campaigns, verified information, and empathetic storytelling reduce dehumanization and support post-conflict reconciliation"
     ],
     "inline_nudges": [
       {
         "label": "Exam caution",
-        "text": "Resolution is broader than ending overt violence."
+        "text": "While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding."
       }
     ],
     "sources": [
@@ -14855,12 +14799,12 @@
       "self-teaching-guide"
     ],
     "source_notes": "Source basis: powerwithin, ciccarelli-white, baron-misra, self-teaching-guide. Synthesized conservatively from the uploaded study material.",
-    "content_notes": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence.",
-    "distinction": "",
-    "exam_takeaway": "group conflict",
-    "revision_cue": "Recall Media and conflict resolution: group conflict; dialogue.",
-    "revision_check": "Recall the core idea and explain why this caution matters: Resolution is broader than ending overt violence.",
-    "expert_explanation": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change. The exam-relevant terms and relationships to retain are group conflict, structural change. A key distinction is that Resolution is broader than ending overt violence."
+    "content_notes": "Media and conflict resolution examines how mass and digital media either escalate intergroup hostility through sensationalist framing, propaganda, and stereotyping or promote peacebuilding through peace journalism, balanced narratives, counter-stereotyping, and constructive public dialogue. Key exam-relevant concepts include peace journalism vs war journalism, media framing and agenda-setting, counter-stereotyping, de-escalation communication. A key distinction is: While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
+    "distinction": "While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
+    "exam_takeaway": "peace journalism, media framing, counter-propaganda, and empathetic narratives",
+    "revision_cue": "Recall Media and conflict resolution: peace journalism vs war journalism; media framing and agenda-setting.",
+    "revision_check": "Recall the core idea of Media and conflict resolution and explain this distinction: While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
+    "expert_explanation": "Media and conflict resolution examines how mass and digital media either escalate intergroup hostility through sensationalist framing, propaganda, and stereotyping or promote peacebuilding through peace journalism, balanced narratives, counter-stereotyping, and constructive public dialogue. Key exam-relevant concepts include peace journalism vs war journalism, media framing and agenda-setting, counter-stereotyping, de-escalation communication. A key distinction is: While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding."
   },
   "10-4-1": {
     "id": "10-4-1",

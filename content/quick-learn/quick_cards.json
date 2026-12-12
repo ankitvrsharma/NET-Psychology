@@ -5,7 +5,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "CORE IDEA",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "psychological themes of disciplined action, equanimity, duty and self-knowledge",
     "quick_card": null
   },
@@ -15,7 +15,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "KEY FEATURES",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "psychological themes of disciplined action, equanimity, duty and self-knowledge Karma Yoga equanimity toward outcomes self-knowledge",
     "quick_card": null
   },
@@ -25,7 +25,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "PYQ FOCUS",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "In questions, watch this distinction: Do not reduce it to a single religious slogan.",
     "quick_card": null
   },
@@ -35,7 +35,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "EXAM TRAP",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "Do not reduce it to a single religious slogan.",
     "quick_card": null
   },
@@ -45,7 +45,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "SOURCE DETAIL",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "psychological themes of disciplined action, equanimity, duty and self-knowledge Karma Yoga equanimity toward outcomes",
     "quick_card": null
   },
@@ -55,7 +55,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "RECALL CUE",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "psychological themes of disciplined action, equanimity, duty and self-knowledge",
     "quick_card": null
   },
@@ -65,7 +65,7 @@
     "topic": 1,
     "micro": 1,
     "angle": "CONNECTION",
-    "title": "Bhagavad Gita",
+    "title": "Bhagavad Gita: Karma Yoga and Equanimity",
     "explanation": "psychological themes of disciplined action, equanimity, duty and self-knowledge Do not reduce it to a single religious slogan.",
     "quick_card": null
   },
@@ -7356,7 +7356,7 @@
     "micro": 1,
     "angle": "CORE IDEA",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables",
+    "explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity.",
     "quick_card": null
   },
   "2-14-1|KEY FEATURES": {
@@ -7366,7 +7366,7 @@
     "micro": 1,
     "angle": "KEY FEATURES",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors loadings common variance",
+    "explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity. Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios. Extreme multicollinearity (determinant near zero) and severe outliers distort factor loadings and communalities.",
     "quick_card": null
   },
   "2-14-1|PYQ FOCUS": {
@@ -7376,7 +7376,7 @@
     "micro": 1,
     "angle": "PYQ FOCUS",
     "title": "Assumptions of factor analysis",
-    "explanation": "In questions, watch this distinction: A factor is not automatically causal.",
+    "explanation": "In questions on Assumptions of factor analysis, watch this distinction: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "quick_card": null
   },
   "2-14-1|EXAM TRAP": {
@@ -7386,7 +7386,7 @@
     "micro": 1,
     "angle": "EXAM TRAP",
     "title": "Assumptions of factor analysis",
-    "explanation": "A factor is not automatically causal.",
+    "explanation": "Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "quick_card": null
   },
   "2-14-1|SOURCE DETAIL": {
@@ -7396,7 +7396,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors loadings",
+    "explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Before interpreting latent dimensions, researchers inspect the correlation matrix, KMO measure (higher values indicate shared variance suitable for factoring), and Bartlett's test of sphericity (testing whether the correlation matrix differs significantly from an identity matrix). Violations such as tiny samples or uncorrelated variables yield unstable or meaningless factor structures.",
     "quick_card": null
   },
   "2-14-1|RECALL CUE": {
@@ -7406,7 +7406,7 @@
     "micro": 1,
     "angle": "RECALL CUE",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables",
+    "explanation": "Assumptions of factor analysis → Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity • Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios • Extreme multicollinearity (determinant near zero) and severe outliers distort factor loadings and communalities — Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity.",
     "quick_card": null
   },
   "2-14-1|CONNECTION": {
@@ -7416,7 +7416,7 @@
     "micro": 1,
     "angle": "CONNECTION",
     "title": "Assumptions of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables A factor is not automatically causal.",
+    "explanation": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity. Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "quick_card": null
   },
   "2-14-2|CORE IDEA": {
@@ -7426,7 +7426,7 @@
     "micro": 2,
     "angle": "CORE IDEA",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables",
+    "explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood.",
     "quick_card": null
   },
   "2-14-2|KEY FEATURES": {
@@ -7436,7 +7436,7 @@
     "micro": 2,
     "angle": "KEY FEATURES",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors loadings common variance",
+    "explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components. Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs. EFA discovers unknown factor structures empirically, whereas CFA tests a theoretically specified measurement model.",
     "quick_card": null
   },
   "2-14-2|PYQ FOCUS": {
@@ -7446,7 +7446,7 @@
     "micro": 2,
     "angle": "PYQ FOCUS",
     "title": "Methods of factor analysis",
-    "explanation": "In questions, watch this distinction: A factor is not automatically causal.",
+    "explanation": "In questions on Methods of factor analysis, watch this distinction: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "quick_card": null
   },
   "2-14-2|EXAM TRAP": {
@@ -7456,7 +7456,7 @@
     "micro": 2,
     "angle": "EXAM TRAP",
     "title": "Methods of factor analysis",
-    "explanation": "A factor is not automatically causal.",
+    "explanation": "Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "quick_card": null
   },
   "2-14-2|SOURCE DETAIL": {
@@ -7466,7 +7466,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables factors loadings",
+    "explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. Choosing an extraction method depends on the research objective and distributional properties. PCA is appropriate for dimension reduction, Principal Axis Factoring is robust to non-normality when estimating latent factors, Maximum Likelihood enables goodness-of-fit indices under multivariate normality, and CFA evaluates hypothesis-driven factor structures.",
     "quick_card": null
   },
   "2-14-2|RECALL CUE": {
@@ -7476,7 +7476,7 @@
     "micro": 2,
     "angle": "RECALL CUE",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables",
+    "explanation": "Methods of factor analysis → PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components • Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs • EFA discovers unknown factor structures empirically, whereas CFA tests a theoretically specified measurement model — Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood.",
     "quick_card": null
   },
   "2-14-2|CONNECTION": {
@@ -7486,7 +7486,7 @@
     "micro": 2,
     "angle": "CONNECTION",
     "title": "Methods of factor analysis",
-    "explanation": "identification of latent dimensions underlying correlations among observed variables A factor is not automatically causal.",
+    "explanation": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood. Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "quick_card": null
   },
   "2-14-3|CORE IDEA": {
@@ -13516,7 +13516,7 @@
     "micro": 1,
     "angle": "CORE IDEA",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty",
+    "explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c).",
     "quick_card": null
   },
   "5-7-1|KEY FEATURES": {
@@ -13526,7 +13526,7 @@
     "micro": 1,
     "angle": "KEY FEATURES",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit miss false alarm",
+    "explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). SDT assumes internal sensory evidence is continuous and probabilistic, modeled by overlapping noise and signal-plus-noise distributions. Sensitivity (d-prime) measures the separation between the noise and signal-plus-noise distributions independently of bias. Response bias (decision criterion) shifts with signal probability, expectations, and payoff matrices without altering true sensory sensitivity.",
     "quick_card": null
   },
   "5-7-1|PYQ FOCUS": {
@@ -13536,7 +13536,7 @@
     "micro": 1,
     "angle": "PYQ FOCUS",
     "title": "Assumptions of signal detection theory",
-    "explanation": "In questions, watch this distinction: A liberal criterion can raise both hits and false alarms.",
+    "explanation": "In questions on Assumptions of signal detection theory, watch this distinction: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
     "quick_card": null
   },
   "5-7-1|EXAM TRAP": {
@@ -13546,7 +13546,7 @@
     "micro": 1,
     "angle": "EXAM TRAP",
     "title": "Assumptions of signal detection theory",
-    "explanation": "A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
     "quick_card": null
   },
   "5-7-1|SOURCE DETAIL": {
@@ -13556,7 +13556,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit miss",
+    "explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). In standard Gaussian equal-variance SDT, the four trial outcomes (hit, miss, false alarm, correct rejection) jointly determine both d-prime and criterion placement. A liberal criterion increases both hits and false alarms, while a conservative criterion reduces false alarms at the cost of more misses.",
     "quick_card": null
   },
   "5-7-1|RECALL CUE": {
@@ -13566,7 +13566,7 @@
     "micro": 1,
     "angle": "RECALL CUE",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty",
+    "explanation": "Assumptions of signal detection theory → SDT assumes internal sensory evidence is continuous and probabilistic, modeled by overlapping noise and signal-plus-noise distributions • Sensitivity (d-prime) measures the separation between the noise and signal-plus-noise distributions independently of bias • Response bias (decision criterion) shifts with signal probability, expectations, and payoff matrices without altering true sensory sensitivity — Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c).",
     "quick_card": null
   },
   "5-7-1|CONNECTION": {
@@ -13576,7 +13576,7 @@
     "micro": 1,
     "angle": "CONNECTION",
     "title": "Assumptions of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c). Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
     "quick_card": null
   },
   "5-7-2|CORE IDEA": {
@@ -13586,7 +13586,7 @@
     "micro": 2,
     "angle": "CORE IDEA",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty",
+    "explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing.",
     "quick_card": null
   },
   "5-7-2|KEY FEATURES": {
@@ -13596,7 +13596,7 @@
     "micro": 2,
     "angle": "KEY FEATURES",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit miss false alarm",
+    "explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. In medical diagnosis and radiology, SDT distinguishes a clinician's true diagnostic accuracy from cautious or aggressive reporting thresholds. In vigilance and radar monitoring, SDT explains vigilance decrements as shifts toward a more conservative criterion or drops in sensitivity. In recognition memory and eyewitness lineups, SDT separates genuine memory strength from guessing or lineup bias.",
     "quick_card": null
   },
   "5-7-2|PYQ FOCUS": {
@@ -13606,7 +13606,7 @@
     "micro": 2,
     "angle": "PYQ FOCUS",
     "title": "Applications of signal detection theory",
-    "explanation": "In questions, watch this distinction: A liberal criterion can raise both hits and false alarms.",
+    "explanation": "In questions on Applications of signal detection theory, watch this distinction: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
     "quick_card": null
   },
   "5-7-2|EXAM TRAP": {
@@ -13616,7 +13616,7 @@
     "micro": 2,
     "angle": "EXAM TRAP",
     "title": "Applications of signal detection theory",
-    "explanation": "A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
     "quick_card": null
   },
   "5-7-2|SOURCE DETAIL": {
@@ -13626,7 +13626,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty hit miss",
+    "explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. Because real-world errors carry asymmetric costs (for example, missing a tumor versus ordering a follow-up scan, or misidentifying an innocent suspect in an eyewitness lineup), SDT allows practitioners to calibrate decision criteria and compare diagnostic systems objectively across the full ROC curve.",
     "quick_card": null
   },
   "5-7-2|RECALL CUE": {
@@ -13636,7 +13636,7 @@
     "micro": 2,
     "angle": "RECALL CUE",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty",
+    "explanation": "Applications of signal detection theory → In medical diagnosis and radiology, SDT distinguishes a clinician's true diagnostic accuracy from cautious or aggressive reporting thresholds • In vigilance and radar monitoring, SDT explains vigilance decrements as shifts toward a more conservative criterion or drops in sensitivity • In recognition memory and eyewitness lineups, SDT separates genuine memory strength from guessing or lineup bias — Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing.",
     "quick_card": null
   },
   "5-7-2|CONNECTION": {
@@ -13646,7 +13646,7 @@
     "micro": 2,
     "angle": "CONNECTION",
     "title": "Applications of signal detection theory",
-    "explanation": "framework separating sensitivity to signals from decision criterion under uncertainty A liberal criterion can raise both hits and false alarms.",
+    "explanation": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing. Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
     "quick_card": null
   },
   "5-8-1|CORE IDEA": {
@@ -14636,7 +14636,7 @@
     "micro": 1,
     "angle": "CORE IDEA",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs",
+    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency.",
     "quick_card": null
   },
   "5-12-1|KEY FEATURES": {
@@ -14646,7 +14646,7 @@
     "micro": 1,
     "angle": "KEY FEATURES",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs independent dependent extraneous",
+    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay. Larger magnitude and higher quality of reinforcement generally increase response vigor and preference. Deprivation increases a reinforcer's motivating value, whereas satiation temporarily reduces its effectiveness.",
     "quick_card": null
   },
   "5-12-1|PYQ FOCUS": {
@@ -14656,7 +14656,7 @@
     "micro": 1,
     "angle": "PYQ FOCUS",
     "title": "Basic reinforcement variables",
-    "explanation": "In questions, watch this distinction: Confounding is an uncontrolled alternative explanation.",
+    "explanation": "In questions on Basic reinforcement variables, watch this distinction: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "quick_card": null
   },
   "5-12-1|EXAM TRAP": {
@@ -14666,7 +14666,7 @@
     "micro": 1,
     "angle": "EXAM TRAP",
     "title": "Basic reinforcement variables",
-    "explanation": "Confounding is an uncontrolled alternative explanation.",
+    "explanation": "Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "quick_card": null
   },
   "5-12-1|SOURCE DETAIL": {
@@ -14676,7 +14676,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs independent dependent",
+    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Operant conditioning efficacy depends not merely on delivering a reinforcer but on how it is parameterized. High contingency (reliable dependence of reinforcement on the target response), minimal delay, sufficient magnitude, and appropriate motivating operations (deprivation rather than satiation) maximize acquisition and behavioral maintenance.",
     "quick_card": null
   },
   "5-12-1|RECALL CUE": {
@@ -14686,7 +14686,7 @@
     "micro": 1,
     "angle": "RECALL CUE",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs",
+    "explanation": "Basic reinforcement variables → Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay • Larger magnitude and higher quality of reinforcement generally increase response vigor and preference • Deprivation increases a reinforcer's motivating value, whereas satiation temporarily reduces its effectiveness — Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency.",
     "quick_card": null
   },
   "5-12-1|CONNECTION": {
@@ -14696,7 +14696,7 @@
     "micro": 1,
     "angle": "CONNECTION",
     "title": "Basic reinforcement variables",
-    "explanation": "characteristics that can take different values and structure research designs Confounding is an uncontrolled alternative explanation.",
+    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "quick_card": null
   },
   "5-12-2|CORE IDEA": {
@@ -15126,7 +15126,7 @@
     "micro": 2,
     "angle": "CORE IDEA",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership",
+    "explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta).",
     "quick_card": null
   },
   "5-15-2|KEY FEATURES": {
@@ -15136,7 +15136,7 @@
     "micro": 2,
     "angle": "KEY FEATURES",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership stereotype = belief prejudice = evaluation discrimination = behavior",
+    "explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta). Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli. Discrimination training sharpens generalization gradients and supports complex perceptual and verbal learning.",
     "quick_card": null
   },
   "5-15-2|PYQ FOCUS": {
@@ -15146,7 +15146,7 @@
     "micro": 2,
     "angle": "PYQ FOCUS",
     "title": "Discrimination learning",
-    "explanation": "In questions, watch this distinction: Keep the three concepts distinct.",
+    "explanation": "In questions on Discrimination learning, watch this distinction: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "quick_card": null
   },
   "5-15-2|EXAM TRAP": {
@@ -15156,7 +15156,7 @@
     "micro": 2,
     "angle": "EXAM TRAP",
     "title": "Discrimination learning",
-    "explanation": "Keep the three concepts distinct.",
+    "explanation": "Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "quick_card": null
   },
   "5-15-2|SOURCE DETAIL": {
@@ -15166,7 +15166,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership stereotype = belief prejudice = evaluation",
+    "explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). In operant and perceptual discrimination paradigms (such as simultaneous, successive, and conditional discrimination tasks), an organism compares stimulus features to identify which cue predicts reinforcement. Mastery of discrimination learning produces stimulus control, reduces overgeneralization, and forms the basis of concept formation and verbal differentiation.",
     "quick_card": null
   },
   "5-15-2|RECALL CUE": {
@@ -15176,7 +15176,7 @@
     "micro": 2,
     "angle": "RECALL CUE",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership",
+    "explanation": "Discrimination learning → Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta) • Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli • Discrimination training sharpens generalization gradients and supports complex perceptual and verbal learning — Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta).",
     "quick_card": null
   },
   "5-15-2|CONNECTION": {
@@ -15186,7 +15186,7 @@
     "micro": 2,
     "angle": "CONNECTION",
     "title": "Discrimination learning",
-    "explanation": "differential treatment based on group membership or perceived group membership Keep the three concepts distinct.",
+    "explanation": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta). Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "quick_card": null
   },
   "5-16-1|CORE IDEA": {
@@ -17225,8 +17225,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "CORE IDEA",
-    "title": "Types of decision-making",
-    "explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic.",
+    "title": "Stages of problem solving",
+    "explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome.",
     "quick_card": null
   },
   "6-4-4|KEY FEATURES": {
@@ -17235,8 +17235,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "KEY FEATURES",
-    "title": "Types of decision-making",
-    "explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making requires alternatives and a choice. Choices may be made under different levels of information and uncertainty. Cognitive biases can affect decisions.",
+    "title": "Stages of problem solving",
+    "explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Accurate problem representation defines the initial state, goal state, operators, and constraints. Strategy formulation selects between algorithmic and heuristic approaches before executing steps. Evaluation checks whether the outcome satisfies the goal state and feeds back into reformulation if needed.",
     "quick_card": null
   },
   "6-4-4|PYQ FOCUS": {
@@ -17245,8 +17245,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "PYQ FOCUS",
-    "title": "Types of decision-making",
-    "explanation": "In questions, watch this distinction: Decision making is not identical to problem solving: problem solving seeks a route to a goal, whereas decision making selects among alternatives.",
+    "title": "Stages of problem solving",
+    "explanation": "In questions on Stages of problem solving, watch this distinction: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
     "quick_card": null
   },
   "6-4-4|EXAM TRAP": {
@@ -17255,8 +17255,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "EXAM TRAP",
-    "title": "Types of decision-making",
-    "explanation": "Decision making is not identical to problem solving: problem solving seeks a route to a goal, whereas decision making selects among alternatives.",
+    "title": "Stages of problem solving",
+    "explanation": "Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
     "quick_card": null
   },
   "6-4-4|SOURCE DETAIL": {
@@ -17265,8 +17265,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "SOURCE DETAIL",
-    "title": "Types of decision-making",
-    "explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making requires alternatives and a choice. Choices may be made under different levels of information and uncertainty.",
+    "title": "Stages of problem solving",
+    "explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Cognitive accounts of problem solving (such as Newell and Simon's problem-space framework and Polya's or Sternberg's stage cycles) emphasize that how a solver represents the problem strongly constrains which operators become accessible. In ill-defined or insight problems, Wallas's preparation, incubation, illumination, and verification phases also highlight restructuring across stages.",
     "quick_card": null
   },
   "6-4-4|RECALL CUE": {
@@ -17275,8 +17275,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "RECALL CUE",
-    "title": "Types of decision-making",
-    "explanation": "Types of decision-making → Decision making requires alternatives and a choice • Choices may be made under different levels of information and uncertainty • Cognitive biases can affect decisions — Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic.",
+    "title": "Stages of problem solving",
+    "explanation": "Stages of problem solving → Accurate problem representation defines the initial state, goal state, operators, and constraints • Strategy formulation selects between algorithmic and heuristic approaches before executing steps • Evaluation checks whether the outcome satisfies the goal state and feeds back into reformulation if needed — Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome.",
     "quick_card": null
   },
   "6-4-4|CONNECTION": {
@@ -17285,8 +17285,8 @@
     "topic": 4,
     "micro": 4,
     "angle": "CONNECTION",
-    "title": "Types of decision-making",
-    "explanation": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic. Decision making is not identical to problem solving: problem solving seeks a route to a goal, whereas decision making selects among alternatives.",
+    "title": "Stages of problem solving",
+    "explanation": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome. Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
     "quick_card": null
   },
   "6-4-5|CORE IDEA": {
@@ -17295,8 +17295,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "CORE IDEA",
-    "title": "Decision-making models",
-    "explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared.",
+    "title": "Algorithms",
+    "explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding.",
     "quick_card": null
   },
   "6-4-5|KEY FEATURES": {
@@ -17305,8 +17305,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "KEY FEATURES",
-    "title": "Decision-making models",
-    "explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Models specify how alternatives are represented and evaluated. Information availability affects choice. People may use simplifying strategies rather than exhaustive analysis.",
+    "title": "Algorithms",
+    "explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable. Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators. Compared with heuristics, algorithms trade speed and cognitive economy for certainty and accuracy.",
     "quick_card": null
   },
   "6-4-5|PYQ FOCUS": {
@@ -17315,8 +17315,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "PYQ FOCUS",
-    "title": "Decision-making models",
-    "explanation": "In questions, watch this distinction: Do not treat every choice as fully rational or exhaustive; cognitive psychology recognizes limits on information processing.",
+    "title": "Algorithms",
+    "explanation": "In questions on Algorithms, watch this distinction: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
     "quick_card": null
   },
   "6-4-5|EXAM TRAP": {
@@ -17325,8 +17325,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "EXAM TRAP",
-    "title": "Decision-making models",
-    "explanation": "Do not treat every choice as fully rational or exhaustive; cognitive psychology recognizes limits on information processing.",
+    "title": "Algorithms",
+    "explanation": "Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
     "quick_card": null
   },
   "6-4-5|SOURCE DETAIL": {
@@ -17335,8 +17335,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "SOURCE DETAIL",
-    "title": "Decision-making models",
-    "explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Models specify how alternatives are represented and evaluated. Information availability affects choice.",
+    "title": "Algorithms",
+    "explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. Examples of algorithms include mathematical formulas, systematic exhaustive search, and long-division procedures. Because real-world problems are often ill-defined or have vast search spaces (combinatorial explosion), human thinkers frequently supplement or replace algorithms with heuristics such as means-end analysis or working backward.",
     "quick_card": null
   },
   "6-4-5|RECALL CUE": {
@@ -17345,8 +17345,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "RECALL CUE",
-    "title": "Decision-making models",
-    "explanation": "Decision-making models → Models specify how alternatives are represented and evaluated • Information availability affects choice • People may use simplifying strategies rather than exhaustive analysis — Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared.",
+    "title": "Algorithms",
+    "explanation": "Algorithms → An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable • Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators • Compared with heuristics, algorithms trade speed and cognitive economy for certainty and accuracy — Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding.",
     "quick_card": null
   },
   "6-4-5|CONNECTION": {
@@ -17355,8 +17355,8 @@
     "topic": 4,
     "micro": 5,
     "angle": "CONNECTION",
-    "title": "Decision-making models",
-    "explanation": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared. Do not treat every choice as fully rational or exhaustive; cognitive psychology recognizes limits on information processing.",
+    "title": "Algorithms",
+    "explanation": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding. Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
     "quick_card": null
   },
   "6-5-1|CORE IDEA": {
@@ -17855,7 +17855,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "CORE IDEA",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "syllabus spelling refers to Sternberg's triarchic theory",
     "quick_card": null
   },
@@ -17865,7 +17865,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "KEY FEATURES",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "syllabus spelling refers to Sternberg's triarchic theory analytical creative practical",
     "quick_card": null
   },
@@ -17875,7 +17875,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "PYQ FOCUS",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "In questions, watch this distinction: Do not confuse with Gardner.",
     "quick_card": null
   },
@@ -17885,7 +17885,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "EXAM TRAP",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "Do not confuse with Gardner.",
     "quick_card": null
   },
@@ -17895,7 +17895,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "SOURCE DETAIL",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "syllabus spelling refers to Sternberg's triarchic theory analytical creative",
     "quick_card": null
   },
@@ -17905,7 +17905,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "RECALL CUE",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "syllabus spelling refers to Sternberg's triarchic theory",
     "quick_card": null
   },
@@ -17915,7 +17915,7 @@
     "topic": 6,
     "micro": 6,
     "angle": "CONNECTION",
-    "title": "Stenberg",
+    "title": "Sternberg",
     "explanation": "syllabus spelling refers to Sternberg's triarchic theory Do not confuse with Gardner.",
     "quick_card": null
   },
@@ -18626,7 +18626,7 @@
     "micro": 2,
     "angle": "CORE IDEA",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes",
+    "explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors.",
     "quick_card": null
   },
   "7-2-2|KEY FEATURES": {
@@ -18636,7 +18636,7 @@
     "micro": 2,
     "angle": "KEY FEATURES",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego defense mechanisms psychosexual development",
+    "explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants. Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes. Horney focused on basic anxiety and neurotic interpersonal trends; Erikson and Fromm highlighted lifespan psychosocial and cultural influences.",
     "quick_card": null
   },
   "7-2-2|PYQ FOCUS": {
@@ -18646,7 +18646,7 @@
     "micro": 2,
     "angle": "PYQ FOCUS",
     "title": "Neo-Freudian approach",
-    "explanation": "In questions, watch this distinction: Freud is not the founder of behaviorism.",
+    "explanation": "In questions on Neo-Freudian approach, watch this distinction: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "quick_card": null
   },
   "7-2-2|EXAM TRAP": {
@@ -18656,7 +18656,7 @@
     "micro": 2,
     "angle": "EXAM TRAP",
     "title": "Neo-Freudian approach",
-    "explanation": "Freud is not the founder of behaviorism.",
+    "explanation": "Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "quick_card": null
   },
   "7-2-2|SOURCE DETAIL": {
@@ -18666,7 +18666,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes id, ego, superego defense mechanisms",
+    "explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Key Neo-Freudian contributions frequently tested in UGC NET Psychology include Adler's individual psychology (inferiority complex, style of life, birth order, social interest), Jung's analytical psychology (personal vs collective unconscious, archetypes, introversion-extraversion), Horney's three neurotic orientations (moving toward, against, and away from people), Fromm's freedom and character orientations, and Erikson's eight psychosocial crises.",
     "quick_card": null
   },
   "7-2-2|RECALL CUE": {
@@ -18676,7 +18676,7 @@
     "micro": 2,
     "angle": "RECALL CUE",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes",
+    "explanation": "Neo-Freudian approach → Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants • Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes • Horney focused on basic anxiety and neurotic interpersonal trends; Erikson and Fromm highlighted lifespan psychosocial and cultural influences — The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors.",
     "quick_card": null
   },
   "7-2-2|CONNECTION": {
@@ -18686,7 +18686,7 @@
     "micro": 2,
     "angle": "CONNECTION",
     "title": "Neo-Freudian approach",
-    "explanation": "psychoanalysis and psychodynamic explanations centered on unconscious processes Freud is not the founder of behaviorism.",
+    "explanation": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors. Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "quick_card": null
   },
   "7-2-3|CORE IDEA": {
@@ -20795,7 +20795,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "CORE IDEA",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "emotional experience and physiological arousal occur in parallel",
     "quick_card": null
   },
@@ -20805,7 +20805,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "KEY FEATURES",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "emotional experience and physiological arousal occur in parallel simultaneous arousal and feeling central processing",
     "quick_card": null
   },
@@ -20815,7 +20815,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "PYQ FOCUS",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "In questions, watch this distinction: Not body-first.",
     "quick_card": null
   },
@@ -20825,7 +20825,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "EXAM TRAP",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "Not body-first.",
     "quick_card": null
   },
@@ -20835,7 +20835,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "SOURCE DETAIL",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "emotional experience and physiological arousal occur in parallel simultaneous arousal and feeling central processing",
     "quick_card": null
   },
@@ -20845,7 +20845,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "RECALL CUE",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "emotional experience and physiological arousal occur in parallel",
     "quick_card": null
   },
@@ -20855,7 +20855,7 @@
     "topic": 13,
     "micro": 2,
     "angle": "CONNECTION",
-    "title": "Canon-Bard theory",
+    "title": "Cannon-Bard theory",
     "explanation": "emotional experience and physiological arousal occur in parallel Not body-first.",
     "quick_card": null
   },

@@ -100,7 +100,7 @@
   },
   "canonicalContract": {
     "source": "data/syllabus-index.json",
-    "expectedMicrotopics": 549,
+    "expectedMicrotopics": 547,
     "pools": [
       "microtopics",
       "deepDive",

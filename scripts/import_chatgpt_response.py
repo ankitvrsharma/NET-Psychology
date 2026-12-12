@@ -6,6 +6,7 @@ import json, sys, re
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import source_to_content as stc
+import validate_content as vc
 
 RESPONSE=ROOT/"content-staging/chatgpt-response.json"
 APPROVED=ROOT/"content-staging/canonical-content-approved.json"
@@ -92,6 +93,45 @@ def validate_package_response(raw,request,refs,verification):
         if extra: errors.append(label+" has unsupported keys: "+", ".join(sorted(extra)))
         cleaned.append(g)
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested packages: "+", ".join(sorted(requested-seen)))
+    if cleaned:
+        canonical_titles={mid:str(ref.get("title","")) for mid,ref in refs.items()}
+        canonical_meta={
+            mid:{
+                "id":mid,
+                "title":str(ref.get("title","")),
+                "topic_title":str(ref.get("topic_title","")),
+                "unit_title":str(ref.get("unit_title","")),
+            }
+            for mid,ref in refs.items()
+        }
+        existing_micro=stc.load(stc.MICRO) if stc.MICRO.exists() else {}
+        existing_deep=stc.load(ROOT/"content/deep-dive/deep_dive.json") if (ROOT/"content/deep-dive/deep_dive.json").exists() else {}
+        merged_micro={k:v for k,v in existing_micro.items() if isinstance(v,dict)} if isinstance(existing_micro,dict) else {}
+        merged_deep={k:v for k,v in existing_deep.items() if isinstance(v,dict)} if isinstance(existing_deep,dict) else {}
+        incoming_micro={}
+        incoming_recall={}
+        incoming_revision={}
+        for g in cleaned:
+            mid=str(g["microtopic_id"]).strip()
+            incoming_micro[mid]={"expert_explanation":g.get("core_explanation",""),"explanation":g.get("core_explanation","")}
+            merged_micro[mid]=incoming_micro[mid]
+            merged_deep[mid]={"detailed_explanation":g.get("detailed_explanation","")}
+            incoming_recall[mid]={"prompts":g.get("recall_prompts") or []}
+            rg=g.get("revision_guidance")
+            if isinstance(rg,dict):
+                incoming_revision[mid]=rg
+        for err in vc.check_duplicate_explanations(merged_micro,"microtopics",field_names=("expert_explanation","explanation")):
+            if any(mid in err for mid in seen):
+                errors.append(err)
+        for err in vc.check_duplicate_explanations(merged_deep,"deepDive",field_names=("detailed_explanation",)):
+            if any(mid in err for mid in seen):
+                errors.append(err)
+        align_errors,_=vc.check_explanation_alignment(
+            incoming_micro,canonical_meta,pool_name="microtopics",field_names=("expert_explanation","explanation"),strict_token_overlap=True
+        )
+        errors.extend(align_errors)
+        errors.extend(vc.check_prompt_title_alignment(incoming_recall,"activeRecall",canonical_titles))
+        errors.extend(vc.check_prompt_title_alignment(incoming_revision,"revisionGuidance",canonical_titles))
     return cleaned,errors
 
 def validate_record_updates(raw,operation,request):
@@ -100,6 +140,11 @@ def validate_record_updates(raw,operation,request):
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")
     quick_store=stc.load(stc.QUICK) if operation=="quick_cards_rewrite" else {}
     qstore=stc.load(stc.QUESTIONS) if operation!="quick_cards_rewrite" else {}
+    canonical_titles={}
+    if operation=="quick_cards_rewrite" and stc.SYLLABUS.exists():
+        syllabus_raw=stc.load(stc.SYLLABUS)
+        if isinstance(syllabus_raw,dict) and isinstance(syllabus_raw.get("units"),list):
+            canonical_titles={mid:str(ref.get("title","")) for mid,ref in stc.canonical(syllabus_raw).items()}
     group="pyq" if operation=="pyq_improvement" else "practice"
     rows=list(quick_store.values()) if isinstance(quick_store,dict) else []
     if operation!="quick_cards_rewrite": rows=records_in(qstore,group)
@@ -127,6 +172,10 @@ def validate_record_updates(raw,operation,request):
             for field,value in proposed.items():
                 if field not in text_fields or field not in current: errors.append(f"{rid}: cannot update Quick Learn field {field}")
                 elif not isinstance(value,str) or not value.strip(): errors.append(f"{rid}: {field} must be a non-empty string")
+            mid=f"{current.get('unit')}-{current.get('topic')}-{current.get('micro')}"
+            if mid in canonical_titles and "title" in proposed and isinstance(proposed.get("title"),str):
+                if proposed["title"].strip()!=canonical_titles[mid]:
+                    errors.append(f"{rid}: quick_card_title_mismatch: title {proposed['title']!r} must match canonical micro-topic title {canonical_titles[mid]!r}")
         else:
             allowed={"question","options","explanation"}
             for field in proposed:
@@ -141,6 +190,22 @@ def validate_record_updates(raw,operation,request):
                 if not isinstance(old,list) or not isinstance(new,list) or len(old)!=len(new) or any(normalize_space(a)!=normalize_space(b) for a,b in zip(old,new)):
                     errors.append(rid+": option wording/order may not change; only whitespace formatting is allowed")
         cleaned.append({"id":rid,"updates":proposed})
+    if operation=="quick_cards_rewrite" and cleaned:
+        by_angle_exp={}
+        for item in cleaned:
+            cid=item["id"]
+            cur=current_by_id.get(cid,{})
+            mid=f"{cur.get('unit')}-{cur.get('topic')}-{cur.get('micro')}"
+            angle=str(cur.get("angle",""))
+            exp=item["updates"].get("explanation",cur.get("explanation",""))
+            norm=vc.normalize_text(exp)
+            if not norm: continue
+            key=(angle,norm)
+            prev_mid=by_angle_exp.get(key)
+            if prev_mid and prev_mid!=mid and frozenset({prev_mid,mid}) not in vc.ALLOWED_DUPLICATE_EXPLANATION_PAIRS:
+                errors.append(f"duplicate_explanation (quickLearn/{angle}): {prev_mid} and {mid} share identical explanation")
+            else:
+                by_angle_exp[key]=mid
     if errors: return [],errors
     return cleaned,[]
 
