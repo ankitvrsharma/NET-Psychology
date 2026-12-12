@@ -95,6 +95,226 @@ class ChatGPTPacketTests(unittest.TestCase):
         for operation in ("unit_rewrite", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 
+    def test_select_evidence_filters_stopwords_weights_fields_and_sorts_per_source(self):
+        chunks = [
+            (
+                "sources/inbox/Abnormal Psychology Chart .pdf",
+                0,
+                "[PAGE 1]\nThe research of abnormal behavior in clinical psychology and the methods of diagnosis.",
+                "abnormal-psychology-chart",
+                1,
+                1,
+            ),
+            (
+                "sources/inbox/Abnormal_Psychology_17th_Edition_-_James_N_Butcher_Flattened_Compressed.pdf",
+                0,
+                "[PAGE 12]\nResearch and statistics in abnormal psychology and clinical disorders.",
+                "butcher-abnormal-psychology-17e",
+                12,
+                14,
+            ),
+            (
+                "sources/inbox/Garrett - Statistics in Psychology and Education.pdf",
+                4,
+                "[PAGE 276]\nAnalysis of variance partitions total variance into between-groups and within-groups variance for F-ratio testing.\n\n[PAGE 278]\nOne-way analysis of variance assumptions.",
+                "garrett-statistics",
+                276,
+                278,
+            ),
+            (
+                "sources/inbox/Statistics_for_Psychology,_6th_Edition_Arthur_Aron_Ph_D_,_Elaine.pdf",
+                7,
+                "[PAGE 310]\nANOVA (analysis of variance) compares means across three or more groups using the F distribution.\n\n[PAGE 312]\nCalculating ANOVA sums of squares.",
+                "aron-statistics-6e",
+                310,
+                312,
+            ),
+        ]
+        ref = {
+            "id": "2-16-1",
+            "unit": 2,
+            "title": "ANOVA",
+            "topic_title": "ANOVA",
+            "unit_title": "Research Methodology and Statistics",
+        }
+        selected = packet.select_evidence(ref, chunks)
+        top_ids = [row["source_id"] for row in selected[:2]]
+        self.assertEqual(set(top_ids), {"aron-statistics-6e", "garrett-statistics"})
+        for row in selected[:2]:
+            self.assertTrue(row["page_range"])
+            self.assertIsInstance(row["page_start"], int)
+            self.assertIsInstance(row["page_end"], int)
+
+    def _sample_package(self, mid="2-16-1", sources=None, citations=None):
+        return {
+            "microtopic_id": mid,
+            "core_explanation": "Analysis of variance (ANOVA) is a parametric statistical procedure used to test differences among three or more group means by comparing between-group variance to within-group variance via the F ratio.",
+            "detailed_explanation": "In one-way ANOVA, total sum of squares is partitioned into between-groups and within-groups components. Dividing each by its degrees of freedom yields mean squares whose ratio forms the F statistic.",
+            "recall_prompts": [{"type": "concept", "prompt": "What ratio defines the F statistic in ANOVA?", "answer": "Between-group mean square divided by within-group mean square."}],
+            "cross_references": [],
+            "revision_guidance": {
+                "recall_before_review": "State the null hypothesis of one-way ANOVA.",
+                "self_check": "Contrast F-test with multiple t-tests.",
+                "weak_point_prompt": "Check degrees of freedom formulas.",
+                "rating_instruction": "Rate confidence from 1 to 5.",
+            },
+            "practice_mcqs": [
+                {
+                    "id": "MCQ-ANOVA-1",
+                    "question": "Which ratio is computed in a one-way ANOVA?",
+                    "options": ["MS_between / MS_within", "MS_within / MS_between", "SD / Mean", "SS_total / N"],
+                    "correct_answer": "MS_between / MS_within",
+                    "explanation": "ANOVA computes F as the ratio of between-group variance estimate to within-group variance estimate.",
+                }
+            ],
+            "sources": sources if sources is not None else ["aron-statistics-6e"],
+            "citations": citations if citations is not None else [{"source_id": "aron-statistics-6e", "pages": "310-312", "scope": "core_explanation"}],
+        }
+
+    def test_validate_package_response_accepts_valid_sources_and_citations(self):
+        refs = {"2-16-1": {"id": "2-16-1", "unit": 2, "title": "ANOVA"}}
+        raw = {"target_microtopics": ["2-16-1"], "packages": [self._sample_package()]}
+        request = {"target_microtopics": ["2-16-1"]}
+        pkt = {
+            "topics": [
+                {
+                    "canonical": {"id": "2-16-1"},
+                    "source_excerpts": [{"source_id": "aron-statistics-6e", "page_start": 308, "page_end": 315}],
+                }
+            ]
+        }
+        cleaned, errors = importer.validate_package_response(raw, request, refs, {"items": {}}, packet=pkt)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(cleaned), 1)
+        self.assertEqual(cleaned[0]["sources"], ["aron-statistics-6e"])
+        self.assertEqual(cleaned[0]["citations"][0]["pages"], "310-312")
+
+    def test_validate_package_response_rejects_prohibited_unregistered_and_out_of_range_pages(self):
+        refs = {"2-16-1": {"id": "2-16-1", "unit": 2, "title": "ANOVA"}}
+        request = {"target_microtopics": ["2-16-1"]}
+        pkt = {
+            "topics": [
+                {
+                    "canonical": {"id": "2-16-1"},
+                    "source_excerpts": [{"source_id": "aron-statistics-6e", "page_start": 308, "page_end": 315}],
+                }
+            ]
+        }
+
+        # Prohibited external source
+        raw_prohibited = {
+            "target_microtopics": ["2-16-1"],
+            "packages": [self._sample_package(sources=["simply-psychology"], citations=[{"source_id": "simply-psychology", "pages": "1", "scope": "core_explanation"}])],
+        }
+        _, errors = importer.validate_package_response(raw_prohibited, request, refs, {"items": {}}, packet=pkt)
+        self.assertTrue(any("prohibited external source" in e for e in errors))
+
+        # Out-of-scope Paper 1 source
+        raw_oos = {
+            "target_microtopics": ["2-16-1"],
+            "packages": [self._sample_package(sources=["nta-ugc-net-paper-1-disha"], citations=[{"source_id": "nta-ugc-net-paper-1-disha", "pages": "10", "scope": "core_explanation"}])],
+        }
+        _, errors_oos = importer.validate_package_response(raw_oos, request, refs, {"items": {}}, packet=pkt)
+        self.assertTrue(any("out-of-scope source" in e for e in errors_oos))
+
+        # Out-of-range page citation (exceeds packet excerpt bounds and book page count)
+        raw_oob = {
+            "target_microtopics": ["2-16-1"],
+            "packages": [self._sample_package(citations=[{"source_id": "aron-statistics-6e", "pages": "9999", "scope": "core_explanation"}])],
+        }
+        _, errors_oob = importer.validate_package_response(raw_oob, request, refs, {"items": {}}, packet=pkt)
+        self.assertTrue(any("exceeds" in e for e in errors_oob))
+        self.assertTrue(any("outside supplied packet excerpts" in e for e in errors_oob))
+
+    def test_apply_staged_persists_provenance_and_respects_expert_verified_lock(self):
+        import tempfile
+        from scripts import source_to_content as stc
+
+        with tempfile.TemporaryDirectory(prefix=".apply-staged-test-", dir=ROOT) as tmp:
+            tmp_root = Path(tmp)
+            for sub in ("content/microtopics", "content/deep-dive", "content/active-recall", "content/revision", "content/practice", "data", "content-staging"):
+                (tmp_root / sub).mkdir(parents=True, exist_ok=True)
+            micro_data = {
+                "2-16-1": {"id": "2-16-1", "title": "ANOVA", "expert_explanation": "Old", "sources": ["powerwithin"], "provenance_status": "prohibited_source_flagged", "quarantined_sources": ["simply-psychology"]},
+                "2-16-2": {"id": "2-16-2", "title": "Post-hoc", "expert_explanation": "Locked text", "sources": ["powerwithin"], "provenance_status": "legacy_unverified"},
+            }
+            (tmp_root / "content/microtopics/micro_topics.json").write_text(json.dumps(micro_data), encoding="utf-8")
+            (tmp_root / "content/deep-dive/deep_dive.json").write_text(json.dumps({}), encoding="utf-8")
+            (tmp_root / "content/active-recall/active_recall.json").write_text(json.dumps({}), encoding="utf-8")
+            (tmp_root / "content/revision/revision_guidance.json").write_text(json.dumps({}), encoding="utf-8")
+            (tmp_root / "content/practice/practice_mcqs.json").write_text(json.dumps({}), encoding="utf-8")
+            (tmp_root / "data/verification-state.json").write_text(
+                json.dumps({"schema_version": 1, "items": {"microtopics": {"2-16-2": "EXPERT VERIFIED"}}}),
+                encoding="utf-8",
+            )
+            approved = {
+                "schema_version": 2,
+                "operation": "package_rewrite",
+                "packages": [
+                    self._sample_package(mid="2-16-1", sources=["aron-statistics-6e"], citations=[{"source_id": "aron-statistics-6e", "pages": "310-312", "scope": "core_explanation"}]),
+                    self._sample_package(mid="2-16-2", sources=["garrett-statistics"], citations=[{"source_id": "garrett-statistics", "pages": "276-278", "scope": "core_explanation"}]),
+                ],
+            }
+            (tmp_root / "content-staging/canonical-content-approved.json").write_text(json.dumps(approved), encoding="utf-8")
+
+            with (
+                patch.object(stc, "ROOT", tmp_root),
+                patch.object(stc, "MICRO", tmp_root / "content/microtopics/micro_topics.json"),
+                patch.object(stc, "REVISION", tmp_root / "content/revision/revision_guidance.json"),
+                patch.object(stc, "STAGING", tmp_root / "content-staging"),
+                patch.object(stc, "VERIFICATION", tmp_root / "data/verification-state.json"),
+                patch.object(stc, "load_source_library", return_value=([], [], {"files": 0, "chunks": 0, "characters": 0, "cache_hits": 0, "cache_misses": 0})),
+                patch("sys.argv", ["source_to_content.py", "--apply-staged"]),
+            ):
+                rc = stc.main()
+            self.assertEqual(rc, 0)
+            updated = json.loads((tmp_root / "content/microtopics/micro_topics.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated["2-16-1"]["sources"], ["aron-statistics-6e"])
+            self.assertEqual(updated["2-16-1"]["citations"][0]["pages"], "310-312")
+            self.assertEqual(updated["2-16-1"]["provenance_status"], "source_grounded")
+            self.assertNotIn("quarantined_sources", updated["2-16-1"])
+            # EXPERT VERIFIED lock preserved
+            self.assertEqual(updated["2-16-2"]["expert_explanation"], "Locked text")
+            self.assertEqual(updated["2-16-2"]["sources"], ["powerwithin"])
+            self.assertNotIn("citations", updated["2-16-2"])
+
+    def test_audit_script_reads_registry_and_reports_provenance_gaps(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("audit_microtopic_content", ROOT / "scripts/audit-microtopic-content.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+
+        sample = {
+            "2-16-1": {
+                "id": "2-16-1",
+                "title": "ANOVA",
+                "expert_explanation": "A" * 120,
+                "sources": ["aron-statistics-6e"],
+                "citations": [{"source_id": "aron-statistics-6e", "pages": "310-312", "scope": "core_explanation"}],
+                "provenance_status": "source_grounded",
+                "key_points": ["F ratio"],
+            },
+            "2-2-2": {
+                "id": "2-2-2",
+                "title": "Variables",
+                "expert_explanation": "B" * 120,
+                "sources": ["powerwithin", "ciccarelli-white"],
+                "quarantined_sources": ["simply-psychology"],
+                "provenance_status": "prohibited_source_flagged",
+                "key_points": ["IV/DV"],
+            },
+        }
+        counts, _ = audit.audit_records(sample)
+        self.assertEqual(counts["records"], 2)
+        self.assertEqual(counts["registered_paper2_sources"], 40)
+        self.assertEqual(counts["records_with_page_citations"], 1)
+        self.assertEqual(counts["records_lacking_page_citations"], 1)
+        self.assertEqual(counts["records_with_missing_inbox_sources"], 1)
+        self.assertEqual(counts["prohibited_sources"], 1)
+        self.assertEqual(counts["provenance_source_grounded"], 1)
+        self.assertEqual(counts["provenance_prohibited_source_flagged"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

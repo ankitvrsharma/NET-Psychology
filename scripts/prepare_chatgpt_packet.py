@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prepare source-grounded ChatGPT packets from repository-resident resources; no model API."""
 from pathlib import Path
-import argparse, json, sys
+from collections import Counter
+import argparse, json, math, re, sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -17,7 +18,37 @@ MAX_TOPICS=80
 MAX_RECORDS=50
 MAX_EXCERPTS=3
 MAX_CHARS_PER_EXCERPT=2600
-_WORD_CACHE={}
+_CHUNK_TF_CACHE={}
+_IDF_CACHE={}
+STOPWORDS=frozenset({
+    "a","about","above","after","again","against","all","also","am","among","an","and","any","are","as","at",
+    "based","be","because","been","before","being","below","between","both","but","by",
+    "can","could","did","do","does","doing","down","during",
+    "each","etc","few","for","from","further",
+    "had","has","have","having","he","her","here","hers","herself","him","himself","his","how",
+    "i","if","in","into","is","it","its","itself",
+    "just","may","me","might","more","most","must","my","myself",
+    "no","nor","not","now","of","off","on","once","only","onto","or","other","our","ours","ourselves","out","over","own",
+    "same","shall","she","should","so","some","such",
+    "than","that","the","their","theirs","them","themselves","then","there","these","they","this","those","through","to","too",
+    "under","until","up","use","used","using",
+    "very","vs","was","we","were","what","when","where","which","while","who","whom","why","will","with","would",
+    "you","your","yours","yourself","yourselves"
+})
+FIELD_WEIGHTS=(("title",3.0),("topic_title",2.0),("unit_title",1.0))
+ACRONYM_EXPANSIONS={
+    "anova":("analysis","variance"),
+    "ancova":("analysis","covariance"),
+    "manova":("multivariate","analysis","variance"),
+    "sem":("structural","equation","modeling"),
+    "iq":("intelligence","quotient"),
+    "cbt":("cognitive","behavioral","therapy"),
+    "ptsd":("post","traumatic","stress"),
+    "ocd":("obsessive","compulsive"),
+    "adhd":("attention","deficit","hyperactivity"),
+    "eeg":("electroencephalography",),
+    "fmri":("functional","magnetic","resonance"),
+}
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 
@@ -35,22 +66,108 @@ def published(ref):
       "revision":{"revision_guidance":{k:revision.get(k,"") for k in ("recall_before_review","self_check","weak_point_prompt","rating_instruction")}},
       "practice":{"practice_mcqs":practice.get("questions") or []}}
 
+def _tokenize(text):
+    return [tok for tok in stc.norm(text).split() if len(tok)>=2 and tok not in STOPWORDS]
+
+def _unpack_chunk(item):
+    if len(item)>=6:
+        source,index,text,source_id,page_start,page_end=item[:6]
+    else:
+        source,index,text=item[:3]
+        source_id=stc._fallback_source_id(source)
+        page_start,page_end=stc.extract_page_range(text)
+    return source,index,text,source_id,page_start,page_end
+
+def _format_page_range(page_start,page_end):
+    if page_start is None and page_end is None:
+        return ""
+    if page_start is None:
+        return str(page_end)
+    if page_end is None or page_start==page_end:
+        return str(page_start)
+    return f"{page_start}-{page_end}"
+
+def _chunk_tf(source,index,text):
+    cache_key=(source,index,len(text),hash(text))
+    tf=_CHUNK_TF_CACHE.get(cache_key)
+    if tf is None:
+        tf=Counter(_tokenize(text))
+        _CHUNK_TF_CACHE[cache_key]=tf
+    return tf
+
+def _corpus_idf(chunks):
+    sig=(len(chunks), tuple((c[0],c[1],len(c[2])) for c in chunks[:3]), tuple((c[0],c[1],len(c[2])) for c in chunks[-3:]))
+    cached=_IDF_CACHE.get(sig)
+    if cached is not None:
+        return cached
+    df=Counter()
+    total=len(chunks)
+    for item in chunks:
+        source,index,text,_,_,_=_unpack_chunk(item)
+        tf=_chunk_tf(source,index,text)
+        for tok in tf:
+            df[tok]+=1
+    idf={tok:math.log((total+1)/(count+1))+1.0 for tok,count in df.items()}
+    _IDF_CACHE[sig]=idf
+    return idf
+
 def select_evidence(ref,chunks):
-    words=set(stc.norm(" ".join(str(ref.get(k,"")) for k in ("title","topic_title","unit_title"))).split())
+    if not chunks:
+        return []
+    query_weights={}
+    for field,weight in FIELD_WEIGHTS:
+        for tok in _tokenize(ref.get(field,"")):
+            if weight>query_weights.get(tok,0.0):
+                query_weights[tok]=weight
+            for expanded in ACRONYM_EXPANSIONS.get(tok,()):
+                exp_weight=weight*0.85
+                if exp_weight>query_weights.get(expanded,0.0):
+                    query_weights[expanded]=exp_weight
+    if not query_weights:
+        for field,weight in FIELD_WEIGHTS:
+            for tok in stc.norm(ref.get(field,"")).split():
+                if weight>query_weights.get(tok,0.0):
+                    query_weights[tok]=weight
+    if not query_weights:
+        return []
+    title_tokens=set(_tokenize(ref.get("title","")))
+    idf=_corpus_idf(chunks)
+    default_idf=math.log((len(chunks)+1))+1.0
     ranked=[]; per_source={}
-    for source,index,text in chunks:
-        key=(source,index)
-        chunk_words=_WORD_CACHE.get(key)
-        if chunk_words is None:
-            chunk_words=set(stc.norm(text).split()); _WORD_CACHE[key]=chunk_words
-        score=len(words & chunk_words)
-        if score<=0: continue
-        row={"source":source,"chunk":index,"relevance_score":score,"text":text[:MAX_CHARS_PER_EXCERPT]}
-        if source not in per_source or score>per_source[source]["relevance_score"]: per_source[source]=row
+    for item in chunks:
+        source,index,text,source_id,page_start,page_end=_unpack_chunk(item)
+        tf=_chunk_tf(source,index,text)
+        score=0.0
+        matched_title=0
+        for tok,weight in query_weights.items():
+            count=tf.get(tok,0)
+            if count>0:
+                tok_idf=idf.get(tok,default_idf)
+                score+=weight*tok_idf*(1.0+math.log(count))
+                if tok in title_tokens:
+                    matched_title+=1
+        if score<=0.0:
+            continue
+        if title_tokens and matched_title==len(title_tokens):
+            score*=1.25
+        row={
+            "source":source,
+            "source_id":source_id,
+            "chunk":index,
+            "page_start":page_start,
+            "page_end":page_end,
+            "page_range":_format_page_range(page_start,page_end),
+            "relevance_score":round(score,4),
+            "text":text[:MAX_CHARS_PER_EXCERPT]
+        }
+        prev=per_source.get(source)
+        if prev is None or row["relevance_score"]>prev["relevance_score"]:
+            per_source[source]=row
         ranked.append(row)
-    ranked.sort(key=lambda x:x["relevance_score"],reverse=True)
+    ranked.sort(key=lambda x:(-x["relevance_score"],x["source"],x["chunk"]))
+    best_per_source=sorted(per_source.values(),key=lambda x:(-x["relevance_score"],x["source"],x["chunk"]))
     selected=[]; seen=set()
-    for row in list(per_source.values())+ranked:
+    for row in best_per_source+ranked:
         key=(row["source"],row["chunk"])
         if key in seen: continue
         seen.add(key); selected.append(row)
@@ -165,8 +282,14 @@ def main():
         print(f"Record set capped at {MAX_RECORDS}; prepare another scoped request for remaining records.")
     manifest_paths={str(x.get("path","")) for x in source_meta}
     output_contract={
-      "package_rewrite":{"target_microtopics":"exact list of included IDs","packages":"complete connected package objects"},
-      "unit_rewrite":{"target_microtopics":"every included micro-topic ID in selected unit","packages":"one complete connected package for every topic; do not skip any"},
+      "package_rewrite":{
+        "target_microtopics":"exact list of included IDs",
+        "packages":"complete connected package objects; every package MUST include sources (array of registered paper2_psychology source_id strings from source_manifest) and citations (array of {source_id, pages, scope} objects citing page numbers from source_excerpts)"
+      },
+      "unit_rewrite":{
+        "target_microtopics":"every included micro-topic ID in selected unit",
+        "packages":"one complete connected package for every topic; do not skip any; every package MUST include sources (array of registered paper2_psychology source_id strings from source_manifest) and citations (array of {source_id, pages, scope} objects citing page numbers from source_excerpts)"
+      },
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},
       "pyq_improvement":{"question_updates":"array of {id, updates}; preserve authentic stem, options, answer, year and source; only improve explanation and whitespace formatting"}
@@ -178,12 +301,13 @@ Operation: """+operation+"""
 Output contract: """+json.dumps(output_contract)+"""
 ADMIN TASK INSTRUCTION: """+str(request.get("instruction") or "Complete the selected operation to improve repository content quality.")+"""
 Always copy request_id and operation exactly from the packet request into your JSON response. For package_rewrite/unit_rewrite: treat the Micro-topic as canonical; generate connected Micro-topic, Deep Dive, Active Recall, Revision and original Practice MCQs. Deep Dive must add source-supported depth; Recall tests taught content; Revision adds no facts; Practice is never a fabricated PYQ. Keep EXPERT VERIFIED components exactly unchanged. Use only canonical IDs supplied.
+PROVENANCE AND CITATIONS (REQUIRED FOR EVERY PACKAGE): Every package object MUST include "sources" (a non-empty array of registered paper2_psychology source_id strings from source_manifest) and "citations" (a non-empty array of {"source_id": "<registered source_id>", "pages": "<page or range e.g. 142-145>", "scope": "<component or claim scope e.g. core_explanation|detailed_explanation|recall_prompts|practice_mcqs>"} objects). Every cited source_id must appear in "sources" and in source_manifest, and every cited page number must come from the supplied source_excerpts (never invent page numbers or external sources such as simply-psychology).
 For unit_rewrite, cover every micro-topic in the selected unit represented in topics, not just the first few.
 For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite only fields already present in current; make cards concise, precise and useful for rapid retrieval. No unsupported facts.
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
 For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.
 For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings.
-Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[...]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks and operation-specific preservation rules.
+Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[{"microtopic_id":"...","core_explanation":"...","detailed_explanation":"...","recall_prompts":[...],"cross_references":[...],"revision_guidance":{...},"practice_mcqs":[...],"sources":["<source_id>"],"citations":[{"source_id":"<source_id>","pages":"<page_range>","scope":"core_explanation"}]}]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks, page citations and operation-specific preservation rules.
 """
     packet={"schema_version":2,"provider":"ChatGPT conversation (manual; no API)","operation":operation,"request":request,
       "source_cache_stats":stats,"source_manifest":source_meta,"standing_instructions":instructions,"source_policy":policy,

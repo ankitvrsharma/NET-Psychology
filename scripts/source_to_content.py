@@ -7,9 +7,12 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 INBOX=ROOT/"sources/inbox"
+REGISTRY=ROOT/"sources/source-registry.json"
+ALLOWED_SCOPE="paper2_psychology"
 EXTRACTION_CACHE=ROOT/".cache/source-extraction"
 EXTRACTOR_VERSION="4"
 SUPPORTED_SOURCE_SUFFIXES={".pdf",".docx",".pptx",".txt",".md",".csv",".tsv",".json"}
+PAGE_MARKER_RE=re.compile(r"\[PAGE\s+(\d+)\]")
 SYLLABUS=ROOT/"data/syllabus-index.json"
 QUICK=ROOT/"content/quick-learn/quick_cards.json"
 QUESTIONS=ROOT/"content/questions/questions.json"
@@ -143,10 +146,98 @@ def cached_extract(path,relative_path,cache_root=EXTRACTION_CACHE):
     os.replace(temp_path,cache_file)
     return text,False
 
-def load_source_library(inbox=INBOX,cache_root=EXTRACTION_CACHE):
-    """Load cached source extractions, re-extracting only changed or missing entries."""
+def load_source_registry(registry_path=REGISTRY):
+    registry_path=Path(registry_path)
+    if not registry_path.exists():
+        raise SystemExit(f"Missing canonical source registry: {registry_path}")
+    data=load(registry_path)
+    if not isinstance(data,dict) or not isinstance(data.get("sources"),list):
+        raise SystemExit(f"Invalid source registry format: {registry_path}")
+    return data
+
+def extract_page_range(text):
+    pages=[int(m.group(1)) for m in PAGE_MARKER_RE.finditer(str(text or ""))]
+    if not pages:
+        return None,None
+    return pages[0],pages[-1]
+
+def chunk_with_pages(text,size=12000):
+    text=re.sub(r"\n{3,}","\n\n",str(text or "")).strip()
+    if not text:
+        return []
+    out=[]
+    cur=""
+    cur_start=None
+    cur_end=None
+    current_page=None
+    for part in text.split("\n\n"):
+        part_pages=[int(m.group(1)) for m in PAGE_MARKER_RE.finditer(part)]
+        starts_with_marker=bool(PAGE_MARKER_RE.match(part.lstrip()))
+        part_start=part_pages[0] if (starts_with_marker and part_pages) else (current_page if current_page is not None else (part_pages[0] if part_pages else None))
+        part_end=part_pages[-1] if part_pages else part_start
+        if len(cur)+len(part)+2<=size:
+            if not cur:
+                cur_start=part_start
+            elif cur_start is None and part_start is not None:
+                cur_start=part_start
+            cur += ("\n\n" if cur else "")+part
+            if part_end is not None:
+                cur_end=part_end
+        else:
+            if cur:
+                out.append((cur,cur_start,cur_end))
+            cur=part[:size]
+            cur_pages=[int(m.group(1)) for m in PAGE_MARKER_RE.finditer(cur)]
+            cur_start=cur_pages[0] if (starts_with_marker and cur_pages) else (current_page if current_page is not None else (cur_pages[0] if cur_pages else None))
+            cur_end=cur_pages[-1] if cur_pages else cur_start
+        if part_pages:
+            current_page=part_pages[-1]
+    if cur:
+        out.append((cur,cur_start,cur_end))
+    return out
+
+def chunks(text,size=12000):
+    return [chunk_text for chunk_text,_,_ in chunk_with_pages(text,size=size)]
+
+def _fallback_source_id(path):
+    slug=re.sub(r"[^a-z0-9]+","-",Path(path).stem.lower()).strip("-")
+    return slug or Path(path).stem
+
+def load_source_library(inbox=INBOX,cache_root=EXTRACTION_CACHE,registry_path=None):
+    """Load cached extractions for approved paper2_psychology registry sources, re-extracting only changed or missing entries."""
     inbox=Path(inbox)
-    files=sorted(p for p in inbox.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED_SOURCE_SUFFIXES)
+    use_registry=registry_path
+    if use_registry is None and inbox.resolve()==INBOX.resolve() and REGISTRY.exists():
+        use_registry=REGISTRY
+
+    entries_by_path={}
+    if use_registry is not None:
+        registry=load_source_registry(use_registry)
+        files=[]
+        inbox_resolved=inbox.resolve()
+        for entry in registry.get("sources",[]):
+            if not isinstance(entry,dict):
+                continue
+            if entry.get("subject_scope")!=ALLOWED_SCOPE:
+                continue
+            rel_entry=str(entry.get("path","")).replace("\\","/")
+            if not rel_entry:
+                continue
+            candidate=ROOT/rel_entry
+            if not candidate.is_file():
+                continue
+            if candidate.suffix.lower() not in SUPPORTED_SOURCE_SUFFIXES:
+                continue
+            try:
+                candidate.resolve().relative_to(inbox_resolved)
+            except ValueError:
+                continue
+            files.append(candidate)
+            entries_by_path[rel_entry]=entry
+        files.sort()
+    else:
+        files=sorted(p for p in inbox.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED_SOURCE_SUFFIXES)
+
     manifest={str(p.relative_to(ROOT)).replace("\\","/"):sha(p) for p in files}
     cache_root=Path(cache_root)
     cache_root.mkdir(parents=True,exist_ok=True)
@@ -162,28 +253,30 @@ def load_source_library(inbox=INBOX,cache_root=EXTRACTION_CACHE):
     source_chunks=[]; source_meta=[]; cache_hits=0; cache_misses=0
     for path in files:
         rel=str(path.relative_to(ROOT)).replace("\\","/")
+        reg_entry=entries_by_path.get(rel) or {}
+        source_id=str(reg_entry.get("source_id") or _fallback_source_id(path))
         text,hit=cached_extract(path,rel,cache_root)
         cache_hits+=int(hit); cache_misses+=int(not hit)
-        pieces=chunks(text)
-        source_meta.append({
-            "path":rel,"sha256":manifest[rel],"chunks":len(pieces),
-            "characters":len(text),"extraction_cache":"hit" if hit else "miss"
-        })
-        source_chunks.extend((rel,index,chunk) for index,chunk in enumerate(pieces))
+        paged_pieces=chunk_with_pages(text)
+        extracted_pages=[p for _,_,pe in paged_pieces for p in ([pe] if pe is not None else [])]
+        page_count=reg_entry.get("pages") if isinstance(reg_entry.get("pages"),int) else (max(extracted_pages) if extracted_pages else None)
+        meta={
+            "source_id":source_id,
+            "path":rel,
+            "sha256":manifest[rel],
+            "subject_scope":str(reg_entry.get("subject_scope") or ALLOWED_SCOPE),
+            "pages":page_count,
+            "chunks":len(paged_pieces),
+            "characters":len(text),
+            "extraction_cache":"hit" if hit else "miss"
+        }
+        if reg_entry.get("unit_tags"):
+            meta["unit_tags"]=reg_entry["unit_tags"]
+        source_meta.append(meta)
+        source_chunks.extend((rel,index,chunk_text,source_id,page_start,page_end) for index,(chunk_text,page_start,page_end) in enumerate(paged_pieces))
     stats={"files":len(source_meta),"chunks":len(source_chunks),"characters":sum(x["characters"] for x in source_meta),
            "cache_hits":cache_hits,"cache_misses":cache_misses}
     return source_chunks,source_meta,stats
-
-def chunks(text,size=12000):
-    text=re.sub(r"\n{3,}","\n\n",text).strip()
-    out=[]; cur=""
-    for part in text.split("\n\n"):
-        if len(cur)+len(part)+2<=size: cur += ("\n\n" if cur else "")+part
-        else:
-            if cur: out.append(cur)
-            cur=part[:size]
-    if cur: out.append(cur)
-    return out
 
 def canonical(s):
     out={}
@@ -266,6 +359,13 @@ def main():
             if not locked("microtopic",mid):
                 micro["expert_explanation"]=item["core_explanation"]
                 micro["cross_references"]=item.get("cross_references") or []
+                if isinstance(item.get("sources"),list) and item["sources"]:
+                    micro["sources"]=list(dict.fromkeys(str(s).strip() for s in item["sources"] if str(s).strip()))
+                if isinstance(item.get("citations"),list) and item["citations"]:
+                    micro["citations"]=item["citations"]
+                if isinstance(item.get("sources"),list) and item["sources"] and isinstance(item.get("citations"),list) and item["citations"]:
+                    micro["provenance_status"]="source_grounded"
+                    micro.pop("quarantined_sources",None)
             if not locked("deep_dive",mid):
                 deep=deep_pool.get(mid) or {"id":mid,"title":micro.get("title","")}
                 deep.update(id=mid+"D",microtopic_id=mid,title=micro.get("title",deep.get("title","")),detailed_explanation=item["detailed_explanation"])
