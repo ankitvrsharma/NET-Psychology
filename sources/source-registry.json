@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "prohibited_sources": [
+    "simply-psychology"
+  ],
+  "sources": [
+    {
+      "source_id": "applied-psychology-wiley",
+      "path": "sources/inbox/140519331X_Applied_Psychology.pdf",
+      "sha256": "7cbd61e972a58631133c9cffc5a7aa3d550de7a9b294208fe0de09713faf6e3a",
+      "subject_scope": "paper2_psychology",
+      "pages": 822,
+      "title": "Applied Psychology (Wiley)",
+      "unit_tags": [10]
+    },
+    {
+      "source_id": "abnormal-psychology-chart",
+      "path": "sources/inbox/Abnormal Psychology Chart .pdf",
+      "sha256": "94887a4468a2c216448303130a27fbbba23e699a0a60cddda712d3d678460cb3",
+      "subject_scope": "paper2_psychology",
+      "pages": 6,
+      "title": "Abnormal Psychology Chart",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "butcher-abnormal-psychology-17e",
+      "path": "sources/inbox/Abnormal_Psychology_17th_Edition_-_James_N_Butcher_Flattened_Compressed.pdf",
+      "sha256": "40fba816cf10badbd96cd19551a54b77f8700adf0b95abca176ef33ac08dbeb3",
+      "subject_scope": "paper2_psychology",
+      "pages": 793,
+      "title": "Abnormal Psychology (17th Ed.) - James N. Butcher",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "schneider-applied-social-psychology",
+      "path": "sources/inbox/Applied Social Psychology (Schneider, Gruman, Coutts)(book).pdf",
+      "sha256": "c30f8b4c93ebb97eb26b1a94b661313c4d765e8e1b8e211982c5505b06495c78",
+      "subject_scope": "paper2_psychology",
+      "pages": 825,
+      "title": "Applied Social Psychology - Schneider, Gruman, & Coutts",
+      "unit_tags": [8, 10]
+    },
+    {
+      "source_id": "semin-fiedler-applied-social-psychology",
+      "path": "sources/inbox/Applied Social Psychology (Semin & Fiedler)(book).pdf",
+      "sha256": "97cf734720c3cf520648659cb26978f05bbb769fd89d35a3c4963023589f653d",
+      "subject_scope": "paper2_psychology",
+      "pages": 505,
+      "title": "Applied Social Psychology - Semin & Fiedler",
+      "unit_tags": [8, 10]
+    },
+    {
+      "source_id": "applied-psychology-india-specific",
+      "path": "sources/inbox/Applied_Psychology_India_Specific_and_Cr.pdf",
+      "sha256": "aff98b0f4c7ab2ac082b601212ec6bd0cadf5b11d202dcf507a64783936ef394",
+      "subject_scope": "paper2_psychology",
+      "pages": 363,
+      "title": "Applied Psychology: India-Specific and Cross-Cultural Perspectives",
+      "unit_tags": [1, 10]
+    },
+    {
+      "source_id": "hayward-biopsychology",
+      "path": "sources/inbox/Biopsychology (Hayward)(book).pdf",
+      "sha256": "7c7d5a38cda300894ac5adfce29a21fc3343a98d1b208d1ee2790ddec2adcbf2",
+      "subject_scope": "paper2_psychology",
+      "pages": 218,
+      "title": "Biopsychology - Hayward",
+      "unit_tags": [4]
+    },
+    {
+      "source_id": "matlin-cognition",
+      "path": "sources/inbox/Cognition (Matlin)(book).pdf",
+      "sha256": "ad52f77b960619ed5bdfe1e6d735b48c4dc33e024e3592bc96bdaf2af16111a9",
+      "subject_scope": "paper2_psychology",
+      "pages": 630,
+      "title": "Cognition - Margaret W. Matlin",
+      "unit_tags": [5, 6]
+    },
+    {
+      "source_id": "gladding-counseling-8e",
+      "path": "sources/inbox/Counseling_A_Comprehensive_Profession,_Eighth_Edition_by_Samuel.pdf",
+      "sha256": "1cb79ead5c219d65e9248443047b17f1d5c37936359b8aeeeb5b52e2ac3fc6a5",
+      "subject_scope": "paper2_psychology",
+      "pages": 558,
+      "title": "Counseling: A Comprehensive Profession (8th Ed.) - Samuel T. Gladding",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "decolonizing-psychology-india",
+      "path": "sources/inbox/Decolonizing_Psychology_Globalization,_Social_Justice,_and_Indian.pdf",
+      "sha256": "a3d94a335924e14450d352d93e80c8ac321fcc09a08be413c4969d684202bbd9",
+      "subject_scope": "paper2_psychology",
+      "pages": 361,
+      "title": "Decolonizing Psychology: Globalization, Social Justice, and Indian Youth Identities",
+      "unit_tags": [1, 10]
+    },
+    {
+      "source_id": "mangal-educational-psychology",
+      "path": "sources/inbox/ESSENTIALS OF EDUCATIONAL PSYCHOLOGY- S. K. MANGAL.pdf",
+      "sha256": "7e25f5f1ebf0e03d7013658de45fab04baf6e23dbe187d861d773ecf99a81a50",
+      "subject_scope": "paper2_psychology",
+      "pages": 1167,
+      "title": "Essentials of Educational Psychology - S. K. Mangal",
+      "unit_tags": [5, 6, 9]
+    },
+    {
+      "source_id": "eastern-philosophy-psychology",
+      "path": "sources/inbox/Eastern Philosophy and Psychology (book).PDF",
+      "sha256": "7873c537293e45b07e11981a641373a5bde4dcc4b8817bad4e9740ed322f2187",
+      "subject_scope": "paper2_psychology",
+      "pages": 131,
+      "title": "Eastern Philosophy and Psychology",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "mangal-clinical-psychology",
+      "path": "sources/inbox/Essentials_of_Clinical_Psychology_An_Indian_Perspective_S_K_Mangal.pdf",
+      "sha256": "69d42c8b5fd281a296df96754586557530b18012c59df135dea0c5cb9507cad7",
+      "subject_scope": "paper2_psychology",
+      "pages": 451,
+      "title": "Essentials of Clinical Psychology: An Indian Perspective - S. K. Mangal",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "mangal-social-psychology",
+      "path": "sources/inbox/Essentials_of_Social_Psychology_An_Indian_Perspective_S_K_Mangal.pdf",
+      "sha256": "9ecfb567f988b49c7c6ea1360a63490b88b36295ddf061caefad602cae058b61",
+      "subject_scope": "paper2_psychology",
+      "pages": 563,
+      "title": "Essentials of Social Psychology: An Indian Perspective - S. K. Mangal",
+      "unit_tags": [8]
+    },
+    {
+      "source_id": "fish-clinical-psychopathology-4e",
+      "path": "sources/inbox/Fishs Clinical Psychopathology 4th Edition by Kelly, Brendan  Casey, Patricia -Kelly, Brendan- (2).pdf",
+      "sha256": "c36c00062f1a2cf58f58136eba984d7b00de445502468458566e73d0ceae0976",
+      "subject_scope": "paper2_psychology",
+      "pages": 172,
+      "title": "Fish's Clinical Psychopathology (4th Ed.) - Casey & Kelly",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "foundations-indian-psychology-vol1",
+      "path": "sources/inbox/Foundations of Indian Psychology .pdf",
+      "sha256": "9e20808e4b4fd43de1445412c572597de9dfd871851d761883e756554897e460",
+      "subject_scope": "paper2_psychology",
+      "pages": 556,
+      "title": "Foundations of Indian Psychology (Vol. 1)",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "miller-lovler-psychological-testing",
+      "path": "sources/inbox/Foundations of Psychological Testing Authors- Ronald L. Miller, Jennifer A. Lovler .pdf",
+      "sha256": "b36ac404090f6beeb5d7c9f3385bc914c19f103263e2e93d370681c1e8a988c1",
+      "subject_scope": "paper2_psychology",
+      "pages": 593,
+      "title": "Foundations of Psychological Testing - Miller & Lovler",
+      "unit_tags": [3]
+    },
+    {
+      "source_id": "garrett-statistics",
+      "path": "sources/inbox/Garrett - Statistics in Psychology and Education.pdf",
+      "sha256": "19b9213a7c98e426dad219189f824af72bf0eeec79b80ea8b2885fe1f20ea39a",
+      "subject_scope": "paper2_psychology",
+      "pages": 505,
+      "title": "Statistics in Psychology and Education - Henry E. Garrett",
+      "unit_tags": [2, 3]
+    },
+    {
+      "source_id": "corey-counseling-psychotherapy",
+      "path": "sources/inbox/Gerald_Corey_Theory_and_Practice_of_Counseling_and_Psychotherapy.pdf",
+      "sha256": "aaddaead39a8bd07cda4024d9692fd894aa9fbe029a205cda0c8db04f96d6aef",
+      "subject_scope": "paper2_psychology",
+      "pages": 554,
+      "title": "Theory and Practice of Counseling and Psychotherapy - Gerald Corey",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "weiner-handbook-of-psychology",
+      "path": "sources/inbox/Handbook of psycholo... by Irving B. Weiner (z-lib.org).pdf",
+      "sha256": "e60cffc1c95b2e98f9c1325a38b19ac20e9e9ada3eb2f5fc264e9163f4df7f65",
+      "subject_scope": "paper2_psychology",
+      "pages": 627,
+      "title": "Handbook of Psychology - Irving B. Weiner",
+      "unit_tags": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    {
+      "source_id": "millon-handbook-personality-social",
+      "path": "sources/inbox/Handbook_of_Personality_&_Social_Psychology_Millonbook.pdf",
+      "sha256": "26dedad041e8d0a10a946db30f045b300a47e4f35c3a5ce08eecd80c471d426e",
+      "subject_scope": "paper2_psychology",
+      "pages": 690,
+      "title": "Handbook of Personality and Social Psychology - Millon",
+      "unit_tags": [7, 8]
+    },
+    {
+      "source_id": "safaya-indian-psychology",
+      "path": "sources/inbox/Indian Psychology -Raghunath Safaya.pdf",
+      "sha256": "b3d6774bbe31f3877f824f1eddff7d079090f8ced3ae99f3922012d2c5dc73f9",
+      "subject_scope": "paper2_psychology",
+      "pages": 399,
+      "title": "Indian Psychology - Raghunath Safaya",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "greenwood-conceptual-history",
+      "path": "sources/inbox/John Greenwood-A Conceptual History of Psychology    -McGraw-Hill Humanities_Social Sciences_Languages (2008).pdf",
+      "sha256": "e57b285072cf05dbbebb89f97efd717e2995fdcb15eea6c279f2d526d1e78bf6",
+      "subject_scope": "paper2_psychology",
+      "pages": 722,
+      "title": "A Conceptual History of Psychology - John D. Greenwood",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "morgan-king-psychology",
+      "path": "sources/inbox/Morgan and King_compressed.pdf",
+      "sha256": "a434f20c827f3c7e7258d684eb28bfcc69dc8cda3f3ad5a68f3fa5e51b6c075b",
+      "subject_scope": "paper2_psychology",
+      "pages": 848,
+      "title": "Introduction to Psychology - Morgan & King",
+      "unit_tags": [1, 4, 5, 6, 7, 8, 9]
+    },
+    {
+      "source_id": "nta-ugc-net-paper-1-disha",
+      "path": "sources/inbox/NTA_UGC_NET_Paper_1_Topic_wise_52_Solved_Papers_2020_to_Disha_Experts.pdf",
+      "sha256": "e2b464c8ff3bdc810f144bd758eb90623c332d268cd5793a2e851fe94f81b8fa",
+      "subject_scope": "out_of_scope",
+      "pages": 492,
+      "title": "NTA UGC NET Paper 1 Topic-wise 52 Solved Papers (Disha Experts)",
+      "notes": "Paper 1 General Paper is out of scope for Paper 2 Psychology and must not reside in sources/inbox/."
+    },
+    {
+      "source_id": "powerwithin",
+      "path": "sources/inbox/POWER WITHIN NET-JRF BOOK _251018_211024.pdf",
+      "sha256": "b77ba97b13ab2f90bc542927981e7e6c8e022e76f4364df7cfa96e1933163418",
+      "subject_scope": "paper2_psychology",
+      "pages": 919,
+      "title": "Power Within NET-JRF Psychology Book",
+      "unit_tags": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    {
+      "source_id": "postmodern-career-counseling",
+      "path": "sources/inbox/Postmodern_Career_Counseling_A_Handbook_of_Culture,_Context,_and.pdf",
+      "sha256": "b68ab034432948162bcab63386c14560901825285a994232d2b53ae5a367c277",
+      "subject_scope": "paper2_psychology",
+      "pages": 471,
+      "title": "Postmodern Career Counseling: A Handbook of Culture, Context, and Cases",
+      "unit_tags": [9, 10]
+    },
+    {
+      "source_id": "psychology-indian-tradition",
+      "path": "sources/inbox/Psychology in the Indian tradition (1).pdf",
+      "sha256": "37c6a1f1bd9368e037239ae924d89049b8d1160780de8afcc8702dd5ffb147f2",
+      "subject_scope": "paper2_psychology",
+      "pages": 418,
+      "title": "Psychology in the Indian Tradition",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "psychology-questions-bank",
+      "path": "sources/inbox/Psychology questions.pdf",
+      "sha256": "7a31672efb621d99bac28b10a36d67a69e69d6b7a2057553bb105bcadadb4eda",
+      "subject_scope": "paper2_psychology",
+      "pages": 192,
+      "title": "Psychology Questions Compilation",
+      "unit_tags": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    {
+      "source_id": "best-kahn-research-in-education",
+      "path": "sources/inbox/Research in Education.pdf",
+      "sha256": "d795ef4d7f6aa22a306afd46e99ad54ab2c4c13694ea90b621411ca26a56362d",
+      "subject_scope": "paper2_psychology",
+      "pages": 505,
+      "title": "Research in Education",
+      "unit_tags": [2]
+    },
+    {
+      "source_id": "kothari-research-methodology",
+      "path": "sources/inbox/Research_Methodology_methods_and_technques__C_R_Kothari.pdf",
+      "sha256": "cd28341590a13eb3d0e96e8eee511eeb5a7976347bb6634639538d0264b14d95",
+      "subject_scope": "paper2_psychology",
+      "pages": 418,
+      "title": "Research Methodology: Methods and Techniques - C. R. Kothari",
+      "unit_tags": [2]
+    },
+    {
+      "source_id": "mangal-statistics",
+      "path": "sources/inbox/S.K. Mangal - Statistics in Psychology and Education-Prentice-Hall of India Pvt.Ltd (2004).pdf",
+      "sha256": "0a15c614f7b3b9bdaa05d88168645487d44ff9200d3c33574d3b91567e820c7d",
+      "subject_scope": "paper2_psychology",
+      "pages": 414,
+      "title": "Statistics in Psychology and Education - S. K. Mangal",
+      "unit_tags": [2, 3]
+    },
+    {
+      "source_id": "baron-social-psychology",
+      "path": "sources/inbox/Social Psychology -Baron full book (1).pdf",
+      "sha256": "d35d2417f36928c37f11d681e2572b9e6ffa0213c400563edee795663f7c0515",
+      "subject_scope": "paper2_psychology",
+      "pages": 525,
+      "title": "Social Psychology - Robert A. Baron",
+      "unit_tags": [8]
+    },
+    {
+      "source_id": "myers-social-psychology",
+      "path": "sources/inbox/Social Psychology Introduction by David Myers.pdf",
+      "sha256": "2dae45a688bee46cdecb2b90a60daa18ec82a05f3373bbfbbab800e6eda8638e",
+      "subject_scope": "paper2_psychology",
+      "pages": 624,
+      "title": "Social Psychology - David G. Myers",
+      "unit_tags": [8]
+    },
+    {
+      "source_id": "statistics-behavioural-social-sciences",
+      "path": "sources/inbox/Statistics for Behavioural and Social Sciences.pdf",
+      "sha256": "af95fcf72892cbe07e3172215bd3e3d6b656fb4671857cfee3efd09a2c7df6de",
+      "subject_scope": "paper2_psychology",
+      "pages": 491,
+      "title": "Statistics for Behavioural and Social Sciences",
+      "unit_tags": [2]
+    },
+    {
+      "source_id": "aron-statistics-6e",
+      "path": "sources/inbox/Statistics_for_Psychology,_6th_Edition_Arthur_Aron_Ph_D_,_Elaine.pdf",
+      "sha256": "17407fbf41174948e2d70ada3de6a3ce489a4fbe5e93db73f1f2698b8a8d1800",
+      "subject_scope": "paper2_psychology",
+      "pages": 819,
+      "title": "Statistics for Psychology (6th Ed.) - Arthur Aron, Elliot J. Coups, & Elaine N. Aron",
+      "unit_tags": [2]
+    },
+    {
+      "source_id": "handy-psychology-answerbook",
+      "path": "sources/inbox/The Handy Psychology Answerbook.pdf",
+      "sha256": "2cba5f53249811fa946817a0e19c9d903147e735546c6fa9aedbec7b54cf821b",
+      "subject_scope": "paper2_psychology",
+      "pages": 513,
+      "title": "The Handy Psychology Answer Book",
+      "unit_tags": [1, 4, 5, 6, 7, 8, 9]
+    },
+    {
+      "source_id": "ugc-net-jrf-psychology-pyq",
+      "path": "sources/inbox/UGC_NET_JRF_Psychology_Question_Paper (1).pdf",
+      "sha256": "6a68178656b7b8122e3d034439f872202ee2ba0daf68376b77c04fd419a7ad69",
+      "subject_scope": "paper2_psychology",
+      "pages": 698,
+      "title": "UGC NET JRF Psychology Question Papers",
+      "unit_tags": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    {
+      "source_id": "foundations-indian-psychology-vol2",
+      "path": "sources/inbox/Vol 2- Foundations of Indian Psychology.pdf",
+      "sha256": "153da6c8148f7adfdff45bbfb1a0da53f9069d8364dc38f47407d989aeb275a7",
+      "subject_scope": "paper2_psychology",
+      "pages": 340,
+      "title": "Foundations of Indian Psychology (Vol. 2)",
+      "unit_tags": [1]
+    },
+    {
+      "source_id": "shrivastava-guidance-counseling",
+      "path": "sources/inbox/_K_K_Shrivastava_Principles_of_Guidance_and_CounBookos_org.pdf",
+      "sha256": "e6fc80e7361b38ce66ce0fc4523c8072b729e429385311584e1bb450649388aa",
+      "subject_scope": "paper2_psychology",
+      "pages": 248,
+      "title": "Principles of Guidance and Counselling - K. K. Shrivastava",
+      "unit_tags": [9]
+    },
+    {
+      "source_id": "truemans-ugc-net-psychology",
+      "path": "sources/inbox/truemans_ugc_net_psychology_8189301330_9788189301330_compress (1).pdf",
+      "sha256": "d4801c8460fecd47449dd9bc4069820192ec426144759fbda5c19682c52e594d",
+      "subject_scope": "paper2_psychology",
+      "pages": 1009,
+      "title": "Trueman's UGC NET Psychology",
+      "unit_tags": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 import source_to_content as stc
 
 RESPONSE=ROOT/"content-staging/chatgpt-response.json"
+PACKET=ROOT/"content-staging/chatgpt-packet.json"
 APPROVED=ROOT/"content-staging/canonical-content-approved.json"
 REPORT=ROOT/"content-staging/chatgpt-import-report.json"
 REQUEST=ROOT/"data/content-generation-request.json"
@@ -37,13 +38,75 @@ def records_in(store,group):
 def find_record(rows,rid):
     return next((x for x in rows if isinstance(x,dict) and str(x.get("id",""))==str(rid)),None)
 
-def validate_package_response(raw,request,refs,verification):
+def parse_page_ranges(value):
+    """Parse a page spec like '142', '142-145', '12, 14-16', or 'pp. 12-15' into a list of (start, end) ints."""
+    if isinstance(value,int) and not isinstance(value,bool):
+        return [(value,value)] if value>=1 else None
+    if not isinstance(value,str):
+        return None
+    cleaned=re.sub(r"^(?:pp?\.?\s*)","",value.strip(),flags=re.I)
+    if not cleaned:
+        return None
+    ranges=[]
+    for part in cleaned.split(","):
+        part=part.strip()
+        if not part:
+            return None
+        m=re.fullmatch(r"(\d+)(?:\s*[-–]\s*(\d+))?",part)
+        if not m:
+            return None
+        start=int(m.group(1))
+        end=int(m.group(2)) if m.group(2) is not None else start
+        if start<1 or end<start:
+            return None
+        ranges.append((start,end))
+    return ranges or None
+
+def _packet_excerpt_bounds(packet):
+    """Map microtopic_id -> source_id -> list of (page_start, page_end) from packet excerpts."""
+    bounds={}
+    if not isinstance(packet,dict):
+        return bounds
+    for topic in packet.get("topics") or []:
+        if not isinstance(topic,dict):
+            continue
+        mid=str((topic.get("canonical") or {}).get("id") or "").strip()
+        if not mid:
+            continue
+        per_source=bounds.setdefault(mid,{})
+        for ex in topic.get("source_excerpts") or []:
+            if not isinstance(ex,dict):
+                continue
+            sid=str(ex.get("source_id") or "").strip()
+            if not sid:
+                continue
+            ps=ex.get("page_start"); pe=ex.get("page_end")
+            if isinstance(ps,int) and isinstance(pe,int) and ps>=1 and pe>=ps:
+                per_source.setdefault(sid,[]).append((ps,pe))
+            elif isinstance(ps,int) and ps>=1:
+                per_source.setdefault(sid,[]).append((ps,ps))
+            elif isinstance(pe,int) and pe>=1:
+                per_source.setdefault(sid,[]).append((pe,pe))
+    return bounds
+
+def validate_package_response(raw,request,refs,verification,registry=None,packet=None):
     packages=raw.get("packages") if isinstance(raw,dict) else raw
     response_targets={str(x).strip() for x in raw.get("target_microtopics",[]) if str(x).strip()} if isinstance(raw,dict) else set()
     request_targets={str(x).strip() for x in request.get("target_microtopics",[]) if str(x).strip()}
     requested=request_targets or response_targets
     statuses=verification.get("items") or {}
-    required={"microtopic_id","core_explanation","detailed_explanation","recall_prompts","cross_references","revision_guidance","practice_mcqs"}
+    reg=registry if registry is not None else stc.load_source_registry()
+    prohibited_sources={str(x).strip() for x in (reg.get("prohibited_sources") or []) if str(x).strip()}
+    registry_by_id={str(e.get("source_id","")).strip():e for e in (reg.get("sources") or []) if isinstance(e,dict) and str(e.get("source_id","")).strip()}
+    approved_sources={sid:e for sid,e in registry_by_id.items() if e.get("subject_scope")==stc.ALLOWED_SCOPE}
+    pkt=packet
+    if pkt is None and PACKET.exists():
+        try:
+            pkt=stc.load(PACKET)
+        except Exception:
+            pkt=None
+    excerpt_bounds=_packet_excerpt_bounds(pkt)
+    required={"microtopic_id","core_explanation","detailed_explanation","recall_prompts","cross_references","revision_guidance","practice_mcqs","sources","citations"}
     if not isinstance(packages,list) or not packages: fail("response must contain a non-empty packages array")
     seen=set(); errors=[]; cleaned=[]
     if request_targets and response_targets!=request_targets:
@@ -81,6 +144,66 @@ def validate_package_response(raw,request,refs,verification):
                 if q["id"] in qids: errors.append(f"{mid}: duplicate MCQ ID {q['id']}")
                 qids.add(q["id"])
                 if q["correct_answer"] not in q["options"]: errors.append(f"{mid}: MCQ {q['id']} correct answer must match an option exactly")
+        pkg_sources=g.get("sources")
+        valid_pkg_sources=set()
+        if not isinstance(pkg_sources,list) or not pkg_sources:
+            errors.append(mid+": sources must be a non-empty array of registered paper2_psychology source_ids")
+        else:
+            for j,sid in enumerate(pkg_sources):
+                if not isinstance(sid,str) or not sid.strip():
+                    errors.append(f"{mid}: sources[{j}] must be a non-empty string")
+                    continue
+                sid=sid.strip()
+                if sid in prohibited_sources:
+                    errors.append(f"{mid}: sources[{j}] cites prohibited external source {sid!r}")
+                elif sid in registry_by_id and sid not in approved_sources:
+                    errors.append(f"{mid}: sources[{j}] cites out-of-scope source {sid!r}")
+                elif sid not in approved_sources:
+                    errors.append(f"{mid}: sources[{j}] cites unregistered source {sid!r}")
+                else:
+                    valid_pkg_sources.add(sid)
+        pkg_citations=g.get("citations")
+        if not isinstance(pkg_citations,list) or not pkg_citations:
+            errors.append(mid+": citations must be a non-empty array of {source_id, pages, scope} objects")
+        else:
+            topic_excerpts=excerpt_bounds.get(mid,{})
+            for j,c in enumerate(pkg_citations):
+                if not isinstance(c,dict):
+                    errors.append(f"{mid}: citations[{j}] must be an object")
+                    continue
+                csid=c.get("source_id")
+                cpages=c.get("pages")
+                cscope=c.get("scope")
+                if not isinstance(csid,str) or not csid.strip() or not isinstance(cscope,str) or not cscope.strip() or cpages is None or (isinstance(cpages,str) and not cpages.strip()):
+                    errors.append(f"{mid}: citations[{j}] needs source_id, pages, and scope")
+                    continue
+                csid=csid.strip()
+                if csid in prohibited_sources:
+                    errors.append(f"{mid}: citations[{j}] cites prohibited external source {csid!r}")
+                    continue
+                if csid in registry_by_id and csid not in approved_sources:
+                    errors.append(f"{mid}: citations[{j}] cites out-of-scope source {csid!r}")
+                    continue
+                if csid not in approved_sources:
+                    errors.append(f"{mid}: citations[{j}] cites unregistered source {csid!r}")
+                    continue
+                if valid_pkg_sources and csid not in valid_pkg_sources:
+                    errors.append(f"{mid}: citations[{j}] source_id {csid!r} must also appear in package sources")
+                parsed=parse_page_ranges(cpages)
+                if not parsed:
+                    errors.append(f"{mid}: citations[{j}] has invalid page specification {cpages!r}")
+                    continue
+                max_pages=approved_sources[csid].get("pages")
+                if isinstance(max_pages,int) and max_pages>0:
+                    for start,end in parsed:
+                        if end>max_pages:
+                            errors.append(f"{mid}: citations[{j}] page range {start}-{end} exceeds {csid} page count ({max_pages})")
+                if topic_excerpts:
+                    allowed_ranges=topic_excerpts.get(csid)
+                    if allowed_ranges:
+                        for start,end in parsed:
+                            if not any(rs<=start and end<=re_ for rs,re_ in allowed_ranges):
+                                errors.append(f"{mid}: citations[{j}] page range {start}-{end} is outside supplied packet excerpts for {csid} ({allowed_ranges})")
         current=published(mid)
         for component,key in VERIFY_KEYS.items():
             if str((statuses.get(key) or {}).get(mid,""))!="EXPERT VERIFIED": continue
