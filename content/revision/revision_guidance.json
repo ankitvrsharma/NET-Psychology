@@ -922,16 +922,16 @@
   "2-14-1": {
     "id": "2-14-1",
     "title": "Assumptions of factor analysis",
-    "recall_before_review": "Factors → hidden dimensions",
-    "self_check": "Recall Assumptions of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
+    "recall_before_review": "Assumptions of factor analysis → Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity • Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios • Extreme multicollinearity (determinant near zero) and severe outliers distort factor loadings and communalities",
+    "self_check": "Recall the central definition of Assumptions of factor analysis and explain: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "weak_point_prompt": "Before reopening Assumptions of factor analysis, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "2-14-2": {
     "id": "2-14-2",
     "title": "Methods of factor analysis",
-    "recall_before_review": "Factors → hidden dimensions",
-    "self_check": "Recall Methods of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
+    "recall_before_review": "Methods of factor analysis → PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components • Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs • EFA discovers unknown factor structures empirically, whereas CFA tests a theoretically specified measurement model",
+    "self_check": "Recall the central definition of Methods of factor analysis and explain: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "weak_point_prompt": "Before reopening Methods of factor analysis, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -955,24 +955,6 @@
     "id": "2-14-5",
     "title": "Factor extraction",
     "recall_first": "Before reviewing Factor extraction, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
-  },
-  "2-14-6": {
-    "id": "2-14-6",
-    "title": "Main effects and interaction",
-    "recall_first": "Before reviewing Main effects and interaction, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
-  },
-  "2-14-7": {
-    "id": "2-14-7",
-    "title": "Post-hoc comparisons",
-    "recall_first": "Before reviewing Post-hoc comparisons, state its core idea and two key points from memory.",
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
@@ -1845,8 +1827,8 @@
     "id": "5-7-1",
     "title": "Assumptions of signal detection theory",
     "recall_first": "Before reviewing Assumptions of signal detection theory, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
+    "weak_point": "In Assumptions of signal detection theory, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
     "next_step": "If recall was weak, reread once and retrieve again without looking."
   },
@@ -1854,8 +1836,8 @@
     "id": "5-7-2",
     "title": "Applications of signal detection theory",
     "recall_first": "Before reviewing Applications of signal detection theory, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
+    "weak_point": "In Applications of signal detection theory, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
     "next_step": "If recall was weak, reread once and retrieve again without looking."
   },
@@ -2001,8 +1983,8 @@
     "id": "5-10-6",
     "title": "Generalization and discrimination",
     "recall_first": "Before reviewing Generalization and discrimination, state its core idea and two key points from memory.",
-    "self_check": "Distinguish discrimination from prejudice and stereotyping.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
+    "weak_point": "In Generalization and discrimination, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
     "next_step": "If recall was weak, reread once and retrieve again without looking."
   },
@@ -2069,8 +2051,8 @@
   "5-12-1": {
     "id": "5-12-1",
     "title": "Basic reinforcement variables",
-    "recall_before_review": "IV → DV",
-    "self_check": "Recall Basic reinforcement variables first, then explain why this caution matters: Confounding is an uncontrolled alternative explanation.",
+    "recall_before_review": "Basic reinforcement variables → Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay • Larger magnitude and higher quality of reinforcement generally increase response vigor and preference • Deprivation increases a reinforcer's motivating value, whereas satiation temporarily reduces its effectiveness",
+    "self_check": "Recall the central definition of Basic reinforcement variables and explain: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "weak_point_prompt": "Before reopening Basic reinforcement variables, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -2134,8 +2116,8 @@
   "5-15-2": {
     "id": "5-15-2",
     "title": "Discrimination learning",
-    "recall_before_review": "Belief → evaluation → action",
-    "self_check": "Recall Discrimination learning first, then explain why this caution matters: Keep the three concepts distinct.",
+    "recall_before_review": "Discrimination learning → Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta) • Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli • Discrimination training sharpens generalization gradients and supports complex perceptual and verbal learning",
+    "self_check": "Recall the central definition of Discrimination learning and explain: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "weak_point_prompt": "Before reopening Discrimination learning, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -2392,17 +2374,17 @@
   "6-4-4": {
     "id": "6-4-4",
     "title": "Stages of problem solving",
-    "recall_before_review": "Types of decision-making → Decision making requires alternatives and a choice • Choices may be made under different levels of information and uncertainty • Cognitive biases can affect decisions",
-    "self_check": "Recall the central idea and two supporting points before checking the note.",
-    "weak_point_prompt": "Before reopening Types of decision-making, identify the part you are least certain you can explain or distinguish.",
+    "recall_before_review": "Stages of problem solving → Accurate problem representation defines the initial state, goal state, operators, and constraints • Strategy formulation selects between algorithmic and heuristic approaches before executing steps • Evaluation checks whether the outcome satisfies the goal state and feeds back into reformulation if needed",
+    "self_check": "Recall the central definition of Stages of problem solving and explain: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
+    "weak_point_prompt": "Before reopening Stages of problem solving, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "6-4-5": {
     "id": "6-4-5",
     "title": "Algorithms",
-    "recall_before_review": "Decision-making models → Models specify how alternatives are represented and evaluated • Information availability affects choice • People may use simplifying strategies rather than exhaustive analysis",
-    "self_check": "Recall the central idea and two supporting points before checking the note.",
-    "weak_point_prompt": "Before reopening Decision-making models, identify the part you are least certain you can explain or distinguish.",
+    "recall_before_review": "Algorithms → An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable • Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators • Compared with heuristics, algorithms trade speed and cognitive economy for certainty and accuracy",
+    "self_check": "Recall the central definition of Algorithms and explain: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
+    "weak_point_prompt": "Before reopening Algorithms, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "6-4-6": {
@@ -2642,8 +2624,8 @@
   "7-2-2": {
     "id": "7-2-2",
     "title": "Neo-Freudian approach",
-    "recall_before_review": "Freud → unconscious",
-    "self_check": "Recall Neo-Freudian approach first, then explain why this caution matters: Freud is not the founder of behaviorism.",
+    "recall_before_review": "Neo-Freudian approach → Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants • Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes • Horney focused on basic anxiety and neurotic interpersonal trends; Erikson and Fromm highlighted lifespan psychosocial and cultural influences",
+    "self_check": "Recall the central definition of Neo-Freudian approach and explain: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "weak_point_prompt": "Before reopening Neo-Freudian approach, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -4346,8 +4328,8 @@
     "id": "10-3-6",
     "title": "Macro-level conflict resolution",
     "recall_first": "Before reviewing Macro-level conflict resolution, state its core idea and two key points from memory.",
-    "self_check": "Resolution is broader than ending overt violence.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
+    "weak_point": "In Macro-level conflict resolution, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
     "next_step": "If recall was weak, reread once and retrieve again without looking."
   },
@@ -4355,8 +4337,8 @@
     "id": "10-3-7",
     "title": "Media and conflict resolution",
     "recall_first": "Before reviewing Media and conflict resolution, state its core idea and two key points from memory.",
-    "self_check": "Resolution is broader than ending overt violence.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
+    "weak_point": "In Media and conflict resolution, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
     "next_step": "If recall was weak, reread once and retrieve again without looking."
   },

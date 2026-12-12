@@ -4,7 +4,7 @@
 
 **Registry version:** `1.3.0`
 **Canonical taxonomy:** `data/syllabus-index.json`
-**Expected micro-topics:** `549`
+**Expected micro-topics:** `547`
 
 ## Connected learning package
 

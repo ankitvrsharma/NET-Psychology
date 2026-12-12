@@ -95,6 +95,131 @@ class ChatGPTPacketTests(unittest.TestCase):
         for operation in ("unit_rewrite", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 
+    def _sample_package(self, mid, core, detailed, prompt_text):
+        return {
+            "microtopic_id": mid,
+            "core_explanation": core,
+            "detailed_explanation": detailed,
+            "recall_prompts": [
+                {"type": "FREE RECALL", "prompt": prompt_text, "answer": "Accurate concept answer."}
+            ],
+            "cross_references": [],
+            "revision_guidance": {
+                "recall_before_review": f"{prompt_text} core summary.",
+                "self_check": "Verify core definition and exam distinction.",
+                "weak_point_prompt": f"Identify weak points before reopening {prompt_text}.",
+                "rating_instruction": "Again/Hard/Good/Easy",
+            },
+            "practice_mcqs": [
+                {
+                    "id": f"{mid}-Q1",
+                    "question": "Which statement is accurate?",
+                    "options": ["Option A", "Option B", "Option C", "Option D"],
+                    "correct_answer": "Option A",
+                    "explanation": "Option A accurately reflects the canonical concept.",
+                }
+            ],
+        }
+
+    def test_package_response_rejects_duplicate_explanation(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        shared_core = (
+            "Signal detection theory separates sensory sensitivity from response bias under uncertainty "
+            "using noise and signal-plus-noise distributions across detection trials."
+        )
+        pkg1 = self._sample_package(
+            "5-7-1",
+            shared_core,
+            "Detailed explanation of assumptions of signal detection theory including Gaussian noise distributions and criterion placement.",
+            "Explain Assumptions of signal detection theory.",
+        )
+        pkg2 = self._sample_package(
+            "5-7-2",
+            shared_core,
+            "Detailed explanation of applications of signal detection theory in medical radiology, vigilance monitoring, and memory tasks.",
+            "Explain Applications of signal detection theory.",
+        )
+        _, errors = importer.validate_package_response(
+            {"target_microtopics": ["5-7-1", "5-7-2"], "packages": [pkg1, pkg2]},
+            {"target_microtopics": ["5-7-1", "5-7-2"]},
+            refs,
+            {"items": {}},
+        )
+        self.assertTrue(any("duplicate_explanation" in e and "5-7-1" in e and "5-7-2" in e for e in errors), errors)
+
+    def test_package_response_rejects_prompt_and_opening_title_mismatch(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        bad_pkg = self._sample_package(
+            "6-4-5",
+            "Decision-making models describe how alternatives are evaluated and selected under varying levels of risk, uncertainty, and bounded rationality.",
+            "Decision-making models contrast normative expected-utility rules with heuristic and satisficing strategies in choice behavior.",
+            "Without looking at your notes, explain Decision-making models in 2-3 sentences.",
+        )
+        _, errors = importer.validate_package_response(
+            {"target_microtopics": ["6-4-5"], "packages": [bad_pkg]},
+            {"target_microtopics": ["6-4-5"]},
+            refs,
+            {"items": {}},
+        )
+        self.assertTrue(any("opening_sentence_title_mismatch" in e for e in errors), errors)
+        self.assertTrue(any("prompt_title_mismatch" in e for e in errors), errors)
+
+    def test_quick_cards_rewrite_rejects_title_mismatch_and_duplicate_explanation(self):
+        quick_store = {
+            "6-4-4|CORE IDEA": {
+                "id": "6-4-4|CORE IDEA",
+                "unit": 6,
+                "topic": 4,
+                "micro": 4,
+                "angle": "CORE IDEA",
+                "title": "Stages of problem solving",
+                "explanation": "Original explanation.",
+            },
+            "6-4-5|CORE IDEA": {
+                "id": "6-4-5|CORE IDEA",
+                "unit": 6,
+                "topic": 4,
+                "micro": 5,
+                "angle": "CORE IDEA",
+                "title": "Algorithms",
+                "explanation": "Original algorithm explanation.",
+            },
+        }
+        syllabus_data = importer.stc.load(importer.stc.SYLLABUS)
+
+        def fake_load(path):
+            if Path(path) == importer.stc.QUICK:
+                return quick_store
+            if Path(path) == importer.stc.SYLLABUS:
+                return syllabus_data
+            return {}
+
+        with patch.object(importer.stc, "load", side_effect=fake_load):
+            _, errors = importer.validate_record_updates(
+                {
+                    "quick_cards": [
+                        {
+                            "id": "6-4-4|CORE IDEA",
+                            "updates": {
+                                "title": "Types of decision-making",
+                                "explanation": "Identical explanation copied across cards.",
+                            },
+                        },
+                        {
+                            "id": "6-4-5|CORE IDEA",
+                            "updates": {
+                                "title": "Algorithms",
+                                "explanation": "Identical explanation copied across cards.",
+                            },
+                        },
+                    ]
+                },
+                "quick_cards_rewrite",
+                {},
+            )
+        self.assertTrue(any("quick_card_title_mismatch" in e for e in errors), errors)
+        self.assertTrue(any("duplicate_explanation" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
