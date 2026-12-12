@@ -14,16 +14,65 @@ const loadJSON=async(path)=>{const r=await fetch('./'+path+'?v=20261006-audit-st
 const review=(type,id)=>String(verificationState?.items?.[type]?.[String(id)]||'');
 const ownerReview=(type,id)=>review(type,id)==='EXPERT VERIFIED'?'EXPERT VERIFIED':'';
 const aiReview=(type,id)=>['AI REVIEWED','EXPERT VERIFIED'].includes(review(type,id));
-const hasContent=m=>{const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];const text=values.map(v=>Array.isArray(v)?v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' '):v&&typeof v==='object'?JSON.stringify(v):String(v||'')).join(' ').replace(/\s+/g,' ').trim();return text.length>=80};
+const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+const scaffoldLinePattern=/^\s*(?:#+\s*)?(?:ACADEMIC CORE|MICRO-TOPIC MAP|SOURCE BASIS|EXAM USE)\s*:?\s*$/im;
+const rawSourceFooterPattern=/^\s*(?:[-•]\s*)?(?:powerwithin|ciccarelli-white|baron-misra|self-teaching-guide|kaplan-ap|chromeias-personality|simply-psychology)(?:\s*[•|,;/]\s*(?:powerwithin|ciccarelli-white|baron-misra|self-teaching-guide|kaplan-ap|chromeias-personality|simply-psychology))*\s*\.?\s*$/m;
+const genericRevisionChecks=new Set([
+  'use source terminology and do not infer beyond the study material.',
+  'recall the central idea and two supporting points before checking the note.',
+  'recall the central idea and two supporting points before reopening the explanation.'
+]);
+const boilerplateRecallAnswers=new Set([
+  'definition/core construct',
+  'mechanism or classification',
+  'definition and central mechanism',
+  'major named construct/stage/process where supported',
+  'definition and central psychological/social mechanism',
+  'relevant distinction or contextual factor',
+  'core definition and mechanism',
+  'closest distinction or comparison',
+  'use source terminology and do not infer beyond the study material.',
+  'use the source-supported definition, mechanism and distinction; do not add unsupported claims.',
+  'match the stem to the defining construct or mechanism, then verify the distinguishing feature.',
+  'match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction.',
+  'start with the central proposition, then match the named term/person, mechanism or distinction to the wording of the question.',
+  'the net source supplies the exam framework; additional uploaded textbooks provide complementary definitions, distinctions and applications.'
+]);
+const boilerplateRecallPrefixes=[
+  'the net source supplies the exam framework;',
+  'match the stem to the central proposition,',
+  'match the stem to the defining construct or mechanism,',
+  'use the source-supported definition, mechanism and distinction;',
+  'start with the central proposition, then match the named term/person,'
+];
+const isContaminatedText=text=>{const s=String(text||'').trim();return !s||placeholderPattern.test(s)||scaffoldLinePattern.test(s)||rawSourceFooterPattern.test(s);};
+const isBoilerplateRecall=(answer,title='')=>{
+  const s=String(answer||'').replace(/\s+/g,' ').trim();
+  if(!s||isContaminatedText(s))return true;
+  const low=s.toLowerCase();
+  if(title&&low===String(title).replace(/\s+/g,' ').trim().toLowerCase())return true;
+  if(boilerplateRecallAnswers.has(low))return true;
+  return boilerplateRecallPrefixes.some(p=>low.startsWith(p));
+};
+const hasContent=m=>{const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];const text=values.map(v=>Array.isArray(v)?v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' '):v&&typeof v==='object'?JSON.stringify(v):String(v||'')).join(' ').replace(/\s+/g,' ').trim();if(placeholderPattern.test(text))return false;return text.length>=80};
 function packageHealth(id){
   const item=microInStore(id)||{},deep=deepPool?.[String(id)]||{},recall=recallPool?.[String(id)]||{},revision=revisionPool?.[String(id)]||{},practice=practicePool?.[String(id)]||{};
+  const title=String(item.title||deep.title||recall.title||revision.title||'').trim();
+  const microText=String(item.expert_explanation||item.content_notes||'').trim();
+  const deepText=String(deep.detailed_explanation||deep.deep_learning||deep.deep||'').trim();
+  const recallPrompts=Array.isArray(recall.prompts)?recall.prompts:[];
+  const hasLegacyRevision=['recall_first','weak_point','next_step'].some(k=>Object.prototype.hasOwnProperty.call(revision,k));
+  const revisionCanonicalOk=!hasLegacyRevision&&['recall_before_review','self_check','weak_point_prompt','rating_instruction'].every(k=>{
+    const val=String(revision[k]||'').trim();
+    return val&&!isContaminatedText(val)&&!(k==='self_check'&&genericRevisionChecks.has(val.toLowerCase()));
+  });
   const practiceItems=Array.isArray(practice.questions)?practice.questions:[];
   const checks={
-    microtopic:String(item.expert_explanation||item.content_notes||'').trim().length>=80,
-    deepDive:String(deep.detailed_explanation||deep.deep_learning||deep.deep||'').trim().length>=80,
-    activeRecall:Array.isArray(recall.prompts)&&recall.prompts.length>0,
-    revision:['recall_before_review','self_check','weak_point_prompt','rating_instruction'].every(k=>String(revision[k]||'').trim()),
-    practice:Array.isArray(practiceItems)&&practiceItems.length>0&&practiceItems.every(q=>q&&String(q.question||'').trim()&&Array.isArray(q.options)&&q.options.length>=2&&String(q.correct_answer||'').trim()&&String(q.explanation||'').trim())
+    microtopic:microText.length>=80&&!isContaminatedText(microText),
+    deepDive:deepText.length>=80&&!isContaminatedText(deepText),
+    activeRecall:recallPrompts.length>0&&recallPrompts.every(p=>p&&!isContaminatedText(p.prompt)&&!isBoilerplateRecall(p.answer,title)),
+    revision:revisionCanonicalOk,
+    practice:Array.isArray(practiceItems)&&practiceItems.length>0&&practiceItems.every(q=>q&&!isContaminatedText(q.question)&&Array.isArray(q.options)&&q.options.length>=2&&String(q.correct_answer||'').trim()&&!isContaminatedText(q.explanation))
   };
   const labels={microtopic:'Micro-topic',deepDive:'Deep Dive',activeRecall:'Active Recall',revision:'Revision',practice:'Practice'};
   const missing=Object.entries(checks).filter(([,ok])=>!ok).map(([key])=>labels[key]);
@@ -176,7 +225,7 @@ function rowsFor(selectedFilter='ALL'){
   const audit=x=>x.type==='microtopics'?packageHealth(x.id):questionHealth(questionInStore(x.id));
   const micros=(data?.units||[]).flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({type:'microtopics',id:String(u.id)+'-'+String(t.id)+'-'+String(m.id)}))));
   const qs=questions.map(q=>({type:'questions',id:String(q.id)}));
-  const rows=[...micros,...qs].map(x=>{const a=audit(x.type,x.id),reviewStatus=review(x.type,x.id),meta=rowMeta(x);return{x,a,reviewStatus,unitId:meta.unitId,topicId:meta.topicId}});
+  const rows=[...micros,...qs].map(x=>{const a=audit(x),reviewStatus=review(x.type,x.id),meta=rowMeta(x);return{x,a,reviewStatus,unitId:meta.unitId,topicId:meta.topicId}});
   return rows.filter(r=>{
     const h=isHiddenForMe(r.x.type,r.x.id),a=r.a,rv=r.reviewStatus,q=questionInStore(r.x.id),qtype=String(q?.type||'').toLowerCase();
     if(filterVisibility==='REMOVED FROM MY LIST'?!h:h)return false;

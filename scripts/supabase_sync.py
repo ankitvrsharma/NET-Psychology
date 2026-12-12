@@ -6,9 +6,11 @@ This sync upserts every canonical record and prunes database records that no
 longer exist in the static pools, so the database mirrors the canonical pools.
 """
 from pathlib import Path
-import json, os, urllib.error, urllib.parse, urllib.request
+import json, os, sys, urllib.error, urllib.parse, urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from validate_content import is_record_quarantined
 SUPABASE_URL=os.getenv("SUPABASE_URL","").rstrip("/")
 SUPABASE_KEY=os.getenv("SUPABASE_SERVICE_ROLE_KEY","").strip()
 BATCH_SIZE=100
@@ -64,7 +66,7 @@ def row(content_type, item):
         "question_number":item.get("question_number"),
         "source_tags":item.get("source_tags") or [],
         "content":item,
-        "published":True,
+        "published":not is_record_quarantined(content_type,item),
     }
 
 def request(path, method="GET", body=None, query="", return_json=False):
@@ -139,7 +141,9 @@ def main():
             value=row(content_type,item)
             if value:
                 rows.append(value)
-        print(f"{content_type}: {len(rows)} canonical records")
+        published_count=sum(1 for x in rows if x.get("published"))
+        quarantined_count=len(rows)-published_count
+        print(f"{content_type}: {len(rows)} canonical records ({published_count} published, {quarantined_count} quarantined)")
         upsert(rows)
         pruned += prune(content_type,{str(x["id"]) for x in rows})
         total += len(rows)

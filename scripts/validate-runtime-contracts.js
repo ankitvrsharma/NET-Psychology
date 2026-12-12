@@ -109,7 +109,17 @@ const genericRevisionChecks = Object.values(microContent).filter(record =>
   record?.revision_check === 'Recall the central idea and two supporting points before checking the note.'
 ).length;
 const emptyShortNotes = Object.values(microContent).filter(record => !Array.isArray(record?.key_points) || record.key_points.length === 0).length;
-assert.ok(genericExplanationLessons.length < expectedMicroKeys.size * 0.2, 'Generic placeholder explanations must remain below 20% of the syllabus content pool.');
+const qualityBaseline = JSON.parse(fs.readFileSync(path.join(root, 'data/content-quality-baseline.json'), 'utf8'));
+const microBaseline = qualityBaseline?.pools?.microtopics || {};
+assert.equal(placeholderLessons.length, 0, 'Published micro-topics must not contain internal syllabus-scaffold labels (ACADEMIC CORE, MICRO-TOPIC MAP, SOURCE BASIS, EXAM USE).');
+assert.ok(genericExplanationLessons.length <= Number(microBaseline.placeholder_records ?? 0), 'Generic placeholder explanations exceeded committed baseline ratchet (' + genericExplanationLessons.length + ' > ' + (microBaseline.placeholder_records ?? 0) + ').');
+assert.ok(genericRevisionChecks <= Number(microBaseline.generic_revision_checks ?? 0), 'Generic revision prompts exceeded committed baseline ratchet.');
+assert.ok(emptyShortNotes <= Number(microBaseline.empty_key_points ?? 0), 'Empty short-note key points exceeded committed baseline ratchet.');
+assert.match(runtime, /isPlaceholderText\(rawDeep\)/, 'Deep Dive renderer must filter placeholder explanations at runtime.');
+assert.match(runtime, /isBoilerplateRecallAnswer\(item\.answer/, 'Active Recall renderer must filter boilerplate recall answers at runtime.');
+assert.match(runtime, /sanitizeLearnerText\(/, 'Runtime must strip raw source-ID footers and scaffold labels during rendering.');
+assert.match(adminSource, /isContaminatedText\(/, 'Admin packageHealth() must detect placeholder and scaffold-contaminated records.');
+assert.match(adminSource, /isBoilerplateRecall\(/, 'Admin packageHealth() must detect boilerplate active-recall answers.');
 assert.equal(sourceMappedLessons.length, publishedLessons.length, 'Every learner-ready micro-topic must retain at least one source ID.');
 console.log('Micro-topic audit: ' + publishedLessons.length + '/' + expectedMicroKeys.size + ' learner-ready records; ' + sourceMappedLessons.length + ' with source IDs; ' + genericExplanationLessons.length + ' generic explanations; ' + genericRevisionChecks + ' generic revision prompts; ' + emptyShortNotes + ' records with empty short-note key points; ' + placeholderLessons.length + ' containing syllabus-scaffold labels.');
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');

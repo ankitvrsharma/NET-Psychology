@@ -274,6 +274,43 @@ const submitLearnerFeedback=async(type,id,rating)=>{
   }
 };
 const units=()=>D?.units||[];
+const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+const rawSourceFooterLinePattern=/^\s*(?:[-•]\s*)?(?:powerwithin|ciccarelli-white|baron-misra|self-teaching-guide|kaplan-ap|chromeias-personality|simply-psychology)(?:\s*[•|,;/]\s*(?:powerwithin|ciccarelli-white|baron-misra|self-teaching-guide|kaplan-ap|chromeias-personality|simply-psychology))*\s*\.?\s*$/;
+const scaffoldHeadingLinePattern=/^\s*(?:#+\s*)?(?:ACADEMIC CORE|MICRO-TOPIC MAP|SOURCE BASIS|EXAM USE)\s*:?\s*$/i;
+const boilerplateRecallAnswers=new Set([
+  'definition/core construct',
+  'mechanism or classification',
+  'definition and central mechanism',
+  'major named construct/stage/process where supported',
+  'definition and central psychological/social mechanism',
+  'relevant distinction or contextual factor',
+  'core definition and mechanism',
+  'closest distinction or comparison',
+  'use source terminology and do not infer beyond the study material.',
+  'use the source-supported definition, mechanism and distinction; do not add unsupported claims.',
+  'match the stem to the defining construct or mechanism, then verify the distinguishing feature.',
+  'match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction.',
+  'start with the central proposition, then match the named term/person, mechanism or distinction to the wording of the question.',
+  'the net source supplies the exam framework; additional uploaded textbooks provide complementary definitions, distinctions and applications.'
+]);
+const boilerplateRecallPrefixes=[
+  'the net source supplies the exam framework;',
+  'match the stem to the central proposition,',
+  'match the stem to the defining construct or mechanism,',
+  'use the source-supported definition, mechanism and distinction;',
+  'start with the central proposition, then match the named term/person,'
+];
+const sanitizeLearnerText=text=>String(text||'').replace(/\r\n?/g,'\n').split('\n').filter(line=>!scaffoldHeadingLinePattern.test(line)&&!rawSourceFooterLinePattern.test(line)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+const isPlaceholderText=text=>{const s=String(text||'').replace(/\s+/g,' ').trim();return !s||placeholderPattern.test(s);};
+const isBoilerplateRecallAnswer=(answer,title='')=>{
+  const s=String(answer||'').replace(/\s+/g,' ').trim();
+  if(!s)return true;
+  const low=s.toLowerCase();
+  if(title&&low===String(title).replace(/\s+/g,' ').trim().toLowerCase())return true;
+  if(placeholderPattern.test(s))return true;
+  if(boilerplateRecallAnswers.has(low))return true;
+  return boilerplateRecallPrefixes.some(p=>low.startsWith(p));
+};
 const hasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
   const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
@@ -281,8 +318,7 @@ const hasLearningContent=m=>{
     if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' ');
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
-  }).join(' ').replace(/\\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+  }).join(' ').replace(/\s+/g,' ').trim();
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -401,7 +437,8 @@ function deepDive(){
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Deep Dive — '+m.title+' — UGC NET Psychology';
   const entry=CONTENT_POOLS.deepDive?.[k]||{};
-  const deep=String(entry.detailed_explanation||entry.deep_learning||entry.deep||'').trim();
+  const rawDeep=String(entry.detailed_explanation||entry.deep_learning||entry.deep||'').trim();
+  const deep=isPlaceholderText(rawDeep)?'':sanitizeLearnerText(rawDeep);
   if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+microtopicHref(u,t,m)+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
     '<div class="micro-breadcrumb"><a href="'+microtopicHref(u,t,m)+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
@@ -438,7 +475,12 @@ function activeRecall(){
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
   document.title='Recall — '+m.title+' — UGC NET Psychology';
   const qs=practiceFor(u.id,t.id,m.id);
-  const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
+  const rawPrompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
+  const prompts=rawPrompts.map(item=>({
+    type:String(item?.type||'RECALL').trim(),
+    prompt:sanitizeLearnerText(item?.prompt||''),
+    answer:sanitizeLearnerText(item?.answer||'')
+  })).filter(item=>item.prompt&&item.answer&&!isPlaceholderText(item.prompt)&&!isBoilerplateRecallAnswer(item.answer,m.title));
   const promptCards=prompts.map((item,index)=>
     '<article class="active-recall-card card" data-recall-card="'+index+'">'+
       '<div class="active-recall-card-head"><span class="eyebrow">'+esc(item.type)+'</span><span class="active-recall-number">'+String(index+1).padStart(2,'0')+'</span></div>'+
@@ -817,14 +859,19 @@ function micro(){
     return;
   }
   const items=all(),idx=items.findIndex(x=>x.k===k),next=items[idx+1];
-  const explanation=String(m.expert_explanation||m.content_notes||m.study_notes||m.detailed_explanation||m.deep_learning||m.deep||m.title).trim();
+  const explanation=sanitizeLearnerText(String(m.expert_explanation||m.content_notes||m.study_notes||m.detailed_explanation||m.deep_learning||m.deep||m.title).trim());
   const nextHref=next?microtopicHref(next.u,next.t,next.m):'learn.html';
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
-  const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
-  const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
-    ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
-    : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
-  const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
+  const rawDetailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
+  const detailed=isPlaceholderText(rawDetailed)?'':sanitizeLearnerText(rawDetailed);
+  const cleanKeyPoints=Array.isArray(m.key_points)?m.key_points.map(item=>sanitizeLearnerText(item)).filter(item=>item&&!isPlaceholderText(item)&&!isBoilerplateRecallAnswer(item,m.title)):[];
+  const rawShortFallback=String(m.content_notes||m.exam_takeaway||m.memory_hook||'').trim();
+  const shortFallback=!isPlaceholderText(rawShortFallback)&&!isBoilerplateRecallAnswer(rawShortFallback,m.title)?sanitizeLearnerText(rawShortFallback):'Short notes are not available for this micro-topic yet.';
+  const shortNotes=cleanKeyPoints.length
+    ? '<ul>'+cleanKeyPoints.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
+    : renderLearningRichText(shortFallback);
+  const rawUnderstand=String(m.application_question||m.recall_cue||m.exam_takeaway||'').trim();
+  const understandPrompt=!isPlaceholderText(rawUnderstand)&&!isBoilerplateRecallAnswer(rawUnderstand,m.title)?sanitizeLearnerText(rawUnderstand):'Explain the central idea in your own words before checking your recall.';
   const deepContent=detailed
     ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
     : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
