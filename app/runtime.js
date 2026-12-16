@@ -304,8 +304,8 @@ function sourceNames(m){return sourceEntries(m).map(s=>s.title)}
 function isStartedProgress(p){return !!(p&&((p.status&&p.status!=='NEW')||p.started===true||p.last||p.lastRevision))}
 function startedMicrotopics(){return syllabusItems().filter(x=>isStartedProgress(getP(x.k))).map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)}))}
 function progressSummary(){
-  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length,answered=ps.flatMap(p=>p.mcqHistory||[]),practice=state()._practiceHistory||[],allAnswers=answered.concat(practice),correct=allAnswers.filter(x=>x.correct).length;
-  return {total,available,contentPending:Math.max(0,total-available),started,learned,activelyRecalled,revision,mastered,revisionScheduled:revision,coverage:total?Math.round(learned/total*100):0,mastery:total?Math.round(mastered/total*100):0,masteryAmongLearned:learned?Math.round(mastered/learned*100):0,retention:learned?Math.round(revision/learned*100):0,accuracy:allAnswers.length?Math.round(correct/allAnswers.length*100):0,answers:allAnswers.length};
+  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length,overconfident=ps.filter(p=>p.calibrationFlag==='overconfident').length,underconfident=ps.filter(p=>p.calibrationFlag==='underconfident').length,calibrated=ps.filter(p=>p.calibrationFlag==='calibrated').length,answered=ps.flatMap(p=>p.mcqHistory||[]),practice=state()._practiceHistory||[],allAnswers=answered.concat(practice),correct=allAnswers.filter(x=>x.correct).length;
+  return {total,available,contentPending:Math.max(0,total-available),started,learned,activelyRecalled,revision,mastered,overconfident,underconfident,calibrated,revisionScheduled:revision,coverage:total?Math.round(learned/total*100):0,mastery:total?Math.round(mastered/total*100):0,masteryAmongLearned:learned?Math.round(mastered/learned*100):0,retention:learned?Math.round(revision/learned*100):0,accuracy:allAnswers.length?Math.round(correct/allAnswers.length*100):0,answers:allAnswers.length};
 }
 function progressTopicSummary(){
   const topics=units().flatMap(u=>(u.topics||[]).map(t=>({u,t,microtopics:t.microtopics||[]})));
@@ -431,6 +431,27 @@ function dailySessionNext(currentKey){
   }catch(e){}
   return null;
 }
+function summarizeConfidence(ratings){
+  const scores={low:1,medium:2,high:3};
+  const valid=(Array.isArray(ratings)?ratings:[]).filter(v=>scores[v]);
+  if(!valid.length)return null;
+  const avg=valid.reduce((sum,v)=>sum+scores[v],0)/valid.length;
+  if(avg>=2.5)return 'high';
+  if(avg<=1.5)return 'low';
+  return 'medium';
+}
+function confidenceLabel(level){
+  if(level==='low')return 'Low';
+  if(level==='medium')return 'Medium';
+  if(level==='high')return 'High';
+  return '';
+}
+function formatShortNoteDate(iso){
+  if(!iso)return '';
+  const ts=Date.parse(iso);
+  if(!Number.isFinite(ts))return '';
+  return new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(ts));
+}
 function activeRecall(){
   const {u,t,m,k}=find(),root=$('#activeRecallPage');
   const fromRevision=Q.get('from')==='revision';
@@ -439,21 +460,46 @@ function activeRecall(){
   document.title='Recall — '+m.title+' — UGC NET Psychology';
   const qs=practiceFor(u.id,t.id,m.id);
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
-  const promptCards=prompts.map((item,index)=>
-    '<article class="active-recall-card card" data-recall-card="'+index+'">'+
+  const initialProgress=getP(k);
+  const priorNotes=initialProgress.recallNotes&&typeof initialProgress.recallNotes==='object'?{...initialProgress.recallNotes}:{};
+  const renderPriorNote=(note,index)=>{
+    if(!note||typeof note!=='object')return '';
+    const datePart=formatShortNoteDate(note.at),confPart=confidenceLabel(note.confidence);
+    const meta=[datePart,confPart].filter(Boolean).join(' · ');
+    const noteText=String(note.text||'').trim();
+    return '<div class="recall-prior-note">'+
+      '<button class="recall-prior-toggle" type="button" data-prior-toggle="'+index+'" aria-expanded="false" aria-controls="prior-note-'+index+'">'+
+        '<span>View your previous recall note'+(meta?' ('+esc(meta)+')':'')+'</span>'+
+        '<span class="recall-prior-chevron" aria-hidden="true">▾</span>'+
+      '</button>'+
+      '<div class="recall-prior-body" id="prior-note-'+index+'" hidden>'+(noteText?esc(noteText):'<em>No written note was saved on your previous attempt (recalled aloud).</em>')+'</div>'+
+    '</div>';
+  };
+  const promptCards=prompts.map((item,index)=>{
+    const prior=priorNotes[String(index)];
+    return '<article class="active-recall-card card" data-recall-card="'+index+'">'+
       '<div class="active-recall-card-head"><span class="eyebrow">'+esc(item.type)+'</span><span class="active-recall-number">'+String(index+1).padStart(2,'0')+'</span></div>'+
       '<h2>'+esc(item.prompt)+'</h2>'+
       '<label class="active-recall-response"><span>WRITE OR SAY YOUR ANSWER BEFORE CHECKING</span><textarea rows="4" data-recall-input placeholder="Recall it in your own words..."></textarea></label>'+
-      '<button class="btn" type="button" data-recall-check="'+index+'">CHECK MY RECALL →</button>'+
-      '<div class="active-recall-feedback" data-recall-feedback hidden><div class="eyebrow">CHECK</div><p>'+esc(item.answer)+'</p><button class="text-link" type="button" data-recall-done="'+index+'">I’VE CHECKED IT →</button></div>'+
-    '</article>'
-  ).join('');
+      '<div class="confidence recall-confidence-row">'+
+        '<span class="recall-confidence-label">CONFIDENCE BEFORE CHECKING</span>'+
+        '<div class="confidence-group" role="group" aria-label="Confidence before checking">'+
+          '<button class="confidence-btn" type="button" data-confidence="low" aria-pressed="false">Low</button>'+
+          '<button class="confidence-btn" type="button" data-confidence="medium" aria-pressed="false">Medium</button>'+
+          '<button class="confidence-btn" type="button" data-confidence="high" aria-pressed="false">High</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="recall-check-row" data-recall-check-row><button class="btn" type="button" data-recall-check="'+index+'" disabled>CHECK MY RECALL →</button><small class="recall-confidence-hint" data-confidence-hint>Select Low, Medium, or High confidence before checking.</small></div>'+
+      '<div class="active-recall-feedback" data-recall-feedback hidden><div class="eyebrow">CHECK</div><p>'+esc(item.answer)+'</p>'+renderPriorNote(prior,index)+'<div class="recall-done-row"><button class="text-link recall-done-btn" type="button" data-recall-done="'+index+'">I’VE CHECKED IT →</button></div></div>'+
+    '</article>';
+  }).join('');
   root.innerHTML=
-    '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p></section>'+
+    '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Rate your confidence before checking, then compare your answer against the concept you just learned.</p></section>'+
     (promptCards||'<section class="panel empty"><h2>Recall this concept from memory.</h2><p>This concept needs a little more source material before a recall set can be built.</p><button class="btn primary" type="button" id="confirmRecall">I RECALLED THIS CONCEPT</button></section>')+
-    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p>Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.</p><div class="revision-rating-actions"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div></section>'+
+    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p>Rate how well you brought the idea back from memory. Your rating and pre-reveal confidence determine when you will revisit it.</p><div class="revision-rating-actions" role="group" aria-label="Recall rating"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div></section>'+
     '<section class="active-recall-complete card" id="activeRecallComplete" hidden></section>';
   const recallCards=Array.from(root.querySelectorAll('[data-recall-card]'));
+  const sessionConfidences={};
   const finishRecall=()=>{
     const pNow=getP(k);
     setP(k,{recallCompletedAt:pNow.recallCompletedAt||new Date().toISOString(),learnedAt:pNow.learnedAt||new Date().toISOString(),status:pNow.status==='MASTERED'?'MASTERED':'LEARNING',last:new Date().toISOString()});
@@ -463,30 +509,72 @@ function activeRecall(){
   const checked=new Set();
   const maybeFinish=()=>{if(recallCards.length&&checked.size===recallCards.length)finishRecall()};
   recallCards.forEach(card=>{
-    const index=Number(card.dataset.recallCard),check=card.querySelector('[data-recall-check]'),feedback=card.querySelector('[data-recall-feedback]'),done=card.querySelector('[data-recall-done]'),input=card.querySelector('[data-recall-input]');
+    const index=Number(card.dataset.recallCard),check=card.querySelector('[data-recall-check]'),checkRow=card.querySelector('[data-recall-check-row]'),feedback=card.querySelector('[data-recall-feedback]'),done=card.querySelector('[data-recall-done]'),input=card.querySelector('[data-recall-input]'),hint=card.querySelector('[data-confidence-hint]'),confButtons=Array.from(card.querySelectorAll('[data-confidence]')),priorToggle=card.querySelector('[data-prior-toggle]');
+    let selectedConfidence='';
+    confButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      if(btn.disabled)return;
+      selectedConfidence=btn.dataset.confidence||'';
+      confButtons.forEach(b=>{
+        const active=b===btn;
+        b.setAttribute('aria-pressed',String(active));
+        b.classList.toggle('selected',active);
+      });
+      if(check)check.disabled=!selectedConfidence;
+      if(hint)hint.hidden=Boolean(selectedConfidence);
+    }));
+    priorToggle?.addEventListener('click',()=>{
+      const expanded=priorToggle.getAttribute('aria-expanded')==='true';
+      priorToggle.setAttribute('aria-expanded',String(!expanded));
+      const body=card.querySelector('#prior-note-'+index);
+      if(body)body.hidden=expanded;
+    });
     check?.addEventListener('click',()=>{
+      if(!selectedConfidence)return;
+      const nowIso=new Date().toISOString();
+      const trimmed=String(input?.value||'').trim().slice(0,600);
+      sessionConfidences[index]=selectedConfidence;
+      const pCurrent=getP(k);
+      const nextNotes={...(pCurrent.recallNotes&&typeof pCurrent.recallNotes==='object'?pCurrent.recallNotes:{})};
+      nextNotes[String(index)]={text:trimmed,confidence:selectedConfidence,at:nowIso};
+      setP(k,{recallNotes:nextNotes,last:nowIso});
       if(feedback)feedback.hidden=false;
       if(check)check.hidden=true;
-      input?.setAttribute('readonly','true');
+      if(checkRow)checkRow.hidden=true;
+      if(hint)hint.hidden=true;
+      if(input){input.readOnly=true;input.setAttribute('readonly','true');}
+      confButtons.forEach(b=>{b.disabled=true;});
       feedback?.scrollIntoView({behavior:'smooth',block:'center'});
     });
     done?.addEventListener('click',()=>{
       checked.add(index);
-      if(done)done.textContent='✓ CHECKED';
-      if(done)done.disabled=true;
+      if(done){done.textContent='✓ CHECKED';done.disabled=true;done.classList.add('is-checked');}
       maybeFinish();
     });
   });
   if(!recallCards.length)$('#confirmRecall')?.addEventListener('click',finishRecall);
   root.querySelectorAll('[data-revision-rating]').forEach(btn=>btn.addEventListener('click',()=>{
-    const rating=btn.dataset.revisionRating,next=scheduleRevision(k,rating);
-    const days=Math.max(1,Math.round((Date.parse(next)-Date.now())/86400000));
+    const rating=btn.dataset.revisionRating;
+    const sessionConfidence=summarizeConfidence(Object.values(sessionConfidences));
+    const next=scheduleRevision(k,rating,sessionConfidence);
+    const updated=getP(k);
+    const isMastered=updated.status==='MASTERED';
+    const days=isMastered?0:Math.max(1,Number(updated.nextInterval)||Math.round((Date.parse(next)-Date.now())/86400000));
     const nextItem=fromRevision?null:dailySessionNext(k);
+    const ratingLabel=rating[0].toUpperCase()+rating.slice(1);
+    const confText=confidenceLabel(sessionConfidence);
+    let callout='';
+    if(updated.calibrationFlag==='overconfident'){
+      callout='<div class="calibration-callout overconfident" role="status"><span class="calibration-icon" aria-hidden="true">⚠</span><p>'+esc(confText)+' confidence + '+esc(ratingLabel)+' recall flagged as a blind spot — next revision shortened to '+days+' day'+(days===1?'':'s')+' and mastery deferred until a calibrated recall succeeds.</p></div>';
+    }else if(updated.calibrationFlag==='underconfident'){
+      callout='<div class="calibration-callout underconfident" role="status"><span class="calibration-icon" aria-hidden="true">ℹ</span><p>'+esc(confText)+' confidence + '+esc(ratingLabel)+' recall marked as fragile — next revision adjusted to '+days+' day'+(days===1?'':'s')+' to reinforce retention.</p></div>';
+    }else if(updated.calibrationFlag==='calibrated'&&confText){
+      callout='<div class="calibration-callout calibrated" role="status"><p>Calibrated recall ('+esc(confText)+' confidence · '+esc(ratingLabel)+').</p></div>';
+    }
     const box=$('#revisionRating');
-    if(box)box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(rating[0].toUpperCase()+rating.slice(1))+' · next revision in '+days+' day'+(days===1?'':'s')+'</h3>';
+    if(box)box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(ratingLabel)+(isMastered?' · Mastered':' · next revision in '+days+' day'+(days===1?'':'s'))+'</h3>'+callout;
     const complete=$('#activeRecallComplete');if(!complete)return;
     if(fromRevision){
-      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
+      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating and calibration.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
     }else if(nextItem){
       complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>Ready for the next concept?</h2><p>Move forward or finish today’s recall work.</p><div class="complete-actions"><a class="btn" href="microtopic.html?unit='+encodeURIComponent(nextItem.u.id)+'&topic='+encodeURIComponent(nextItem.t.id)+'&micro='+encodeURIComponent(nextItem.m.id)+'">CONTINUE LEARNING →</a><a class="btn primary" href="learner.html">FINISH</a></div>';
     }else{
@@ -594,7 +682,37 @@ function daily3(){
 }
 function nextLink(){const ps=state(),due=all().find(x=>ps[x.k]?.next&&new Date(ps[x.k].next)<=new Date());if(due)return microtopicHref(due.u,due.t,due.m);const started=all().find(x=>ps[x.k]?.status&&ps[x.k].status!=='NEW');if(started)return microtopicHref(started.u,started.t,started.m);return 'unit.html?id=1'}
 function dueItems(){const now=Date.now();return all().filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=now).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next))}
-function scheduleRevision(k,rating='initial'){const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];if(rating==='initial'){const next=new Date(now.getTime()+86400000);setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});return next}const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);let days=1;if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));const mastered=Boolean(p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&count>=2);const next=mastered?null:new Date(now.getTime()+days*86400000);setP(k,{next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,{rating,at:now.toISOString(),interval:mastered?0:days}].slice(-20),last:now.toISOString()});return next||now}
+function scheduleRevision(k,rating='initial',confidence=null){
+  const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];
+  if(rating==='initial'){
+    const next=new Date(now.getTime()+86400000);
+    setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});
+    return next;
+  }
+  const conf=['low','medium','high'].includes(confidence)?confidence:null;
+  const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);
+  let days=1;
+  if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));
+  if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));
+  if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));
+  let calibrationFlag=conf?'calibrated':(p.calibrationFlag||null);
+  if(conf==='high'&&(rating==='again'||rating==='hard')){
+    calibrationFlag='overconfident';
+    days=Math.min(days,rating==='again'?1:2);
+  }else if(conf==='low'&&(rating==='good'||rating==='easy')){
+    calibrationFlag='underconfident';
+    days=Math.max(2,Math.round(days*0.75));
+  }
+  const calibrationAllowsMastery=calibrationFlag!=='overconfident'&&calibrationFlag!=='underconfident';
+  const mastered=Boolean(p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&count>=2&&calibrationAllowsMastery);
+  const next=mastered?null:new Date(now.getTime()+days*86400000);
+  const entry={rating,at:now.toISOString(),interval:mastered?0:days};
+  if(conf){entry.confidence=conf;entry.calibrationFlag=calibrationFlag;}
+  const patch={next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,entry].slice(-20),last:now.toISOString()};
+  if(conf){patch.lastConfidence=conf;patch.calibrationFlag=calibrationFlag;}
+  setP(k,patch);
+  return next||now;
+}
 function interleaveBy(list,keyFn,limit){const buckets=new Map();for(const item of list){const key=keyFn(item);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(item)}const out=[];while(out.length<limit&&buckets.size){for(const [key,bucket] of [...buckets]){const item=bucket.shift();if(item)out.push(item);if(!bucket.length)buckets.delete(key);if(out.length===limit)break}}return out}
 function dailyPractice(){
   const root=$('#dailyPracticeApp');if(!root)return;
@@ -828,7 +946,7 @@ function micro(){
   const deepContent=detailed
     ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
     : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
-  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+(Q.get('from')==='revision'?'&from=revision':'');
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     '<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
@@ -1139,12 +1257,13 @@ function practice(){
   const now=Date.now(),due=allScheduled.filter(x=>Date.parse(getP(x.k).next)<=now),upcoming=allScheduled.filter(x=>Date.parse(getP(x.k).next)>now);
   const dueRow=x=>{
     const p=getP(x.k),nextAt=Date.parse(p.next||''),late=Number.isFinite(nextAt)?(now-nextAt)/86400000:0;
-    const dateText=late>0?'Overdue by '+Math.max(1,Math.floor(late))+' day'+(Math.floor(late)===1?'':'s'):'Due today',last=p.rating?' · Last: '+esc(p.rating):'';
-    return '<article class="revision-item"><div><span class="status due">DUE NOW</span><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+'</small></div><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(x.u.id)+'&topic='+encodeURIComponent(x.t.id)+'&micro='+encodeURIComponent(x.m.id)+'&from=revision">REVISE →</a></article>';
+    const isBlindSpot=p.calibrationFlag==='overconfident';
+    const dateText=late>0?'Overdue by '+Math.max(1,Math.floor(late))+' day'+(Math.floor(late)===1?'':'s'):'Due today',last=p.rating?' · Last: '+esc(p.rating):'',confNote=isBlindSpot?' · High-confidence miss':'';
+    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status due">DUE NOW</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(x.u.id)+'&topic='+encodeURIComponent(x.t.id)+'&micro='+encodeURIComponent(x.m.id)+'&from=revision">REVISE →</a></article>';
   };
   const upcomingRow=x=>{
-    const p=getP(x.k),nextAt=Date.parse(p.next||''),dateText='Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(nextAt)),last=p.rating?' · Last: '+esc(p.rating):'';
-    return '<article class="revision-item"><div><span class="status scheduled">SCHEDULED</span><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+'</small></div></article>';
+    const p=getP(x.k),nextAt=Date.parse(p.next||''),isBlindSpot=p.calibrationFlag==='overconfident',dateText='Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(nextAt)),last=p.rating?' · Last: '+esc(p.rating):'';
+    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status scheduled">SCHEDULED</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+'</small></div></article>';
   };
   const dueRows=due.slice(0,5).map(dueRow).join(''),upcomingRows=upcoming.slice(0,5).map(upcomingRow).join('');
   const stateBlock=allScheduled.length
@@ -1187,6 +1306,11 @@ function progress(){
         <div class="progress-indicator"><span>Topics Revised</span><strong>${topics.revised}</strong><small>revision activity recorded</small></div>
         <div class="progress-indicator"><span>Topics Pending for Revision</span><strong>${topics.pending}</strong><small>revision currently due</small></div>
         <div class="progress-indicator"><span>Topics Not Yet in Revision Process</span><strong>${topics.notRevision}</strong><small>no revision checkpoint recorded</small></div>
+      </div></section>
+      <section class="progress-category card"><div class="progress-category-head"><div><div class="eyebrow">CALIBRATION</div><h2>Check how accurately you judge your recall.</h2><p>Compare your pre-reveal confidence against your actual recall to catch overconfident blind spots and fragile memory early.</p></div></div><div class="progress-indicators">
+        <div class="progress-indicator"><span>Overconfident Blind Spots</span><strong>${s.overconfident}</strong><small>high confidence paired with Again or Hard; scheduled sooner</small></div>
+        <div class="progress-indicator"><span>Fragile Recalls</span><strong>${s.underconfident}</strong><small>low confidence paired with Good or Easy; kept in retention</small></div>
+        <div class="progress-indicator"><span>Calibrated Recalls</span><strong>${s.calibrated}</strong><small>pre-reveal confidence aligned with recall performance</small></div>
       </div></section>
       <section class="progress-category card"><div class="progress-category-head"><div><div class="eyebrow">PRACTICE</div><h2>See how well you are applying what you know.</h2><p>See how accurately you’re answering questions, where errors are occurring, and how much practice you’ve completed.</p></div></div><div class="progress-indicators">
         <div class="progress-indicator"><span>Accuracy</span><strong>${s.accuracy}%</strong><small>answered questions correct</small></div>
