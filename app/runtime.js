@@ -92,6 +92,7 @@ async function loadPool(name){
   if(!path)throw new Error('Unknown content pool: '+name);
   const value=await fetchJSON(path,'Content pool '+name);
   CONTENT_POOLS[name]=value;
+  if(name==='microtopics')invalidateAllCache();
   return value;
 }
 function normalizeQuestionPool(pool){
@@ -231,6 +232,7 @@ function scheduleProgressivePrefetch(page){
 const loadStudyData=async()=>{
   const page=document.body?.dataset?.page||'';
   D=await fetchJSON('data/syllabus-index.json','Syllabus index');
+  invalidateAllCache();
   if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   const microPages=new Set(['learn','learner','daily3','unit','topic','microtopic','deep-dive','active-recall','revision','progress']);
   if(microPages.has(page))await loadPool('microtopics');
@@ -274,7 +276,9 @@ const submitLearnerFeedback=async(type,id,rating)=>{
   }
 };
 const units=()=>D?.units||[];
-const hasLearningContent=m=>{
+const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+const LEARNING_CONTENT_CACHE=new WeakMap();
+const computeHasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
   const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
   const text=values.map(v=>{
@@ -282,12 +286,32 @@ const hasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
-const all=()=>syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>hasLearningContent(x.m));
-const dailyLearningItems=()=>all().filter(x=>hasLearningContent(x.m));
+const hasLearningContent=m=>{
+  if(!m||typeof m!=='object')return false;
+  if(LEARNING_CONTENT_CACHE.has(m))return LEARNING_CONTENT_CACHE.get(m);
+  const result=computeHasLearningContent(m);
+  LEARNING_CONTENT_CACHE.set(m,result);
+  return result;
+};
+let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
+function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;}
+function ensureAllCache(){
+  const pool=CONTENT_POOLS.microtopics??null;
+  if(ALL_CACHE&&ALL_CACHE_D===D&&ALL_CACHE_POOL===pool)return;
+  const items=Object.freeze(syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>hasLearningContent(x.m)));
+  const byKey=new Map();
+  for(const item of items)byKey.set(item.k,item);
+  ALL_CACHE=items;
+  ALL_BY_KEY_CACHE=byKey;
+  ALL_CACHE_D=D;
+  ALL_CACHE_POOL=pool;
+}
+const all=()=>{ensureAllCache();return ALL_CACHE;};
+const allByKey=()=>{ensureAllCache();return ALL_BY_KEY_CACHE;};
+const dailyLearningItems=()=>all();
 const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
 const microtopicHref=(u,t,m,extra={})=>{if(u?.id==null||t?.id==null||m?.id==null)throw new Error('Cannot build a micro-topic route without unit, topic and micro-topic IDs');const url=new URL('microtopic.html',document.baseURI);url.searchParams.set('unit',String(u.id));url.searchParams.set('topic',String(t.id));url.searchParams.set('micro',String(m.id));Object.entries(extra).forEach(([name,value])=>{if(value!=null)url.searchParams.set(name,String(value))});return url.href};
@@ -370,7 +394,7 @@ function learnerPage(){
   const p=getP(current.k),currentIndex=all().findIndex(x=>x.k===current.k),dailyKeys=todayLearningKeys();
   const upcoming=all().filter(x=>!dailyKeys.has(x.k)).slice(Math.max(0,currentIndex+1),Math.max(0,currentIndex+1)+3);
   const due=dueItems().slice(0,3);
-  const dailyDone=Array.from(dailyKeys).filter(k=>{const item=all().find(x=>x.k===k),pp=item?getP(item.k):null;return !!pp?.recallCompletedAt||pp?.status==='MASTERED'}).length;
+  const dailyDone=Array.from(dailyKeys).filter(k=>{const item=allByKey().get(k),pp=item?getP(item.k):null;return !!pp?.recallCompletedAt||pp?.status==='MASTERED'}).length;
   root.innerHTML='<section class="learn-journey-hero"><div class="eyebrow">MY LEARNING</div><h1>What should you do next?</h1><p>Your learning page is your action queue. Continue the current concept, complete today’s learning, or return to concepts that are due.</p></section>'+learningAccountPrompt('learning')+
   '<section class="learn-current card"><div class="learn-current-head"><div><div class="eyebrow">CONTINUE LEARNING</div><h2>'+esc(current.m.title)+'</h2><p>'+esc(current.t.title)+' · Unit '+esc(current.u.id)+'</p></div><span class="learn-current-progress">'+(p.recallCompletedAt?'READY FOR REVISION':p.status&&p.status!=='NEW'?'IN PROGRESS':'NOT STARTED')+'</span></div><p class="learn-current-note">Pick up from the concept you last worked on.</p><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(current.u.id)+'&topic='+encodeURIComponent(current.t.id)+'&micro='+encodeURIComponent(current.m.id)+'">CONTINUE LEARNING →</a></section>'+
   '<section class="learning-action-grid"><article class="learning-action-card card"><div class="eyebrow">TODAY’S LEARNING</div><h2>3 concepts</h2><p>'+dailyDone+' of 3 concepts completed in today’s set.</p><a class="btn" href="daily3.html">CONTINUE TODAY →</a></article>'+
@@ -421,10 +445,11 @@ function dailySessionNext(currentKey){
     if(stored?.date!==todayKey||!Array.isArray(stored.items))return null;
     const currentIndex=stored.items.indexOf(currentKey);
     const candidates=currentIndex>=0?stored.items.slice(currentIndex+1):stored.items;
+    const byKey=allByKey();
     for(const itemKey of candidates){
       const p=getP(itemKey);
       if(!p.recallCompletedAt&&p.status!=='MASTERED'){
-        const item=dailyLearningItems().find(x=>x.k===itemKey);
+        const item=byKey.get(itemKey);
         if(item)return item;
       }
     }
@@ -570,9 +595,9 @@ function home(){
 function daily3(){
   document.title='Daily Learning — UGC NET Psychology';
   const now=new Date(); const todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allItems=dailyLearningItems(),keyName='netPsychDailyLearning';
+  const allItems=dailyLearningItems(),byKey=allByKey(),keyName='netPsychDailyLearning';
   let existingToday=null;
-  try{const storedToday=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');if(storedToday?.date===todayKey&&Array.isArray(storedToday.items))existingToday=storedToday.items.map(k=>allItems.find(x=>x.k===k)).filter(Boolean)}catch(e){}
+  try{const storedToday=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');if(storedToday?.date===todayKey&&Array.isArray(storedToday.items))existingToday=storedToday.items.map(k=>byKey.get(k)).filter(Boolean)}catch(e){}
   if(existingToday?.length){
     $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';return done?'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">COMPLETED ✓</a>':'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
     return;
