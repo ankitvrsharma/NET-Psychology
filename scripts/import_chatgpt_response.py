@@ -94,7 +94,7 @@ def validate_package_response(raw,request,refs,verification):
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested packages: "+", ".join(sorted(requested-seen)))
     return cleaned,errors
 
-def validate_record_updates(raw,operation,request):
+def validate_record_updates(raw,operation,request,verification=None):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")
@@ -109,6 +109,8 @@ def validate_record_updates(raw,operation,request):
     requested={str(x) for x in request.get("target_microtopics",[]) if str(x)}
     requested_records={str(x) for x in request.get("target_record_ids",[]) if str(x)}
     target_unit=str(request.get("target_unit_id") or "")
+    verify_bucket="quickCards" if operation=="quick_cards_rewrite" else "questions"
+    verify_items=((verification or {}).get("items") or {}).get(verify_bucket) or {}
     seen=set(); cleaned=[]; errors=[]
     for i,row in enumerate(updates):
         if not isinstance(row,dict) or not isinstance(row.get("id"),(str,int)) or not isinstance(row.get("updates"),dict):
@@ -116,6 +118,8 @@ def validate_record_updates(raw,operation,request):
         rid=str(row["id"])
         if rid in seen: errors.append("duplicate update ID "+rid); continue
         seen.add(rid)
+        if str(verify_items.get(rid,""))=="EXPERT VERIFIED":
+            errors.append(f"{rid}: record is EXPERT VERIFIED and cannot be overwritten"); continue
         current=current_by_id.get(rid)
         if not current: errors.append("unknown record ID "+rid); continue
         if requested_records and rid not in requested_records: errors.append("record ID "+rid+" was not requested"); continue
@@ -172,7 +176,7 @@ def main():
             actual={g.get("microtopic_id") for g in approved["packages"]}
             if expected and actual!=expected: errors.append("whole-unit rewrite must return every requested canonical micro-topic in the selected unit; missing: "+", ".join(sorted(expected-actual)))
     elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
-        result,errors=validate_record_updates(raw,operation,request)
+        result,errors=validate_record_updates(raw,operation,request,verification)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
         else: approved["question_updates"]=result
     else: fail("unsupported operation "+operation)

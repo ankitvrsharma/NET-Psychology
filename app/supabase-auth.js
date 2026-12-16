@@ -33,8 +33,46 @@ async function githubWrite(action,payload={}){
   if(!response.ok)throw new Error(data?.message||data?.error||data?.error_description||'Secure GitHub write failed ('+response.status+')');
   return data;
 }
+async function submitContentFeedback(payload={}){
+  if(!KEY)throw new Error('Feedback storage is not configured.');
+  const token=session?.access_token||KEY;
+  const row={
+    content_type:String(payload.content_type||''),
+    content_id:String(payload.content_id||''),
+    category:String(payload.category||'other'),
+    note:String(payload.note||'').trim().slice(0,1000),
+    content_version:String(payload.content_version||''),
+    status:'open',
+    user_id:user?.id||null
+  };
+  const r=await fetch(SUPABASE_URL+'/rest/v1/content_feedback',{
+    method:'POST',
+    headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify(row),
+    keepalive:true
+  });
+  if(!r.ok){
+    const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}
+    throw new Error(data?.message||data?.error_description||'Could not submit report ('+r.status+')');
+  }
+  return {ok:true};
+}
+async function listContentFeedback(status='open'){
+  const query=status&&status!=='all'?'&status=eq.'+encodeURIComponent(status):'';
+  return request('/rest/v1/content_feedback?select=id,content_type,content_id,category,note,content_version,status,created_at,resolved_at,resolution_note&order=created_at.desc&limit=200'+query);
+}
+async function updateContentFeedback(id,patch={}){
+  if(!id)throw new Error('Missing feedback ID.');
+  const body={...patch};
+  if(body.status==='resolved'||body.status==='dismissed')body.resolved_at=new Date().toISOString();
+  return request('/rest/v1/content_feedback?id=eq.'+encodeURIComponent(id),{
+    method:'PATCH',
+    headers:{Prefer:'return=representation'},
+    body:JSON.stringify(body)
+  });
+}
 async function signIn(email,password){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY},body:JSON.stringify({email,password})});session=data;user=data.user;localStorage.setItem(SESSION_KEY,JSON.stringify(session));profile=await loadProfile();await ensureState();return{user,profile}}
 async function signOut(){try{if(session?.access_token)await request('/auth/v1/logout',{method:'POST'})}catch{}localStorage.removeItem(SESSION_KEY);session=user=profile=null}
 async function init(){installPersistence();if(!KEY)return null;await loadSession();if(user)await ensureState();window.dispatchEvent(new CustomEvent('netpsy-auth-ready',{detail:{user,profile}}));return{user,profile}}
-window.NETPSY_AUTH={ready:init(),signUp,signIn,resendConfirmation,signOut,syncState,githubWrite,isAdmin:()=>profile?.role==='admin',getUser:()=>user,getProfile:()=>profile,getSession:()=>session,config:{url:SUPABASE_URL,ref:REF}};
+window.NETPSY_AUTH={ready:init(),signUp,signIn,resendConfirmation,signOut,syncState,githubWrite,submitContentFeedback,listContentFeedback,updateContentFeedback,isAdmin:()=>profile?.role==='admin',getUser:()=>user,getProfile:()=>profile,getSession:()=>session,config:{url:SUPABASE_URL,ref:REF}};
 })();
