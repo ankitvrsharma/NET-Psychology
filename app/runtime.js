@@ -113,7 +113,54 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
-const microtopicItem=(u,t,m)=>CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)]||m;
+const microtopicItem=(u,t,m)=>{
+  const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
+  if(!entry)return m;
+  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+};
+const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
+function yieldBand(item){
+  const band=String(item?.pyq_frequency_band||'none');
+  return Object.prototype.hasOwnProperty.call(YIELD_BAND_RANK,band)?band:'none';
+}
+function yieldCount(item){
+  return Math.max(0,Number(item?.pyq_count)||0);
+}
+function yieldBadgeHTML(item,{compact=false}={}){
+  const band=yieldBand(item),count=yieldCount(item);
+  const pyqLabel=count===1?'1 PYQ':count+' PYQs';
+  if(band==='none'||count===0){
+    return '<span class="yield-badge yield-band-none">'+(compact?'0 PYQs':'0 PYQs')+'</span>';
+  }
+  return '<span class="yield-badge yield-band-'+band.toLowerCase()+'">BAND '+band+' · '+pyqLabel+'</span>';
+}
+function compareByYield(a,b){
+  const ma=a?.m||a,mb=b?.m||b;
+  const bandDiff=YIELD_BAND_RANK[yieldBand(ma)]-YIELD_BAND_RANK[yieldBand(mb)];
+  if(bandDiff!==0)return bandDiff;
+  const countDiff=yieldCount(mb)-yieldCount(ma);
+  if(countDiff!==0)return countDiff;
+  const ua=Number(a?.u?.id??a?.id??0),ub=Number(b?.u?.id??b?.id??0);
+  if(ua!==ub)return ua-ub;
+  const ta=Number(a?.t?.id??0),tb=Number(b?.t?.id??0);
+  if(ta!==tb)return ta-tb;
+  return Number(ma?.id??0)-Number(mb?.id??0);
+}
+function selectDaily3Session(allItems,served,dueList){
+  const chosen=[];
+  const addInterleaved=candidates=>{
+    if(chosen.length>=3)return;
+    const remaining=candidates.filter(x=>!chosen.some(y=>y.k===x.k));
+    const picked=interleaveBy(remaining,x=>x.u.id,3-chosen.length);
+    for(const item of picked)chosen.push(item);
+  };
+  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)).sort(compareByYield));
+  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW').sort(compareByYield));
+  addInterleaved(allItems.filter(x=>!served.includes(x.k)).sort(compareByYield));
+  addInterleaved(dueList||[]);
+  addInterleaved(allItems.slice().sort(compareByYield));
+  return chosen;
+}
 function todayKeyString(){
   const now=new Date();
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -142,14 +189,8 @@ function prepareHomeDecision(){
     let rotation={served:[],cycle:0};
     try{const saved=JSON.parse(localStorage.getItem('netPsychDailyLearning')||'null');if(saved&&Array.isArray(saved.served))rotation={served:saved.served,cycle:Number(saved.cycle)||0}}catch(e){}
     let served=rotation.served.filter(k=>valid.has(k));
-    const chosen=[];
-    const addUnique=list=>{for(const x of list){if(!chosen.some(y=>y.k===x.k))chosen.push(x);if(chosen.length===3)break}};
-    addUnique(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)));
-    addUnique(allItems.filter(x=>getP(x.k).status==='NEW'));
-    addUnique(allItems.filter(x=>!served.includes(x.k)));
-    addUnique(allItems.filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=Date.now()).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next)));
-    addUnique(allItems);
-    const session=interleaveBy(chosen,x=>x.u.id,3);
+    const due=allItems.filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=Date.now()).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next));
+    const session=selectDaily3Session(allItems,served,due);
     if(session.length===3){
       const nextServed=[...served,...session.map(x=>x.k)],completedCycle=nextServed.length>=allItems.length;
       try{
@@ -333,12 +374,16 @@ function learnPage(){
     const due=items.filter(p=>p.next&&new Date(p.next)<=new Date()).length;
     return {started,mastered,due,total:items.length,percent:items.length?Math.round(started/items.length*100):0};
   };
-  const draw=q=>{
-    q=(q||'').trim().toLowerCase();
-    const list=units().filter(u=>!q||JSON.stringify({title:u.title,description:u.description,topics:u.topics.map(t=>({title:t.title,explanation:t.explanation}))}).toLowerCase().includes(q));
+  let searchQuery='',sortMode='syllabus';
+  const draw=()=>{
+    const q=(searchQuery||'').trim().toLowerCase();
+    const list=units()
+      .filter(u=>!q||JSON.stringify({title:u.title,description:u.description,topics:u.topics.map(t=>({title:t.title,explanation:t.explanation}))}).toLowerCase().includes(q))
+      .slice()
+      .sort((a,b)=>sortMode==='yield'?(yieldCount(b)-yieldCount(a)||Number(a.id)-Number(b.id)):Number(a.id)-Number(b.id));
     $('#learnUnits').innerHTML=list.map(u=>{
       const s=stats(u);
-      return `<a class="learn-unit-card" href="unit.html?id=${u.id}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span></div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
+      return `<a class="learn-unit-card" data-unit="${u.id}" data-yield="${yieldCount(u)}" href="unit.html?id=${u.id}"><div class="learn-unit-top"><span class="eyebrow">UNIT ${String(u.id).padStart(2,'0')}</span>${yieldBadgeHTML(u)}</div><h2>${esc(u.title)}</h2><div class="learn-unit-progress"><div><span>${s.started} of ${s.total} concepts explored</span><b>${s.percent}%</b></div><div class="bar"><i style="width:${s.percent}%"></i></div></div></a>`;
     }).join('')||'<div class="panel empty"><h3>No units found</h3><p>Try a different search.</p></div>';
   };
   const r=document.querySelector('#learnResume');
@@ -346,8 +391,19 @@ function learnPage(){
     r.innerHTML=`<div><div class="eyebrow">YOUR CURRENT POSITION</div><strong>${esc(resume.m.title)}</strong><span>${esc(resume.t.title)} · Unit ${resume.u.id}</span></div><a class="btn primary" href="microtopic.html?unit=${resume.u.id}&topic=${resume.t.id}&micro=${resume.m.id}">Resume →</a>`;
     r.hidden=false;
   }else if(r) r.hidden=true;
-  draw('');
-  $('#learnSearch')?.addEventListener('input',e=>draw(e.target.value));
+  qsa('#learnSortToggle .learn-sort-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      sortMode=btn.dataset.sort==='yield'?'yield':'syllabus';
+      qsa('#learnSortToggle .learn-sort-btn').forEach(b=>{
+        const active=b.dataset.sort===sortMode;
+        b.classList.toggle('active',active);
+        b.setAttribute('aria-pressed',active?'true':'false');
+      });
+      draw();
+    });
+  });
+  draw();
+  $('#learnSearch')?.addEventListener('input',e=>{searchQuery=e.target.value;draw();});
 }function learningAccountPrompt(context='learning'){
   const signedIn=Boolean(window.NETPSY_AUTH?.getUser?.());
   // When signed in, the shared navigation already provides the Account destination.
@@ -574,23 +630,17 @@ function daily3(){
   let existingToday=null;
   try{const storedToday=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');if(storedToday?.date===todayKey&&Array.isArray(storedToday.items))existingToday=storedToday.items.map(k=>allItems.find(x=>x.k===k)).filter(Boolean)}catch(e){}
   if(existingToday?.length){
-    $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';return done?'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">COMPLETED ✓</a>':'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
+    $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="daily3-meta"><span class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</span>'+yieldBadgeHTML(x.m,{compact:true})+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';return done?'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">COMPLETED ✓</a>':'<a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
     return;
   }
   let rotation={served:[],cycle:0,lastDate:null};
   try{const stored=JSON.parse(localStorage.getItem(keyName)||'null');if(stored&&Array.isArray(stored.served))rotation={served:stored.served,cycle:Number(stored.cycle)||0,lastDate:stored.lastDate||null}}catch(e){}
   const validKeys=new Set(allItems.map(x=>x.k)); let served=rotation.served.filter(k=>validKeys.has(k));
-  const chosen=[]; const addUnique=list=>{for(const x of list){if(!chosen.some(y=>y.k===x.k))chosen.push(x);if(chosen.length===3)break}};
-  addUnique(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)));
-  addUnique(allItems.filter(x=>getP(x.k).status==='NEW'));
-  addUnique(allItems.filter(x=>!served.includes(x.k)));
-  addUnique(dueItems());
-  addUnique(allItems);
-  const session=interleaveBy(chosen,x=>x.u.id,3);
+  const session=selectDaily3Session(allItems,served,dueItems());
   if(!session.length){$('#daily3App').innerHTML='<section class="panel empty"><h2>No concepts available</h2><p>Choose a topic from Learn when you are ready to continue.</p></section>';return}
   const nextServed=[...served,...session.map(x=>x.k)],completedCycle=nextServed.length>=allItems.length;
   try{localStorage.setItem('netPsychDaily3',JSON.stringify({date:todayKey,items:session.map(x=>x.k)}));localStorage.setItem(keyName,JSON.stringify({served:completedCycle?[]:nextServed,cycle:completedCycle?rotation.cycle+1:rotation.cycle,lastDate:todayKey}))}catch(e){}
-  $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+session.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div><a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a></article>').join('')+'</section><section class="panel daily3-note"><b>Why three concepts?</b><span>Three concepts give you a manageable study load while helping you keep moving through the syllabus. Your scheduled revisions remain available separately when concepts are due.</span></section>';
+  $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+session.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="daily3-meta"><span class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</span>'+yieldBadgeHTML(x.m,{compact:true})+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div><a class="btn primary" href="microtopic.html?unit='+x.u.id+'&topic='+x.t.id+'&micro='+x.m.id+'">START LEARNING</a></article>').join('')+'</section><section class="panel daily3-note"><b>Why three concepts?</b><span>Three concepts give you a manageable study load while helping you keep moving through the syllabus. Your scheduled revisions remain available separately when concepts are due.</span></section>';
 }
 function nextLink(){const ps=state(),due=all().find(x=>ps[x.k]?.next&&new Date(ps[x.k].next)<=new Date());if(due)return microtopicHref(due.u,due.t,due.m);const started=all().find(x=>ps[x.k]?.status&&ps[x.k].status!=='NEW');if(started)return microtopicHref(started.u,started.t,started.m);return 'unit.html?id=1'}
 function dueItems(){const now=Date.now();return all().filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=now).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next))}
@@ -627,13 +677,13 @@ function unitPage(){
   const availableCount=u.topics.reduce((n,t)=>n+t.microtopics.filter(m=>microAvailable(u,t,m)).length,0);
   const topicCard=t=>{
     const total=t.microtopics.length,available=t.microtopics.filter(m=>microAvailable(u,t,m)).length,done=t.microtopics.filter(m=>isStartedProgress(getP(key(u.id,t.id,m.id)))).length;
-    const meta='<div class="topic-card-meta"><span class="eyebrow">TOPIC '+t.id+'</span><span class="topic-progress">'+available+' of '+total+' concepts available</span></div>';
-    const body='<h3>'+esc(t.title)+'</h3>';
+    const meta='<div class="topic-card-meta"><span class="eyebrow">TOPIC '+t.id+'</span>'+yieldBadgeHTML(t,{compact:true})+'</div>';
+    const body='<h3>'+esc(t.title)+'</h3><div class="topic-card-submeta"><span class="topic-progress">'+available+' of '+total+' concepts available</span></div>';
     if(!available)return '<article class="topic-card content-unavailable">'+meta+body+'<span class="content-status-badge">COMING SOON</span></article>';
     return '<a class="topic-card" href="topic.html?unit='+u.id+'&topic='+t.id+'">'+meta+body+'<span class="content-status-badge available">'+done+' explored · OPEN TOPIC →</span></a>';
   };
   const topicContent=unitParts(u).length?unitParts(u).map(part=>`<section class="unit-part-section panel"><div class="eyebrow">PART ${esc(part.id)}</div><h2>${esc(part.title)}</h2><p>${esc(part.description||'Focused learning section within this unit.')}</p><div class="topic-grid">${u.topics.filter(t=>part.topic_ids?.map(String).includes(String(t.id))).map(topicCard).join('')}</div></section>`).join(''):`<div class="topic-grid">${u.topics.map(topicCard).join('')}</div>`;
-  $('#unitPage').innerHTML=`<div class="breadcrumbs"><a href="learn.html">Learn</a><span>›</span><span>Unit ${u.id}</span></div><section class="page-hero unit-hero"><h1>${esc(u.title)}</h1><p>${esc(u.description||'Build your understanding of this unit and connect its topics into a clear exam-ready framework.')}</p><div class="unit-progress"><strong>${explored} of ${countMicro(u)} concepts learned</strong>${unitParts(u).length?`<span>${unitParts(u).length} parts</span>`:''}</div>${availableCount===0?'<div class="unit-content-status" role="status"><strong>CONTENT COMING SOON</strong><span>Study content for this unit is currently being prepared.</span></div>':''}</section><div class="unit-navigation"><a class="unit-nav-prev" href="${prev?`unit.html?id=${prev.id}`:'#'}">← Previous</a><a class="unit-nav-all" href="learn.html">All units</a><a class="unit-nav-next" href="${next?`unit.html?id=${next.id}`:'#'}">Next →</a></div>${topicContent}`;
+  $('#unitPage').innerHTML=`<div class="breadcrumbs"><a href="learn.html">Learn</a><span>›</span><span>Unit ${u.id}</span></div><section class="page-hero unit-hero"><h1>${esc(u.title)}</h1><p>${esc(u.description||'Build your understanding of this unit and connect its topics into a clear exam-ready framework.')}</p><div class="unit-progress"><strong>${explored} of ${countMicro(u)} concepts learned</strong>${unitParts(u).length?`<span>${unitParts(u).length} parts</span>`:''}${yieldBadgeHTML(u)}</div>${availableCount===0?'<div class="unit-content-status" role="status"><strong>CONTENT COMING SOON</strong><span>Study content for this unit is currently being prepared.</span></div>':''}</section><div class="unit-navigation"><a class="unit-nav-prev" href="${prev?`unit.html?id=${prev.id}`:'#'}">← Previous</a><a class="unit-nav-all" href="learn.html">All units</a><a class="unit-nav-next" href="${next?`unit.html?id=${next.id}`:'#'}">Next →</a></div>${topicContent}`;
 }
 function topicPage(){
   const {u,t}=find();
@@ -647,14 +697,14 @@ function topicPage(){
     const s=progress(),pinned=firstOpen();
     const list=topicItems.filter(m=>{const p=getP(key(u.id,t.id,m.id));if(filter==='new')return p.status==='NEW';if(filter==='learning')return p.status==='LEARNING'||p.status==='RETENTION';if(filter==='mastered')return p.status==='MASTERED';if(filter==='due')return p.next&&new Date(p.next)<=new Date();return true});
     const cards=list.map(m=>{
-      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qs=practiceFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
-      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qs.length+' practice '+(qs.length===1?'question':'questions')+'</span></div>';
+      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),pyqs=yieldCount(m),due=p.next&&new Date(p.next)<=new Date();
+      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+yieldBadgeHTML(m,{compact:true})+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+pyqs+' '+(pyqs===1?'PYQ':'PYQs')+'</span></div>';
       if(!available)return '<article class="micro-card topic-micro-card content-unavailable">'+body+'<span class="link content-soon-link">COMING SOON <b>•</b></span></article>';
       return '<a class="micro-card topic-micro-card" href="microtopic.html?unit='+u.id+'&topic='+t.id+'&micro='+m.id+'">'+body+'<span class="link">'+(p.status==='NEW'?'Start learning':due?'Review now':'Continue learning')+' <b>→</b></span></a>';
     }).join('');
     const filters=['all','new','learning','mastered','due'].map(f=>`<button class="topic-filter ${filter===f?'active':''}" data-filter="${f}">${f==='all'?'All':f[0].toUpperCase()+f.slice(1)}${f==='due'&&s.due?' · '+s.due:''}</button>`).join('');
     const startButton=pinned?'<a class="btn primary" href="microtopic.html?unit='+u.id+'&topic='+t.id+'&micro='+pinned.id+'">'+(s.started?'Continue Learning':'Start Learning')+' <span>→</span></a>':'<span class="btn content-disabled-button">CONTENT COMING SOON</span>';
-    $('#topicPage').innerHTML=`<div class="breadcrumbs"><a href="unit.html?id=${u.id}">Unit ${u.id}</a>${partForTopic(u,t)?`<span>›</span><span>Part ${esc(partForTopic(u,t).id)}</span>`:''}<span>›</span><span>Topic ${t.id}</span></div><section class="topic-learning-hero"><div class="topic-learning-copy"><div class="eyebrow">UNIT ${u.id}${partForTopic(u,t)?` · PART ${esc(partForTopic(u,t).id)}`:''} · TOPIC ${t.id}</div><h1>${esc(t.title)}</h1><p>${esc(t.explanation||'Build a clear understanding of this topic and its key distinctions.')}</p><div class="topic-hero-actions">${startButton}<a class="btn" href="practice.html">Practice Questions</a></div></div><div class="topic-progress-card"><div class="eyebrow">TOPIC PROGRESS</div><strong>${s.percent}%</strong><div class="bar"><i style="width:${s.percent}%"></i></div><div class="topic-progress-stats"><span>${s.started}/${s.total} learned</span><span>${s.mastered} mastered</span></div></div></section><section class="card topic-notes-card"><div class="eyebrow">TOPIC NOTES</div><div class="notes topic-notes">${esc(t.notes||'Build the topic map first, then learn each micro-topic.')}</div></section><section class="topic-study-strip"><div><div class="eyebrow">LEARNING PATH</div><h2>Learn → Recall → Revise → Practice</h2></div></section><section class="topic-micro-section"><div class="topic-section-head"><div><div class="eyebrow">MICRO-TOPICS</div><h2>${topicItems.length} concepts to work through</h2><p>Choose one concept at a time, learn it fully, and use your progress to see what you have already worked through.</p></div><div class="topic-filters" role="tablist">${filters}</div></div><div class="micro-grid topic-micro-grid">${cards||'<div class="panel empty topic-empty"><h3>No micro-topics in this filter</h3><p>Try another filter or return to All.</p></div>'}</div></section>`;
+    $('#topicPage').innerHTML=`<div class="breadcrumbs"><a href="unit.html?id=${u.id}">Unit ${u.id}</a>${partForTopic(u,t)?`<span>›</span><span>Part ${esc(partForTopic(u,t).id)}</span>`:''}<span>›</span><span>Topic ${t.id}</span></div><section class="topic-learning-hero"><div class="topic-learning-copy"><div class="topic-hero-eyebrow-row"><div class="eyebrow">UNIT ${u.id}${partForTopic(u,t)?` · PART ${esc(partForTopic(u,t).id)}`:''} · TOPIC ${t.id}</div>${yieldBadgeHTML(t,{compact:true})}</div><h1>${esc(t.title)}</h1><p>${esc(t.explanation||'Build a clear understanding of this topic and its key distinctions.')}</p><div class="topic-hero-actions">${startButton}<a class="btn" href="practice.html">Practice Questions</a></div></div><div class="topic-progress-card"><div class="eyebrow">TOPIC PROGRESS</div><strong>${s.percent}%</strong><div class="bar"><i style="width:${s.percent}%"></i></div><div class="topic-progress-stats"><span>${s.started}/${s.total} learned</span><span>${s.mastered} mastered</span></div></div></section><section class="card topic-notes-card"><div class="eyebrow">TOPIC NOTES</div><div class="notes topic-notes">${esc(t.notes||'Build the topic map first, then learn each micro-topic.')}</div></section><section class="topic-study-strip"><div><div class="eyebrow">LEARNING PATH</div><h2>Learn → Recall → Revise → Practice</h2></div></section><section class="topic-micro-section"><div class="topic-section-head"><div><div class="eyebrow">MICRO-TOPICS</div><h2>${topicItems.length} concepts to work through</h2><p>Choose one concept at a time, learn it fully, and use your progress to see what you have already worked through.</p></div><div class="topic-filters" role="tablist">${filters}</div></div><div class="micro-grid topic-micro-grid">${cards||'<div class="panel empty topic-empty"><h3>No micro-topics in this filter</h3><p>Try another filter or return to All.</p></div>'}</div></section>`;
     qsa('.topic-filter').forEach(b=>b.onclick=()=>render(b.dataset.filter));
   };
   render('all');
