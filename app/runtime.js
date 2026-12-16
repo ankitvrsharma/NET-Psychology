@@ -54,7 +54,20 @@ function initAdminNavigation(){
     nav.appendChild(a);
   }
 }
+const SYNC_STORAGE_KEYS=new Set(['netPsychProgress','netPsychDaily3','netPsychDailyLearning','netPsychDailyPractice','netPsychPracticeSeen','netPsychQuickLearnCycle']);
+const SYNC_RERENDER_PAGES=new Set(['home','learn','learner','daily3','unit','topic','revision','progress']);
+function handleExternalStateUpdate(event){
+  if(event?.type==='storage'&&event.key!==null&&!SYNC_STORAGE_KEYS.has(event.key))return;
+  invalidateStateCache();
+  if(!D)return;
+  const page=document.body?.dataset?.page||'';
+  if(!SYNC_RERENDER_PAGES.has(page))return;
+  if(page==='home')prepareHomeDecision();
+  safeRender();
+}
 window.addEventListener('netpsy-auth-ready',initAdminNavigation);
+window.addEventListener('netpsy-state-synced',handleExternalStateUpdate);
+window.addEventListener('storage',handleExternalStateUpdate);
 
 function initDataActions(){
   if(document.documentElement.dataset.actionHandlersReady==='1') return;
@@ -257,6 +270,7 @@ const loadStudyData=async()=>{
   return true;
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function invalidateStateCache(){STATE_CACHE=null}
 const state=()=>{if(STATE_CACHE)return STATE_CACHE;try{STATE_CACHE=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{STATE_CACHE={}}return STATE_CACHE};
 const save=s=>{STATE_CACHE=s;localStorage.setItem(KEY,JSON.stringify(s));};
 const key=(u,t,m)=>`${u}-${t}-${m}`;
@@ -347,7 +361,8 @@ function learnPage(){
     r.hidden=false;
   }else if(r) r.hidden=true;
   draw('');
-  $('#learnSearch')?.addEventListener('input',e=>draw(e.target.value));
+  const learnSearch=$('#learnSearch');
+  if(learnSearch)learnSearch.oninput=e=>draw(e.target.value);
 }function learningAccountPrompt(context='learning'){
   const signedIn=Boolean(window.NETPSY_AUTH?.getUser?.());
   // When signed in, the shared navigation already provides the Account destination.
