@@ -10,6 +10,42 @@ assert.ok(
   adminSource.includes("content:JSON.stringify(request,null,2)+'\\n',"),
   'Admin generation requests must end with a real newline, not a literal backslash-n.'
 );
+const checkSiteMatch = adminSource.match(/async function checkSite\(([^)]*)\)\{([\s\S]*?)\n\}/);
+assert.ok(checkSiteMatch, 'Admin must define async checkSite.');
+assert.match(checkSiteMatch[1], /poolsHealthy/, 'checkSite must accept poolsHealthy from Wave 1.');
+assert.ok(
+  adminSource.includes("const SITE_SHELL_PATHS=['./index.html','./app/runtime.js','./style.css'];"),
+  'Admin must declare SITE_SHELL_PATHS with only the 3 shell assets.'
+);
+assert.ok(
+  adminSource.includes("const ADMIN_POOL_PATHS=["),
+  'Admin must share ADMIN_POOL_PATHS across dashboard and reloadAdminContent.'
+);
+assert.match(
+  adminSource,
+  /method:\s*'HEAD'/,
+  'Admin shell health probes must use HTTP HEAD.'
+);
+assert.match(
+  adminSource,
+  /status===405\|\|head\.status===501/,
+  'Admin shell health probes must fall back to GET only on HTTP 405 or 501.'
+);
+assert.doesNotMatch(
+  checkSiteMatch[2],
+  /syllabus-index\.json|micro_topics\.json|deep_dive\.json|active_recall\.json|revision_guidance\.json|practice_mcqs\.json|questions\.json/,
+  'checkSite must not re-download the 7 already-loaded JSON pools.'
+);
+assert.doesNotMatch(
+  adminSource,
+  /await\s+checkSite\s*\(/,
+  'dashboard must not block renderQueue on await checkSite().'
+);
+assert.match(
+  adminSource,
+  /renderQueue\(\);[\s\S]*?checkSite\(true\)\.then\(/,
+  'dashboard must run checkSite(true) asynchronously without blocking renderQueue.'
+);
 const generationRequestPath = path.join(root, 'data/content-generation-request.json');
 assert.doesNotThrow(
   () => JSON.parse(fs.readFileSync(generationRequestPath, 'utf8')),
