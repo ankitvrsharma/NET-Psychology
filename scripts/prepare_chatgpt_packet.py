@@ -20,6 +20,8 @@ MAX_CHARS_PER_EXCERPT=2600
 _WORD_CACHE={}
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
+PRACTICE_OP="practice_mcq_generation"
+TOPIC_OPS=PACKAGE_OPS|{PRACTICE_OP}
 
 def published(ref):
     mid=ref["id"]
@@ -72,6 +74,23 @@ def canonical_id(record):
     if record.get("unit") is None or record.get("topic") is None or record.get("micro") is None: return ""
     return f'{record.get("unit")}-{record.get("topic")}-{record.get("micro")}'
 
+def covered_microtopic_ids():
+    covered=set()
+    if stc.QUESTIONS.exists():
+        qstore=stc.load(stc.QUESTIONS)
+        for q in records_for(qstore):
+            if isinstance(q,dict):
+                mid=canonical_id(q)
+                if mid: covered.add(mid)
+    practice_path=ROOT/"content/practice/practice_mcqs.json"
+    if practice_path.exists():
+        pstore=stc.load(practice_path)
+        if isinstance(pstore,dict):
+            for mid,item in pstore.items():
+                if isinstance(item,dict) and isinstance(item.get("questions"),list) and item["questions"]:
+                    covered.add(str(mid))
+    return covered
+
 def make_markdown(packet):
     prompt=packet["chatgpt_prompt"]
     return "# ChatGPT Content Generation Packet\n\n"+prompt+"\n\n---\n\n## Packet metadata\n\n- Request ID: "+str(packet["request"].get("request_id",""))+"\n- Operation: "+packet["operation"]+"\n- Approved repository source files: "+str(len(packet["source_manifest"]))+"\n- Topic packages: "+str(len(packet["topics"]))+"\n- Additional records: "+str(len(packet.get("records",[])))+"\n\nThe source manifest and excerpts below are the only factual sources permitted for this task. Do not use external resources or general model knowledge.\n\n## Source manifest\n\n"+json.dumps(packet["source_manifest"],ensure_ascii=False,indent=2)+"\n\n## Packet JSON\n\n"+json.dumps({k:v for k,v in packet.items() if k!="chatgpt_prompt"},ensure_ascii=False,indent=2)+"\n"
@@ -84,12 +103,13 @@ def main():
     operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
-    if operation not in PACKAGE_OPS|{"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
+    if operation not in TOPIC_OPS|{"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
     source_chunks,source_meta,stats=stc.load_source_library()
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
+    statuses=verification.get("items") or {}
     requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"} else request.get("target_microtopics",[])) if str(x).strip()]
     unit_id=str(request.get("target_unit_id") or "").strip()
     if operation=="unit_rewrite":
@@ -100,6 +120,26 @@ def main():
             if unknown: raise SystemExit("Requested micro-topic IDs are not in unit "+unit_id+": "+", ".join(unknown))
             target_ids=[mid for mid in target_ids if mid in set(requested_ids)]
         if not target_ids: raise SystemExit("No canonical micro-topics found for unit "+unit_id)
+    elif operation==PRACTICE_OP:
+        practice_statuses=statuses.get("practice") or {}
+        if requested_ids and "__ALL__" not in requested_ids:
+            unknown=sorted(set(requested_ids)-set(refs))
+            if unknown: raise SystemExit("Unknown target micro-topic IDs: "+", ".join(unknown))
+            if unit_id:
+                outside=[mid for mid in requested_ids if str(refs[mid]["unit"])!=unit_id]
+                if outside: raise SystemExit("Requested micro-topic IDs are not in unit "+unit_id+": "+", ".join(sorted(outside)))
+            target_ids=requested_ids[:MAX_TOPICS]
+        else:
+            covered=covered_microtopic_ids()
+            candidates=[mid for mid,ref in refs.items() if (not unit_id or str(ref["unit"])==unit_id) and mid not in covered and str(practice_statuses.get(mid,""))!="EXPERT VERIFIED"]
+            if not candidates:
+                scope_msg=f"unit {unit_id}" if unit_id else "the syllabus"
+                raise SystemExit(f"No uncovered, unlocked micro-topics found in {scope_msg}.")
+            ranked=[]
+            for mid in candidates:
+                score=sum(x["relevance_score"] for x in select_evidence(refs[mid],source_chunks)[:2])
+                if score: ranked.append((score,mid))
+            target_ids=[mid for _,mid in sorted(ranked,reverse=True)[:MAX_TOPICS]]
     elif operation in PACKAGE_OPS:
         if args.source_triggered or not requested_ids or "__ALL__" in requested_ids:
             ranked=[]
@@ -116,18 +156,17 @@ def main():
     if operation=="unit_rewrite" and len(target_ids)>MAX_TOPICS:
         raise SystemExit(f"Unit {unit_id} has {len(target_ids)} micro-topics, exceeding safe packet limit {MAX_TOPICS}. Split this unit into smaller topic-scoped requests.")
     topics=[]
-    statuses=verification.get("items") or {}
     for mid in target_ids:
         ref=refs[mid]; excerpts=select_evidence(ref,source_chunks)
         if not excerpts:
-            if operation in PACKAGE_OPS:
+            if operation in TOPIC_OPS:
                 if requested_ids or operation=="unit_rewrite":
                     raise SystemExit("No matching repository source evidence for requested micro-topic "+mid+"; add a source file to sources/inbox or choose a supported target.")
                 print("Skipping "+mid+": no matching repository source evidence.")
             continue
         locked=[c for c,k in VERIFY_KEYS.items() if str((statuses.get(k) or {}).get(mid,""))=="EXPERT VERIFIED"]
         topics.append({"canonical":ref,"expert_verified_components_locked":locked,"current_published_package":published(ref),"source_excerpts":excerpts})
-    if operation in PACKAGE_OPS and not topics:
+    if operation in TOPIC_OPS and not topics:
         raise SystemExit("No target micro-topics have matching source evidence in repository files.")
 
     records=[]
@@ -158,7 +197,7 @@ def main():
             if not ref: continue
             excerpts=select_evidence(ref,source_chunks)
             if excerpts: records.append({"record_type":group,"id":rid,"microtopic_id":mid,"current":item,"source_excerpts":excerpts})
-    if operation not in PACKAGE_OPS and not records:
+    if operation not in TOPIC_OPS and not records:
         raise SystemExit("No eligible records with canonical syllabus mapping and repository source evidence were found for "+operation+". Specify a unit or record IDs.")
     if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"} and len(records)>MAX_RECORDS:
         records=records[:MAX_RECORDS]
@@ -167,6 +206,7 @@ def main():
     output_contract={
       "package_rewrite":{"target_microtopics":"exact list of included IDs","packages":"complete connected package objects"},
       "unit_rewrite":{"target_microtopics":"every included micro-topic ID in selected unit","packages":"one complete connected package for every topic; do not skip any"},
+      "practice_mcq_generation":{"target_microtopics":"exact list of included canonical micro-topic IDs","practice_packages":"array of {microtopic_id, practice_mcqs}; generate original application/discrimination MCQs only, without rewriting other package components"},
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},
       "pyq_improvement":{"question_updates":"array of {id, updates}; preserve authentic stem, options, answer, year and source; only improve explanation and whitespace formatting"}
@@ -179,11 +219,12 @@ Output contract: """+json.dumps(output_contract)+"""
 ADMIN TASK INSTRUCTION: """+str(request.get("instruction") or "Complete the selected operation to improve repository content quality.")+"""
 Always copy request_id and operation exactly from the packet request into your JSON response. For package_rewrite/unit_rewrite: treat the Micro-topic as canonical; generate connected Micro-topic, Deep Dive, Active Recall, Revision and original Practice MCQs. Deep Dive must add source-supported depth; Recall tests taught content; Revision adds no facts; Practice is never a fabricated PYQ. Keep EXPERT VERIFIED components exactly unchanged. Use only canonical IDs supplied.
 For unit_rewrite, cover every micro-topic in the selected unit represented in topics, not just the first few.
+For practice_mcq_generation: generate ONLY original, source-grounded application/discrimination practice MCQs for each included micro-topic without rewriting micro-topic explanations, deep dives, active recall prompts, or revision guidance. Never fabricate or label items as authentic PYQs. Keep EXPERT VERIFIED practice components exactly unchanged. Each MCQ must include id, question, exactly four non-empty options, correct_answer matching one option exactly, and a substantive explanation grounded in repository evidence.
 For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite only fields already present in current; make cards concise, precise and useful for rapid retrieval. No unsupported facts.
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
 For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.
 For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings.
-Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[...]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks and operation-specific preservation rules.
+Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[...]}. For practice_mcq_generation return {"request_id":"exact packet request ID","operation":"practice_mcq_generation","target_microtopics":[...],"practice_packages":[{"microtopic_id":"canonical-id","practice_mcqs":[{"id":"unique-id","question":"...","options":["...","...","...","..."],"correct_answer":"exact matching option","explanation":"..."}]}]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks and operation-specific preservation rules.
 """
     packet={"schema_version":2,"provider":"ChatGPT conversation (manual; no API)","operation":operation,"request":request,
       "source_cache_stats":stats,"source_manifest":source_meta,"standing_instructions":instructions,"source_policy":policy,
