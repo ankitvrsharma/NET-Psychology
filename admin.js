@@ -11,6 +11,8 @@ const adminHiddenKey=(type,id)=>type+'::'+String(id);
 const isHiddenForMe=(type,id)=>hiddenForMe.has(adminHiddenKey(type,id));
 const saveHiddenForMe=()=>localStorage.setItem(ADMIN_HIDDEN_KEY,JSON.stringify(Array.from(hiddenForMe)));
 const loadJSON=async(path)=>{const r=await fetch('./'+path+'?v=20261006-audit-static-pools',{cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()};
+const ADMIN_POOL_PATHS=['data/syllabus-index.json','content/microtopics/micro_topics.json','content/deep-dive/deep_dive.json','content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/practice/practice_mcqs.json','content/questions/questions.json'];
+const SITE_SHELL_PATHS=['./index.html','./app/runtime.js','./style.css'];
 const review=(type,id)=>String(verificationState?.items?.[type]?.[String(id)]||'');
 const ownerReview=(type,id)=>review(type,id)==='EXPERT VERIFIED'?'EXPERT VERIFIED':'';
 const aiReview=(type,id)=>['AI REVIEWED','EXPERT VERIFIED'].includes(review(type,id));
@@ -244,8 +246,23 @@ async function changeReview(type,id,value){
     await loadAuditState();renderQueue();
   }catch(e){alert('Could not save the verification status: '+e.message)}
 }
-async function checkSite(){const checks=await Promise.all(['./index.html','./app/runtime.js','./style.css','./data/syllabus-index.json','./content/microtopics/micro_topics.json','./content/deep-dive/deep_dive.json','./content/active-recall/active_recall.json','./content/revision/revision_guidance.json','./content/practice/practice_mcqs.json','./content/questions/questions.json'].map(async path=>{try{const r=await fetch(path+'?health='+Date.now(),{cache:'no-store'});return r.ok}catch{return false}}));return checks.every(Boolean)}
-async function reloadAdminContent(){const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([loadJSON('data/syllabus-index.json'),loadJSON('content/microtopics/micro_topics.json'),loadJSON('content/deep-dive/deep_dive.json'),loadJSON('content/active-recall/active_recall.json'),loadJSON('content/revision/revision_guidance.json'),loadJSON('content/practice/practice_mcqs.json'),loadJSON('content/questions/questions.json')]);microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];renderQueue();}
+async function probeShellAsset(path){
+  const url=path+'?health='+Date.now();
+  try{
+    const head=await fetch(url,{method:'HEAD',cache:'no-store'});
+    if(head.status===405||head.status===501){
+      const get=await fetch(url,{method:'GET',cache:'no-store'});
+      return get.ok;
+    }
+    return head.ok;
+  }catch{return false}
+}
+async function checkSite(poolsHealthy=true){
+  if(!poolsHealthy)return false;
+  const checks=await Promise.all(SITE_SHELL_PATHS.map(probeShellAsset));
+  return checks.every(Boolean);
+}
+async function reloadAdminContent(){const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all(ADMIN_POOL_PATHS.map(loadJSON));microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];renderQueue();}
 
 let bridgeHealth={ok:false,error:'Not checked'};
 function bridgeMessage(error){
@@ -267,14 +284,21 @@ async function checkBridge(){
   }catch(e){bridgeHealth={ok:false,error:e}}
   return bridgeHealth.ok;
 }
+function websiteStatusCard(running){
+  const status=running===null?'CHECKING…':running?'RUNNING':'CHECK FAILED';
+  const message=running===null?'Checking core pages, runtime and stylesheet…':'Core pages, runtime, stylesheet and published content pools '+(running?'are responding.':'did not all respond.');
+  const cls=running===false?'card admin-health admin-health-warning':'card admin-health';
+  return '<section class="'+cls+'" id="websiteStatusCard"><div><div class="eyebrow">WEBSITE STATUS</div><strong>'+status+'</strong><p>'+message+'</p></div></section>';
+}
+let dashboardRunId=0;
 async function dashboard(){
+  const runId=++dashboardRunId;
   root.innerHTML='<section class="admin-hero"><div class="eyebrow">CONTENT MANAGEMENT</div><h1>Content Audit</h1><p>Each item opens in its real learner-facing view. Edit the canonical content, prepare a ChatGPT content packet, hide it temporarily, or record your expert review without leaving this page.</p></section><div id="contentTaskBox">'+instructionCard()+'</div><div id="adminQueue" class="admin-queue"><div class="card">Loading content…</div></div>';
   try{
-    const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([loadJSON('data/syllabus-index.json'),loadJSON('content/microtopics/micro_topics.json'),loadJSON('content/deep-dive/deep_dive.json'),loadJSON('content/active-recall/active_recall.json'),loadJSON('content/revision/revision_guidance.json'),loadJSON('content/practice/practice_mcqs.json'),loadJSON('content/questions/questions.json'),loadAuditState(),loadInstructions()]);
+    const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([...ADMIN_POOL_PATHS.map(loadJSON),loadAuditState(),loadInstructions()]);
     microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);
     questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
-    const running=await checkSite();
-    root.querySelector('#adminQueue').insertAdjacentHTML('afterbegin','<section class="card admin-health"><div><div class="eyebrow">STATIC CONTENT SOURCE</div><strong>CANONICAL STATIC POOLS</strong><p>Owner audit reads the published static content pools directly. Supabase is not an audit source.</p></div></section>'+bridgeStatusCard()+'<section class="card admin-health"><div><div class="eyebrow">WEBSITE STATUS</div><strong>'+ (running?'RUNNING':'CHECK FAILED') +'</strong><p>Core pages, runtime, stylesheet and published content pools '+(running?'are responding.':'did not all respond.')+'</p></div></section>');
+    root.querySelector('#adminQueue').insertAdjacentHTML('afterbegin','<section class="card admin-health"><div><div class="eyebrow">STATIC CONTENT SOURCE</div><strong>CANONICAL STATIC POOLS</strong><p>Owner audit reads the published static content pools directly. Supabase is not an audit source.</p></div></section>'+bridgeStatusCard()+websiteStatusCard(null));
     const saveEnrichment=root.querySelector('#saveEnrichment');
     if(saveEnrichment)saveEnrichment.onclick=saveInstructions;
     const generationMode=root.querySelector('#generationMode');if(generationMode)generationMode.onchange=populateGenerationTargets;
@@ -282,6 +306,11 @@ async function dashboard(){
     const retry=root.querySelector('#retryBridge');
     if(retry)retry.onclick=async()=>{retry.disabled=true;retry.textContent='CHECKING…';await checkBridge();await dashboard()};
     renderQueue();
+    checkSite(true).then(running=>{
+      if(runId!==dashboardRunId)return;
+      const card=root.querySelector('#websiteStatusCard');
+      if(card)card.outerHTML=websiteStatusCard(running);
+    });
   }catch(e){
     root.innerHTML='<section class="card"><h2>Could not load audit data</h2><p>'+esc(e.message)+'</p><button class="btn" id="adminLogout">SIGN OUT</button></section>';
     document.querySelector('#adminLogout').onclick=logout;
