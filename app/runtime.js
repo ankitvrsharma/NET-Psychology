@@ -76,6 +76,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
   quickLearn:'content/quick-learn/quick_cards.json',
   deepDive:'content/deep-dive/deep_dive.json',
   activeRecall:'content/active-recall/active_recall.json',
+  practice:'content/practice/practice_mcqs.json',
   questions:'content/questions/questions.json',
   homeLearning:'content/home/home-learning.json'
 });
@@ -99,6 +100,58 @@ function normalizeQuestionPool(pool){
   const tag=(items,category)=>(Array.isArray(items)?items:[]).map(q=>({...q,questionCategory:category}));
   return [...tag(pool?.pyq,'pyq'),...tag(pool?.practice,'mcq')];
 }
+function normalizePracticePool(pool){
+  if(!pool||typeof pool!=='object'||Array.isArray(pool))return [];
+  const out=[];
+  const entries=Object.entries(pool).sort(([a],[b])=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+  for(const [mid,pkg] of entries){
+    if(!pkg||typeof pkg!=='object'||!Array.isArray(pkg.questions))continue;
+    const microId=String(pkg.microtopic_id||mid||'').trim();
+    const match=microId.match(/^(\d+)-(\d+)-(\d+)$/);
+    if(!match)continue;
+    const unit=Number(match[1]),topic=Number(match[2]),micro=Number(match[3]);
+    pkg.questions.forEach((q,index)=>{
+      if(!q||typeof q!=='object')return;
+      const question=String(q.question||q.q||'').trim();
+      const options=Array.isArray(q.options)?q.options.map(o=>String(o??'').trim()):[];
+      if(!question||options.length<2)return;
+      let answer=-1;
+      if(typeof q.correct_answer==='string'){
+        answer=options.indexOf(q.correct_answer);
+        if(answer<0)answer=options.indexOf(q.correct_answer.trim());
+      }
+      if(answer<0&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<options.length)answer=q.answer;
+      if(answer<0)return;
+      const cleanTags=Array.isArray(q.source_tags)?q.source_tags.filter(t=>!/pyq/i.test(String(t))):[];
+      const normalized={
+        ...q,
+        id:String(q.id||(microId+'-P'+(index+1))),
+        question,
+        options,
+        answer,
+        explanation:String(q.explanation||'').trim(),
+        type:'MCQ',
+        questionCategory:'mcq',
+        kind:q.kind||'direct',
+        unit,
+        topic,
+        micro,
+        microtopic_id:microId,
+        source_tags:cleanTags.length?cleanTags:['Practice MCQ']
+      };
+      delete normalized.session;
+      out.push(normalized);
+    });
+  }
+  return out;
+}
+function combineQuestionPools(questionsPool,practicePool){
+  return [...normalizeQuestionPool(questionsPool),...normalizePracticePool(practicePool)];
+}
+async function loadAllQuestions(){
+  const [qpool,ppool]=await Promise.all([loadPool('questions'),loadPool('practice').catch(()=>({}))]);
+  return combineQuestionPools(qpool,ppool);
+}
 function questionCategory(q){
   const type=String(q?.questionCategory||q?.type||'').trim().toLowerCase();
   if(type==='pyq'||type.includes('previous year')||type.includes('previous-year'))return 'pyq';
@@ -107,8 +160,7 @@ function questionCategory(q){
 }
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
-  const pool=await loadPool('questions');
-  const questions=Array.isArray(pool)?pool:[...(Array.isArray(pool?.pyq)?pool.pyq:[]),...(Array.isArray(pool?.practice)?pool.practice:[])];
+  const questions=await loadAllQuestions();
   return {items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id}))};
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
@@ -187,18 +239,14 @@ async function prepareDailyPracticeQuestions(){
     ids=seededShuffle(items,seed).slice(0,10).map(x=>x.id);
     try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed,ids}))}catch(e){}
   }
-  await loadPool('questions');
+  const allQuestions=await loadAllQuestions();
   const wanted=new Set(ids.map(String));
-  const pool=CONTENT_POOLS.questions;
-  const allQuestions=normalizeQuestionPool(pool);
   PRACTICE_QUESTIONS=allQuestions.filter(q=>wanted.has(String(q.id)));
 }
 async function preparePracticeSessionQuestions(){
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
   if(!saved)return;
-  await loadPool('questions');
-  const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
-  PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
+  PRACTICE_QUESTIONS=await loadAllQuestions();
 }
 function progressivePrefetch(paths){
   if(!paths.length||!progressivePrefetchAllowed())return;
@@ -237,19 +285,16 @@ const loadStudyData=async()=>{
   if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
   if(page==='home')await loadPool('homeLearning');
   if(page==='practice'){
-    await loadPool('questions');
-    const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    PRACTICE_QUESTIONS=await loadAllQuestions();
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
-  if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
+  if(page==='practice-session'){if(Q.get('previewQuestion')){PRACTICE_QUESTIONS=await loadAllQuestions();}else await preparePracticeSessionQuestions();}
   if(page==='microtopic'){
     try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
   }
   if(page==='active-recall'){
-    await Promise.all([loadPool('activeRecall'),loadPool('questions')]);
-    const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    const [,allQs]=await Promise.all([loadPool('activeRecall'),loadAllQuestions()]);
+    PRACTICE_QUESTIONS=allQs;
   }
   if(page==='home')prepareHomeDecision();
   safeRender();
@@ -607,11 +652,11 @@ function dailyPractice(){
   let current=0,ended=false,correctCount=0,answers={};
   const renderComplete=()=>{ended=true;const percent=Math.round(correctCount/questions.length*100);const review=questions.map((q,i)=>{const record=answers[i],opts=q.options||q.o||[],answer=Number.isInteger(q.answer)?q.answer:0,chosen=record?.chosen,selectedText=chosen==null?'Not answered':String.fromCharCode(65+chosen)+'. '+opts[chosen],correctText=String.fromCharCode(65+answer)+'. '+opts[answer],status=record?.correct?'correct':'incorrect';return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+practiceQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(selectedText)+'</p><p><b>Correct answer:</b> '+esc(correctText)+'</p></div><div class="practice-review-explanation"><b>Explanation</b><p>'+esc(contextualExplanation(q))+'</p></div></article>'}).join('');
     $('#dailyPracticeSession').innerHTML='<section class="practice-complete card"><div class="eyebrow">DAILY PRACTICE COMPLETE</div><h2>You completed today’s check.</h2><p class="practice-score">'+correctCount+' of '+questions.length+' correct · '+percent+'%</p><p>Now review the explanations. Focus on the concepts behind the questions you missed or found difficult.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="daily-practice.html">PRACTICE AGAIN</a></div></section>'+learningAccountPrompt('practice')+'<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>Your explanations are shown only after the full daily set is complete.</p></div>'+review+'</section>'};
-  const renderQuestion=()=>{if(ended)return;const q=questions[current],answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
+  const renderQuestion=()=>{if(ended)return;const q=questions[current];let answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
     const card=$('#dailyPracticeSession .mcq'),nextBtn=$('#dailyNext'),prevBtn=$('#dailyPrev');if(answered)card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
     card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{if(answered||ended)return;answered=true;const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;answers[current]={chosen,correct:wasCorrect};if(wasCorrect)correctCount++;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);nextBtn.disabled=false});
     prevBtn.onclick=()=>{if(current<=0)return;current--;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})};
-    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const s=state();questions.forEach((q,i)=>s._practiceHistory=[...(s._practiceHistory||[]),{correct:Boolean(answers[i]?.correct),at:new Date().toISOString(),source:'daily'}].slice(-200));save(s);renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
+    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const s=state();questions.forEach((q,i)=>s._practiceHistory=[...(s._practiceHistory||[]),{correct:Boolean(answers[i]?.correct),at:new Date().toISOString(),source:'daily'}].slice(-200));save(s);questions.forEach((q,i)=>{if(answers[i])recordMappedMcqHistory(q,Boolean(answers[i].correct),'daily');});renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
   };
   if(!alreadyStarted){$('#dailyPracticeSession').innerHTML='<section class="practice-brief card"><div><div class="eyebrow">WHY THIS EXERCISE?</div><h2>Use what you know.</h2><p>Read each question carefully, think before choosing, eliminate options when useful, and commit to your best answer. Mistakes are feedback—not a reason to stop.</p></div><div><div class="eyebrow">AFTER THE 10 QUESTIONS</div><p>Review the explanations, identify the concepts behind your errors, and return to those concepts through learning or revision.</p></div><button class="btn primary" id="startDailyPractice" type="button">START TODAY’S PRACTICE →</button></section>';$('#startDailyPractice').onclick=()=>{try{localStorage.setItem(startKey,todayKey)}catch{};renderQuestion();};return}
   renderQuestion();
@@ -787,6 +832,9 @@ function structuredQuestionHTML(q){
   }
   return "<div class=\"question-stem direct-stem\"><p>"+esc(stripQuestionTail(raw))+"</p></div>";
 }
+function practiceQuestionHTML(q){
+  return structuredQuestionHTML(q);
+}
 function mcqHTML(q,i,source='MCQ',showSource=true){
   const opts=q.options||q.o||[];
   const ans=Number.isInteger(q.answer)?q.answer:0;
@@ -803,7 +851,13 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
 }
-function wireMCQ(container,k,qs){container.querySelectorAll('.mcq').forEach(card=>{card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{const chosen=+btn.dataset.a,answer=+card.dataset.answer,correct=chosen===answer;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);const q=qs[+card.dataset.i],fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=correct?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`;if(k){const p=getP(k);setP(k,{mcqHistory:[...(p.mcqHistory||[]),{correct,at:new Date().toISOString()}].slice(-50)})}else{const s=state();s._practiceHistory=[...(s._practiceHistory||[]),{correct,at:new Date().toISOString()}].slice(-200);save(s);const mappedKey=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';if(mappedKey&&syllabusItems().some(x=>x.k===mappedKey)){const mapped=getP(mappedKey);setP(mappedKey,{mcqHistory:[...(mapped.mcqHistory||[]),{correct,at:new Date().toISOString(),source:'practice'}].slice(-50)})}}})})}
+function recordMappedMcqHistory(q,correct,source='practice'){
+  const mappedKey=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';
+  if(!mappedKey||!syllabusItems().some(x=>x.k===mappedKey))return;
+  const mapped=getP(mappedKey);
+  setP(mappedKey,{mcqHistory:[...(mapped.mcqHistory||[]),{correct:Boolean(correct),at:new Date().toISOString(),source}].slice(-50)});
+}
+function wireMCQ(container,k,qs){container.querySelectorAll('.mcq').forEach(card=>{card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{const chosen=+btn.dataset.a,answer=+card.dataset.answer,correct=chosen===answer;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);const q=qs[+card.dataset.i],fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=correct?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`;if(k){const p=getP(k);setP(k,{mcqHistory:[...(p.mcqHistory||[]),{correct,at:new Date().toISOString()}].slice(-50)})}else{const s=state();s._practiceHistory=[...(s._practiceHistory||[]),{correct,at:new Date().toISOString()}].slice(-200);save(s);recordMappedMcqHistory(q,correct,'practice')}})})}
 function micro(){
   const {u,t,m,k}=find();
   const root=$('#microPage');
@@ -851,7 +905,7 @@ function practice(){
   if(previewQuestion){
     const q=PRACTICE_QUESTIONS.find(item=>String(item.id??item.question??'')===String(previewQuestion));
     if(!q){box.innerHTML='<section class="panel empty"><div class="eyebrow">LEARNER PREVIEW</div><h2>Question not found.</h2></section>';return}
-    box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,'PYQ',true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
+    box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,questionCategory(q)==='pyq'?'PYQ':'Practice MCQ',true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
     return;
   }
   const unitOptions=units().map(u=>{
@@ -1032,10 +1086,11 @@ function practice(){
     const mode=selectedMode,timed=mode==='timed';
     const totalSeconds=timed?Math.round(qs.length*(180*60/100)):0;
     let remaining=totalSeconds,current=0,correct=0,answered=false,ended=false,answers={},skipped=new Set();
-    const recordPracticeAnswer=wasCorrect=>{
+    const recordPracticeAnswer=(q,wasCorrect)=>{
       const s=state();
       s._practiceHistory=[...(s._practiceHistory||[]),{correct:wasCorrect,at:new Date().toISOString()}].slice(-200);
       save(s);
+      recordMappedMcqHistory(q,wasCorrect,'practice');
     };
     const learningHrefForQuestion=q=>{
       const u=units().find(x=>String(x.id)===String(q?.unit)),t=u?.topics.find(x=>String(x.id)===String(q?.topic)),m=t?.microtopics.find(x=>String(x.id)===String(q?.micro));
@@ -1080,7 +1135,7 @@ function practice(){
       const lastWithSkipped=timed&&current===qs.length-1&&skippedList.length>0;
       const nextLabel=lastWithSkipped?'ATTEMPT SKIPPED →':current===qs.length-1?'FINISH PRACTICE →':'NEXT QUESTION →';
       const skippedPanel=lastWithSkipped?'<div class="timed-skipped-panel"><div class="eyebrow">SKIPPED QUESTIONS</div><p>You can return to these before finishing the timed session.</p><div class="timed-skipped-list">'+skippedList.map(i=>'<button class="btn timed-skipped-question" type="button" data-skipped-index="'+i+'">QUESTION '+(i+1)+'</button>').join('')+'</div></div>':'';
-      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
+      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,questionCategory(q)==='pyq'?'PYQ':'Practice MCQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
       const card=$('#practiceSet .mcq');
       const prevBtn=$('#prevQuestion'),skipBtn=$('#skipQuestion'),nextBtn=$('#nextQuestion');
       const skippedButtons=qsa('.timed-skipped-question');
@@ -1092,7 +1147,7 @@ function practice(){
         const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;
         answers[current]={chosen,correct:wasCorrect};
         if(wasCorrect)correct++;
-        recordPracticeAnswer(wasCorrect);
+        recordPracticeAnswer(q,wasCorrect);
         card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
         if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=wasCorrect?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`}nextBtn.disabled=false;
         if(timed&&current===qs.length-1&&skipped.size)renderQuestion();

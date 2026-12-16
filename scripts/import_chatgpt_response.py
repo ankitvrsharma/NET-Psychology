@@ -14,6 +14,7 @@ REQUEST=ROOT/"data/content-generation-request.json"
 VERIFICATION=ROOT/"data/verification-state.json"
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
+PRACTICE_OP="practice_mcq_generation"
 
 def fail(message): raise SystemExit("ChatGPT response rejected: "+message)
 def published(mid):
@@ -94,6 +95,49 @@ def validate_package_response(raw,request,refs,verification):
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested packages: "+", ".join(sorted(requested-seen)))
     return cleaned,errors
 
+def validate_practice_mcq_response(raw,request,refs,verification):
+    items=raw.get("practice_packages") if isinstance(raw,dict) and "practice_packages" in raw else (raw.get("packages") if isinstance(raw,dict) else raw)
+    response_targets={str(x).strip() for x in raw.get("target_microtopics",[]) if str(x).strip()} if isinstance(raw,dict) else set()
+    request_targets={str(x).strip() for x in request.get("target_microtopics",[]) if str(x).strip()}
+    unit_id=str(request.get("target_unit_id") or "").strip()
+    requested=request_targets or response_targets
+    statuses=verification.get("items") or {}
+    required={"microtopic_id","practice_mcqs"}
+    if not isinstance(items,list) or not items: fail("response must contain a non-empty practice_packages array")
+    seen=set(); errors=[]; cleaned=[]
+    if request_targets and response_targets!=request_targets:
+        errors.append("response target_microtopics must exactly match the IDs requested in Admin")
+    for index,g in enumerate(items):
+        label=f"practice_packages[{index}]"
+        if not isinstance(g,dict): errors.append(label+" must be an object"); continue
+        missing=required-set(g)
+        if missing: errors.append(label+" missing keys: "+", ".join(sorted(missing))); continue
+        extra=set(g)-required
+        if extra: errors.append(label+" has unsupported keys: "+", ".join(sorted(extra))); continue
+        mid=str(g.get("microtopic_id","")).strip()
+        if mid not in refs: errors.append(label+" has unknown canonical microtopic_id "+repr(mid)); continue
+        if unit_id and str(refs[mid]["unit"])!=unit_id: errors.append(label+" targets micro-topic outside unit "+unit_id+": "+mid); continue
+        if requested and "__ALL__" not in requested and mid not in requested: errors.append(label+" targets unrequested topic "+mid); continue
+        if mid in seen: errors.append("duplicate practice package for "+mid); continue
+        seen.add(mid)
+        qs=g.get("practice_mcqs")
+        if not isinstance(qs,list) or not qs: errors.append(mid+": practice_mcqs must be non-empty")
+        else:
+            qids=set()
+            for j,q in enumerate(qs):
+                if not isinstance(q,dict) or not all(isinstance(q.get(k),str) and q[k].strip() for k in ("id","question","correct_answer","explanation")) or not isinstance(q.get("options"),list) or len(q["options"])!=4 or not all(isinstance(o,str) and o.strip() for o in q["options"]):
+                    errors.append(f"{mid}: practice_mcqs[{j}] needs ID, question, four options, correct answer and explanation"); continue
+                if q["id"] in qids: errors.append(f"{mid}: duplicate MCQ ID {q['id']}")
+                qids.add(q["id"])
+                if q["correct_answer"] not in q["options"]: errors.append(f"{mid}: MCQ {q['id']} correct answer must match an option exactly")
+        if str((statuses.get("practice") or {}).get(mid,""))=="EXPERT VERIFIED":
+            current_practice=published(mid)["practice"]["practice_mcqs"]
+            if qs!=current_practice:
+                errors.append(f"{mid}: practice is EXPERT VERIFIED and must be preserved exactly")
+        cleaned.append({"microtopic_id":mid,"practice_mcqs":qs})
+    if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested practice packages: "+", ".join(sorted(requested-seen)))
+    return cleaned,errors
+
 def validate_record_updates(raw,operation,request):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
@@ -160,7 +204,7 @@ def main():
     if response_operation!=operation: fail("response operation does not match the packet request")
     refs=stc.canonical(stc.load(stc.SYLLABUS))
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
-    approved={"schema_version":2,"operation":operation,"packages":[],"quick_cards":[],"question_updates":[]}
+    approved={"schema_version":2,"operation":operation,"packages":[],"practice_packages":[],"quick_cards":[],"question_updates":[]}
     errors=[]
     if operation in PACKAGE_OPS:
         approved["packages"],errors=validate_package_response(raw,request,refs,verification)
@@ -171,6 +215,8 @@ def main():
             if requested_ids: expected &= requested_ids
             actual={g.get("microtopic_id") for g in approved["packages"]}
             if expected and actual!=expected: errors.append("whole-unit rewrite must return every requested canonical micro-topic in the selected unit; missing: "+", ".join(sorted(expected-actual)))
+    elif operation==PRACTICE_OP:
+        approved["practice_packages"],errors=validate_practice_mcq_response(raw,request,refs,verification)
     elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
         result,errors=validate_record_updates(raw,operation,request)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
@@ -183,7 +229,7 @@ def main():
         fail(f"{len(errors)} validation issue(s); see {REPORT.relative_to(ROOT)}")
     APPROVED.parent.mkdir(parents=True,exist_ok=True)
     APPROVED.write_text(json.dumps(approved,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    REPORT.write_text(json.dumps({"ok":True,"operation":operation,"packages":len(approved["packages"]),"quick_cards":len(approved["quick_cards"]),"question_updates":len(approved["question_updates"]),"expert_verified_components_preserved":True,"ai_api_used":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    REPORT.write_text(json.dumps({"ok":True,"operation":operation,"packages":len(approved["packages"]),"practice_packages":len(approved["practice_packages"]),"quick_cards":len(approved["quick_cards"]),"question_updates":len(approved["question_updates"]),"expert_verified_components_preserved":True,"ai_api_used":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("ChatGPT response validated for "+operation+"; staged for deterministic publication checks.")
 
 if __name__=="__main__": main()
