@@ -10,7 +10,7 @@ This automation maintains an advance queue of daily quizzes in Telegram's native
 - One native Telegram quiz poll per question, using compact A/B/C/D choices.
 - A closing message.
 
-Long question material is split into readable, numbered text parts. The native quiz poll follows the final part. The correct option remains linked to the workbook answer key.
+Long question material is split into readable, numbered text parts. The native quiz poll follows the final part. The correct option remains linked to the canonical JSON answer key.
 
 ## Adaptive queue management
 
@@ -21,23 +21,23 @@ Every run reads Telegram's current Scheduled Messages queue before adding anythi
 - **Dynamic capacity:** The script calculates the actual message count for each quiz, including long-question parts, and schedules only complete quizzes that fit.
 - **Daily replenishment:** The 5:35 PM IST workflow counts upcoming quiz introductions and tops the queue back up toward seven. After a quiz is published, the next run normally adds one quiz at the end.
 - **Existing messages:** All scheduled messages in the channel count toward the safety ceiling, including messages not created by this automation.
-- **No repeats:** Question IDs are saved in posted_ids.json. Questions are not repeated until the unused eligible question pool is exhausted.
+- **No repeats:** Question IDs are saved in posted_ids.json. Legacy spreadsheet IDs are automatically mapped to canonical question IDs so questions are not repeated until the unused eligible question pool is exhausted.
 
 If the next complete quiz will exceed the safe queue ceiling, the script stops without scheduling a partial quiz.
 
 ## Repository files
 
-- data/question_bank.xlsx — source workbook (worksheet: **Question Bank**).
-- schedule_quiz.py — adaptive Telegram queue scheduler.
+- ../content/questions/questions.json — single canonical PYQ store shared by the web app and Telegram quizzes (including the top-level `passages` map).
+- schedule_quiz.py — adaptive Telegram queue scheduler reading directly from `../content/questions/questions.json`.
 - posted_ids.json — question IDs already scheduled, used to avoid repeats.
 - create_user_session.py — Telethon session setup helper.
 - ../.github/workflows/telegram-daily-quiz.yml — daily replenishment and manual trigger.
 
 ## Question bank requirements
 
-The workbook should contain a worksheet named **Question Bank** and columns for **Exam Session**, **Paper**, **Q No.**, **Question / Instructions**, **Option A–D**, and **Correct Option**. Shared passage/context and List I/List II columns are included when present. Legacy column names are supported.
+Telegram quizzes read directly from the canonical `../content/questions/questions.json` store shared with the web application. Each PYQ record provides a canonical `id`, `session`, `paper` (`Paper II` or `Paper III`), `question_number`, `question`, four `options`, a zero-based `answer` index (`0`–`3`), and an optional `passage_id` resolved from the top-level `passages` map.
 
-A row is eligible when it has a stable session/paper/question identifier, question content, four non-empty options, and an unambiguous answer key of A, B, C or D. Long question stems and answer choices are retained as text. Missing or ambiguous answer keys are skipped rather than guessed.
+A record is eligible when it has a canonical ID, non-empty question text, four non-empty options, and an integer `answer` between `0` and `3`. Ambiguous or missing-key rows are quarantined in `../data/pyq-review-queue.json` rather than guessed.
 
 ## Telegram account setup
 

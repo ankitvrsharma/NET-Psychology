@@ -22,8 +22,8 @@ PAGES=[
     "archive.html",
 ]
 OUT=Path("data/nta_pyq_registry.json")
-PRACTICE=Path("practice_questions.json")
-MAPPING=Path("mcq_mapping.json")
+PRACTICE=Path("content/questions/questions.json")
+MAPPING=Path("data/mcq_mapping.json")
 TIMEOUT=30
 UA="NET-Psychology-NTA-Sync/1.0 (+https://github.com/ankitvrsharma/NET-Psychology)"
 
@@ -36,10 +36,10 @@ def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()
 
 def session_from_text(text,url):
-    m=re.search(r"UGC\\s*-?\\s*NET\\s+(JUNE|DECEMBER)\\s*-?\\s*(20\\d{2})",text,re.I)
+    m=re.search(r"UGC\s*-?\s*NET\s+(JUNE|DECEMBER)\s*-?\s*(20\d{2})",text,re.I)
     if m:
         return f"{m.group(1).title()} {m.group(2)}"
-    m=re.search(r"(JUNE|DECEMBER)[_-](20\\d{2})",url,re.I)
+    m=re.search(r"(JUNE|DECEMBER)[_-](20\d{2})",url,re.I)
     return f"{m.group(1).title()} {m.group(2)}" if m else "Unknown session"
 
 def discover():

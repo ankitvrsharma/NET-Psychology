@@ -1324,7 +1324,95 @@ body[data-page="practice-session"] .practice-hero{display:none}
   text-transform:uppercase;
 }
 .question-kind{color:var(--blue)}
-.question-source{color:#8a95a7;text-align:right}
+.question-source{color:#5e6a7e;text-align:right;background:#eff4ff;padding:4px 10px;border-radius:999px;letter-spacing:.03em;text-transform:none;font-size:11px;font-weight:600}
+.mcq-layout.has-passage{
+  display:grid;
+  grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  gap:28px;
+  align-items:start;
+}
+.mcq-main{min-width:0}
+.passage-pane{
+  position:sticky;
+  top:88px;
+  background:#eff4ff;
+  border-left:4px solid var(--blue);
+  border-radius:10px;
+  padding:22px 24px;
+}
+.passage-eyebrow{
+  color:var(--blue);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.passage-provenance{margin:10px 0 14px}
+.passage-pill{
+  display:inline-block;
+  background:#e2ebff;
+  color:#434655;
+  font-size:11px;
+  font-weight:600;
+  padding:4px 10px;
+  border-radius:999px;
+}
+.passage-body p{
+  margin:0 0 12px;
+  color:var(--navy);
+  font-size:15px;
+  line-height:1.7;
+}
+.passage-body p:last-child{margin-bottom:0}
+.passage-collapsible{
+  display:none;
+  margin-bottom:18px;
+  background:#eff4ff;
+  border-left:4px solid var(--blue);
+  border-radius:10px;
+  overflow:hidden;
+}
+.passage-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px 16px;
+  cursor:pointer;
+  list-style:none;
+}
+.passage-summary::-webkit-details-marker{display:none}
+.passage-summary-title{
+  color:var(--blue);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.passage-summary-hint{
+  color:#5e6a7e;
+  font-size:11px;
+  font-weight:600;
+  flex-shrink:0;
+}
+.passage-collapsible[open] .passage-summary-hint{display:none}
+.passage-collapsible-body{
+  padding:0 16px 16px;
+  border-top:1px solid #dce6fb;
+}
+.mcq-layout.has-passage .mcq-options{
+  grid-template-columns:1fr;
+}
+.mcq-layout.has-passage .mcq-meta{
+  border-bottom:0;
+  padding-bottom:0;
+  margin-bottom:12px;
+}
+@media(max-width:900px){
+  .mcq-layout.has-passage{grid-template-columns:1fr;gap:0}
+  .passage-pane{display:none}
+  .passage-collapsible{display:block}
+}
 .question-stem{color:var(--ink)}
 .question-stem>p{
   margin:0 0 18px;

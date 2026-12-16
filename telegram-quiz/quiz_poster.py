@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Post five UGC NET Psychology quiz polls from the existing Excel question bank."""
-import html, json, os, random, sys, time, urllib.parse, urllib.request
+"""Post five UGC NET Psychology quiz polls from canonical content/questions/questions.json."""
+import html, json, os, random, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
-from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent
-BOOK = ROOT / "data" / "question_bank.xlsx"
+QUESTIONS_FILE = ROOT.parent / "content" / "questions" / "questions.json"
 STATE = ROOT / "posted_ids.json"
 DAILY_COUNT = int(os.getenv("DAILY_QUESTION_COUNT", "3"))
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
@@ -37,53 +36,33 @@ def telegram(method, payload):
     return result["result"]
 
 def load_questions():
-    if not BOOK.exists():
+    if not QUESTIONS_FILE.exists():
         raise FileNotFoundError(
-            f"Missing {BOOK}. Upload your workbook to telegram-quiz/data/question_bank.xlsx."
+            f"Missing {QUESTIONS_FILE}. Ensure content/questions/questions.json is present."
         )
-    wb = load_workbook(BOOK, read_only=True, data_only=True)
-    ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows = ws.iter_rows(values_only=True)
-    headers = [str(v).strip() if v is not None else "" for v in next(rows)]
+    store = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
+    passages = store.get("passages", {}) if isinstance(store, dict) else {}
+    raw_items = store if isinstance(store, list) else [*store.get("pyq", []), *store.get("practice", [])]
     records = []
 
-    def cell(item, *names):
-        for name in names:
-            value = item.get(name)
-            if value is not None and str(value).strip():
-                return str(value).strip()
-        return ""
-
-    def answer_letter(value):
-        value = str(value or "").strip().upper()
-        # Accept only an unambiguous A/B/C/D key, including common printed forms.
-        import re
-        match = re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?", value)
-        return match.group(1) if match else ""
-
-    for row in rows:
-        item = dict(zip(headers, row))
-        question = cell(item, "Question / Instructions", "Question")
-        list_one = cell(item, "List I — Items", "List I - Items", "List I")
-        list_two = cell(item, "List II — Items", "List II - Items", "List II")
-        passage = cell(item, "Shared Passage / Case Context", "Passage / Case Context")
-        # Preserve all question context and matching-list material from the source workbook.
-        parts = [part for part in [passage, question, list_one, list_two] if part]
-        full_question = "\n\n".join(parts)
-        options = [cell(item, f"Option {letter}") for letter in "ABCD"]
-        answer = answer_letter(cell(item, "Correct Option", "Answer (as printed in PDF)", "Answer"))
-        session = cell(item, "Exam Session", "Exam Cycle / Session")
-        paper = cell(item, "Paper")
-        qno = cell(item, "Q No.", "Question No.", "Question Number")
-        # These source columns together form a stable ID; no workbook edits are needed.
-        record_id = "|".join(x for x in [session, paper, qno] if x)
-
-        if not record_id or not full_question or answer not in {"A", "B", "C", "D"}:
+    for item in raw_items:
+        if not isinstance(item, dict):
             continue
-        if any(not option or len(option) > 100 for option in options):
+        record_id = str(item.get("id") or "").strip()
+        stem = str(item.get("question") or "").strip()
+        pid = str(item.get("passage_id") or "").strip()
+        passage = str(passages.get(pid, {}).get("text") or "").strip() if pid and isinstance(passages.get(pid), dict) else ""
+        full_question = "\n\n".join(part for part in [passage, stem] if part)
+        options = [str(opt or "").strip() for opt in (item.get("options") or [])]
+        answer = item.get("answer")
+        session = str(item.get("session") or "").strip()
+        paper = str(item.get("paper") or "").strip()
+
+        if not record_id or not full_question or not isinstance(answer, int) or not (0 <= answer < 4):
+            continue
+        if len(options) != 4 or any(not option or len(option) > 100 for option in options):
             continue
         source_label = " · ".join(x for x in [session, paper] if x)
-        # Reserve space for the poll number and source label added by main().
         if len(full_question) + len(source_label) + 12 > 300:
             continue
 
@@ -91,19 +70,13 @@ def load_questions():
             "id": record_id,
             "question": full_question,
             "options": options,
-            "correct": "ABCD".index(answer),
+            "correct": answer,
             "session": session,
             "paper": paper,
         })
-    wb.close()
     if not records:
-        raise RuntimeError(
-            f"No eligible questions found in worksheet {ws.title!r}. "
-            f"Detected columns: {headers!r}. "
-            "Rows must have a question, four options, a Correct Option of A/B/C/D, "
-            "and Exam Session, Paper and Q No. to identify the question."
-        )
-    print(f"Loaded {len(records)} eligible questions from {BOOK.name}.")
+        raise RuntimeError(f"No eligible questions found in {QUESTIONS_FILE}.")
+    print(f"Loaded {len(records)} eligible questions from {QUESTIONS_FILE.name}.")
     return records
 
 def read_state():

@@ -29,7 +29,10 @@ jobs:
           token: ${{ github.token }}
           branch: automation/nta-psychology-pyq-sync
           delete-branch: true
-          add-paths: data/nta_pyq_registry.json
+          add-paths: |
+            data/nta_pyq_registry.json
+            content/questions/questions.json
+            data/mcq_mapping.json
           commit-message: "chore: sync official NTA Psychology PYQ assets"
           title: "NTA Psychology PYQ sync"
           body: |
