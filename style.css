@@ -1325,6 +1325,29 @@ body[data-page="practice-session"] .practice-hero{display:none}
 }
 .question-kind{color:var(--blue)}
 .question-source{color:#8a95a7;text-align:right}
+.shared-passage-card{
+  margin:0 0 20px;
+  padding:18px 20px;
+  border-radius:12px;
+  border-left:4px solid var(--blue,#004ac6);
+  background:#eff4ff;
+  color:var(--ink,#0b1c30);
+}
+.shared-passage-eyebrow{
+  margin:0 0 8px;
+  color:var(--blue,#004ac6);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.shared-passage-body{
+  margin:0;
+  font-size:15px;
+  line-height:1.65;
+  color:var(--ink,#0b1c30);
+  white-space:pre-line;
+}
 .question-stem{color:var(--ink)}
 .question-stem>p{
   margin:0 0 18px;
@@ -1479,6 +1502,11 @@ body[data-page="practice-session"] .practice-hero{display:none}
 .option-text{min-width:0}
 .mcq-option:disabled{cursor:default}
 .mcq-option:disabled:not(.correct):not(.incorrect){opacity:.72}
+.mcq-option.correct{border-color:#006329;background:rgba(127,252,151,.18);opacity:1}
+.mcq-option.correct .option-letter{background:#006329;color:#fff}
+.mcq-option.correct .option-text{font-weight:600}
+.mcq-option.incorrect{border-color:#ba1a1a;background:rgba(255,218,214,.35);opacity:1}
+.mcq-option.incorrect .option-letter{background:#ba1a1a;color:#fff}
 .mcq-feedback{
   margin-top:14px;
   padding:14px 16px;
@@ -1486,8 +1514,19 @@ body[data-page="practice-session"] .practice-hero{display:none}
   border-radius:13px;
   background:#f7f9fd;
   color:var(--ink);
-  font-size:13px;
+  font-size:13.5px;
   line-height:1.6;
+}
+.mcq-feedback.is-correct{border-color:rgba(0,99,41,.3);background:rgba(127,252,151,.14)}
+.mcq-feedback.is-incorrect{border-color:rgba(186,26,26,.28);background:rgba(255,218,214,.25)}
+.mcq-feedback .feedback-head{margin:0 0 6px}
+.mcq-feedback .feedback-body{margin:0}
+.explanation-status-note{
+  margin:8px 0 0;
+  font-size:12px;
+  line-height:1.45;
+  color:var(--muted,#434655);
+  font-weight:500;
 }
 .mcq-feedback .correct,.mcq-feedback .incorrect{margin-right:5px}
 .practice-review-item .mcq-meta{margin-bottom:14px}

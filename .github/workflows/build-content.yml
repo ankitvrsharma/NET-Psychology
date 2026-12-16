@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/pyq_overrides.json
       - content/**
       - content-pools/pool-integrity.js
+      - scripts/clean_pyq_bank.py
       - scripts/validate_content.py
       - scripts/supabase_sync.py
       - scripts/source_to_content.py
@@ -18,8 +20,10 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/pyq_overrides.json
       - content/**
       - content-pools/pool-integrity.js
+      - scripts/clean_pyq_bank.py
       - scripts/validate_content.py
       - scripts/source_to_content.py
       - scripts/sync_documentation.py
@@ -116,7 +120,7 @@ jobs:
         run: python scripts/sync_documentation.py
       - name: Compile content automation script
         run: |
-          python -m py_compile scripts/source_to_content.py scripts/sync_documentation.py
+          python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/sync_documentation.py
           python -m py_compile scripts/supabase_sync.py
       - name: Run static content validator
         run: python scripts/validate_content.py

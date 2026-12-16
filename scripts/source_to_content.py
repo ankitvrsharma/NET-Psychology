@@ -254,6 +254,8 @@ def main():
                 if field=="question" and field not in current and "q" in current: actual="q"
                 if field=="options" and field not in current and "o" in current: actual="o"
                 current[actual]=value
+            if operation=="pyq_improvement" and "explanation" in row["updates"]:
+                current["explanation_status"]="verified"
             applied["question_updates"]+=1
         save(QUESTIONS,qstore)
     if packages:

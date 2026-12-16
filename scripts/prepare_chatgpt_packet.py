@@ -148,10 +148,16 @@ def main():
     elif operation in {"mcq_improvement","pyq_improvement"}:
         group="practice" if operation=="mcq_improvement" else "pyq"
         source_records=records_for(qstore,group)
+        if operation=="pyq_improvement" and not requested_ids:
+            source_records=sorted(
+                source_records,
+                key=lambda x: (0 if isinstance(x,dict) and x.get("explanation_status")=="boilerplate" else 1, str(x.get("id","")) if isinstance(x,dict) else "")
+            )
         for item in source_records:
             if not isinstance(item,dict): continue
             rid=str(item.get("id",""))
             if requested_ids and rid not in requested_ids: continue
+            if not requested_ids and item.get("quarantined"): continue
             mid=canonical_id(item)
             if unit_id and (not mid or str(refs.get(mid,{}).get("unit"))!=unit_id): continue
             ref=refs.get(mid)
@@ -181,7 +187,7 @@ Always copy request_id and operation exactly from the packet request into your J
 For unit_rewrite, cover every micro-topic in the selected unit represented in topics, not just the first few.
 For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite only fields already present in current; make cards concise, precise and useful for rapid retrieval. No unsupported facts.
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
-For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.
+For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation, replacing any generic boilerplate key note with a substantive, source-grounded psychology explanation (generic templates such as "The stem describes the concept or relationship represented by..." or "Evaluate each statement independently..." are automatically rejected). Never convert PYQs into generated practice or invent missing year/source.
 For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings.
 Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[...]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks and operation-specific preservation rules.
 """
