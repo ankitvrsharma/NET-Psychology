@@ -6,7 +6,7 @@
 'use strict';
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
-const VERSION='1.2.3';
+const VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
 const config=document.createElement('script');
 config.src='./supabase-config.js?v='+VERSION;
 config.async=false;
@@ -17,13 +17,13 @@ function loadAuth(){
   const auth=document.createElement('script');
   auth.src='./app/supabase-auth.js?v='+VERSION;
   auth.async=false;
-  auth.onload=()=>{loadRuntime();Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});const navScript=document.createElement('script');navScript.src='./app/admin-navigation.js?v=1.0.0';navScript.async=false;document.head.appendChild(navScript);};
+  auth.onload=()=>{loadRuntime();Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});const navScript=document.createElement('script');navScript.src='./app/admin-navigation.js?v='+VERSION;navScript.async=false;document.head.appendChild(navScript);};
   auth.onerror=loadRuntime;
   document.head.appendChild(auth);
 }
 function loadRuntime(){
   const runtime=document.createElement('script');
-  runtime.src='./app/runtime.js?v=1.2.4';
+  runtime.src='./app/runtime.js?v='+VERSION;
   runtime.async=false;
   runtime.onerror=()=>console.error('NET Psychology learner runtime could not be loaded.');
   document.head.appendChild(runtime);

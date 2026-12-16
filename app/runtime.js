@@ -67,7 +67,7 @@ function initDataActions(){
 }
 
 const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={};
-const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.4.2';
+const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
 const KEY='netPsychProgress';
 let VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};
 const CONTENT_POOLS=Object.create(null);
