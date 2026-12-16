@@ -83,6 +83,7 @@ assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise shor
 assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');
 assert.match(runtime, /Detailed Explanation/, 'Micro-topic pages must expose progressive detailed explanation.');
 assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)await loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
+assert.match(runtime, /if\(page==='home'\)[^\n]*loadPool\('quickLearn'\)/, 'The homepage must load the quickLearn content pool.');
 assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
 assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation must compare coverage and mastery using the same syllabus-wide denominator.');
 const syllabus = JSON.parse(fs.readFileSync(path.join(root, 'data/syllabus-index.json'), 'utf8'));
