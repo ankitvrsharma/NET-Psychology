@@ -902,6 +902,19 @@ function practice(){
   const selectedPracticeChoices=group=>Array.from(document.querySelectorAll('[data-practice-choice][data-choice-group="'+group+'"].selected')).map(x=>x.dataset.value);
   const selectedPracticeChoice=group=>selectedPracticeChoices(group)[0]||'';
   const setPracticeChoices=(group,values)=>document.querySelectorAll('[data-practice-choice][data-choice-group="'+group+'"]').forEach(btn=>{const on=values.includes(btn.dataset.value);btn.classList.toggle('selected',on);btn.setAttribute('aria-pressed',String(on))});
+  const partTopicIndex=new Map();
+  for(const u of units()){
+    const uid=String(u.id);
+    const validTopics=new Set((u.topics||[]).map(t=>String(t.id)));
+    for(const part of unitParts(u)){
+      const topicSet=new Set();
+      for(const tid of (Array.isArray(part.topic_ids)?part.topic_ids:[])){
+        const s=String(tid);
+        if(validTopics.has(s))topicSet.add(s);
+      }
+      partTopicIndex.set(`${uid}:${part.id}`,topicSet);
+    }
+  }
   const getPracticePool=(types,selected)=>{
     let qs=PRACTICE_QUESTIONS.slice();
     if(types.length===1){
@@ -910,16 +923,20 @@ function practice(){
     const allUnits=selected.length===0||selected.some(x=>x.dataset.scope==='all');
     if(allUnits)return qs;
     const unitIds=new Set(selected.filter(x=>x.dataset.scope==='unit').map(x=>String(x.dataset.value)));
-    const partKeys=new Set(selected.filter(x=>x.dataset.scope==='part').map(x=>`${x.dataset.unit}:${x.dataset.value}`));
+    const selectedTopicsByUnit=new Map();
+    for(const x of selected){
+      if(x.dataset.scope!=='part')continue;
+      const uid=String(x.dataset.unit);
+      const topicSet=partTopicIndex.get(`${uid}:${x.dataset.value}`);
+      if(!topicSet||!topicSet.size)continue;
+      let unitTopics=selectedTopicsByUnit.get(uid);
+      if(!unitTopics){unitTopics=new Set();selectedTopicsByUnit.set(uid,unitTopics)}
+      for(const tid of topicSet)unitTopics.add(tid);
+    }
     return qs.filter(q=>{
-      if(unitIds.has(String(q.unit)))return true;
-      const u=units().find(x=>String(x.id)===String(q.unit));
-      const t=u?.topics.find(x=>String(x.id)===String(q.topic));
-      return [...partKeys].some(k=>{
-        const [uid,pid]=k.split(':');
-        const part=units().find(x=>String(x.id)===uid)?.parts?.find(x=>String(x.id)===pid);
-        return String(q.unit)===uid&&!!part?.topic_ids?.map(String).includes(String(t?.id));
-      });
+      const uid=String(q.unit);
+      if(unitIds.has(uid))return true;
+      return Boolean(selectedTopicsByUnit.get(uid)?.has(String(q.topic)));
     });
   };
   const syncPracticeSetup=()=>{
@@ -1009,19 +1026,20 @@ function practice(){
     const hideSize=!hasAll&&((selectedTypes.length===1&&unitCount>0&&unitCount<=5)||(selectedTypes.length===2&&unitCount>0&&unitCount<=3));
     const selectedSize=hideSize?'10':selectedPracticeChoice('size');
     if(!selectedSize||!selectedTypes.length||!selectedMode||!selectedScopes.length)return;
-    if(getPracticePool(selectedTypes,selectedScopes).length<Number(selectedSize)){
+    let qs=getPracticePool(selectedTypes,selectedScopes);
+    const limit=+selectedSize;
+    if(qs.length<limit){
       $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Not enough questions available.</h2><p>Try another question type or choose more units, then start again.</p></section>';
       return;
     }
     stopTimer();
-    let qs=getPracticePool(selectedPracticeChoices('type'),selectedScopes);
-    const limit=+selectedSize;
     const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
     const unitScope=selectedScopes;
     const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
+    let seen=[];try{const parsed=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]');if(Array.isArray(parsed))seen=parsed}catch{}
+    const seenSet=new Set(seen);
     const idOf=q=>String(q.id??q.question??'').trim();
-    const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seen.includes(id)});
+    const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seenSet.has(id)});
     const pool=fresh.length>=limit?fresh:qs;
     qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
     try{const next=[...seen,...qs.map(idOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
