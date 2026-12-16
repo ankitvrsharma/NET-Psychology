@@ -82,7 +82,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
 let STATE_CACHE=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
-  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:'no-store'});
+  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
 }
@@ -504,7 +504,7 @@ function renderNetCountdown(summary=progressSummary()){
   const root=$('#netCountdown');
   if(!root)return;
   const coverage=summary.coverage||0,total=summary.total||0,started=summary.started||0;
-  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'default'}).then(r=>r.ok?r.json():null).then(cfg=>{
     const configured=cfg?.next_exam||{},now=new Date();
     let exam={...configured};
     let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
