@@ -4,9 +4,14 @@ import asyncio, json, os, random, re, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from openpyxl import load_workbook
 from telethon import TelegramClient, functions, types
 from telethon.sessions import StringSession
+from question_loader import (
+    cell,
+    load_questions as load_shared_questions,
+    read_posted_ids,
+    save_posted_ids,
+)
 
 ROOT=Path(__file__).resolve().parent
 BOOK=ROOT/"data"/"question_bank.xlsx"
@@ -16,12 +21,6 @@ DEFAULT_DAILY_QUESTION_COUNT=5
 DEFAULT_TARGET_QUIZZES=7
 DEFAULT_QUEUE_LIMIT=80
 MESSAGE_GAP_MINUTES=1
-
-def cell(row,*names):
-    for name in names:
-        value=row.get(name)
-        if value is not None and str(value).strip(): return str(value).strip()
-    return ""
 
 def telegram_length(text):
     return len(text.encode("utf-16-le")) // 2
@@ -78,45 +77,14 @@ def split_telegram_text(text, limit=3500):
         raise RuntimeError("A question text part still exceeds the safe Telegram message size.")
     return chunks
 
-def load_questions():
-    wb=load_workbook(BOOK,read_only=True,data_only=True)
-    ws=wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows=ws.iter_rows(values_only=True)
-    headers=[str(v).strip() if v is not None else "" for v in next(rows)]
-    records=[]
-    for row in rows:
-        item=dict(zip(headers,row))
-        parts=[cell(item,"Shared Passage / Case Context","Passage / Case Context"),
-               cell(item,"Question / Instructions","Question"),
-               cell(item,"List I — Items","List I - Items","List I"),
-               cell(item,"List II — Items","List II - Items","List II")]
-        question="\n\n".join(x for x in parts if x)
-        options=[cell(item,f"Option {c}") for c in "ABCD"]
-        raw=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
-        match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw)
-        session=cell(item,"Exam Session","Exam Cycle / Session")
-        paper=cell(item,"Paper")
-        qno=cell(item,"Q No.","Question No.","Question Number")
-        rid="|".join(x for x in (session,paper,qno) if x)
-        source=" · ".join(x for x in (session,paper) if x)
-        if not rid or not question or not match or any(not x for x in options):
-            continue
-        records.append({"id":rid,"question":question,"options":options,
-                        "correct":"ABCD".index(match.group(1)),"source":source})
-    wb.close()
-    if not records:
-        raise RuntimeError(f"No eligible questions in {ws.title!r}; columns={headers!r}")
-    return records
+def load_questions(**kwargs):
+    return load_shared_questions(BOOK, **kwargs)
 
 def read_state():
-    try:
-        data=json.loads(STATE.read_text(encoding="utf-8"))
-        return data if isinstance(data,list) else []
-    except (OSError,ValueError):
-        return []
+    return read_posted_ids(STATE)
 
 def save_state(ids):
-    STATE.write_text(json.dumps(ids,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    save_posted_ids(ids, STATE)
 
 TELEGRAM_POLL_QUESTION_LIMIT=255  # MTProto user-account limit; bots may use up to 300.
 TELEGRAM_POLL_OPTION_LIMIT=100
@@ -332,8 +300,11 @@ async def main():
         # Failed historical runs may have left question polls before an intro or after an outro.
         force_refresh=os.getenv("REFRESH_LEGACY_QUIZ_QUEUE","false").lower() in {"1","true","yes"}
         if force_refresh:
-            all_questions=load_questions()
-            known_question_texts={q["question"].strip() for q in all_questions}
+            # Load all historical rows (unfiltered by year/paper) so previously queued
+            # pre-2019 and Paper III polls are recognized and removed cleanly.
+            historical_questions=load_questions(
+                min_exam_year=None,allowed_papers=None,log_summary=False)
+            known_question_texts={q["question"].strip() for q in historical_questions}
             refresh_ids=[]
             ordered=sorted(queued,key=lambda m:getattr(m,"date",datetime.min.replace(tzinfo=IST)))
             for message in ordered:
