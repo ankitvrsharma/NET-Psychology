@@ -4,6 +4,9 @@ const OWNER='ankitvrsharma',REPO='ankitvrsharma/NET-Psychology',BRANCH='main';
 const root=document.querySelector('#adminApp'),esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let verificationState={schema_version:2,items:{},updated_at:''},instructions={schema_version:1,enabled:true,default_instruction:'',user_instruction:'',target_microtopics:[],updated_at:'',updated_by:''},data=null,microPool={},deepPool={},recallPool={},revisionPool={},practicePool={},questionStore=null,questions=[],filter='ALL';
 let filterUnit='ALL',filterTopic='ALL',searchText='',filterType='ALL',filterReview='ALL',filterHealth='ALL',filterVisibility='VISIBLE';
+const PAGE_SIZE=50,SEARCH_DEBOUNCE_MS=150;
+let currentPage=1,searchDebounceTimer=null,previewObserver=null;
+let questionById=new Map(),titleByKey=new Map(),indexedRows=[];
 const ADMIN_HIDDEN_KEY='netPsychAdminHiddenContent:v1';
 let hiddenForMe=new Set();
 try{hiddenForMe=new Set(JSON.parse(localStorage.getItem(ADMIN_HIDDEN_KEY)||'[]'))}catch(e){}
@@ -83,9 +86,44 @@ async function saveInstructions(){
   }
 }
 function buildAdminData(syllabus,microPool){return {...syllabus,units:(syllabus.units||[]).map(u=>({...u,topics:(u.topics||[]).map(t=>({...t,microtopics:(t.microtopics||[]).map(ref=>{const content=microPool[String(u.id)+'-'+String(t.id)+'-'+String(ref.id)];return content?{...content,id:ref.id}:ref;})}))}))};}
-function titleFor(type,id){if(type==='microtopics'){const [u,t,m]=String(id).split('-').map(Number),unit=data?.units?.find(x=>x.id===u),topic=unit?.topics?.find(x=>x.id===t),micro=topic?.microtopics?.find(x=>x.id===m);return micro?unit.title+' · '+topic.title+' · '+micro.title:id}const q=questions.find(x=>String(x.id)===String(id));return q?.question||id}
+function rebuildIndexes(){
+  questionById=new Map();
+  if(Array.isArray(questionStore)){
+    for(const q of questionStore){if(q&&q.id!==undefined){const key=String(q.id);if(!questionById.has(key))questionById.set(key,q);}}
+  }else if(questionStore&&typeof questionStore==='object'){
+    for(const value of Object.values(questionStore)){
+      if(!Array.isArray(value))continue;
+      for(const q of value){if(q&&q.id!==undefined){const key=String(q.id);if(!questionById.has(key))questionById.set(key,q);}}
+    }
+  }
+  titleByKey=new Map();
+  for(const u of data?.units||[]){
+    for(const t of u.topics||[]){
+      for(const m of t.microtopics||[]){
+        titleByKey.set('microtopics::'+String(u.id)+'-'+String(t.id)+'-'+String(m.id),u.title+' · '+t.title+' · '+m.title);
+      }
+    }
+  }
+  for(const q of questions){
+    if(q&&q.id!==undefined){
+      const key='questions::'+String(q.id);
+      if(!titleByKey.has(key)&&(q.question||q.q))titleByKey.set(key,q.question||q.q);
+    }
+  }
+  const micros=(data?.units||[]).flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({type:'microtopics',id:String(u.id)+'-'+String(t.id)+'-'+String(m.id),unitId:u.id,topicId:t.id}))));
+  const qs=questions.map(q=>({type:'questions',id:String(q.id),unitId:null,topicId:null}));
+  indexedRows=[...micros,...qs].map(entry=>{
+    const x={type:entry.type,id:entry.id};
+    const q=x.type==='questions'?questionInStore(x.id):null;
+    const a=x.type==='microtopics'?packageHealth(x.id):questionHealth(q);
+    const qtype=String(q?.type||'').toLowerCase();
+    const haystack=[x.id,titleFor(x.type,x.id),q?.question,q?.q].join(' ').toLowerCase();
+    const microHasContent=x.type==='microtopics'?hasContent(microInStore(x.id)||{}):false;
+    return {x,a,unitId:entry.unitId,topicId:entry.topicId,qtype,haystack,microHasContent};
+  });
+}
 function hrefFor(type,id){if(type==='microtopics'){const [u,t,m]=String(id).split('-');return 'microtopic.html?unit='+encodeURIComponent(u)+'&topic='+encodeURIComponent(t)+'&micro='+encodeURIComponent(m)}return 'practice.html'}
-function questionInStore(id){if(Array.isArray(questionStore))return questionStore.find(q=>String(q?.id)===String(id))||null;for(const value of Object.values(questionStore||{})){if(Array.isArray(value)){const q=value.find(x=>String(x?.id)===String(id));if(q)return q;}}return null}
+function questionInStore(id){return questionById.get(String(id))||null}
 function microInStore(id){return microPool?.[String(id)]||null}
 function editorField(label,key,value,rows=6){return '<label class="admin-editor-field"><span>'+esc(label)+'</span><textarea data-edit-field="'+esc(key)+'" rows="'+rows+'">'+esc(value||'')+'</textarea></label>'}
 function editorFor(type,id){
@@ -123,7 +161,7 @@ function toggleVisibility(type,id){
   saveHiddenForMe();
   renderQueue();
 }
-function titleFor(type,id){if(type==='microtopics'){const [u,t,m]=String(id).split('-').map(Number),unit=data?.units?.find(x=>x.id===u),topic=unit?.topics?.find(x=>x.id===t),micro=topic?.microtopics?.find(x=>x.id===m);return micro?unit.title+' · '+topic.title+' · '+micro.title:id}const q=questions.find(x=>String(x.id)===String(id));return q?.question||id}
+function titleFor(type,id){return titleByKey.get(type+'::'+String(id))||id}
 function learnerHref(type,id){const parts=String(id).split('-');return type==='microtopics'?'microtopic.html?unit='+encodeURIComponent(parts[0])+'&topic='+encodeURIComponent(parts[1])+'&micro='+encodeURIComponent(parts[2])+'&preview=1':'practice-session.html?previewQuestion='+encodeURIComponent(id)}
 function componentReview(component,id){
   const key=component==='microtopics'?'microtopics':component==='deepDive'?'deepDive':component==='activeRecall'?'activeRecall':component==='revision'?'revision':'practice';
@@ -173,35 +211,43 @@ function rowMeta(x){
   return {unitId:parts[0],topicId:parts[1]};
 }
 function rowsFor(selectedFilter='ALL'){
-  const audit=x=>x.type==='microtopics'?packageHealth(x.id):questionHealth(questionInStore(x.id));
-  const micros=(data?.units||[]).flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({type:'microtopics',id:String(u.id)+'-'+String(t.id)+'-'+String(m.id)}))));
-  const qs=questions.map(q=>({type:'questions',id:String(q.id)}));
-  const rows=[...micros,...qs].map(x=>{const a=audit(x.type,x.id),reviewStatus=review(x.type,x.id),meta=rowMeta(x);return{x,a,reviewStatus,unitId:meta.unitId,topicId:meta.topicId}});
-  return rows.filter(r=>{
-    const h=isHiddenForMe(r.x.type,r.x.id),a=r.a,rv=r.reviewStatus,q=questionInStore(r.x.id),qtype=String(q?.type||'').toLowerCase();
-    if(filterVisibility==='REMOVED FROM MY LIST'?!h:h)return false;
-    if(filterUnit!=='ALL'&&(r.unitId==null||String(r.unitId)!==String(filterUnit)))return false;
-    if(filterTopic!=='ALL'&&(r.topicId==null||String(r.topicId)!==String(filterTopic)))return false;
-    if(searchText){const haystack=[r.x.id,titleFor(r.x.type,r.x.id),q?.question,q?.q].join(' ').toLowerCase();if(!haystack.includes(searchText.toLowerCase().trim()))return false;}
-    if(filterType==='MICRO-TOPICS'&&r.x.type!=='microtopics')return false;
-    if(filterType==='QUESTIONS'&&r.x.type!=='questions')return false;
-    if(filterType==='PYQ'&&(r.x.type!=='questions'||!qtype.includes('pyq')))return false;
-    if(filterType==='MCQ'&&(r.x.type!=='questions'||qtype.includes('pyq')))return false;
-    if(filterReview==='NEED REVIEW'&&(a.status==='PASS'||rv))return false;
-    if(filterReview==='NOT YET REVIEWED'&&rv)return false;
-    if(filterReview==='AI REVIEWED'&&!aiReview(r.x.type,String(r.x.id)))return false;
-    if(filterReview==='EXPERT VERIFIED'&&rv!=='EXPERT VERIFIED')return false;
-    if(filterHealth==='CONTENT PASS'&&a.status!=='PASS')return false;
-    if(filterHealth==='CONTENT FAIL'&&a.status!=='FAIL')return false;
-    if(filterHealth==='MISSING CONTENT'&&(r.x.type!=='microtopics'||hasContent(microInStore(r.x.id)||{})))return false;
-    if(filterHealth==='CONTENT READY'&&(r.x.type!=='microtopics'||!hasContent(microInStore(r.x.id)||{})))return false;
-    return true;
-  }).sort((a,b)=>a.a.score-b.a.score);
+  const query=searchText.toLowerCase().trim();
+  const out=[];
+  for(const item of indexedRows){
+    const {x,a,unitId,topicId,qtype,haystack,microHasContent}=item;
+    const h=isHiddenForMe(x.type,x.id);
+    if(filterVisibility==='REMOVED FROM MY LIST'?!h:h)continue;
+    if(filterUnit!=='ALL'&&(unitId==null||String(unitId)!==String(filterUnit)))continue;
+    if(filterTopic!=='ALL'&&(topicId==null||String(topicId)!==String(filterTopic)))continue;
+    if(query&&!haystack.includes(query))continue;
+    if(filterType==='MICRO-TOPICS'&&x.type!=='microtopics')continue;
+    if(filterType==='QUESTIONS'&&x.type!=='questions')continue;
+    if(filterType==='PYQ'&&(x.type!=='questions'||!qtype.includes('pyq')))continue;
+    if(filterType==='MCQ'&&(x.type!=='questions'||qtype.includes('pyq')))continue;
+    const rv=review(x.type,x.id);
+    if(filterReview==='NEED REVIEW'&&(a.status==='PASS'||rv))continue;
+    if(filterReview==='NOT YET REVIEWED'&&rv)continue;
+    if(filterReview==='AI REVIEWED'&&!aiReview(x.type,String(x.id)))continue;
+    if(filterReview==='EXPERT VERIFIED'&&rv!=='EXPERT VERIFIED')continue;
+    if(filterHealth==='CONTENT PASS'&&a.status!=='PASS')continue;
+    if(filterHealth==='CONTENT FAIL'&&a.status!=='FAIL')continue;
+    if(filterHealth==='MISSING CONTENT'&&(x.type!=='microtopics'||microHasContent))continue;
+    if(filterHealth==='CONTENT READY'&&(x.type!=='microtopics'||!microHasContent))continue;
+    out.push({x,a,reviewStatus:rv,unitId,topicId});
+  }
+  return out.sort((a,b)=>a.a.score-b.a.score);
 }
 function mountLearnerPreviews(){
-  const frames=Array.from(root.querySelectorAll('.admin-preview-frame[data-src]'));
+  if(previewObserver){previewObserver.disconnect();previewObserver=null;}
+  const resultsEl=root.querySelector('#adminResults')||root;
+  const frames=Array.from(resultsEl.querySelectorAll('.admin-preview-frame[data-src]'));
   const load=frame=>{if(frame.dataset.loaded==='1')return;frame.dataset.loaded='1';frame.src=frame.dataset.src+'&previewRefresh='+Date.now()};
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){load(entry.target);io.unobserve(entry.target)}}),{rootMargin:'900px 0px'});frames.forEach(frame=>io.observe(frame))}else frames.slice(0,3).forEach(load);
+  if('IntersectionObserver' in window){
+    if(!frames.length)return;
+    const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){load(entry.target);io.unobserve(entry.target)}}),{rootMargin:'900px 0px'});
+    previewObserver=io;
+    frames.forEach(frame=>io.observe(frame));
+  }else frames.slice(0,3).forEach(load);
 }
 function filterControls(){
   const units=data?.units||[];
@@ -217,21 +263,104 @@ function filterControls(){
     '<div class="admin-filter-grid">'+select('adminTypeFilter','CONTENT TYPE',filterType,types)+select('adminReviewFilter','REVIEW STATUS',filterReview,reviews)+select('adminHealthFilter','CONTENT HEALTH',filterHealth,health)+select('adminVisibilityFilter','VISIBILITY',filterVisibility,visibility)+'</div>'+
     '<details class="admin-advanced-filters"><summary>Filter by syllabus unit and topic</summary><div class="admin-filter-selects"><label><span>UNIT</span><select id="adminUnitFilter"><option value="ALL">All units</option>'+units.map(u=>'<option value="'+esc(u.id)+'" '+(String(filterUnit)===String(u.id)?'selected':'')+'>'+esc(u.title)+'</option>').join('')+'</select></label><label><span>TOPIC</span><select id="adminTopicFilter" '+(selectedUnit?'':'disabled')+'><option value="ALL">All topics</option>'+topics.map(t=>'<option value="'+esc(t.id)+'" '+(String(filterTopic)===String(t.id)?'selected':'')+'>'+esc(t.title)+'</option>').join('')+'</select></label></div></details></section>';
 }
+function syncTopicFilterOptions(){
+  const topicSelect=root.querySelector('#adminTopicFilter');
+  if(!topicSelect)return;
+  const selectedUnit=(data?.units||[]).find(u=>String(u.id)===String(filterUnit));
+  const topics=selectedUnit?.topics||[];
+  topicSelect.disabled=!selectedUnit;
+  topicSelect.innerHTML='<option value="ALL">All topics</option>'+topics.map(t=>'<option value="'+esc(t.id)+'" '+(String(filterTopic)===String(t.id)?'selected':'')+'>'+esc(t.title)+'</option>').join('');
+  topicSelect.value=filterTopic;
+}
+function syncFilterControlValues(){
+  const setVal=(id,val)=>{const el=root.querySelector('#'+id);if(el)el.value=val;};
+  setVal('adminSearch',searchText);
+  setVal('adminTypeFilter',filterType);
+  setVal('adminReviewFilter',filterReview);
+  setVal('adminHealthFilter',filterHealth);
+  setVal('adminVisibilityFilter',filterVisibility);
+  setVal('adminUnitFilter',filterUnit);
+  syncTopicFilterOptions();
+}
+function ensureQueueShell(){
+  const queue=root.querySelector('#adminQueue');
+  if(!queue)return null;
+  let toolbar=queue.querySelector('#adminToolbar');
+  let controls=queue.querySelector('#adminFilterControls');
+  let results=queue.querySelector('#adminResults');
+  if(!toolbar||!controls||!results){
+    queue.innerHTML='<section id="adminToolbar" class="admin-toolbar card" aria-label="Content status summary"></section><div id="adminFilterControls"></div><div id="adminResults" class="admin-results"></div>';
+    toolbar=queue.querySelector('#adminToolbar');
+    controls=queue.querySelector('#adminFilterControls');
+    results=queue.querySelector('#adminResults');
+  }
+  if(!controls.dataset.mounted){
+    controls.innerHTML=filterControls();
+    controls.dataset.mounted='1';
+    const search=controls.querySelector('#adminSearch');
+    if(search){
+      search.addEventListener('input',()=>{
+        searchText=search.value;
+        currentPage=1;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer=setTimeout(()=>{
+          searchDebounceTimer=null;
+          renderQueue();
+        },SEARCH_DEBOUNCE_MS);
+      });
+    }
+    const bind=(id,fn)=>{const el=controls.querySelector('#'+id);if(el)el.onchange=()=>{fn(el.value);currentPage=1;renderQueue();}};
+    bind('adminTypeFilter',v=>{filterType=v;});
+    bind('adminReviewFilter',v=>{filterReview=v;});
+    bind('adminHealthFilter',v=>{filterHealth=v;});
+    bind('adminVisibilityFilter',v=>{filterVisibility=v;});
+    bind('adminUnitFilter',v=>{filterUnit=v;filterTopic='ALL';syncTopicFilterOptions();});
+    bind('adminTopicFilter',v=>{filterTopic=v;});
+    const reset=controls.querySelector('#resetAdminFilters');
+    if(reset){
+      reset.onclick=()=>{
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer=null;
+        filter='ALL';filterType='ALL';filterReview='ALL';filterHealth='ALL';filterVisibility='VISIBLE';filterUnit='ALL';filterTopic='ALL';searchText='';currentPage=1;
+        syncFilterControlValues();
+        renderQueue();
+      };
+    }
+  }
+  return {toolbar,controls,results};
+}
+function paginationControls(page,totalPages,totalItems,startIdx,endIdx){
+  if(totalPages<=1)return '';
+  return '<nav class="admin-pagination card" aria-label="Queue pagination"><span class="admin-pagination-info">Showing <b>'+(startIdx+1).toLocaleString('en-IN')+'–'+endIdx.toLocaleString('en-IN')+'</b> of <b>'+totalItems.toLocaleString('en-IN')+'</b> · Page <b>'+page+'</b> of <b>'+totalPages+'</b></span><div class="admin-pagination-actions"><button class="btn admin-page-prev" type="button" '+(page<=1?'disabled':'')+'>Previous</button><button class="btn admin-page-next" type="button" '+(page>=totalPages?'disabled':'')+'>Next</button></div></nav>';
+}
 function renderQueue(){
+  const shell=ensureQueueShell();
+  if(!shell)return;
+  const {toolbar,results}=shell;
   const visible=rowsFor('ALL'),need=visible.filter(r=>r.a.status!=='PASS'&&!r.reviewStatus).length,sat=visible.filter(r=>r.reviewStatus==='EXPERT VERIFIED').length,hiddenCount=hiddenForMe.size;
-  root.querySelector('#adminQueue').innerHTML='<section class="admin-toolbar card" aria-label="Content status summary"><div class="admin-metric"><strong>'+questions.length.toLocaleString('en-IN')+'</strong><span>Questions</span></div><div class="admin-metric"><strong>'+visible.filter(r=>r.x.type==='microtopics').length.toLocaleString('en-IN')+'</strong><span>Micro-topics in view</span></div><div class="admin-metric"><strong>'+need.toLocaleString('en-IN')+'</strong><span>Awaiting review</span></div><div class="admin-metric"><strong>'+sat.toLocaleString('en-IN')+'</strong><span>Expert verified</span></div><div class="admin-metric"><strong>'+hiddenCount.toLocaleString('en-IN')+'</strong><span>Hidden from my list</span></div></section>'+filterControls()+'<p class="admin-result-count" aria-live="polite">Showing <b>'+visible.length+'</b> matching items</p>'+(visible.length?visible.map(r=>makeItem(r.x.type,r.x.id,r.a)).join(''):'<section class="card admin-empty"><h2>No matching content</h2><p>Try adjusting your search or clearing one or more filters.</p></section>');
-  const search=root.querySelector('#adminSearch');if(search){search.oninput=()=>{const pos=search.selectionStart;searchText=search.value;renderQueue();const next=root.querySelector('#adminSearch');next?.focus();next?.setSelectionRange(pos,pos)}}
-  const bind=(id,fn)=>{const el=root.querySelector('#'+id);if(el)el.onchange=()=>{fn(el.value);renderQueue()}};
-  bind('adminTypeFilter',v=>filterType=v);bind('adminReviewFilter',v=>filterReview=v);bind('adminHealthFilter',v=>filterHealth=v);bind('adminVisibilityFilter',v=>filterVisibility=v);
-  const reset=root.querySelector('#resetAdminFilters');if(reset)reset.onclick=()=>{filter='ALL';filterType='ALL';filterReview='ALL';filterHealth='ALL';filterVisibility='VISIBLE';filterUnit='ALL';filterTopic='ALL';searchText='';renderQueue()};
-  bind('adminUnitFilter',v=>{filterUnit=v;filterTopic='ALL'});bind('adminTopicFilter',v=>filterTopic=v);
-  root.querySelectorAll('.admin-review').forEach(b=>b.onclick=()=>changeReview(b.dataset.type,b.dataset.id,b.dataset.review));
-  root.querySelectorAll('.admin-component-review').forEach(b=>b.onclick=()=>changeReview(b.dataset.componentReview,b.dataset.id,b.dataset.reviewValue));
-  root.querySelectorAll('.admin-clear').forEach(b=>b.onclick=()=>changeReview(b.dataset.type,b.dataset.id,''));
-  root.querySelectorAll('.admin-hide,.admin-show').forEach(b=>b.onclick=()=>toggleVisibility(b.dataset.type,b.dataset.id));
-  root.querySelectorAll('.admin-edit').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(editor){editor.hidden=!editor.hidden;if(!editor.hidden)editor.scrollIntoView({behavior:'smooth',block:'start'})}});
-  root.querySelectorAll('.admin-edit-close').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-editor');if(editor)editor.hidden=true});
-  root.querySelectorAll('.admin-save-content').forEach(b=>b.onclick=async()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(!editor)return;b.disabled=true;b.textContent='SAVING…';try{await saveContent(editor.dataset.editorType,editor.dataset.editorId,editor)}catch(e){alert('Could not save content: '+e.message);b.disabled=false;b.textContent='SAVE CONTENT'}});
+  const microCount=visible.filter(r=>r.x.type==='microtopics').length;
+  toolbar.innerHTML='<div class="admin-metric"><strong>'+questions.length.toLocaleString('en-IN')+'</strong><span>Questions</span></div><div class="admin-metric"><strong>'+microCount.toLocaleString('en-IN')+'</strong><span>Micro-topics in view</span></div><div class="admin-metric"><strong>'+need.toLocaleString('en-IN')+'</strong><span>Awaiting review</span></div><div class="admin-metric"><strong>'+sat.toLocaleString('en-IN')+'</strong><span>Expert verified</span></div><div class="admin-metric"><strong>'+hiddenCount.toLocaleString('en-IN')+'</strong><span>Hidden from my list</span></div>';
+  const totalPages=Math.ceil(visible.length/PAGE_SIZE);
+  if(totalPages===0)currentPage=1;
+  else if(currentPage>totalPages)currentPage=totalPages;
+  else if(currentPage<1)currentPage=1;
+  const startIdx=(currentPage-1)*PAGE_SIZE;
+  const pageItems=visible.slice(startIdx,startIdx+PAGE_SIZE);
+  const endIdx=startIdx+pageItems.length;
+  const countText=visible.length&&totalPages>1
+    ?'Showing <b>'+(startIdx+1).toLocaleString('en-IN')+'–'+endIdx.toLocaleString('en-IN')+'</b> of <b>'+visible.length.toLocaleString('en-IN')+'</b> matching items (Page '+currentPage+' of '+totalPages+')'
+    :'Showing <b>'+visible.length.toLocaleString('en-IN')+'</b> matching items';
+  const pagerHtml=paginationControls(currentPage,totalPages,visible.length,startIdx,endIdx);
+  results.innerHTML='<p class="admin-result-count" aria-live="polite">'+countText+'</p>'+(pageItems.length?pageItems.map(r=>makeItem(r.x.type,r.x.id,r.a)).join('')+pagerHtml:'<section class="card admin-empty"><h2>No matching content</h2><p>Try adjusting your search or clearing one or more filters.</p></section>');
+  results.querySelectorAll('.admin-page-prev').forEach(b=>b.onclick=()=>{if(currentPage>1){currentPage--;renderQueue();results.scrollIntoView?.({behavior:'smooth',block:'start'});}});
+  results.querySelectorAll('.admin-page-next').forEach(b=>b.onclick=()=>{if(currentPage<totalPages){currentPage++;renderQueue();results.scrollIntoView?.({behavior:'smooth',block:'start'});}});
+  results.querySelectorAll('.admin-review').forEach(b=>b.onclick=()=>changeReview(b.dataset.type,b.dataset.id,b.dataset.review));
+  results.querySelectorAll('.admin-component-review').forEach(b=>b.onclick=()=>changeReview(b.dataset.componentReview,b.dataset.id,b.dataset.reviewValue));
+  results.querySelectorAll('.admin-clear').forEach(b=>b.onclick=()=>changeReview(b.dataset.type,b.dataset.id,''));
+  results.querySelectorAll('.admin-hide,.admin-show').forEach(b=>b.onclick=()=>toggleVisibility(b.dataset.type,b.dataset.id));
+  results.querySelectorAll('.admin-edit').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(editor){editor.hidden=!editor.hidden;if(!editor.hidden)editor.scrollIntoView({behavior:'smooth',block:'start'})}});
+  results.querySelectorAll('.admin-edit-close').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-editor');if(editor)editor.hidden=true});
+  results.querySelectorAll('.admin-save-content').forEach(b=>b.onclick=async()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(!editor)return;b.disabled=true;b.textContent='SAVING…';try{await saveContent(editor.dataset.editorType,editor.dataset.editorId,editor)}catch(e){alert('Could not save content: '+e.message);b.disabled=false;b.textContent='SAVE CONTENT'}});
   mountLearnerPreviews();
 }
 async function changeReview(type,id,value){
@@ -245,7 +374,7 @@ async function changeReview(type,id,value){
   }catch(e){alert('Could not save the verification status: '+e.message)}
 }
 async function checkSite(){const checks=await Promise.all(['./index.html','./app/runtime.js','./style.css','./data/syllabus-index.json','./content/microtopics/micro_topics.json','./content/deep-dive/deep_dive.json','./content/active-recall/active_recall.json','./content/revision/revision_guidance.json','./content/practice/practice_mcqs.json','./content/questions/questions.json'].map(async path=>{try{const r=await fetch(path+'?health='+Date.now(),{cache:'no-store'});return r.ok}catch{return false}}));return checks.every(Boolean)}
-async function reloadAdminContent(){const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([loadJSON('data/syllabus-index.json'),loadJSON('content/microtopics/micro_topics.json'),loadJSON('content/deep-dive/deep_dive.json'),loadJSON('content/active-recall/active_recall.json'),loadJSON('content/revision/revision_guidance.json'),loadJSON('content/practice/practice_mcqs.json'),loadJSON('content/questions/questions.json')]);microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];renderQueue();}
+async function reloadAdminContent(){const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([loadJSON('data/syllabus-index.json'),loadJSON('content/microtopics/micro_topics.json'),loadJSON('content/deep-dive/deep_dive.json'),loadJSON('content/active-recall/active_recall.json'),loadJSON('content/revision/revision_guidance.json'),loadJSON('content/practice/practice_mcqs.json'),loadJSON('content/questions/questions.json')]);microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];rebuildIndexes();renderQueue();}
 
 let bridgeHealth={ok:false,error:'Not checked'};
 function bridgeMessage(error){
@@ -268,11 +397,14 @@ async function checkBridge(){
   return bridgeHealth.ok;
 }
 async function dashboard(){
+  clearTimeout(searchDebounceTimer);searchDebounceTimer=null;
+  if(previewObserver){previewObserver.disconnect();previewObserver=null;}
   root.innerHTML='<section class="admin-hero"><div class="eyebrow">CONTENT MANAGEMENT</div><h1>Content Audit</h1><p>Each item opens in its real learner-facing view. Edit the canonical content, prepare a ChatGPT content packet, hide it temporarily, or record your expert review without leaving this page.</p></section><div id="contentTaskBox">'+instructionCard()+'</div><div id="adminQueue" class="admin-queue"><div class="card">Loading content…</div></div>';
   try{
     const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([loadJSON('data/syllabus-index.json'),loadJSON('content/microtopics/micro_topics.json'),loadJSON('content/deep-dive/deep_dive.json'),loadJSON('content/active-recall/active_recall.json'),loadJSON('content/revision/revision_guidance.json'),loadJSON('content/practice/practice_mcqs.json'),loadJSON('content/questions/questions.json'),loadAuditState(),loadInstructions()]);
     microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);
     questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    rebuildIndexes();
     const running=await checkSite();
     root.querySelector('#adminQueue').insertAdjacentHTML('afterbegin','<section class="card admin-health"><div><div class="eyebrow">STATIC CONTENT SOURCE</div><strong>CANONICAL STATIC POOLS</strong><p>Owner audit reads the published static content pools directly. Supabase is not an audit source.</p></div></section>'+bridgeStatusCard()+'<section class="card admin-health"><div><div class="eyebrow">WEBSITE STATUS</div><strong>'+ (running?'RUNNING':'CHECK FAILED') +'</strong><p>Core pages, runtime, stylesheet and published content pools '+(running?'are responding.':'did not all respond.')+'</p></div></section>');
     const saveEnrichment=root.querySelector('#saveEnrichment');

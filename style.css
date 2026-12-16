@@ -2050,6 +2050,10 @@ button:disabled{opacity:.65}
 .admin-filter-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;padding-top:0;border-top:0}
 .admin-filter-selects label{display:grid;gap:7px;min-width:0}
 .admin-result-count{max-width:none!important;margin:2px 2px 4px!important;color:var(--muted);font-size:13px}
+.admin-results{display:grid;gap:16px}
+.admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px}
+.admin-pagination-info{color:var(--muted);font-size:13px}
+.admin-pagination-actions{display:flex;align-items:center;gap:8px}
 .admin-item,.admin-item-package{max-width:none!important}
 .admin-item-package{border-radius:16px!important}
 @media(max-width:900px){.admin-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-toolbar>div{padding:16px 12px}}
