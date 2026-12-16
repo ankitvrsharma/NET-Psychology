@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.11.21';
 const SHELL=[
   './',
   './index.html',
@@ -13,8 +13,6 @@ const SHELL=[
   './unit.html',
   './start.html',
   './progress.html',
-  './admin.html',
-  './admin.js',
   './revision.html',
   './daily3.html',
   './daily-practice.html',
@@ -54,9 +52,11 @@ self.addEventListener('message',event=>{
       try{
         const url=new URL(raw,self.location.origin);
         if(url.origin!==self.location.origin)continue;
+        const cacheKey=canonicalRequest(url);
+        if(await cache.match(cacheKey))continue;
         const request=new Request(url.href,{cache:'no-store'});
         const response=await fetch(request);
-        if(response.ok)await cache.put(canonicalRequest(url),response.clone());
+        if(response.ok)await cache.put(cacheKey,response.clone());
       }catch(e){}
     }
   })());
