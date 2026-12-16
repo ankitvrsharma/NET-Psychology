@@ -229,9 +229,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true and (R) is the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. The Gestalt principle of similarity leads people to group elements that share features such as shape, colour, or size.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2012-13",
@@ -438,9 +438,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Frontal lobe. The stem describes the concept or relationship represented by Frontal lobe; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "June-2012-24",
@@ -457,9 +457,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. feature detector. The stem describes the concept or relationship represented by feature detector; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2012-25",
@@ -476,9 +476,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Lateral geniculate nucleus. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2012-26",
@@ -533,9 +533,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Sleep deprivation. The stem describes the concept or relationship represented by Sleep deprivation; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "June-2012-29",
@@ -610,7 +610,7 @@
       "explanation": "Correct answer: C. Paired samples t-test. The stem describes the concept or relationship represented by Paired samples t-test; the alternatives refer to different concepts or conditions. The arithmetic mean is obtained by summing the scores and dividing by the number of scores.",
       "kind": "direct",
       "unit": 2,
-      "topic": 15,
+      "topic": 16,
       "micro": 2
     },
     {
@@ -666,9 +666,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Linear perspective. The stem describes the concept or relationship represented by Linear perspective; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 5,
+      "micro": 3
     },
     {
       "id": "June-2012-36",
@@ -1160,9 +1160,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Syntax; semantics. The stem describes the concept or relationship represented by Syntax; semantics; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 5,
+      "micro": 1
     },
     {
       "id": "December-2012-14",
@@ -1217,9 +1217,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Apparent motion. The stem describes the concept or relationship represented by Apparent motion; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 5,
+      "micro": 7
     },
     {
       "id": "December-2012-17",
@@ -1237,8 +1237,8 @@
       "explanation": "Correct answer: B. Justifying one’s actions.. The stem describes the concept or relationship represented by Justifying one’s actions.; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2012-18",
@@ -1445,9 +1445,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (A) is false, but (R) is true.. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 5,
+      "micro": 11
     },
     {
       "id": "December-2012-29",
@@ -1844,9 +1844,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Directional hypothesis. The stem describes the concept or relationship represented by Directional hypothesis; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 8
     },
     {
       "id": "December-2012-50",
@@ -2167,9 +2167,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 3 4 1 2. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2013-17",
@@ -2186,9 +2186,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Eardrum – Hammer – Anvil – Stirrup – Oval window. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2013-18",
@@ -2301,8 +2301,8 @@
       "explanation": "Correct answer: C. Open-end item. The stem describes the concept or relationship represented by Open-end item; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 3,
-      "topic": 7,
-      "micro": 1
+      "topic": 6,
+      "micro": 7
     },
     {
       "id": "June-2013-24",
@@ -2414,9 +2414,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Receptor potential. The stem describes the concept or relationship represented by Receptor potential; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 2,
+      "micro": 5
     },
     {
       "id": "June-2013-30",
@@ -2452,9 +2452,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Pituitary – Thyroid – Adrenal – Pancreas. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 7,
+      "micro": 2
     },
     {
       "id": "June-2013-32",
@@ -2547,9 +2547,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 1, 3, 2, 4. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 3,
+      "topic": 4,
+      "micro": 11
     },
     {
       "id": "June-2013-37",
@@ -2566,9 +2566,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Figure-Ground perception. The stem describes the concept or relationship represented by Figure-Ground perception; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 4,
+      "micro": 2
     },
     {
       "id": "June-2013-38",
@@ -2894,8 +2894,8 @@
       "explanation": "Correct answer: A. Both (A) and (R) are true and (R) is the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. In Freud’s model, the ego follows the reality principle and helps mediate among the demands of the id, superego, and external reality.",
       "kind": "assertion-reason",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "September-2013-5",
@@ -3007,9 +3007,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Cerebellum. The stem describes the concept or relationship represented by Cerebellum; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 4
     },
     {
       "id": "September-2013-11",
@@ -3236,8 +3236,8 @@
       "explanation": "Correct answer: C. 1, 2 and 4. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 2,
+      "micro": 2
     },
     {
       "id": "September-2013-23",
@@ -3406,9 +3406,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Two-word. The stem describes the concept or relationship represented by Two-word; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 5,
+      "micro": 1
     },
     {
       "id": "September-2013-33",
@@ -3425,9 +3425,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Heuristic ; algorithm. The stem describes the concept or relationship represented by Heuristic ; algorithm; the alternatives refer to different concepts or conditions. A heuristic is a useful rule of thumb or shortcut that can make problem solving faster, although it does not guarantee a correct solution.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "September-2013-34",
@@ -3577,9 +3577,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are correct and (R) is the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. Punishment is a consequence intended to decrease the future frequency of a behaviour.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 13,
+      "micro": 1
     },
     {
       "id": "September-2013-42",
@@ -3692,8 +3692,8 @@
       "explanation": "Correct answer: B. Kruskall-Wallis H test. The stem describes the concept or relationship represented by Kruskall-Wallis H test; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 2,
-      "topic": 15,
-      "micro": 2
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "September-2013-48",
@@ -3767,9 +3767,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. 380 to 760 nanometres. The stem describes the concept or relationship represented by 380 to 760 nanometres; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "December-2013-2",
@@ -4379,9 +4379,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Two-word. The stem describes the concept or relationship represented by Two-word; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2013-34",
@@ -4398,9 +4398,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Syntax ; semantics. The stem describes the concept or relationship represented by Syntax ; semantics; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 5,
+      "micro": 1
     },
     {
       "id": "December-2013-35",
@@ -4417,9 +4417,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Both (A) and (R) are correct but (R) is not the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 12,
+      "micro": 2
     },
     {
       "id": "December-2013-36",
@@ -5063,9 +5063,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. 12. The stem describes the concept or relationship represented by 12; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 8,
+      "micro": 9
     },
     {
       "id": "June-2014-20",
@@ -5158,9 +5158,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Negative reinforcement. The stem describes the concept or relationship represented by Negative reinforcement; the alternatives refer to different concepts or conditions. Negative reinforcement increases a behaviour by removing an aversive stimulus after the behaviour; it is not the same as punishment.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 11,
+      "micro": 5
     },
     {
       "id": "June-2014-25",
@@ -5975,9 +5975,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Chunking. The stem describes the concept or relationship represented by Chunking; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 2
     },
     {
       "id": "December-2014-18",
@@ -6033,8 +6033,8 @@
       "explanation": "Correct answer: A. 1 and 4. The stem describes the concept or relationship represented by 1 and 4; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2014-21",
@@ -6393,9 +6393,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true and (R) is correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. Operant conditioning concerns changes in behaviour produced by its consequences, especially reinforcement and punishment.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 5,
+      "topic": 11,
+      "micro": 5
     },
     {
       "id": "December-2014-40",
@@ -6963,9 +6963,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Identify - explore - set goals - alternatives - select - implement – evaluate. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 4,
+      "micro": 4
     },
     {
       "id": "June-2015-20",
@@ -7214,9 +7214,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (iii) (iv) (i) (ii). Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 6
     },
     {
       "id": "June-2015-33",
@@ -7366,9 +7366,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Both in (2) and (3). The stem describes the concept or relationship represented by Both in (2) and (3); the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 12,
+      "micro": 2
     },
     {
       "id": "June-2015-41",
@@ -7807,9 +7807,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Better under water than on land. The stem describes the concept or relationship represented by Better under water than on land; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 3,
+      "micro": 1
     },
     {
       "id": "December-2015-14",
@@ -7883,9 +7883,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Oral → Anal → Phallic → Latency → Genital. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 1,
+      "micro": 4
     },
     {
       "id": "December-2015-18",
@@ -7921,9 +7921,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true and (R) is the correct explanation of (A). . Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2015-20",
@@ -8016,9 +8016,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Weight in kg/height in meters squared. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 5,
+      "micro": 15
     },
     {
       "id": "December-2015-25",
@@ -8092,9 +8092,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Temporal lobe. The stem describes the concept or relationship represented by Temporal lobe; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "December-2015-29",
@@ -8168,9 +8168,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (b) and (c). Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 8,
+      "micro": 1
     },
     {
       "id": "December-2015-33",
@@ -8301,9 +8301,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Negative reinforcement. The stem describes the concept or relationship represented by Negative reinforcement; the alternatives refer to different concepts or conditions. Negative reinforcement increases a behaviour by removing an aversive stimulus after the behaviour; it is not the same as punishment.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 11,
+      "micro": 5
     },
     {
       "id": "December-2015-40",
@@ -8396,9 +8396,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Cochlear nuclei - Superior olive - Inferior colliculus - Medial geniculate nucleus. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "December-2015-45",
@@ -8491,9 +8491,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. 0.82. The stem describes the concept or relationship represented by 0.82; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 3,
+      "micro": 1
     },
     {
       "id": "December-2015-50",
@@ -8719,9 +8719,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Both (A) and (R) are true, but (R) is not the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 4,
+      "micro": 4
     },
     {
       "id": "July-2016-12",
@@ -8776,9 +8776,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Arousal→Excitement→Orgasm→Res- olution. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 11,
+      "micro": 3
     },
     {
       "id": "July-2016-15",
@@ -8814,9 +8814,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Hypoinsulinemia. The stem describes the concept or relationship represented by Hypoinsulinemia; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "July-2016-17",
@@ -9137,9 +9137,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Pupil, Cornea, Lens, Retina. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "July-2016-34",
@@ -9897,9 +9897,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Auditory Nerve → Cochlear Nuclei → Superior olives → Lateral Leminiscus Inferior Colliculi → Medial Geniculate Nuclei → Primary Auditary Cortex.. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "January-2017-24",
@@ -9935,9 +9935,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. 3.33. The stem describes the concept or relationship represented by 3.33; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 8,
+      "micro": 9
     },
     {
       "id": "January-2017-26",
@@ -10049,9 +10049,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (c) and (d) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "January-2017-32",
@@ -10182,9 +10182,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Cephalic phase → Absorptive phase → Fasting phase. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "January-2017-39",
@@ -10638,9 +10638,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Frontal Lobe. The stem describes the concept or relationship represented by Frontal Lobe; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "November-2017-13",
@@ -10847,9 +10847,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Operant level. The stem describes the concept or relationship represented by Operant level; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 11,
+      "micro": 5
     },
     {
       "id": "November-2017-24",
@@ -10965,9 +10965,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Tymphanic membrane → Malleus → Incus → Stapes → Cochlea. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "November-2017-30",
@@ -11041,9 +11041,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Incoming information → Selective attention → Rehearsal buffer. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 1
     },
     {
       "id": "November-2017-34",
@@ -11231,9 +11231,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Verbal Comprehension; Verbal Fluency; Numerical Ability; Memory; Perceptual Speed; Inductive Reasoning, Spatial Visualization. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 4,
+      "micro": 4
     },
     {
       "id": "November-2017-44",
@@ -11307,9 +11307,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. (a), (b) and (d) only. The stem describes the concept or relationship represented by (a), (b) and (d) only; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 12,
+      "micro": 2
     },
     {
       "id": "November-2017-48",
@@ -11364,9 +11364,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Primary variance. The stem describes the concept or relationship represented by Primary variance; the alternatives refer to different concepts or conditions. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "July-2018-1",
@@ -11725,9 +11725,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Priming. The stem describes the concept or relationship represented by Priming; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 17,
+      "micro": 5
     },
     {
       "id": "July-2018-20",
@@ -12010,9 +12010,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Apparent - distance hypothesis. The stem describes the concept or relationship represented by Apparent - distance hypothesis; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 5,
+      "micro": 1
     },
     {
       "id": "July-2018-35",
@@ -12029,9 +12029,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (a) → (b) → (c) → (d) → (e) → ( f ). Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "July-2018-36",
@@ -12181,9 +12181,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Overeat. The stem describes the concept or relationship represented by Overeat; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "July-2018-44",
@@ -12200,9 +12200,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (a), (b) and (c) only. The stem describes the concept or relationship represented by (a), (b) and (c) only; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 14,
+      "micro": 1
     },
     {
       "id": "July-2018-45",
@@ -12295,9 +12295,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true, and (R) is  the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 5,
+      "micro": 11
     },
     {
       "id": "July-2018-50",
@@ -12504,9 +12504,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Epinephrine and norepinephrine; adrenal. The stem describes the concept or relationship represented by Epinephrine and norepinephrine; adrenal; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 7,
+      "micro": 2
     },
     {
       "id": "July-2018-61",
@@ -12523,9 +12523,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. They see ability as improvable.. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 7,
+      "micro": 1
     },
     {
       "id": "July-2018-62",
@@ -13188,9 +13188,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Phi-coefficients. The stem describes the concept or relationship represented by Phi-coefficients; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 11,
+      "micro": 1
     },
     {
       "id": "July-2018-97",
@@ -13283,9 +13283,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. (i), (ii) and (v). Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 6,
+      "micro": 1
     },
     {
       "id": "December-2018-2",
@@ -13436,7 +13436,7 @@
       "explanation": "Correct answer: A. Innocence → Rebellion → Dependence → Ordinary consciousness of self → Creative consciousness of self. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
       "unit": 7,
-      "topic": 3,
+      "topic": 2,
       "micro": 3
     },
     {
@@ -13816,8 +13816,8 @@
       "explanation": "Correct answer: A. (a)-(iv), (b)-(iii), (c)-(i), (d)-(ii). Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
       "unit": 4,
-      "topic": 7,
-      "micro": 5
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "December-2018-30",
@@ -14043,9 +14043,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Thalamus. The stem describes the concept or relationship represented by Thalamus; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "December-2018-42",
@@ -14423,9 +14423,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true, but (R) is the correct explanation of (A).. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 6,
+      "topic": 6,
+      "micro": 1
     },
     {
       "id": "December-2018-62",
@@ -14499,9 +14499,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (a)-(ii), (b)-(iii), (c)-(iv), (d)-(i). Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "December-2018-66",
@@ -14576,8 +14576,8 @@
       "explanation": "Correct answer: C. (iii), (ii), (i). Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
       "unit": 4,
-      "topic": 7,
-      "micro": 3
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "December-2018-70",
@@ -14632,9 +14632,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (i), (ii), (iv), (v), (iii). Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 3,
+      "topic": 6,
+      "micro": 7
     },
     {
       "id": "December-2018-73",
@@ -14936,9 +14936,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (A) is true, but (R) is false.. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. Unconditional positive regard means accepting and valuing the person without making acceptance dependent on particular behaviours.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 9,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "December-2018-89",
@@ -15012,9 +15012,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (a)-(iii), (b)-(iv), (c)-(ii), (d)-(i). Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 6
     },
     {
       "id": "December-2018-93",
@@ -15411,9 +15411,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both (A) and (R) are true and (R) is the correct explanation of (A). Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. Correlation describes the degree and direction of association between variables; correlation by itself does not establish causation.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 2,
+      "topic": 11,
+      "micro": 1
     },
     {
       "id": "June-2019-15",
@@ -15563,9 +15563,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Both (A) and (R) are true but (R) is not the correct explanation of (A). Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 5,
+      "topic": 12,
+      "micro": 2
     },
     {
       "id": "June-2019-23",
@@ -15829,9 +15829,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (b) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2019-39",
@@ -16057,9 +16057,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Availability heuristic. The stem describes the concept or relationship represented by Availability heuristic; the alternatives refer to different concepts or conditions. A heuristic is a useful rule of thumb or shortcut that can make problem solving faster, although it does not guarantee a correct solution.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 3,
+      "micro": 4
     },
     {
       "id": "June-2019-51",
@@ -16361,9 +16361,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. At the time of birth , the brain is not fully lateralised rather it is plastic. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "June-2019-67",
@@ -16418,9 +16418,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Character evidences. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 4,
+      "micro": 4
     },
     {
       "id": "June-2019-70",
@@ -16570,9 +16570,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Liberal feminism. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "June-2019-78",
@@ -16608,9 +16608,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Retribution hypothesis. The stem describes the concept or relationship represented by Retribution hypothesis; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 8,
+      "topic": 3,
+      "micro": 3
     },
     {
       "id": "June-2019-80",
@@ -16760,9 +16760,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Shadow. The stem describes the concept or relationship represented by Shadow; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2019-88",
@@ -16912,9 +16912,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 32±3.84 Read the following passage and answer the questions that follow A researcher wanted to study the effect of organization of material (A) on recall. She expected that retention interval (B) would moderate the effect of organization of material. She varied A at three levels— Low organization. Moderate organization, and High organization. She varied B at two levels— Short retention interval and Long retention interval. The subjects were randomly assigned to the different groups. Each subject received the List of  words with specified level of organization. Each of them learnt the list up to one errorless trial and was tested after the specified retention interval. All the subjects had also received the intelligence test .The number of items, recalled by the subject was the dependent variable. The data were analyzed by the appropriate ANOVA,treating intelligence as a covariate. The partial results are given here-(i) the sum of squares for organization of material (A) was 255.00; (ii) the degrees of freedom for error variance was 115; (iii) the F ratio for interaction (AxB) was 0.95; The obtained results were appropriately interpreted. The stem describes the concept or relationship represented by 32±3.84 Read the following passage and answer the questions that follow A researcher wanted to study the effect of organization of material (A) on recall. She expected that retention interval (B) would moderate the effect of organization of material. She varied A at three levels— Low organization. Moderate organization, and High organization. She varied B at two levels— Short retention interval and Long retention interval. The subjects were randomly assigned to the different groups. Each subject received the List of  words with specified level of organization. Each of them learnt the list up to one errorless trial and was tested after the specified retention interval. All the subjects had also received the intelligence test .The number of items, recalled by the subject was the dependent variable. The data were analyzed by the appropriate ANOVA,treating intelligence as a covariate. The partial results are given here-(i) the sum of squares for organization of material (A) was 255.00; (ii) the degrees of freedom for error variance was 115; (iii) the F ratio for interaction (AxB) was 0.95; The obtained results were appropriately interpreted; the alternatives refer to different concepts or conditions. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 16,
+      "micro": 2
     },
     {
       "id": "June-2019-96",
@@ -16969,9 +16969,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Main effect of organization of material is non-significant. The stem describes the concept or relationship represented by Main effect of organization of material is non-significant; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 14,
+      "micro": 6
     },
     {
       "id": "June-2019-99",
@@ -16988,9 +16988,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 122. The stem describes the concept or relationship represented by 122; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 15,
+      "micro": 5
     },
     {
       "id": "June-2019-100",
@@ -17007,9 +17007,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. 1. The stem describes the concept or relationship represented by 1; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 15,
+      "micro": 10
     },
     {
       "id": "December-2019-1",
@@ -17045,9 +17045,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Acronyms. The stem describes the concept or relationship represented by Acronyms; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 8,
+      "micro": 3
     },
     {
       "id": "December-2019-3",
@@ -17235,9 +17235,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Child-child and adult-adult crossed transactions respectively. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 6,
+      "micro": 12
     },
     {
       "id": "December-2019-13",
@@ -17292,9 +17292,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Pineal gland. The stem describes the concept or relationship represented by Pineal gland; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "December-2019-16",
@@ -17330,9 +17330,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. List all essential features of an office.. The stem describes the concept or relationship represented by List all essential features of an office.; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 6,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2019-18",
@@ -17824,9 +17824,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Algorithms. The stem describes the concept or relationship represented by Algorithms; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "December-2019-44",
@@ -17862,9 +17862,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. (a)-(iii), (b)-(ii), (c)-(i), (d)-(iv). Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 6,
+      "micro": 6
     },
     {
       "id": "December-2019-46",
@@ -17881,9 +17881,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Leptin. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "December-2019-47",
@@ -17938,9 +17938,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (a) —> (b) —> (c) —> (d) —> (e) —> (f) —> (g). Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "December-2019-50",
@@ -18109,9 +18109,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Universal ethical principle orientation. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 7,
+      "unit": 9,
       "topic": 3,
-      "micro": 3
+      "micro": 7
     },
     {
       "id": "December-2019-59",
@@ -18261,9 +18261,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (A) is true, but (R) is false. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 2
+      "unit": 1,
+      "topic": 2,
+      "micro": 4
     },
     {
       "id": "December-2019-67",
@@ -18698,9 +18698,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Sympathy. The stem describes the concept or relationship represented by Sympathy; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 11,
+      "micro": 4
     },
     {
       "id": "December-2019-90",
@@ -18945,9 +18945,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Dealing with content speculated to be motivating for non-verbal behaviour by the counselor. The stem describes the concept or relationship represented by Dealing with content speculated to be motivating for non-verbal behaviour by the counselor; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 11,
+      "micro": 2
     },
     {
       "id": "September-2020-3",
@@ -19306,9 +19306,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A, B and C only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "September-2020-22",
@@ -19534,9 +19534,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Absolute refractory period. The stem describes the concept or relationship represented by Absolute refractory period; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 2,
+      "micro": 5
     },
     {
       "id": "September-2020-34",
@@ -19591,9 +19591,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. PET. The stem describes the concept or relationship represented by PET; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 6,
+      "micro": 6
     },
     {
       "id": "September-2020-37",
@@ -19610,9 +19610,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Posterior pituitary. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 8,
+      "micro": 2
     },
     {
       "id": "September-2020-38",
@@ -19724,9 +19724,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. C, D, A, B, E. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order. Social facilitation refers to changes in performance that occur in the presence of others, with effects depending on task characteristics and familiarity.",
       "kind": "sequence",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 8,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "September-2020-44",
@@ -19952,9 +19952,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Beliefs in which racial superiority, segregation and formal discrimination. The stem describes the concept or relationship represented by Beliefs in which racial superiority, segregation and formal discrimination; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 1,
+      "micro": 6
     },
     {
       "id": "September-2020-57",
@@ -20028,9 +20028,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Both A and R are correct and R is correct explanation of A. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "assertion-reason",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 3,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "September-2020-62",
@@ -20199,9 +20199,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. HDL + LDL + 20% of Triglycerides. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 6,
+      "micro": 5
     },
     {
       "id": "September-2020-72",
@@ -20333,7 +20333,7 @@
       "explanation": "Correct answer: B. A, B, C, D. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
       "unit": 7,
-      "topic": 3,
+      "topic": 2,
       "micro": 3
     },
     {
@@ -20351,9 +20351,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Sarvastivadin. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 1,
+      "micro": 2
     },
     {
       "id": "September-2020-80",
@@ -20428,8 +20428,8 @@
       "explanation": "Correct answer: B. A, C and E only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
       "unit": 4,
-      "topic": 7,
-      "micro": 4
+      "topic": 10,
+      "micro": 2
     },
     {
       "id": "September-2020-84",
@@ -20579,9 +20579,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. 64% variance is explained. The stem describes the concept or relationship represented by 64% variance is explained; the alternatives refer to different concepts or conditions. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "September-2020-93",
@@ -20598,9 +20598,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Multicolinearity. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 8,
+      "topic": 4,
+      "micro": 8
     },
     {
       "id": "September-2020-94",
@@ -20617,9 +20617,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. It is randomly distributed. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "September-2020-95",
@@ -20750,9 +20750,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Working memory. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. Working memory is the limited-capacity system used to hold and manipulate information over short periods.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 3
     },
     {
       "id": "June-2021-3",
@@ -20769,9 +20769,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Representative Heuristic. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. A heuristic is a useful rule of thumb or shortcut that can make problem solving faster, although it does not guarantee a correct solution.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 3,
+      "micro": 4
     },
     {
       "id": "June-2021-4",
@@ -20845,9 +20845,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Chemical substances emitted by the person into the environment affecting the behaviour of others. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 8,
+      "micro": 2
     },
     {
       "id": "June-2021-8",
@@ -21092,9 +21092,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Jonah complex. The stem describes the concept or relationship represented by Jonah complex; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 4,
+      "micro": 2
     },
     {
       "id": "June-2021-21",
@@ -21187,9 +21187,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Paraphillic disorders. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 5,
+      "micro": 9
     },
     {
       "id": "June-2021-26",
@@ -21339,9 +21339,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Regression. The stem describes the concept or relationship represented by Regression; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "June-2021-34",
@@ -21396,9 +21396,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (C) and (D) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 4,
+      "micro": 8
     },
     {
       "id": "June-2021-38",
@@ -21571,9 +21571,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Social order maintaining orientation. The stem describes the concept or relationship represented by Social order maintaining orientation; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 7,
+      "unit": 9,
       "topic": 3,
-      "micro": 3
+      "micro": 7
     },
     {
       "id": "June-2021-47",
@@ -21590,9 +21590,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Tertiary prevention is action taken to identify and treat an illness or injury early with an aim of stopping or reversing the problem. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2021-48",
@@ -22179,9 +22179,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (B) and (D) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2021-80",
@@ -22312,9 +22312,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Viscertonia. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 1,
+      "micro": 4
     },
     {
       "id": "June-2021-87",
@@ -22407,9 +22407,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Phi-coefficient. The stem describes the concept or relationship represented by Phi-coefficient; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 11,
+      "micro": 1
     },
     {
       "id": "June-2021-92",
@@ -22521,9 +22521,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. that the assumption of homogeneity of variance is satisfied. The stem describes the concept or relationship represented by that the assumption of homogeneity of variance is satisfied; the alternatives refer to different concepts or conditions. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "June-2021-98",
@@ -22540,9 +22540,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Neither necessary for the effect of stress nor the type of material. The stem describes the concept or relationship represented by Neither necessary for the effect of stress nor the type of material; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 14,
+      "micro": 7
     },
     {
       "id": "June-2021-99",
@@ -22559,9 +22559,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. the first hypothesis is rejected. The stem describes the concept or relationship represented by the first hypothesis is rejected; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 4
     },
     {
       "id": "June-2021-100",
@@ -22616,9 +22616,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Comparison of ratio IQ at different age levels is not possible as SD of IQ is not constant over age. The stem describes the concept or relationship represented by Comparison of ratio IQ at different age levels is not possible as SD of IQ is not constant over age; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 7
     },
     {
       "id": "July-2022-3",
@@ -22711,9 +22711,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Sri Aurobindo. The stem describes the concept or relationship represented by Sri Aurobindo; the alternatives refer to different concepts or conditions. In Freud’s model, the ego follows the reality principle and helps mediate among the demands of the id, superego, and external reality.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "July-2022-8",
@@ -22749,9 +22749,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Oligodendrocytes. The stem describes the concept or relationship represented by Oligodendrocytes; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "July-2022-10",
@@ -22787,9 +22787,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Six million cones and 120 million rods. The stem describes the concept or relationship represented by Six million cones and 120 million rods; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "July-2022-12",
@@ -22807,8 +22807,8 @@
       "explanation": "Correct answer: A. Delta. The stem describes the concept or relationship represented by Delta; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 4,
-      "topic": 7,
-      "micro": 5
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "July-2022-13",
@@ -23300,9 +23300,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Social facilitation occurs. The stem describes the concept or relationship represented by Social facilitation occurs; the alternatives refer to different concepts or conditions. Social facilitation refers to changes in performance that occur in the presence of others, with effects depending on task characteristics and familiarity.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 8,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "July-2022-39",
@@ -23509,9 +23509,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. A, C and E only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. The arithmetic mean is obtained by summing the scores and dividing by the number of scores.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 3,
+      "micro": 4
     },
     {
       "id": "July-2022-50",
@@ -23548,8 +23548,8 @@
       "explanation": "Correct answer: C. B and D only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
       "unit": 4,
-      "topic": 7,
-      "micro": 3
+      "topic": 10,
+      "micro": 1
     },
     {
       "id": "July-2022-52",
@@ -23566,9 +23566,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. C and E only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 10,
+      "micro": 2
     },
     {
       "id": "July-2022-53",
@@ -23642,9 +23642,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. 17.50. The stem describes the concept or relationship represented by 17.50; the alternatives refer to different concepts or conditions. The median is the middle score when observations are arranged in order; it is less affected by extreme scores than the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 4
     },
     {
       "id": "July-2022-57",
@@ -23817,9 +23817,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Get angry. The stem describes the concept or relationship represented by Get angry; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 17,
+      "micro": 1
     },
     {
       "id": "July-2022-66",
@@ -24083,9 +24083,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. A - IV, B - III, C - I, D - II. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option. A z score expresses how far a score lies from the mean in standard-deviation units.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 3,
+      "micro": 7
     },
     {
       "id": "July-2022-80",
@@ -24368,9 +24368,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 114. The stem describes the concept or relationship represented by 114; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 18,
+      "micro": 2
     },
     {
       "id": "July-2022-95",
@@ -24463,9 +24463,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. roles. The stem describes the concept or relationship represented by roles; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 8,
+      "topic": 6,
+      "micro": 1
     },
     {
       "id": "July-2022-100",
@@ -24577,9 +24577,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Variance =. The stem describes the concept or relationship represented by Variance =; the alternatives refer to different concepts or conditions. Variance is a measure of dispersion based on squared deviations from the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "March-2023-6",
@@ -24615,9 +24615,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Alternate forms reliability is determined by assessing the degree of relationship between scores on two different equivalent tests.. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. Reliability concerns the consistency or dependability of measurement.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 3,
+      "micro": 1
     },
     {
       "id": "March-2023-8",
@@ -24634,9 +24634,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Airline pilots. The stem describes the concept or relationship represented by Airline pilots; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 5,
+      "micro": 4
     },
     {
       "id": "March-2023-9",
@@ -24692,8 +24692,8 @@
       "explanation": "Correct answer: A. PGO waves. The stem describes the concept or relationship represented by PGO waves; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 4,
-      "topic": 7,
-      "micro": 5
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "March-2023-12",
@@ -24729,9 +24729,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. PKU. The stem describes the concept or relationship represented by PKU; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 9,
+      "micro": 1
     },
     {
       "id": "March-2023-14",
@@ -24786,9 +24786,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Radio frequency lesions . The stem describes the concept or relationship represented by Radio frequency lesions ; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 6,
+      "micro": 3
     },
     {
       "id": "March-2023-17",
@@ -24824,9 +24824,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Algorithm. The stem describes the concept or relationship represented by Algorithm; the alternatives refer to different concepts or conditions. An algorithm is a systematic, step-by-step procedure that, when correctly applied, leads to a solution.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 6,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "March-2023-20",
@@ -24920,8 +24920,8 @@
       "explanation": "Correct answer: B. External cause, specific impact and unstable outcome. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 2
+      "topic": 18,
+      "micro": 1
     },
     {
       "id": "March-2023-25",
@@ -25033,9 +25033,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Many people will obey an authority figure even if innocent people get  hurt. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 8,
+      "topic": 4,
+      "micro": 7
     },
     {
       "id": "March-2023-31",
@@ -25774,9 +25774,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A-III, B-IV, C-II, D-I. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 9,
+      "micro": 1
     },
     {
       "id": "March-2023-71",
@@ -26173,9 +26173,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Formal Operational stage. The stem describes the concept or relationship represented by Formal Operational stage; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 3,
+      "micro": 4
     },
     {
       "id": "March-2023-92",
@@ -26230,9 +26230,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Preoperational stage. The stem describes the concept or relationship represented by Preoperational stage; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 7,
+      "unit": 9,
       "topic": 3,
-      "micro": 3
+      "micro": 4
     },
     {
       "id": "March-2023-95",
@@ -26401,9 +26401,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Show the path of knowledge and guide the child to get knowledge. The stem describes the concept or relationship represented by Show the path of knowledge and guide the child to get knowledge; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 1,
+      "topic": 12,
+      "micro": 3
     },
     {
       "id": "June-2023-4",
@@ -26439,9 +26439,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Cluster sampling. The stem describes the concept or relationship represented by Cluster sampling; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 10
     },
     {
       "id": "June-2023-6",
@@ -26591,9 +26591,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Third and fourth ventricles of the brain. The stem describes the concept or relationship represented by Third and fourth ventricles of the brain; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "June-2023-14",
@@ -26667,9 +26667,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. We perceive an object is in motion whenever its image moves across our retina. The stem describes the concept or relationship represented by We perceive an object is in motion whenever its image moves across our retina; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 1,
+      "micro": 3
     },
     {
       "id": "June-2023-18",
@@ -26705,9 +26705,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Conditioned response. The stem describes the concept or relationship represented by Conditioned response; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 10,
+      "micro": 7
     },
     {
       "id": "June-2023-20",
@@ -26858,8 +26858,8 @@
       "explanation": "Correct answer: C. Phallic stage. The stem describes the concept or relationship represented by Phallic stage; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "June-2023-28",
@@ -26876,9 +26876,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Fromm. The item tests a factual association: the relevant person, work, date, contribution, or term is Fromm.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "June-2023-29",
@@ -27067,8 +27067,8 @@
       "explanation": "Correct answer: C. Lack of genital activity. The stem describes the concept or relationship represented by Lack of genital activity; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 4,
-      "topic": 7,
-      "micro": 5
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "June-2023-40",
@@ -27123,9 +27123,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. A, C, D only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 2,
+      "micro": 3
     },
     {
       "id": "June-2023-43",
@@ -27275,9 +27275,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A, C, E only. The item tests a factual association: the relevant person, work, date, contribution, or term is A, C, E only.",
       "kind": "direct",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 9,
+      "topic": 4,
+      "micro": 2
     },
     {
       "id": "June-2023-51",
@@ -27332,9 +27332,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. A, B, E only. The stem describes the concept or relationship represented by A, B, E only; the alternatives refer to different concepts or conditions. Freud emphasized unconscious processes as an important influence on behaviour and mental life.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 7,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "June-2023-54",
@@ -27370,9 +27370,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. D, E only. The item tests a factual association: the relevant person, work, date, contribution, or term is D, E only.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2023-56",
@@ -27921,9 +27921,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. C. A. D. B. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 6
     },
     {
       "id": "June-2023-86",
@@ -28149,9 +28149,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Zone of proximal development. The stem describes the concept or relationship represented by Zone of proximal development; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 3,
+      "micro": 5
     },
     {
       "id": "June-2023-98",
@@ -28168,9 +28168,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. The region of sensitivity for learning characterized by the difference between the developmental level when the child is working alone and the level he/she is capable of reaching with the aid of an adult.. The stem describes the concept or relationship represented by The region of sensitivity for learning characterized by the difference between the developmental level when the child is working alone and the level he/she is capable of reaching with the aid of an adult.; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 3,
+      "micro": 5
     },
     {
       "id": "June-2023-99",
@@ -28301,9 +28301,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Forcibly having sexual intercourse with a resisting minor. The stem describes the concept or relationship represented by Forcibly having sexual intercourse with a resisting minor; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "December-2023-6",
@@ -28358,9 +28358,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Snowball sampling. The stem describes the concept or relationship represented by Snowball sampling; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 10
     },
     {
       "id": "December-2023-9",
@@ -28377,9 +28377,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Statistic. The stem describes the concept or relationship represented by Statistic; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "December-2023-10",
@@ -28397,8 +28397,8 @@
       "explanation": "Correct answer: B. Within mean square. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements. The arithmetic mean is obtained by summing the scores and dividing by the number of scores.",
       "kind": "direct",
       "unit": 2,
-      "topic": 15,
-      "micro": 1
+      "topic": 16,
+      "micro": 2
     },
     {
       "id": "December-2023-11",
@@ -28567,9 +28567,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Neuroplasticity. The stem describes the concept or relationship represented by Neuroplasticity; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 5,
+      "micro": 1
     },
     {
       "id": "December-2023-20",
@@ -28586,9 +28586,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Aggressive behaviour. The stem describes the concept or relationship represented by Aggressive behaviour; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "December-2023-21",
@@ -28605,9 +28605,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Technique for self-understanding. The stem describes the concept or relationship represented by Technique for self-understanding; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 11,
+      "micro": 2
     },
     {
       "id": "December-2023-22",
@@ -28643,9 +28643,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. preoptic region of the hypothalamus. The stem describes the concept or relationship represented by preoptic region of the hypothalamus; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 4,
+      "topic": 4,
+      "micro": 6
     },
     {
       "id": "December-2023-24",
@@ -28970,9 +28970,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Solution focused brief therapy. The stem describes the concept or relationship represented by Solution focused brief therapy; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 9,
+      "topic": 6,
+      "micro": 6
     },
     {
       "id": "December-2023-41",
@@ -29540,9 +29540,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. A-II, B-IV, C-I, D-III. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": 7,
+      "unit": 9,
       "topic": 3,
-      "micro": 3
+      "micro": 6
     },
     {
       "id": "December-2023-71",
@@ -29597,9 +29597,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A-III, B-I, C-IV, D-II. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": 7,
+      "unit": 9,
       "topic": 3,
-      "micro": 3
+      "micro": 7
     },
     {
       "id": "December-2023-74",
@@ -30076,9 +30076,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Post-traumatic growth. The stem describes the concept or relationship represented by Post-traumatic growth; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 10,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "December-2023-99",

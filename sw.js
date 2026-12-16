@@ -34,6 +34,7 @@ const RUNTIME_DATA=new Set([
   'micro_topics.json',
   'deep_dive.json',
   'questions.json',
+  'practice_mcqs.json',
   'home-learning.json',
   'mcq_mapping.json',
   'verification-state.json'

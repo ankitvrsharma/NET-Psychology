@@ -92,8 +92,58 @@ class ChatGPTPacketTests(unittest.TestCase):
 
     def test_admin_exposes_all_requested_content_operations(self):
         admin = (ROOT / "admin.js").read_text(encoding="utf-8")
-        for operation in ("unit_rewrite", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
+        for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
+
+    def test_uncovered_microtopic_ids_excludes_pyq_and_practice_covered(self):
+        refs = {"9-1-1": {"unit": 9}, "9-1-2": {"unit": 9}, "9-1-3": {"unit": 9}}
+        qstore = {"pyq": [{"id": "PYQ-9-1", "unit": 9, "topic": 1, "micro": 1}], "practice": []}
+        practice_store = {"9-1-2": {"id": "9-1-2P", "microtopic_id": "9-1-2", "questions": [{"id": "9-1-2-MCQ-1"}]}}
+        uncovered = packet.uncovered_microtopic_ids(refs, qstore, practice_store)
+        self.assertEqual(uncovered, ["9-1-3"])
+
+    def test_practice_mcq_generation_rejects_non_practice_fields(self):
+        refs = {"9-1-3": {"id": "9-1-3", "unit": 9, "topic": 1, "micro": 3, "title": "Factors in development"}}
+        raw = {
+            "target_microtopics": ["9-1-3"],
+            "practice_packages": [{
+                "microtopic_id": "9-1-3",
+                "core_explanation": "Should not be allowed here",
+                "practice_mcqs": [{
+                    "id": "9-1-3-MCQ-1",
+                    "question": "Which interaction best explains human development?",
+                    "options": ["Heredity only", "Environment only", "Heredity and environment interaction", "Maturation alone"],
+                    "correct_answer": "Heredity and environment interaction",
+                    "explanation": "Development arises from the continuous interaction between biological heredity and environmental influences."
+                }]
+            }]
+        }
+        _, errors = importer.validate_practice_mcq_response(raw, {"target_microtopics": ["9-1-3"], "target_unit_id": "9"}, refs, {"items": {}})
+        self.assertTrue(any("unsupported keys" in e for e in errors))
+
+    def test_practice_mcq_generation_accepts_valid_payload_and_respects_expert_lock(self):
+        refs = {"9-1-3": {"id": "9-1-3", "unit": 9, "topic": 1, "micro": 3, "title": "Factors in development"}}
+        valid_mcq = {
+            "id": "9-1-3-MCQ-1",
+            "question": "Which interaction best explains human development?",
+            "options": ["Heredity only", "Environment only", "Heredity and environment interaction", "Maturation alone"],
+            "correct_answer": "Heredity and environment interaction",
+            "explanation": "Development arises from the continuous interaction between biological heredity and environmental influences."
+        }
+        raw = {"target_microtopics": ["9-1-3"], "practice_packages": [{"microtopic_id": "9-1-3", "practice_mcqs": [valid_mcq]}]}
+        cleaned, errors = importer.validate_practice_mcq_response(raw, {"target_microtopics": ["9-1-3"], "target_unit_id": "9"}, refs, {"items": {}})
+        self.assertFalse(errors)
+        self.assertEqual(len(cleaned), 1)
+        self.assertEqual(cleaned[0]["microtopic_id"], "9-1-3")
+
+        with patch.object(importer, "published", return_value={"practice": {"practice_mcqs": []}}):
+            _, locked_errors = importer.validate_practice_mcq_response(
+                raw,
+                {"target_microtopics": ["9-1-3"], "target_unit_id": "9"},
+                refs,
+                {"items": {"practice": {"9-1-3": "EXPERT VERIFIED"}}}
+            )
+        self.assertTrue(any("EXPERT VERIFIED" in e for e in locked_errors))
 
 
 if __name__ == "__main__":
