@@ -5,11 +5,16 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/pyq-answer-key-ledger.json
       - content/**
+      - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js
       - scripts/validate_content.py
       - scripts/supabase_sync.py
       - scripts/source_to_content.py
+      - scripts/prepare_chatgpt_packet.py
+      - scripts/import_chatgpt_response.py
+      - scripts/test_chatgpt_pipeline.py
       - scripts/sync_documentation.py
       - docs/architecture/content-architecture.md
       - content-pools/registry.json
@@ -18,10 +23,15 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/pyq-answer-key-ledger.json
       - content/**
+      - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js
       - scripts/validate_content.py
       - scripts/source_to_content.py
+      - scripts/prepare_chatgpt_packet.py
+      - scripts/import_chatgpt_response.py
+      - scripts/test_chatgpt_pipeline.py
       - scripts/sync_documentation.py
       - docs/architecture/content-architecture.md
       - content-pools/registry.json
@@ -116,10 +126,12 @@ jobs:
         run: python scripts/sync_documentation.py
       - name: Compile content automation script
         run: |
-          python -m py_compile scripts/source_to_content.py scripts/sync_documentation.py
+          python -m py_compile scripts/source_to_content.py scripts/sync_documentation.py scripts/validate_content.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py
           python -m py_compile scripts/supabase_sync.py
       - name: Run static content validator
         run: python scripts/validate_content.py
+      - name: Run ChatGPT pipeline and answer-key governance tests
+        run: python -m unittest scripts.test_chatgpt_pipeline -v
 
       - name: Sync canonical static pools to Supabase
         if: ${{ github.event_name == 'push' && success() }}

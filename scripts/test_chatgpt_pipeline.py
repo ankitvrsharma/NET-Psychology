@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from scripts import prepare_chatgpt_packet as packet
 from scripts import import_chatgpt_response as importer
+from scripts import validate_content as validator
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,6 +95,76 @@ class ChatGPTPacketTests(unittest.TestCase):
         admin = (ROOT / "admin.js").read_text(encoding="utf-8")
         for operation in ("unit_rewrite", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
+
+    def test_pyq_improvement_blocks_unapproved_answer_edit(self):
+        qstore = {"pyq": [{"id": "June-2019-79", "question": "Which hypothesis?", "options": ["Blank-out", "Just world", "Kama", "Retribution"], "answer": 3, "explanation": "Old explanation."}]}
+        with patch.object(importer.stc, "load", return_value=qstore):
+            _, errors = importer.validate_record_updates(
+                {"question_updates": [{"id": "June-2019-79", "updates": {
+                    "answer": 1,
+                    "explanation": "Correct answer: B. Just world. Proposed by Lerner, this describes the belief that good things happen to good people."
+                }}]},
+                "pyq_improvement", {})
+        self.assertTrue(any("cannot update question field answer" in e for e in errors))
+
+    def test_pyq_key_correction_accepts_ledger_backed_fix(self):
+        qstore = {"pyq": [{"id": "June-2019-79", "question": "Which hypothesis?", "options": ["Blank-out", "Just world", "Kama", "Retribution"], "answer": 3, "explanation": "Old explanation."}]}
+        ledger_entries = {"June-2019-79": {"answer": 1, "answer_letter": "B", "provenance": "expert-audit:psychology-reference+official-concept-verification", "verification_status": "reconciled"}}
+        with patch.object(importer.stc, "load", return_value=qstore), patch.object(importer, "load_ledger_entries", return_value=ledger_entries):
+            updates, errors = importer.validate_record_updates(
+                {"question_updates": [{"id": "June-2019-79", "updates": {
+                    "answer": 1,
+                    "ledger_citation": "expert-audit:psychology-reference+official-concept-verification",
+                    "explanation": "Correct answer: B. Just world. Proposed by Melvin Lerner, the just-world hypothesis describes the belief that people get what they deserve."
+                }}]},
+                "pyq_key_correction", {})
+        self.assertFalse(errors)
+        self.assertEqual(len(updates), 1)
+        self.assertEqual(updates[0]["updates"]["answer"], 1)
+
+    def test_pyq_key_correction_rejects_missing_citation_or_mismatched_key(self):
+        qstore = {"pyq": [{"id": "June-2019-79", "question": "Which hypothesis?", "options": ["Blank-out", "Just world", "Kama", "Retribution"], "answer": 3, "explanation": "Old explanation."}]}
+        ledger_entries = {"June-2019-79": {"answer": 1, "answer_letter": "B", "provenance": "expert-audit:psychology-reference+official-concept-verification", "verification_status": "reconciled"}}
+        with patch.object(importer.stc, "load", return_value=qstore), patch.object(importer, "load_ledger_entries", return_value=ledger_entries):
+            # Missing ledger_citation
+            _, err_missing = importer.validate_record_updates(
+                {"question_updates": [{"id": "June-2019-79", "updates": {
+                    "answer": 1,
+                    "explanation": "Correct answer: B. Just world. Proposed by Melvin Lerner, the just-world hypothesis describes the belief that people get what they deserve."
+                }}]},
+                "pyq_key_correction", {})
+            self.assertTrue(any("ledger_citation" in e for e in err_missing))
+
+            # Answer disagrees with ledger
+            _, err_wrong_ans = importer.validate_record_updates(
+                {"question_updates": [{"id": "June-2019-79", "updates": {
+                    "answer": 2,
+                    "ledger_citation": "expert-audit:psychology-reference+official-concept-verification",
+                    "explanation": "Correct answer: C. Kama. This explanation disagrees with the canonical ledger answer."
+                }}]},
+                "pyq_key_correction", {})
+            self.assertTrue(any("does not match canonical ledger answer" in e for e in err_wrong_ans))
+
+            # Explanation prefix disagrees with proposed answer
+            _, err_prefix = importer.validate_record_updates(
+                {"question_updates": [{"id": "June-2019-79", "updates": {
+                    "answer": 1,
+                    "ledger_citation": "expert-audit:psychology-reference+official-concept-verification",
+                    "explanation": "Correct answer: D. Retribution. This parroted explanation disagrees with the newly corrected answer."
+                }}]},
+                "pyq_key_correction", {})
+            self.assertTrue(any("explanation prefix" in e for e in err_prefix))
+
+    def test_validate_content_detects_key_and_explanation_mismatches(self):
+        pyqs = [{"id": "July-2016-1", "session": "July 2016", "question_number": 1, "options": ["Shaping", "Stimulus control", "Chaining", "Stimulus generalization"], "answer": 1, "explanation": "Correct answer: B. Stimulus control. Wrong explanation."}]
+        ledger = {"entries": {"July-2016-1": {"answer": 2, "answer_letter": "C", "provenance": "expert-audit:official-ugc-net-july-2016-key", "verification_status": "reconciled"}}}
+        wb = {("July 2016", "1"): {"answer": 2, "raw": "3"}}
+        parity_errors = validator.check_pyq_answer_key_parity(pyqs, ledger, wb)
+        self.assertTrue(any("questions.json answer 1 (B) != ledger answer 2 (C)" in e for e in parity_errors))
+
+        bad_exp = [{"id": "July-2016-1", "options": ["Shaping", "Stimulus control", "Chaining", "Stimulus generalization"], "answer": 2, "explanation": "Correct answer: B. Stimulus control. Parroted wrong prefix."}]
+        exp_errors = validator.check_explanation_consistency(bad_exp)
+        self.assertTrue(any("explanation prefix 'Correct answer: B.' disagrees with answer C" in e for e in exp_errors))
 
 
 if __name__ == "__main__":
