@@ -1,1 +1,287 @@
-{}
+{
+  "9-1-2": {
+    "id": "9-1-2P",
+    "microtopic_id": "9-1-2",
+    "title": "Principles of development",
+    "questions": [
+      {
+        "id": "9-1-2-MCQ-1",
+        "question": "An infant gains control over head and neck movements before sitting up and walking, and controls arm movements before precise finger grasps. Which pair of developmental principles do these two progressions illustrate, respectively?",
+        "options": [
+          "Cephalocaudal and proximodistal",
+          "Proximodistal and cephalocaudal",
+          "Maturation and canalization",
+          "Differentiation and integration"
+        ],
+        "correct_answer": "Cephalocaudal and proximodistal",
+        "explanation": "Cephalocaudal development proceeds from head to toe (head/neck control before walking), whereas proximodistal development proceeds from the center of the body outward (arms before fine finger control)."
+      }
+    ]
+  },
+  "9-2-1": {
+    "id": "9-2-1P",
+    "microtopic_id": "9-2-1",
+    "title": "Successful aging",
+    "questions": [
+      {
+        "id": "9-2-1-MCQ-1",
+        "question": "Which statement best captures the psychological concept of successful aging?",
+        "options": [
+          "Complete absence of any chronic medical condition in late adulthood",
+          "Maintaining functional capacity, active engagement, and wellbeing while adapting to age-related changes",
+          "Disengaging progressively from social roles to conserve physical energy",
+          "Preserving early-adulthood processing speed without compensatory strategies"
+        ],
+        "correct_answer": "Maintaining functional capacity, active engagement, and wellbeing while adapting to age-related changes",
+        "explanation": "Successful aging emphasizes maintaining health, functioning, social engagement, meaning, and adaptive coping with age-related change; it does not require the complete absence of disease."
+      }
+    ]
+  },
+  "9-3-1": {
+    "id": "9-3-1P",
+    "microtopic_id": "9-3-1",
+    "title": "Psychoanalytical theories",
+    "questions": [
+      {
+        "id": "9-3-1-MCQ-1",
+        "question": "How do Freud's and Erikson's psychoanalytical developmental frameworks primarily differ in their organizing constructs?",
+        "options": [
+          "Freud organizes stages around psychosexual drives ending in adolescence, whereas Erikson organizes lifespan stages around psychosocial crises",
+          "Freud emphasizes lifelong social crises, whereas Erikson restricts development to early childhood erogenous zones",
+          "Both frameworks reject stage-based progression in favor of continuous stimulus-response conditioning",
+          "Freud focuses exclusively on moral reasoning, whereas Erikson focuses exclusively on cognitive conservation"
+        ],
+        "correct_answer": "Freud organizes stages around psychosexual drives ending in adolescence, whereas Erikson organizes lifespan stages around psychosocial crises",
+        "explanation": "Freud's psychosexual stages and Erikson's psychosocial stages are distinct systems with different organizing constructs: psychosexual drive resolution versus lifelong psychosocial crises."
+      }
+    ]
+  },
+  "9-3-2": {
+    "id": "9-3-2P",
+    "microtopic_id": "9-3-2",
+    "title": "Behavioristic theories",
+    "questions": [
+      {
+        "id": "9-3-2-MCQ-1",
+        "question": "What distinguishes a behavioristic account of human development from stage-based developmental theories?",
+        "options": [
+          "It explains developmental change through learning mechanisms rather than qualitative developmental stages as the primary explanatory unit",
+          "It attributes all behavioral milestones solely to invariant genetic maturation",
+          "It requires resolving unconscious psychosexual conflicts before advancing to the next stage",
+          "It assumes developmental outcomes cannot be altered once infancy ends"
+        ],
+        "correct_answer": "It explains developmental change through learning mechanisms rather than qualitative developmental stages as the primary explanatory unit",
+        "explanation": "Behavioristic theories treat continuous learning processes (conditioning and reinforcement) rather than discrete developmental stages as the primary explanatory unit of change."
+      }
+    ]
+  },
+  "9-4-5": {
+    "id": "9-4-5P",
+    "microtopic_id": "9-4-5",
+    "title": "Social development",
+    "questions": [
+      {
+        "id": "9-4-5-MCQ-1",
+        "question": "A developmental researcher concludes that social development is fully explained by parent-child socialization during early childhood. Why is this conclusion incomplete?",
+        "options": [
+          "Social development encompasses peer relationships, cultural contexts, and social roles across the lifespan, not parent-child socialization alone",
+          "Parent-child interaction has no measurable influence on early emotional or social functioning",
+          "Social development occurs only after formal operational thought emerges in adolescence",
+          "Social development is identical to biological maturation of reflexes"
+        ],
+        "correct_answer": "Social development encompasses peer relationships, cultural contexts, and social roles across the lifespan, not parent-child socialization alone",
+        "explanation": "Social development is broader than parent-child socialization alone and involves expanding interpersonal, peer, institutional, and cultural contexts over time."
+      }
+    ]
+  },
+  "9-4-6": {
+    "id": "9-4-6P",
+    "microtopic_id": "9-4-6",
+    "title": "Moral development",
+    "questions": [
+      {
+        "id": "9-4-6-MCQ-1",
+        "question": "When evaluating a learner's moral development using Kohlberg's stage framework, what critical distinction must be kept in mind?",
+        "options": [
+          "Kohlberg's stages measure the structure of moral reasoning rather than providing a complete measure of actual moral behavior",
+          "Kohlberg's stages directly predict prosocial action regardless of situational pressures",
+          "Kohlberg's framework classifies people strictly by whether they agree or disagree with a dilemma's outcome",
+          "Moral development ends once conventional reasoning is achieved in childhood"
+        ],
+        "correct_answer": "Kohlberg's stages measure the structure of moral reasoning rather than providing a complete measure of actual moral behavior",
+        "explanation": "Kohlberg's stages assess the underlying reasoning used to justify moral judgments, not a complete or direct measure of real-world moral behavior."
+      }
+    ]
+  },
+  "9-5-1": {
+    "id": "9-5-1P",
+    "microtopic_id": "9-5-1",
+    "title": "Concept of psychopathology",
+    "questions": [
+      {
+        "id": "9-5-1-MCQ-1",
+        "question": "An individual holds an unconventional hobby that is statistically rare in their community, yet experiences no distress and functions effectively in work and relationships. How should this be evaluated under the concept of psychopathology?",
+        "options": [
+          "It does not establish psychopathology because statistical rarity or unusual behavior alone is insufficient without distress, dysfunction, or impairment",
+          "It qualifies as psychopathology solely because it deviates from the statistical norm",
+          "It indicates a latent neurodevelopmental disorder requiring clinical diagnosis",
+          "It meets criteria for a personality disorder due to social nonconformity"
+        ],
+        "correct_answer": "It does not establish psychopathology because statistical rarity or unusual behavior alone is insufficient without distress, dysfunction, or impairment",
+        "explanation": "Unusual or statistically rare behavior alone is not sufficient to establish psychopathology; clinical judgment considers distress, functional impairment, and contextual factors."
+      }
+    ]
+  },
+  "9-5-3": {
+    "id": "9-5-3P",
+    "microtopic_id": "9-5-3",
+    "title": "Classification",
+    "questions": [
+      {
+        "id": "9-5-3-MCQ-1",
+        "question": "Why should diagnostic classification in psychopathology be distinguished from etiology?",
+        "options": [
+          "Classification organizes observable symptom patterns into diagnostic categories, whereas etiology investigates the underlying causes of those conditions",
+          "Classification identifies the single biological cause of every disorder, whereas etiology lists symptoms",
+          "Classification is used only in research, whereas etiology is used only for billing",
+          "Classification and etiology are synonymous terms in clinical nosology"
+        ],
+        "correct_answer": "Classification organizes observable symptom patterns into diagnostic categories, whereas etiology investigates the underlying causes of those conditions",
+        "explanation": "Classification and etiology address different questions: nosological classification groups symptom presentations, while etiology examines causal factors and mechanisms."
+      }
+    ]
+  },
+  "9-5-4": {
+    "id": "9-5-4P",
+    "microtopic_id": "9-5-4",
+    "title": "Causes of psychopathology",
+    "questions": [
+      {
+        "id": "9-5-4-MCQ-1",
+        "question": "Which perspective best reflects current understanding of the causes of psychopathology?",
+        "options": [
+          "Interacting biological vulnerabilities, psychological processes, learning, stress, and social context",
+          "A single genetic mutation accounting for each psychological disorder independently of environment",
+          "Exclusive focus on childhood family dynamics without biological or contextual factors",
+          "Purely situational stressors with no role for individual vulnerability"
+        ],
+        "correct_answer": "Interacting biological vulnerabilities, psychological processes, learning, stress, and social context",
+        "explanation": "Psychopathology is best understood through interacting biological, psychological, and social influences (such as genetic vulnerability, learning, stress, and context) rather than single-cause explanations."
+      }
+    ]
+  },
+  "9-5-5": {
+    "id": "9-5-5P",
+    "microtopic_id": "9-5-5",
+    "title": "Neurodevelopmental disorders",
+    "questions": [
+      {
+        "id": "9-5-5-MCQ-1",
+        "question": "Which feature is essential when diagnosing a neurodevelopmental disorder such as ADHD, autism spectrum disorder, or specific learning disorder?",
+        "options": [
+          "Onset during the developmental period accompanied by developmental impairments affecting personal, social, academic, or occupational functioning",
+          "Sudden onset in late adulthood following a traumatic stressor",
+          "Presence of episodic mania alternating with major depressive episodes",
+          "Exclusive reliance on a single cross-sectional symptom checklist without developmental history"
+        ],
+        "correct_answer": "Onset during the developmental period accompanied by developmental impairments affecting personal, social, academic, or occupational functioning",
+        "explanation": "Neurodevelopmental disorders originate during the developmental period and produce impairments in personal, social, academic, or occupational functioning, requiring careful attention to developmental history."
+      }
+    ]
+  },
+  "9-5-6": {
+    "id": "9-5-6P",
+    "microtopic_id": "9-5-6",
+    "title": "Schizophrenia spectrum and psychotic disorders",
+    "questions": [
+      {
+        "id": "9-5-6-MCQ-1",
+        "question": "A patient experiences a brief hallucinatory episode during acute medical delirium. Which diagnostic caution applies to schizophrenia-spectrum and psychotic disorders?",
+        "options": [
+          "Not every psychotic symptom establishes a diagnosis of schizophrenia",
+          "Any single hallucination automatically confirms schizophrenia regardless of duration or cause",
+          "Psychotic symptoms occur exclusively in schizophrenia and never in other conditions",
+          "Disturbances in perception are irrelevant to schizophrenia-spectrum classification"
+        ],
+        "correct_answer": "Not every psychotic symptom establishes a diagnosis of schizophrenia",
+        "explanation": "While psychotic symptoms are central to schizophrenia-spectrum presentations, not every psychotic symptom establishes schizophrenia; duration, symptom profile, and differential causes must be evaluated."
+      }
+    ]
+  },
+  "9-5-7": {
+    "id": "9-5-7P",
+    "microtopic_id": "9-5-7",
+    "title": "Depressive disorders",
+    "questions": [
+      {
+        "id": "9-5-7-MCQ-1",
+        "question": "What distinguishes a depressive disorder from ordinary transient sadness?",
+        "options": [
+          "Persistent disturbance in mood or loss of interest accompanied by cognitive, behavioral, and physical symptoms causing significant distress or functional impairment",
+          "Any temporary feeling of disappointment following an academic or personal setback",
+          "Brief mood elevation followed by normal baseline energy",
+          "Absence of any cognitive or somatic symptoms"
+        ],
+        "correct_answer": "Persistent disturbance in mood or loss of interest accompanied by cognitive, behavioral, and physical symptoms causing significant distress or functional impairment",
+        "explanation": "Ordinary sadness alone is not a depressive disorder; depressive disorders involve persistent mood disturbance or loss of interest paired with associated cognitive, behavioral, and physical symptoms that impair functioning."
+      }
+    ]
+  },
+  "9-5-8": {
+    "id": "9-5-8P",
+    "microtopic_id": "9-5-8",
+    "title": "Bipolar disorders",
+    "questions": [
+      {
+        "id": "9-5-8-MCQ-1",
+        "question": "Which clinical pattern differentiates bipolar disorders from ordinary day-to-day mood fluctuations?",
+        "options": [
+          "Distinct episodes of elevated or irritable mood with marked changes in energy and activity (mania or hypomania), often alongside depressive episodes",
+          "Mild shifts in mood lasting a few hours in response to daily inconveniences",
+          "Persistent fear of social scrutiny without any elevation in mood or energy",
+          "Chronic worry limited to routine work deadlines"
+        ],
+        "correct_answer": "Distinct episodes of elevated or irritable mood with marked changes in energy and activity (mania or hypomania), often alongside depressive episodes",
+        "explanation": "Bipolar disorders involve an episodic course marked by mania or hypomania (elevated/irritable mood with changes in energy and activity) and often depressive episodes, distinguishing them from ordinary mood fluctuations."
+      }
+    ]
+  },
+  "9-5-10": {
+    "id": "9-5-10P",
+    "microtopic_id": "9-5-10",
+    "title": "Obsessive-compulsive and related disorders",
+    "questions": [
+      {
+        "id": "9-5-10-MCQ-1",
+        "question": "A student likes to keep notebooks neatly aligned on a desk and feels no distress if they are moved. Why does this fail to meet criteria for obsessive-compulsive and related disorders?",
+        "options": [
+          "A repetitive habit or preference is not automatically a compulsion unless it involves intrusive experiences or repetitive behaviors that are difficult to control and impair functioning",
+          "Compulsions only involve mental rituals and never observable behaviors",
+          "Obsessive-compulsive disorders cannot occur in academic contexts",
+          "Any orderly routine qualifies as a mild compulsion"
+        ],
+        "correct_answer": "A repetitive habit or preference is not automatically a compulsion unless it involves intrusive experiences or repetitive behaviors that are difficult to control and impair functioning",
+        "explanation": "Obsessive-compulsive and related disorders involve intrusive obsessions and/or repetitive compulsions that are difficult to control and cause distress or functional impairment; ordinary habits do not automatically qualify."
+      }
+    ]
+  },
+  "9-5-11": {
+    "id": "9-5-11P",
+    "microtopic_id": "9-5-11",
+    "title": "Trauma- and stressor-related disorders",
+    "questions": [
+      {
+        "id": "9-5-11-MCQ-1",
+        "question": "Which diagnostic consideration is central to trauma- and stressor-related disorders?",
+        "options": [
+          "Evaluating exposure to a stressful or traumatic event together with resulting symptom patterns such as intrusion, avoidance, mood/cognition changes, and arousal",
+          "Diagnosing a disorder automatically whenever a person experiences any stressful life event, regardless of symptoms",
+          "Ignoring stressor history and focusing solely on childhood neurodevelopmental milestones",
+          "Requiring manic episodes before considering trauma-related symptoms"
+        ],
+        "correct_answer": "Evaluating exposure to a stressful or traumatic event together with resulting symptom patterns such as intrusion, avoidance, mood/cognition changes, and arousal",
+        "explanation": "Trauma- and stressor-related disorders connect explicit stressor exposure with characteristic symptom patterns (intrusion, avoidance, mood/cognition shifts, and arousal); both the stressor and symptom pattern must be considered together."
+      }
+    ]
+  }
+}
