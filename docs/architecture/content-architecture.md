@@ -44,7 +44,7 @@ A generated practice item must never be represented as an authentic PYQ.
 
 ## Verification and visibility
 
-`data/verification-state.json` records epistemic review status: `AI REVIEWED` or `EXPERT VERIFIED`.
+`data/verification-state.json` records epistemic review status: `AI REVIEWED`, `EXPERT VERIFIED`, or `NEEDS_REVISION`.
 Learner visibility is not a second content-authority system; temporary owner filtering is handled locally in the Admin Workbench.
 An `EXPERT VERIFIED` component is immutable to automated rewriting and must never be silently downgraded.
 

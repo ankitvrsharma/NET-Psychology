@@ -243,8 +243,9 @@ const loadStudyData=async()=>{
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
-  if(page==='microtopic'){
-    try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
+  const verificationPages=new Set(['microtopic','deep-dive','practice','practice-session','daily-practice','active-recall']);
+  if(verificationPages.has(page)){
+    try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:3,items:{},updated_at:''};}
   }
   if(page==='active-recall'){
     await Promise.all([loadPool('activeRecall'),loadPool('questions')]);
@@ -263,16 +264,76 @@ const key=(u,t,m)=>`${u}-${t}-${m}`;
 const getP=k=>state()[k]||{status:'NEW',stage:0,lastCompletedStage:-1};
 const setP=(k,patch)=>{const s=state();s[k]={...getP(k),...patch};save(s);return s[k]};
 const learnerVerificationTag=(type,id)=>String(VERIFICATION_STATE?.items?.[type]?.[String(id)]||'');
+function verificationBadgeHTML(type,id){
+  const status=learnerVerificationTag(type,id);
+  if(status==='EXPERT VERIFIED')return '<span class="trust-badge is-verified" data-verification-status="EXPERT VERIFIED">Expert Verified</span>';
+  if(status==='AI REVIEWED')return '<span class="trust-badge is-ai" data-verification-status="AI REVIEWED">AI Reviewed</span>';
+  return '<span class="trust-badge is-unverified" data-verification-status="UNVERIFIED">Unverified</span>';
+}
 const feedbackKey=(type,id)=>'netPsychContentFeedback:'+type+':'+String(id)+':'+String(DATA_VERSION);
 const feedbackState=(type,id)=>{try{return localStorage.getItem(feedbackKey(type,id))||''}catch{return ''}};
-const submitLearnerFeedback=async(type,id,rating)=>{
-  const payload={content_id:String(id),content_type:type,rating,content_version:DATA_VERSION,at:new Date().toISOString()};
-  try{localStorage.setItem(feedbackKey(type,id),rating)}catch(e){}
-  const endpoint=String(window.NETPSY_FEEDBACK_ENDPOINT||'').trim();
-  if(endpoint){
-    try{await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),keepalive:true})}catch(e){}
+const submitLearnerFeedback=async(type,id,category,note='')=>{
+  const cleanNote=String(note||'').trim();
+  const cleanCategory=String(category||'other').trim()||'other';
+  if(feedbackState(type,id))return {ok:false,duplicate:true,message:'You have already reported an issue for this item.'};
+  if(cleanNote.length<5)return {ok:false,message:'Please add at least 5 characters describing the issue.'};
+  const payload={content_id:String(id),content_type:type,category:cleanCategory,note:cleanNote.slice(0,1000),content_version:String(DATA_VERSION)};
+  let delivered=false,lastError='';
+  if(window.NETPSY_AUTH?.submitContentFeedback){
+    try{await window.NETPSY_AUTH.submitContentFeedback(payload);delivered=true;}catch(e){lastError=String(e?.message||e||'');}
   }
+  const endpoint=String(window.NETPSY_FEEDBACK_ENDPOINT||'').trim();
+  if(!delivered&&endpoint){
+    try{
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...payload,at:new Date().toISOString()}),keepalive:true});
+      if(r.ok)delivered=true;
+    }catch(e){lastError=String(e?.message||e||'');}
+  }
+  if(!delivered)return {ok:false,message:lastError||'Could not submit your report right now. Please try again later.'};
+  try{localStorage.setItem(feedbackKey(type,id),JSON.stringify({category:cleanCategory,at:new Date().toISOString()}))}catch(e){}
+  return {ok:true,message:'Thank you. Your error report has been queued for editorial review.'};
 };
+function learnerFeedbackHTML(type,id,compact=false){
+  if(!id)return '';
+  const already=Boolean(feedbackState(type,id));
+  if(already)return '<div class="learner-feedback-done'+(compact?' is-compact':'')+'" role="status">Error report submitted for review — thank you.</div>';
+  return '<details class="learner-feedback-box'+(compact?' is-compact':'')+'"><summary>Report an error</summary>'+
+    '<form class="learner-feedback-form" data-feedback-type="'+esc(type)+'" data-feedback-id="'+esc(id)+'">'+
+    '<label class="learner-feedback-field"><span>Issue category</span><select name="category">'+
+      '<option value="factual_error">Factual error</option>'+
+      '<option value="wrong_answer">Wrong answer / distractor</option>'+
+      '<option value="typo_formatting">Typo or formatting</option>'+
+      '<option value="unclear_explanation">Unclear explanation</option>'+
+      '<option value="other">Other</option>'+
+    '</select></label>'+
+    '<label class="learner-feedback-field"><span>Short note (no personal info)</span><textarea name="note" rows="3" maxlength="1000" required placeholder="Briefly describe what looks wrong…"></textarea></label>'+
+    '<div class="learner-feedback-actions"><button class="btn" type="submit">SUBMIT REPORT</button></div>'+
+    '<div class="learner-feedback-status" aria-live="polite"></div>'+
+    '</form></details>';
+}
+function wireFeedbackForms(container){
+  if(!container)return;
+  container.querySelectorAll('.learner-feedback-form').forEach(form=>{
+    if(form.dataset.wired==='1')return;
+    form.dataset.wired='1';
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=form.querySelector('button[type="submit"]'),status=form.querySelector('.learner-feedback-status');
+      const category=form.querySelector('[name="category"]')?.value||'other';
+      const note=form.querySelector('[name="note"]')?.value||'';
+      if(btn){btn.disabled=true;btn.textContent='SUBMITTING…';}
+      if(status)status.textContent='';
+      const res=await submitLearnerFeedback(form.dataset.feedbackType,form.dataset.feedbackId,category,note);
+      if(res.ok){
+        const box=form.closest('.learner-feedback-box');
+        if(box)box.outerHTML='<div class="learner-feedback-done" role="status">'+esc(res.message)+'</div>';
+      }else{
+        if(status)status.textContent=res.message||'Could not submit report.';
+        if(btn){btn.disabled=false;btn.textContent='SUBMIT REPORT';}
+      }
+    });
+  });
+}
 const units=()=>D?.units||[];
 const hasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
@@ -405,14 +466,16 @@ function deepDive(){
   if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+microtopicHref(u,t,m)+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
     '<div class="micro-breadcrumb"><a href="'+microtopicHref(u,t,m)+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
-    '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
+    '<header class="micro-learn-header"><div class="micro-header-meta"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div>'+verificationBadgeHTML('deepDive',k)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(deep)+'</div></article>'+
+    learnerFeedbackHTML('deepDive',k)+
     '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
       '<a class="micro-learning-next-link" href="'+microtopicHref(u,t,m)+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
       '<a class="micro-learning-next-link primary" href="active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
       '<a class="micro-learning-next-link" href="'+microtopicHref(u,t,m)+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
+  wireFeedbackForms(root);
 }
 function dailySessionNext(currentKey){
   try{
@@ -609,6 +672,7 @@ function dailyPractice(){
     $('#dailyPracticeSession').innerHTML='<section class="practice-complete card"><div class="eyebrow">DAILY PRACTICE COMPLETE</div><h2>You completed today’s check.</h2><p class="practice-score">'+correctCount+' of '+questions.length+' correct · '+percent+'%</p><p>Now review the explanations. Focus on the concepts behind the questions you missed or found difficult.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="daily-practice.html">PRACTICE AGAIN</a></div></section>'+learningAccountPrompt('practice')+'<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>Your explanations are shown only after the full daily set is complete.</p></div>'+review+'</section>'};
   const renderQuestion=()=>{if(ended)return;const q=questions[current],answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
     const card=$('#dailyPracticeSession .mcq'),nextBtn=$('#dailyNext'),prevBtn=$('#dailyPrev');if(answered)card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
+    wireFeedbackForms($('#dailyPracticeSession'));
     card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{if(answered||ended)return;answered=true;const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;answers[current]={chosen,correct:wasCorrect};if(wasCorrect)correctCount++;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);nextBtn.disabled=false});
     prevBtn.onclick=()=>{if(current<=0)return;current--;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})};
     nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const s=state();questions.forEach((q,i)=>s._practiceHistory=[...(s._practiceHistory||[]),{correct:Boolean(answers[i]?.correct),at:new Date().toISOString(),source:'daily'}].slice(-200));save(s);renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
@@ -795,10 +859,10 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
   const kind=q.kind||"direct";
   const sourceLabel=q.session?String(q.session)+" · PYQ":provenance;
   return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
-    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · Q"+esc(q.question_number??(i+1))+"</span>":"")+"</div>"+
+    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+verificationBadgeHTML('questions',q.id)+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · Q"+esc(q.question_number??(i+1))+"</span>":"")+"</div>"+
     structuredQuestionHTML(q)+
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
-    "<div class=\"mcq-feedback\" hidden></div></article>";
+    "<div class=\"mcq-feedback\" hidden></div>"+learnerFeedbackHTML('questions',q.id,true)+"</article>";
 }
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
@@ -832,8 +896,9 @@ function micro(){
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     '<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
-    '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
+    '<header class="micro-learn-header"><div class="micro-header-meta"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div>'+verificationBadgeHTML('microtopics',k)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
+    learnerFeedbackHTML('microtopics',k)+
     '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
       '<article class="micro-support-card"><div class="eyebrow">01 · CONSOLIDATE</div><h2>Short Notes</h2><div class="micro-support-copy">'+shortNotes+'</div></article>'+
       '<article class="micro-support-card"><div class="eyebrow">02 · SELF-CHECK</div><h2>I Understand</h2><div class="micro-support-copy">'+renderLearningRichText(understandPrompt)+'</div><p class="micro-support-hint">Try explaining the idea without looking at the explanation.</p><a class="btn primary" href="'+recallHref+'">CHECK MY RECALL →</a></article>'+
@@ -844,6 +909,7 @@ function micro(){
       '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
+  wireFeedbackForms(root);
 }
 function practice(){
   const box=$('#practiceApp');
@@ -852,6 +918,7 @@ function practice(){
     const q=PRACTICE_QUESTIONS.find(item=>String(item.id??item.question??'')===String(previewQuestion));
     if(!q){box.innerHTML='<section class="panel empty"><div class="eyebrow">LEARNER PREVIEW</div><h2>Question not found.</h2></section>';return}
     box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,'PYQ',true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
+    wireFeedbackForms(box);
     return;
   }
   const unitOptions=units().map(u=>{
@@ -1082,6 +1149,7 @@ function practice(){
       const skippedPanel=lastWithSkipped?'<div class="timed-skipped-panel"><div class="eyebrow">SKIPPED QUESTIONS</div><p>You can return to these before finishing the timed session.</p><div class="timed-skipped-list">'+skippedList.map(i=>'<button class="btn timed-skipped-question" type="button" data-skipped-index="'+i+'">QUESTION '+(i+1)+'</button>').join('')+'</div></div>':'';
       $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
       const card=$('#practiceSet .mcq');
+      wireFeedbackForms($('#practiceSet'));
       const prevBtn=$('#prevQuestion'),skipBtn=$('#skipQuestion'),nextBtn=$('#nextQuestion');
       const skippedButtons=qsa('.timed-skipped-question');
       if(answered){card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);if(!timed){const fb=card.querySelector('.mcq-feedback'),a=+card.dataset.answer;fb.hidden=false;fb.innerHTML=answers[current].correct?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+a)}. ${esc((q.options||q.o)[a])}</b><br>${esc(contextualExplanation(q))}`}}

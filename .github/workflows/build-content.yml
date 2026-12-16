@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/verification-state.json
       - content/**
       - content-pools/pool-integrity.js
       - scripts/validate_content.py
@@ -18,6 +19,7 @@ on:
     branches: [main]
     paths:
       - data/syllabus-index.json
+      - data/verification-state.json
       - content/**
       - content-pools/pool-integrity.js
       - scripts/validate_content.py

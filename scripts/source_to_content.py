@@ -228,14 +228,21 @@ def main():
     recall_pool=load(ROOT/"content/active-recall/active_recall.json"); revision_pool=load(REVISION)
     practice_path=ROOT/"content/practice/practice_mcqs.json"
     practice_pool=load(practice_path) if practice_path.exists() else {}
-    verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":1,"items":{},"updated_at":""}
+    verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"quick_cards":0,"question_updates":0}
+    def is_locked(bucket,rid):
+        return str(verification.setdefault("items",{}).setdefault(bucket,{}).get(str(rid),""))=="EXPERT VERIFIED"
+    applied={"packages":0,"quick_cards":0,"question_updates":0,"skipped_locked":0}
     if quick_updates:
         quick_pool=load(QUICK)
         if not isinstance(quick_pool,dict): raise SystemExit("Quick Learn pool must be an object keyed by card ID.")
         for row in quick_updates:
-            rid=str(row["id"]); current=quick_pool.get(rid)
+            rid=str(row["id"])
+            if is_locked("quickCards",rid):
+                applied["skipped_locked"]+=1
+                print(f"Skipping EXPERT VERIFIED quick card {rid}")
+                continue
+            current=quick_pool.get(rid)
             if not isinstance(current,dict): raise SystemExit("Quick Learn card disappeared after validation: "+rid)
             current.update(row["updates"]); applied["quick_cards"]+=1
         save(QUICK,quick_pool)
@@ -243,7 +250,12 @@ def main():
         qstore=load(QUESTIONS)
         groups=list(qstore.values()) if isinstance(qstore,dict) else [qstore]
         for row in question_updates:
-            rid=str(row["id"]); current=None
+            rid=str(row["id"])
+            if is_locked("questions",rid):
+                applied["skipped_locked"]+=1
+                print(f"Skipping EXPERT VERIFIED question {rid}")
+                continue
+            current=None
             for group in groups:
                 if isinstance(group,list):
                     current=next((q for q in group if isinstance(q,dict) and str(q.get("id",""))==rid),None)
