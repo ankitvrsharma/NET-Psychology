@@ -97,7 +97,13 @@ const lessonText = record => lessonFields.map(field => {
   const value = record?.[field];
   return Array.isArray(value) ? value.map(item => typeof item === 'object' && item ? JSON.stringify(item) : String(item || '')).join(' ')
     : value && typeof value === 'object' ? JSON.stringify(value) : String(value || '');
-}).join(' ').replace(/\\s+/g, ' ').trim();
+}).join(' ').replace(/\s+/g, ' ').trim();
+assert.doesNotMatch(runtime, /(?:^|[^\w:])\/\/[^\n]*\\n/m, 'Single-line comments in app/runtime.js must not contain literal \\n escape sequences.');
+assert.doesNotMatch(runtime, /\/[^/\n]*\\\\r/, 'app/runtime.js must not contain double-escaped \\r regex literals.');
+assert.doesNotMatch(runtime, /['"]\\\\n['"]/, 'app/runtime.js must not contain double-escaped \\n string literals.');
+assert.doesNotMatch(runtime, /\/[^/\n]*\\\\s\+/, 'app/runtime.js must not contain double-escaped \\s+ regex literals.');
+assert.doesNotMatch(runtime, /\/[^/\n]*\\\\\.html/, 'app/runtime.js must not contain double-escaped \\.html regex literals.');
+assert.match(runtime, /^\s*renderNetCountdown\(summary\);/m, 'home() must call renderNetCountdown(summary) on an uncommented line.');
 const publishedLessons = Object.entries(microContent).filter(([, record]) => (record?.has_learning_content === true || lessonText(record).length >= 80) && !/source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material/i.test([record?.explanation, record?.expert_explanation, record?.content_notes].filter(Boolean).join(' ')));
 const placeholderLessons = publishedLessons.filter(([, record]) => /(?:ACADEMIC CORE|MICRO-TOPIC MAP|SOURCE BASIS|EXAM USE)/i.test(lessonText(record)));
 const sourceMappedLessons = publishedLessons.filter(([, record]) => Array.isArray(record?.sources) && record.sources.length > 0);
