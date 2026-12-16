@@ -11,6 +11,7 @@ REQUEST=ROOT/"data/content-generation-request.json"
 INSTRUCTIONS=ROOT/"data/content-enrichment-instructions.json"
 POLICY=ROOT/"sources/source-policy.json"
 VERIFICATION=ROOT/"data/verification-state.json"
+LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
 OUT_JSON=ROOT/"content-staging/chatgpt-packet.json"
 OUT_MD=ROOT/"content-staging/chatgpt-packet.md"
 MAX_TOPICS=80
@@ -84,13 +85,13 @@ def main():
     operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
-    if operation not in PACKAGE_OPS|{"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
+    if operation not in PACKAGE_OPS|{"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
     source_chunks,source_meta,stats=stc.load_source_library()
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
-    requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"} else request.get("target_microtopics",[])) if str(x).strip()]
+    requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
     unit_id=str(request.get("target_unit_id") or "").strip()
     if operation=="unit_rewrite":
         if not unit_id: raise SystemExit("Whole-unit enrichment requires target_unit_id.")
@@ -132,7 +133,8 @@ def main():
 
     records=[]
     quick=stc.load(stc.QUICK) if operation=="quick_cards_rewrite" else {}
-    qstore=stc.load(stc.QUESTIONS) if operation in {"mcq_improvement","pyq_improvement"} else {}
+    qstore=stc.load(stc.QUESTIONS) if operation in {"mcq_improvement","pyq_improvement","pyq_key_correction"} else {}
+    ledger_entries=(stc.load(LEDGER).get("entries") or {}) if operation=="pyq_key_correction" and LEDGER.exists() else {}
     if operation=="quick_cards_rewrite":
         source_records=quick.items() if isinstance(quick,dict) else []
         for rid,item in source_records:
@@ -145,7 +147,7 @@ def main():
             if not ref: continue
             excerpts=select_evidence(ref,source_chunks)
             if excerpts: records.append({"record_type":"quick_card","id":str(rid),"microtopic_id":mid,"current":item,"source_excerpts":excerpts})
-    elif operation in {"mcq_improvement","pyq_improvement"}:
+    elif operation in {"mcq_improvement","pyq_improvement","pyq_key_correction"}:
         group="practice" if operation=="mcq_improvement" else "pyq"
         source_records=records_for(qstore,group)
         for item in source_records:
@@ -155,12 +157,18 @@ def main():
             mid=canonical_id(item)
             if unit_id and (not mid or str(refs.get(mid,{}).get("unit"))!=unit_id): continue
             ref=refs.get(mid)
+            if operation=="pyq_key_correction":
+                entry=ledger_entries.get(rid)
+                if not isinstance(entry,dict): continue
+                excerpts=select_evidence(ref,source_chunks) if ref else []
+                records.append({"record_type":group,"id":rid,"microtopic_id":mid,"current":item,"ledger_entry":entry,"source_excerpts":excerpts})
+                continue
             if not ref: continue
             excerpts=select_evidence(ref,source_chunks)
             if excerpts: records.append({"record_type":group,"id":rid,"microtopic_id":mid,"current":item,"source_excerpts":excerpts})
     if operation not in PACKAGE_OPS and not records:
         raise SystemExit("No eligible records with canonical syllabus mapping and repository source evidence were found for "+operation+". Specify a unit or record IDs.")
-    if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"} and len(records)>MAX_RECORDS:
+    if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} and len(records)>MAX_RECORDS:
         records=records[:MAX_RECORDS]
         print(f"Record set capped at {MAX_RECORDS}; prepare another scoped request for remaining records.")
     manifest_paths={str(x.get("path","")) for x in source_meta}
@@ -169,7 +177,8 @@ def main():
       "unit_rewrite":{"target_microtopics":"every included micro-topic ID in selected unit","packages":"one complete connected package for every topic; do not skip any"},
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},
-      "pyq_improvement":{"question_updates":"array of {id, updates}; preserve authentic stem, options, answer, year and source; only improve explanation and whitespace formatting"}
+      "pyq_improvement":{"question_updates":"array of {id, updates}; preserve authentic stem, options, answer, year and source; only improve explanation and whitespace formatting"},
+      "pyq_key_correction":{"question_updates":"array of {id, updates}; preserve authentic stem, options, year and source; answer may be updated ONLY to match data/pyq-answer-key-ledger.json with a matching ledger_citation and aligned explanation"}
     }[operation]
     prompt="""You are the source-grounded content author for the UGC NET Psychology Study Hub.
 STRICT SOURCE BOUNDARY: use only files already present in this GitHub repository and explicitly identified in source_manifest/source_excerpts. No web search, external websites, outside books/articles, APIs, remembered facts, or general model knowledge may be used as factual sources. If repository evidence is insufficient, flag the gap or omit the claim.
@@ -182,6 +191,7 @@ For unit_rewrite, cover every micro-topic in the selected unit represented in to
 For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite only fields already present in current; make cards concise, precise and useful for rapid retrieval. No unsupported facts.
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
 For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.
+For pyq_key_correction: preserve authentic question wording, option wording/order, year, source and identity. You may update answer ONLY to the exact integer index recorded in ledger_entry (from data/pyq-answer-key-ledger.json), MUST include ledger_citation matching ledger_entry.provenance, and MUST rewrite explanation so its 'Correct answer: <LETTER>.' prefix and reasoning match the verified option.
 For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings.
 Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[...]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks and operation-specific preservation rules.
 """
