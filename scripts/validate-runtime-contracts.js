@@ -66,6 +66,62 @@ assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank c
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
+assert.match(runtime, /revisionGuidance:\s*'content\/revision\/revision_guidance\.json'/, 'CONTENT_POOL_PATHS must register the canonical revisionGuidance content pool.');
+const revisionGuidancePath = path.join(root, 'content/revision/revision_guidance.json');
+assert.ok(fs.existsSync(revisionGuidancePath), 'content/revision/revision_guidance.json must exist.');
+const revisionGuidancePool = JSON.parse(fs.readFileSync(revisionGuidancePath, 'utf8'));
+assert.ok(revisionGuidancePool && typeof revisionGuidancePool === 'object' && !Array.isArray(revisionGuidancePool), 'revision_guidance.json must be a valid JSON object.');
+const revisionFnMatch = runtime.match(/function revision\(\)\{[\s\S]*?\n\}/);
+assert.ok(revisionFnMatch, 'Expected revision() renderer in app/runtime.js.');
+assert.match(revisionFnMatch[0], /active-recall\.html\?unit=[^"]+&from=revision">REVISE →<\/a>/, 'revision() must route due concepts directly to active-recall.html with from=revision.');
+assert.doesNotMatch(revisionFnMatch[0], /microtopic\.html\?unit=[^"]+&from=revision">REVISE →<\/a>/, 'revision() must not route due concepts to microtopic.html before recall.');
+assert.match(runtime, /const recallHref='active-recall\.html\?unit='\+encodeURIComponent\(u\.id\)\+'&topic='\+encodeURIComponent\(t\.id\)\+'&micro='\+encodeURIComponent\(m\.id\)\+\(Q\.get\('from'\)==='revision'\?'&from=revision':''\);/, 'micro() must preserve from=revision on recallHref.');
+const scheduleRevisionMatch = runtime.match(/function scheduleRevision\([^\n]+/);
+assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/runtime.js.');
+{
+  const vm = require('node:vm');
+  const runSchedule = (initialRecord, rating) => {
+    const store = { '1-1-1': { ...initialRecord } };
+    const ctx = {
+      getP: k => store[k] || { status: 'NEW', stage: 0, lastCompletedStage: -1 },
+      setP: (k, patch) => { store[k] = { ...(store[k] || {}), ...patch }; return store[k]; },
+      Date,
+      Number,
+      Math,
+      Array,
+      Boolean
+    };
+    vm.runInNewContext(scheduleRevisionMatch[0], ctx);
+    const returned = vm.runInNewContext(`scheduleRevision('1-1-1', ${JSON.stringify(rating)})`, ctx);
+    return { record: store['1-1-1'], returned };
+  };
+  const masteryEligible = {
+    learnedAt: '2026-01-01T00:00:00.000Z',
+    recallCompletedAt: '2026-01-01T00:10:00.000Z',
+    mcqHistory: [{ correct: true }],
+    revisionCount: 1,
+    nextInterval: 3
+  };
+  const againResult = runSchedule(masteryEligible, 'again');
+  assert.equal(againResult.record.status, 'RETENTION', 'scheduleRevision("again") must never set MASTERED.');
+  assert.equal(againResult.record.nextInterval, 1, 'scheduleRevision("again") must reset nextInterval to 1.');
+  assert.ok(againResult.record.next && Number.isFinite(Date.parse(againResult.record.next)), 'scheduleRevision("again") must schedule a non-null next timestamp.');
+  assert.ok(againResult.returned instanceof Date, 'scheduleRevision("again") must return a Date.');
+  const hardResult = runSchedule(masteryEligible, 'hard');
+  assert.equal(hardResult.record.status, 'RETENTION', 'scheduleRevision("hard") must never set MASTERED.');
+  assert.ok(hardResult.record.next && Number.isFinite(Date.parse(hardResult.record.next)), 'scheduleRevision("hard") must schedule a non-null next timestamp.');
+  assert.ok(hardResult.returned instanceof Date, 'scheduleRevision("hard") must return a Date.');
+  const goodResult = runSchedule(masteryEligible, 'good');
+  assert.equal(goodResult.record.status, 'MASTERED', 'scheduleRevision("good") should graduate eligible concepts to MASTERED.');
+  assert.equal(goodResult.record.next, null, 'scheduleRevision("good") should clear next when MASTERED.');
+  assert.equal(goodResult.returned, null, 'scheduleRevision("good") should return null when MASTERED.');
+  const easyResult = runSchedule(masteryEligible, 'easy');
+  assert.equal(easyResult.record.status, 'MASTERED', 'scheduleRevision("easy") should graduate eligible concepts to MASTERED.');
+  assert.equal(easyResult.record.next, null, 'scheduleRevision("easy") should clear next when MASTERED.');
+  assert.equal(easyResult.returned, null, 'scheduleRevision("easy") should return null when MASTERED.');
+  const noMcqGood = runSchedule({ ...masteryEligible, mcqHistory: [{ correct: false }] }, 'good');
+  assert.equal(noMcqGood.record.status, 'RETENTION', 'scheduleRevision("good") must still require a correct MCQ before MASTERED.');
+}
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
