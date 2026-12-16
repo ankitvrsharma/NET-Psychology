@@ -26,7 +26,8 @@ const SHELL=[
   './manifest.webmanifest'
 ];
 // Cache only explicitly listed learner shell files and public study-data pools.
-// Authentication and preview requests remain outside this allowlist by default.
+// Authentication, preview requests, and build-time authoring assets (e.g. data/mcq_mapping.json)
+// remain outside this allowlist by default.
 const RUNTIME_DATA=new Set([
   'syllabus-index.json',
   'active_recall.json',
@@ -35,7 +36,6 @@ const RUNTIME_DATA=new Set([
   'deep_dive.json',
   'questions.json',
   'home-learning.json',
-  'mcq_mapping.json',
   'verification-state.json'
 ]);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});

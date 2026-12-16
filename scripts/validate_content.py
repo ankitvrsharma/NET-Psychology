@@ -1,5 +1,16 @@
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.reconcile_pyq_yield import (
+    find_invalid_mapping_keys,
+    find_override_drift,
+    find_yield_mismatches,
+)
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -53,8 +64,8 @@ for mid,item in practice.items():
         assert str(q.get("explanation","")).strip(), f"practice {mid}: missing explanation"
 print(f"Practice packages: {len(practice)}; OK")
 
-questions=load("content/questions/questions.json")
-questions=questions if isinstance(questions,list) else [*questions.get("pyq",[]),*questions.get("practice",[])]
+questions_payload=load("content/questions/questions.json")
+questions=questions_payload if isinstance(questions_payload,list) else [*questions_payload.get("pyq",[]),*questions_payload.get("practice",[])]
 assert questions, "questions.json: empty question pool"
 ids=[q.get("id") for q in questions]
 assert all(ids), "questions: missing question id"
@@ -78,3 +89,22 @@ print(f"Unmapped questions: {unmapped}")
 print(f"Non-canonical question mappings: {len(bad_mapping)}")
 print(f"Missing question explanations: {missing_explanations}")
 assert missing_explanations == 0, "questions: missing explanations"
+
+mapping=load("data/mcq_mapping.json")
+invalid_mapping_keys=find_invalid_mapping_keys(mapping,canonical)
+assert not invalid_mapping_keys, (
+    f"mcq_mapping.json: {len(invalid_mapping_keys)} non-canonical target key(s): "
+    + ", ".join(f"{x['section']}[{x['entry']}]->{x['target']}" for x in invalid_mapping_keys[:10])
+)
+drifted_overrides,missing_override_qs=find_override_drift(questions_payload,mapping,canonical)
+assert not missing_override_qs, f"mcq_mapping.json: {len(missing_override_qs)} override question IDs missing from questions.json: {missing_override_qs[:10]}"
+assert not drifted_overrides, (
+    f"mcq_mapping.json: {len(drifted_overrides)} override(s) disagree with questions.json: "
+    + ", ".join(f"{x['id']} ({x['before']} != {x['after']})" for x in drifted_overrides[:10])
+)
+yield_mismatches=find_yield_mismatches(syllabus,questions_payload,canonical)
+assert not yield_mismatches, (
+    f"syllabus-index.json: {len(yield_mismatches)} pyq_count/pyq_frequency_band mismatch(es): "
+    + "; ".join(yield_mismatches[:10])
+)
+print(f"PYQ mapping & yield integrity: {len(mapping.get('question_overrides',{}))} overrides reconciled; 0 invalid keys; 0 yield mismatches; OK")
