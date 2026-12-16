@@ -6,6 +6,7 @@ import json, sys, re
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import source_to_content as stc
+import clean_pyq_bank as cpb
 
 RESPONSE=ROOT/"content-staging/chatgpt-response.json"
 APPROVED=ROOT/"content-staging/canonical-content-approved.json"
@@ -133,6 +134,12 @@ def validate_record_updates(raw,operation,request):
                 if field not in allowed: errors.append(f"{rid}: cannot update question field {field}")
             if "explanation" not in proposed or not isinstance(proposed.get("explanation"),str) or len(proposed["explanation"].strip())<60:
                 errors.append(rid+": explanation must be substantive (at least 60 characters)")
+            elif operation=="pyq_improvement":
+                expl_text=proposed["explanation"].strip()
+                if cpb.is_boilerplate_explanation(expl_text):
+                    errors.append(rid+": explanation matches a rejected boilerplate template; provide a substantive psychology explanation")
+                if cpb.PDF_HEADER_RE.search(expl_text) or cpb.CTA_RE.search(expl_text) or cpb.OCR_HYPHEN_SPLIT_RE.search(expl_text):
+                    errors.append(rid+": explanation contains PDF header/CTA or OCR hyphen-split artifacts")
             if "question" in proposed:
                 if not isinstance(proposed["question"],str) or normalize_space(proposed["question"])!=normalize_space(current.get("question",current.get("q",""))):
                     errors.append(rid+": question wording may not change; only whitespace formatting is allowed")

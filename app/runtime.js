@@ -109,7 +109,7 @@ async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
   const pool=await loadPool('questions');
   const questions=Array.isArray(pool)?pool:[...(Array.isArray(pool?.pyq)?pool.pyq:[]),...(Array.isArray(pool?.practice)?pool.practice:[])];
-  return {items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id}))};
+  return {items:questions.filter(q=>q&&q.id!=null&&!q.quarantined).map(q=>({id:q.id}))};
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
@@ -660,7 +660,7 @@ function topicPage(){
   render('all');
 }
 function practiceFor(u,t,m){
-  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(m));
+  return PRACTICE_QUESTIONS.filter(q=>!q?.quarantined&&Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(m));
 }
 
 function cleanPracticeText(value){
@@ -787,15 +787,93 @@ function structuredQuestionHTML(q){
   }
   return "<div class=\"question-stem direct-stem\"><p>"+esc(stripQuestionTail(raw))+"</p></div>";
 }
-function mcqHTML(q,i,source='MCQ',showSource=true){
-  const opts=q.options||q.o||[];
+function passageRangeLabel(groupId){
+  const m=String(groupId||'').match(/(\d+)-(\d+)$/);
+  return m?`QUESTIONS ${m[1]}–${m[2]}`:'';
+}
+function passageClusterLabel(q,clusterMeta){
+  if(clusterMeta&&clusterMeta.total>1)return `Passage ${clusterMeta.pos} of ${clusterMeta.total}`;
+  const m=String(q?.passage_group_id||'').match(/(\d+)-(\d+)$/);
+  if(m&&Number.isInteger(q?.question_number)){
+    const start=Number(m[1]),end=Number(m[2]),total=end-start+1,pos=q.question_number-start+1;
+    if(total>1&&pos>=1&&pos<=total)return `Passage ${pos} of ${total}`;
+  }
+  return '';
+}
+function passageCardHTML(q){
+  const text=cleanPracticeText(q?.passage||'');
+  if(!text)return '';
+  const range=passageRangeLabel(q?.passage_group_id);
+  const eyebrow=range?`SHARED PASSAGE · ${range}`:'SHARED PASSAGE';
+  return `<section class="shared-passage-card" aria-label="Shared passage"><div class="shared-passage-eyebrow">${esc(eyebrow)}</div><p class="shared-passage-body">${esc(text)}</p></section>`;
+}
+function explanationNoteHTML(q){
+  return q?.explanation_status==='boilerplate'?'<p class="explanation-status-note">Basic key note · Detailed psychology explanation queued for review</p>':'';
+}
+function mcqFeedbackHTML(q,wasCorrect,answer){
+  const opts=(q.options||q.o||[]).map(o=>cleanPracticeText(o));
+  const expl=esc(contextualExplanation(q));
+  const note=explanationNoteHTML(q);
+  if(wasCorrect)return `<div class="feedback-head"><b class="correct">✓ Correct</b></div><p class="feedback-body">${expl}</p>${note}`;
+  return `<div class="feedback-head"><b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc(opts[answer]||'')}</b></div><p class="feedback-body">${expl}</p>${note}`;
+}
+function groupPassageClusters(selectedPool,fullPool,limit){
+  const byGroup=new Map();
+  for(const item of fullPool){
+    const gid=String(item?.passage_group_id||'').trim();
+    if(!gid)continue;
+    if(!byGroup.has(gid))byGroup.set(gid,[]);
+    byGroup.get(gid).push(item);
+  }
+  for(const members of byGroup.values()){
+    members.sort((a,b)=>(Number(a.question_number)||0)-(Number(b.question_number)||0));
+  }
+  const out=[],used=new Set();
+  const idOf=q=>String(q?.id??q?.question??'').trim();
+  for(const item of selectedPool){
+    if(out.length>=limit)break;
+    const id=idOf(item);
+    if(used.has(id))continue;
+    const gid=String(item?.passage_group_id||'').trim();
+    if(gid&&byGroup.has(gid)){
+      const members=byGroup.get(gid).filter(m=>!used.has(idOf(m)));
+      const remaining=limit-out.length;
+      if(members.length<=remaining||out.length===0){
+        for(const m of members.slice(0,remaining)){
+          used.add(idOf(m));
+          out.push(m);
+        }
+      }
+      continue;
+    }
+    used.add(id);
+    out.push(item);
+  }
+  if(out.length<limit){
+    for(const item of fullPool){
+      if(out.length>=limit)break;
+      const id=idOf(item);
+      if(used.has(id))continue;
+      used.add(id);
+      out.push(item);
+    }
+  }
+  return out;
+}
+function mcqHTML(q,i,source='MCQ',showSource=true,clusterMeta=null){
+  const opts=(q.options||q.o||[]).map(o=>cleanPracticeText(o));
   const ans=Number.isInteger(q.answer)?q.answer:0;
   const tags=Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:[source];
   const provenance=tags.join(' · ');
   const kind=q.kind||"direct";
   const sourceLabel=q.session?String(q.session)+" · PYQ":provenance;
+  const clusterText=passageClusterLabel(q,clusterMeta);
+  const metaRight=showSource
+    ? `${sourceLabel} · Q${q.question_number??(i+1)}${clusterText?' · '+clusterText:''}`
+    : (clusterText?`${sourceLabel} · Q${q.question_number??(i+1)} · ${clusterText}`:'');
   return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
-    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · Q"+esc(q.question_number??(i+1))+"</span>":"")+"</div>"+
+    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(metaRight?"<span class=\"question-source\">"+esc(metaRight)+"</span>":"")+"</div>"+
+    passageCardHTML(q)+
     structuredQuestionHTML(q)+
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
     "<div class=\"mcq-feedback\" hidden></div></article>";
@@ -803,7 +881,7 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
 }
-function wireMCQ(container,k,qs){container.querySelectorAll('.mcq').forEach(card=>{card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{const chosen=+btn.dataset.a,answer=+card.dataset.answer,correct=chosen===answer;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);const q=qs[+card.dataset.i],fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=correct?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`;if(k){const p=getP(k);setP(k,{mcqHistory:[...(p.mcqHistory||[]),{correct,at:new Date().toISOString()}].slice(-50)})}else{const s=state();s._practiceHistory=[...(s._practiceHistory||[]),{correct,at:new Date().toISOString()}].slice(-200);save(s);const mappedKey=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';if(mappedKey&&syllabusItems().some(x=>x.k===mappedKey)){const mapped=getP(mappedKey);setP(mappedKey,{mcqHistory:[...(mapped.mcqHistory||[]),{correct,at:new Date().toISOString(),source:'practice'}].slice(-50)})}}})})}
+function wireMCQ(container,k,qs){container.querySelectorAll('.mcq').forEach(card=>{card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{const chosen=+btn.dataset.a,answer=+card.dataset.answer,correct=chosen===answer;card.querySelectorAll('.mcq-option').forEach(b=>{b.disabled=true;const idx=+b.dataset.a;if(idx===answer)b.classList.add('correct');else if(idx===chosen&&!correct)b.classList.add('incorrect');});const q=qs[+card.dataset.i],fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.classList.toggle('is-correct',correct);fb.classList.toggle('is-incorrect',!correct);fb.innerHTML=mcqFeedbackHTML(q,correct,answer);if(k){const p=getP(k);setP(k,{mcqHistory:[...(p.mcqHistory||[]),{correct,at:new Date().toISOString()}].slice(-50)})}else if(!Q.get('previewQuestion')){const s=state();s._practiceHistory=[...(s._practiceHistory||[]),{correct,at:new Date().toISOString()}].slice(-200);save(s);const mappedKey=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';if(mappedKey&&syllabusItems().some(x=>x.k===mappedKey)){const mapped=getP(mappedKey);setP(mappedKey,{mcqHistory:[...(mapped.mcqHistory||[]),{correct,at:new Date().toISOString(),source:'practice'}].slice(-50)})}}})})}
 function micro(){
   const {u,t,m,k}=find();
   const root=$('#microPage');
@@ -852,6 +930,7 @@ function practice(){
     const q=PRACTICE_QUESTIONS.find(item=>String(item.id??item.question??'')===String(previewQuestion));
     if(!q){box.innerHTML='<section class="panel empty"><div class="eyebrow">LEARNER PREVIEW</div><h2>Question not found.</h2></section>';return}
     box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,'PYQ',true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
+    wireMCQ(box,'',[q]);
     return;
   }
   const unitOptions=units().map(u=>{
@@ -903,7 +982,7 @@ function practice(){
   const selectedPracticeChoice=group=>selectedPracticeChoices(group)[0]||'';
   const setPracticeChoices=(group,values)=>document.querySelectorAll('[data-practice-choice][data-choice-group="'+group+'"]').forEach(btn=>{const on=values.includes(btn.dataset.value);btn.classList.toggle('selected',on);btn.setAttribute('aria-pressed',String(on))});
   const getPracticePool=(types,selected)=>{
-    let qs=PRACTICE_QUESTIONS.slice();
+    let qs=PRACTICE_QUESTIONS.filter(q=>!q?.quarantined);
     if(types.length===1){
       qs=qs.filter(q=>questionCategory(q)===types[0]);
     }
@@ -1023,7 +1102,17 @@ function practice(){
     const idOf=q=>String(q.id??q.question??'').trim();
     const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seen.includes(id)});
     const pool=fresh.length>=limit?fresh:qs;
-    qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
+    const shuffled=groupingKey==='random'?pool.slice().sort(()=>Math.random()-.5):interleaveBy(pool.slice().sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,pool.length);
+    qs=groupPassageClusters(shuffled,pool,limit);
+    const clusterMetaByIndex=new Map();
+    for(let idx=0;idx<qs.length;idx++){
+      const gid=String(qs[idx]?.passage_group_id||'').trim();
+      if(!gid)continue;
+      let start=idx,end=idx;
+      while(start>0&&String(qs[start-1]?.passage_group_id||'').trim()===gid)start--;
+      while(end+1<qs.length&&String(qs[end+1]?.passage_group_id||'').trim()===gid)end++;
+      clusterMetaByIndex.set(idx,{pos:idx-start+1,total:end-start+1});
+    }
     try{const next=[...seen,...qs.map(idOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
     if(!qs.length){
       $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>We couldn’t find questions for this selection.</h2><p>Try another question type or choose more units, then start again.</p></section>';
@@ -1050,7 +1139,7 @@ function practice(){
         const selectedText=chosen==null?'Not answered':String.fromCharCode(65+chosen)+'. '+opts[chosen];
         const correctText=String.fromCharCode(65+answer)+'. '+opts[answer];
         const status=record?.correct?'correct':'incorrect';
-        return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+practiceQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(selectedText)+'</p><p><b>Correct answer:</b> '+esc(correctText)+'</p></div><div class="practice-review-explanation"><b>Explanation</b><p>'+esc(contextualExplanation(q))+'</p></div></article>';
+        return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+passageCardHTML(q)+structuredQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(cleanPracticeText(selectedText))+'</p><p><b>Correct answer:</b> '+esc(cleanPracticeText(correctText))+'</p></div><div class="practice-review-explanation"><b>Explanation</b><p>'+esc(contextualExplanation(q))+'</p>'+explanationNoteHTML(q)+'</div></article>';
       }).join(''):'';
       const continueHref=learningHrefForQuestion(qs[0]);
       const reviewSection=timed?'<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>Read the explanation only after finishing the test. Focus on why the correct answer fits and why your response needs another look.</p></div>'+review+'</section>':'';
@@ -1080,11 +1169,11 @@ function practice(){
       const lastWithSkipped=timed&&current===qs.length-1&&skippedList.length>0;
       const nextLabel=lastWithSkipped?'ATTEMPT SKIPPED →':current===qs.length-1?'FINISH PRACTICE →':'NEXT QUESTION →';
       const skippedPanel=lastWithSkipped?'<div class="timed-skipped-panel"><div class="eyebrow">SKIPPED QUESTIONS</div><p>You can return to these before finishing the timed session.</p><div class="timed-skipped-list">'+skippedList.map(i=>'<button class="btn timed-skipped-question" type="button" data-skipped-index="'+i+'">QUESTION '+(i+1)+'</button>').join('')+'</div></div>':'';
-      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
+      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false,clusterMetaByIndex.get(current)||null)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
       const card=$('#practiceSet .mcq');
       const prevBtn=$('#prevQuestion'),skipBtn=$('#skipQuestion'),nextBtn=$('#nextQuestion');
       const skippedButtons=qsa('.timed-skipped-question');
-      if(answered){card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);if(!timed){const fb=card.querySelector('.mcq-feedback'),a=+card.dataset.answer;fb.hidden=false;fb.innerHTML=answers[current].correct?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+a)}. ${esc((q.options||q.o)[a])}</b><br>${esc(contextualExplanation(q))}`}}
+      if(answered){const a=+card.dataset.answer,ch=answers[current].chosen;card.querySelectorAll('.mcq-option').forEach(b=>{b.disabled=true;const idx=+b.dataset.a;if(!timed){if(idx===a)b.classList.add('correct');else if(idx===ch&&!answers[current].correct)b.classList.add('incorrect');}});if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.classList.toggle('is-correct',answers[current].correct);fb.classList.toggle('is-incorrect',!answers[current].correct);fb.innerHTML=mcqFeedbackHTML(q,answers[current].correct,a)}}
       card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{
         if(answered||ended)return;
         answered=true;
@@ -1093,8 +1182,8 @@ function practice(){
         answers[current]={chosen,correct:wasCorrect};
         if(wasCorrect)correct++;
         recordPracticeAnswer(wasCorrect);
-        card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
-        if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=wasCorrect?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`}nextBtn.disabled=false;
+        card.querySelectorAll('.mcq-option').forEach(b=>{b.disabled=true;const idx=+b.dataset.a;if(!timed){if(idx===answer)b.classList.add('correct');else if(idx===chosen&&!wasCorrect)b.classList.add('incorrect');}});
+        if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.classList.toggle('is-correct',wasCorrect);fb.classList.toggle('is-incorrect',!wasCorrect);fb.innerHTML=mcqFeedbackHTML(q,wasCorrect,answer)}nextBtn.disabled=false;
         if(timed&&current===qs.length-1&&skipped.size)renderQuestion();
       });
       skipBtn.onclick=()=>{if(ended||answered)return;skipped.add(current);if(current<qs.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else renderQuestion()};

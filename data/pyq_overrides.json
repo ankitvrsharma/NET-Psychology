@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "description": "Explicit overrides and quarantine flags for PYQ items that cannot be verified from repository sources alone. Preserves canonical PYQ IDs in content/questions/questions.json while excluding unverified/corrupted items from learner delivery until an expert supplies verified replacements.",
+  "overrides": {
+    "March-2023-5": {
+      "quarantined": true,
+      "quarantine_reason": "All four formula options were dropped during PDF text extraction ('Variance =') and cannot be verified without the original NTA Paper II formula image."
+    },
+    "June-2021-26": {
+      "quarantined": true,
+      "quarantine_reason": "Options A and B are duplicated ('Associative Agnosia') in both questions.json and telegram-quiz/data/question_bank.xlsx; awaiting expert verification of the original Option B wording."
+    },
+    "June-2021-68": {
+      "quarantined": true,
+      "quarantine_reason": "Options B and C are duplicated ('(A), (B) and (C) only') in both questions.json and telegram-quiz/data/question_bank.xlsx; awaiting expert verification of the original Option C code."
+    },
+    "June-2021-93": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references 'the above test' (June 2021 Q91–95 comprehension cluster), but the shared passage for Q91–95 is absent from telegram-quiz/data/question_bank.xlsx."
+    }
+  }
+}

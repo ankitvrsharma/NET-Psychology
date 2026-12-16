@@ -31,6 +31,9 @@ function packageHealth(id){
   return {status:missing.length?'FAIL':'PASS',score,issues:missing.length?['Missing or incomplete: '+missing.join(', ')]:[],checks};
 }
 function questionHealth(q){
+  if(q?.quarantined){
+    return {status:'FAIL',score:0,issues:['Quarantined: '+String(q.quarantine_reason||'Excluded from learner delivery pending verification.')]};
+  }
   const ok=Boolean(q&&String(q.question||q.q||'').trim()&&Array.isArray(q.options||q.o)&&(q.options||q.o).length===4&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4&&String(q.explanation||'').trim());
   return {status:ok?'PASS':'FAIL',score:ok?100:0,issues:ok?[]:['Question fields are incomplete or invalid.']};
 }
@@ -97,7 +100,7 @@ function editorFor(type,id){
   }
   const q=questionInStore(id);if(!q)return '<div class="admin-editor-error">Question could not be loaded.</div>';
   const opts=Array.isArray(q.options)?q.options:(Array.isArray(q.o)?q.o:[]);
-  return '<div class="admin-editor" hidden data-editor-type="'+type+'" data-editor-id="'+esc(id)+'"><div class="admin-editor-head"><div><span class="eyebrow">EDIT LEARNER CONTENT</span><strong>Question</strong><p>Edit the fields used by the learner question renderer.</p></div><button class="btn admin-edit-close" type="button">CANCEL</button></div>'+editorField('Question','question',q.question||q.q,7)+'<div class="admin-option-grid">'+opts.map((v,i)=>editorField('Option '+String.fromCharCode(65+i),'option-'+i,v,3)).join('')+'</div><label class="admin-editor-field"><span>Correct answer</span><select data-edit-field="answer">'+opts.map((v,i)=>'<option value="'+i+'" '+(Number(q.answer)===i?'selected':'')+'>'+String.fromCharCode(65+i)+'</option>').join('')+'</select></label>'+editorField('Explanation shown after answering','explanation',q.explanation,7)+'<div class="admin-editor-actions"><button class="btn primary admin-save-content" type="button">SAVE CONTENT</button></div></div>';
+  return '<div class="admin-editor" hidden data-editor-type="'+type+'" data-editor-id="'+esc(id)+'"><div class="admin-editor-head"><div><span class="eyebrow">EDIT LEARNER CONTENT</span><strong>Question</strong><p>Edit the fields used by the learner question renderer.</p></div><button class="btn admin-edit-close" type="button">CANCEL</button></div>'+editorField('Shared passage · optional case study or paragraph shown above stem','passage',q.passage||'',5)+editorField('Question','question',q.question||q.q,7)+'<div class="admin-option-grid">'+opts.map((v,i)=>editorField('Option '+String.fromCharCode(65+i),'option-'+i,v,3)).join('')+'</div><label class="admin-editor-field"><span>Correct answer</span><select data-edit-field="answer">'+opts.map((v,i)=>'<option value="'+i+'" '+(Number(q.answer)===i?'selected':'')+'>'+String.fromCharCode(65+i)+'</option>').join('')+'</select></label>'+editorField('Explanation shown after answering','explanation',q.explanation,7)+'<div class="admin-editor-actions"><button class="btn primary admin-save-content" type="button">SAVE CONTENT</button></div></div>';
 }
 async function saveContent(type,id,editor){
   if(type==='microtopics'){
@@ -107,6 +110,8 @@ async function saveContent(type,id,editor){
     await window.NETPSY_AUTH.githubWrite('write_file',{path:'content/microtopics/micro_topics.json',content:JSON.stringify(microPool,null,2)+'\n',message:'Admin: edit micro-topic '+id});
   }else{
     const q=questionInStore(id);if(!q)throw new Error('Question not found.');
+    const passageField=editor.querySelector('[data-edit-field="passage"]');
+    if(passageField){const pv=passageField.value.trim();if(pv)q.passage=pv;else delete q.passage;}
     const stem=editor.querySelector('[data-edit-field="question"]');if(stem){if(Object.prototype.hasOwnProperty.call(q,'question'))q.question=stem.value.trim();else q.q=stem.value.trim();}
     editor.querySelectorAll('[data-edit-field^="option-"]').forEach(field=>{const i=Number(field.dataset.editField.split('-')[1]);if(Array.isArray(q.options))q.options[i]=field.value.trim();else if(Array.isArray(q.o))q.o[i]=field.value.trim()});
     q.answer=Number(editor.querySelector('[data-edit-field="answer"]').value);
