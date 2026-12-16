@@ -35,9 +35,27 @@ for name,path in pool_paths.items():
     print(f"{name}: {len(pool)} entries; OK")
 
 quick=load("content/quick-learn/quick_cards.json")
+assert isinstance(quick,dict), "quick_cards.json: expected object/map"
 quick_micro_ids={f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
 stale_quick=[k for k in quick_micro_ids if k not in canonical]
-print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
+uncovered_quick=[k for k in canonical if k not in quick_micro_ids]
+quick_title_mismatches=[
+    cid for cid,v in quick.items()
+    if f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" in canonical
+    and str(v.get("title",""))!=str(canonical[f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}"])
+]
+assert not stale_quick, f"quickLearn: stale/non-canonical micro-topic IDs: {stale_quick[:10]}"
+assert not uncovered_quick, f"quickLearn: uncovered canonical micro-topics: {len(uncovered_quick)} ({uncovered_quick[:10]})"
+assert not quick_title_mismatches, f"quickLearn: title mismatches: {len(quick_title_mismatches)} ({quick_title_mismatches[:10]})"
+print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)}/{len(canonical)} micro-topics; OK")
+
+home_learning=load("content/home/home-learning.json")
+home_quick=home_learning.get("quick_learn",{}) if isinstance(home_learning,dict) else {}
+home_quick_mid=f"{home_quick.get('unit')}-{home_quick.get('topic')}-{home_quick.get('micro')}"
+assert home_quick_mid in canonical, f"home-learning.json: non-canonical quick_learn micro-topic {home_quick_mid}"
+assert str(home_quick.get("title",""))==str(canonical[home_quick_mid]), f"home-learning.json: quick_learn title mismatch ({home_quick.get('title')!r} != {canonical[home_quick_mid]!r})"
+assert "DISTINCTION / CAUTION" not in str(home_quick.get("explanation","")), "home-learning.json: leaked DISTINCTION / CAUTION scaffold text in quick_learn.explanation"
+print("homeLearning fallback card: OK")
 
 practice=load("content/practice/practice_mcqs.json")
 assert isinstance(practice,dict), "practice_mcqs.json: expected object/map"

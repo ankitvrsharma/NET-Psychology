@@ -158,7 +158,18 @@ function prepareHomeDecision(){
       }catch(e){}
     }
   }
-  const quickId=CONTENT_POOLS.homeLearning?.quick_learn?.id||'';
+  const quickPool=CONTENT_POOLS.quickLearn&&typeof CONTENT_POOLS.quickLearn==='object'?Object.values(CONTENT_POOLS.quickLearn).filter(x=>x&&x.id):[];
+  const quickId=(()=>{
+    if(quickPool.length){
+      try{
+        const cycle=JSON.parse(localStorage.getItem('netPsychQuickLearnCycle')||'null');
+        const lastSeen=Array.isArray(cycle?.seen)?cycle.seen[cycle.seen.length-1]:'';
+        if(lastSeen&&CONTENT_POOLS.quickLearn[lastSeen]?.id)return lastSeen;
+      }catch(e){}
+      return quickPool[0].id;
+    }
+    return CONTENT_POOLS.homeLearning?.quick_learn?.id||'';
+  })();
   const seed=dailyPracticeSeed(today);
   try{
     const daily=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');
@@ -235,7 +246,7 @@ const loadStudyData=async()=>{
   const microPages=new Set(['learn','learner','daily3','unit','topic','microtopic','deep-dive','active-recall','revision','progress']);
   if(microPages.has(page))await loadPool('microtopics');
   if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
-  if(page==='home')await loadPool('homeLearning');
+  if(page==='home')await Promise.all([loadPool('homeLearning'),loadPool('quickLearn').catch(()=>{})]);
   if(page==='practice'){
     await loadPool('questions');
     const qpool=CONTENT_POOLS.questions;
@@ -565,6 +576,15 @@ function home(){
   const sequence=[cards.learn,cards.revision,cards.practice];
   $('#today').innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join('')+'</div></section>';
   const quick=quickLearnItem(),quickBox=$('#quickLearn');
+  if(quick?.id){
+    try{
+      const decision=JSON.parse(localStorage.getItem('netPsychHomeDecision')||'null');
+      if(decision&&typeof decision==='object'){
+        decision.quickLearnId=quick.id;
+        localStorage.setItem('netPsychHomeDecision',JSON.stringify(decision));
+      }
+    }catch(e){}
+  }
   if(quickBox&&quick) quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(quick.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(quick.title)+'</h3><p>'+esc(quick.explanation)+'</p>'+(quick.visual||'')+'</div><a class="quick-learn-link" href="'+quick.href+'">Explore this concept →</a></section>';
 }
 function daily3(){
