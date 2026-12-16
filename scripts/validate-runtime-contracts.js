@@ -67,8 +67,11 @@ assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.20';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.html['"]/, 'The learner offline shell must not precache admin.html.');
+assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.js['"]/, 'The learner offline shell must not precache admin.js.');
+assert.match(serviceWorker, /await cache\.match\(cacheKey\)/, 'NETPSY_PREFETCH must check the active cache before issuing a network fetch.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
 assert.match(runtime, /Start with the next concept|START LEARNING/, 'The start page must take learners directly to the learning dashboard without profiling.');
@@ -78,6 +81,10 @@ assert.match(runtime, /placeholderPattern\.test\(text\)\)return false/, 'Generic
 assert.match(runtime, /'revision','progress'\]\)/, 'The progress page must load the micro-topic pool before calculating content availability.');
 assert.match(runtime, /content\/active-recall\/active_recall\.json/, 'Progressive prefetch must use the existing active-recall pool.');
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
+const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
+assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
+assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?active-recall['"]?\s*:|['"]?revision['"]?\s*:|micro_topics\.json/, 'active-recall and revision must not prefetch already-loaded micro_topics.json.');
+assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?home['"]?\s*:|syllabus-index\.json/, 'home must not prefetch syllabus-index.json or unsolicited questions.json.');
 assert.match(runtime, /micro-support-grid/, 'Micro-topic pages must provide the three learning-support cards.');
 assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise short notes.');
 assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');

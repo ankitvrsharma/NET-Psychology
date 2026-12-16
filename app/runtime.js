@@ -201,8 +201,11 @@ async function preparePracticeSessionQuestions(){
   PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
 }
 function progressivePrefetch(paths){
-  if(!paths.length||!progressivePrefetchAllowed())return;
-  const urls=paths.map(path=>new URL('./'+path+'?v='+DATA_VERSION,document.baseURI).href);
+  if(!Array.isArray(paths)||!paths.length||!progressivePrefetchAllowed())return;
+  const loadedPaths=new Set(Object.entries(CONTENT_POOL_PATHS).filter(([name])=>CONTENT_POOLS[name]!=null).map(([,path])=>path));
+  const pending=[...new Set(paths)].filter(path=>!(path==='data/syllabus-index.json'&&D)&&!loadedPaths.has(path));
+  if(!pending.length)return;
+  const urls=pending.map(path=>new URL('./'+path+'?v='+DATA_VERSION,document.baseURI).href);
   const run=async()=>{
     try{
       if('serviceWorker' in navigator){
@@ -219,10 +222,7 @@ function progressivePrefetch(paths){
 }
 function scheduleProgressivePrefetch(page){
   const next={
-    home:['data/syllabus-index.json','content/questions/questions.json'],
     daily3:['content/active-recall/active_recall.json','content/questions/questions.json'],
-    'active-recall':['content/microtopics/micro_topics.json'],
-    revision:['content/microtopics/micro_topics.json'],
     microtopic:['content/active-recall/active_recall.json'],
     'deep-dive':['content/active-recall/active_recall.json']
   };
