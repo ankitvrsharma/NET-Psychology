@@ -22,8 +22,6 @@ PAGES=[
     "archive.html",
 ]
 OUT=Path("data/nta_pyq_registry.json")
-PRACTICE=Path("practice_questions.json")
-MAPPING=Path("mcq_mapping.json")
 TIMEOUT=30
 UA="NET-Psychology-NTA-Sync/1.0 (+https://github.com/ankitvrsharma/NET-Psychology)"
 
@@ -36,10 +34,13 @@ def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()
 
 def session_from_text(text,url):
-    m=re.search(r"UGC\\s*-?\\s*NET\\s+(JUNE|DECEMBER)\\s*-?\\s*(20\\d{2})",text,re.I)
+    m=re.search(r"UGC\s*-?\s*NET\s+(JUNE|AUGUST|DECEMBER)\s*-?\s*(20\d{2})",text or "",re.I)
     if m:
         return f"{m.group(1).title()} {m.group(2)}"
-    m=re.search(r"(JUNE|DECEMBER)[_-](20\\d{2})",url,re.I)
+    m=re.search(r"\b(JUNE|AUGUST|DECEMBER)\s*-?\s*(20\d{2})\b",text or "",re.I)
+    if m:
+        return f"{m.group(1).title()} {m.group(2)}"
+    m=re.search(r"(JUNE|AUGUST|DECEMBER)[_-]?(20\d{2})",url or "",re.I)
     return f"{m.group(1).title()} {m.group(2)}" if m else "Unknown session"
 
 def discover():
@@ -52,7 +53,7 @@ def discover():
             continue
         soup=BeautifulSoup(html,"html.parser")
         page_text=clean(soup.get_text(" ",strip=True))
-        session=session_from_text(page_text,url)
+        page_session=session_from_text(page_text,url)
         for a in soup.find_all("a",href=True):
             label=clean(a.get_text(" ",strip=True))
             href=urljoin(url,a["href"])
@@ -61,6 +62,8 @@ def discover():
                 continue
             if not (href.lower().endswith(".pdf") or "004" in href.lower()):
                 continue
+            link_session=session_from_text(label,href)
+            session=link_session if link_session!="Unknown session" else page_session
             key=session+"|"+href
             found[key]={
                 "session":session,
@@ -93,6 +96,13 @@ def load_registry():
 def main():
     reg=load_registry()
     items={x.get("answer_key_url"):x for x in reg.get("items",[])}
+    for existing in items.values():
+        if existing.get("session") in (None,"","Unknown session"):
+            inferred=session_from_text("",existing.get("answer_key_url",""))
+            if inferred=="Unknown session":
+                inferred=session_from_text("",existing.get("discovered_from",""))
+            if inferred!="Unknown session":
+                existing["session"]=inferred
     for item in discover():
         meta=parse_answer_key(item["answer_key_url"])
         old=items.get(item["answer_key_url"],{})

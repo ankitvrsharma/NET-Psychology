@@ -61,20 +61,38 @@ def load_questions():
         match = re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?", value)
         return match.group(1) if match else ""
 
+    num_to_letter = {"1": "A", "2": "B", "3": "C", "4": "D"}
+
     for row in rows:
         item = dict(zip(headers, row))
+        raw_k = cell(item, "Correct Option", "Answer (as printed in PDF)", "Answer")
+        raw_l = cell(item, "Shared Passage / Case Context", "Passage / Case Context")
+        raw_m = cell(item, "Source PDF Page")
+        session = cell(item, "Exam Session", "Exam Cycle / Session")
+        paper = cell(item, "Paper")
+        qno = cell(item, "Q No.", "Question No.", "Question Number")
+
+        m_letter = answer_letter(raw_m)
+        if raw_k in num_to_letter and m_letter:
+            expected_letter = num_to_letter[raw_k]
+            if m_letter != expected_letter:
+                raise RuntimeError(
+                    f"Column-shift mismatch for {session}|{paper}|{qno}: "
+                    f"column K={raw_k!r} expects {expected_letter}, column M={raw_m!r}"
+                )
+            answer = m_letter
+            passage = ""
+        else:
+            answer = answer_letter(raw_k)
+            passage = raw_l
+
         question = cell(item, "Question / Instructions", "Question")
         list_one = cell(item, "List I — Items", "List I - Items", "List I")
         list_two = cell(item, "List II — Items", "List II - Items", "List II")
-        passage = cell(item, "Shared Passage / Case Context", "Passage / Case Context")
         # Preserve all question context and matching-list material from the source workbook.
         parts = [part for part in [passage, question, list_one, list_two] if part]
         full_question = "\n\n".join(parts)
         options = [cell(item, f"Option {letter}") for letter in "ABCD"]
-        answer = answer_letter(cell(item, "Correct Option", "Answer (as printed in PDF)", "Answer"))
-        session = cell(item, "Exam Session", "Exam Cycle / Session")
-        paper = cell(item, "Paper")
-        qno = cell(item, "Q No.", "Question No.", "Question Number")
         # These source columns together form a stable ID; no workbook edits are needed.
         record_id = "|".join(x for x in [session, paper, qno] if x)
 

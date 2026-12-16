@@ -84,19 +84,31 @@ def load_questions():
     rows=ws.iter_rows(values_only=True)
     headers=[str(v).strip() if v is not None else "" for v in next(rows)]
     records=[]
+    num_to_letter={"1":"A","2":"B","3":"C","4":"D"}
     for row in rows:
         item=dict(zip(headers,row))
-        parts=[cell(item,"Shared Passage / Case Context","Passage / Case Context"),
+        raw_k=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
+        raw_l=cell(item,"Shared Passage / Case Context","Passage / Case Context")
+        raw_m=cell(item,"Source PDF Page").upper()
+        session=cell(item,"Exam Session","Exam Cycle / Session")
+        paper=cell(item,"Paper")
+        qno=cell(item,"Q No.","Question No.","Question Number")
+        m_match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw_m)
+        if raw_k in num_to_letter and m_match:
+            expected=num_to_letter[raw_k]
+            if m_match.group(1)!=expected:
+                raise RuntimeError(f"Column-shift mismatch for {session}|{paper}|{qno}: K={raw_k!r}, M={raw_m!r}")
+            match=m_match
+            passage=""
+        else:
+            match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw_k)
+            passage=raw_l
+        parts=[passage,
                cell(item,"Question / Instructions","Question"),
                cell(item,"List I — Items","List I - Items","List I"),
                cell(item,"List II — Items","List II - Items","List II")]
         question="\n\n".join(x for x in parts if x)
         options=[cell(item,f"Option {c}") for c in "ABCD"]
-        raw=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
-        match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw)
-        session=cell(item,"Exam Session","Exam Cycle / Session")
-        paper=cell(item,"Paper")
-        qno=cell(item,"Q No.","Question No.","Question Number")
         rid="|".join(x for x in (session,paper,qno) if x)
         source=" · ".join(x for x in (session,paper) if x)
         if not rid or not question or not match or any(not x for x in options):
