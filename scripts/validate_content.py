@@ -53,14 +53,26 @@ for mid,item in practice.items():
         assert str(q.get("explanation","")).strip(), f"practice {mid}: missing explanation"
 print(f"Practice packages: {len(practice)}; OK")
 
-questions=load("content/questions/questions.json")
-questions=questions if isinstance(questions,list) else [*questions.get("pyq",[]),*questions.get("practice",[])]
+raw_questions=load("content/questions/questions.json")
+passages=raw_questions.get("passages",{}) if isinstance(raw_questions,dict) else {}
+assert isinstance(passages,dict), "questions.json: passages must be an object/map"
+for pid,p in passages.items():
+    assert isinstance(p,dict) and str(p.get("text","")).strip(), f"questions.json: passage {pid} missing text"
+    assert not str(p.get("text","")).strip().isdigit(), f"questions.json: numeric PDF page leaked into passage {pid}"
+questions=raw_questions if isinstance(raw_questions,list) else [*raw_questions.get("pyq",[]),*raw_questions.get("practice",[])]
 assert questions, "questions.json: empty question pool"
 ids=[q.get("id") for q in questions]
 assert all(ids), "questions: missing question id"
 assert len(ids)==len(set(ids)), "questions: duplicate question ids"
 assert all(isinstance(q.get("options"),list) and len(q["options"])==4 for q in questions), "questions: invalid options"
 assert all(isinstance(q.get("answer"),int) and 0<=q["answer"]<4 for q in questions), "questions: invalid answer indexes"
+for q in questions:
+    if q.get("type")=="PYQ":
+        assert q.get("paper") in {"Paper II","Paper III"}, f"questions: invalid paper for {q.get('id')}: {q.get('paper')!r}"
+    if q.get("passage_id"):
+        assert q["passage_id"] in passages, f"questions: unknown passage_id {q['passage_id']!r} on {q.get('id')}"
+    if q.get("passage") is not None:
+        assert not str(q.get("passage","")).strip().isdigit(), f"questions: numeric PDF page leaked into passage on {q.get('id')}"
 
 bad_mapping=[]
 for q in questions:

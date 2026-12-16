@@ -706,14 +706,55 @@ function listItems(value,kind){
   }
   return items;
 }
-function kindLabel(kind){
-  return ({
+function kindLabel(kind,hasPassage=false){
+  const base=({
     match:"MATCH THE COLUMNS",
     "assertion-reason":"ASSERTION · REASON",
     sequence:"SEQUENCE",
     "statement-set":"STATEMENT SET",
     direct:"MULTIPLE CHOICE"
   })[kind]||"QUESTION";
+  return hasPassage?"COMPREHENSION · "+base:base;
+}
+function resolvePassage(q){
+  if(!q)return null;
+  const pid=String(q.passage_id||"").trim();
+  const map=CONTENT_POOLS.questions&&typeof CONTENT_POOLS.questions==="object"&&!Array.isArray(CONTENT_POOLS.questions)
+    ?CONTENT_POOLS.questions.passages:null;
+  if(pid&&map&&map[pid]&&String(map[pid].text||"").trim()){
+    const entry=map[pid];
+    return {
+      id:pid,
+      label:String(entry.label||"").trim(),
+      session:String(entry.session||q.session||"").trim(),
+      paper:String(entry.paper||q.paper||"").trim(),
+      text:String(entry.text||"").trim()
+    };
+  }
+  if(typeof q.passage==="string"&&q.passage.trim()&&!/^\d+$/.test(q.passage.trim())){
+    return {
+      id:"",
+      label:"",
+      session:String(q.session||"").trim(),
+      paper:String(q.paper||"").trim(),
+      text:q.passage.trim()
+    };
+  }
+  return null;
+}
+function passageHTML(passage){
+  if(!passage||!passage.text)return "";
+  const heading="SHARED PASSAGE"+(passage.label?" · "+passage.label.toUpperCase():"");
+  const pillParts=[passage.session,passage.paper,"PYQ"].filter(Boolean);
+  const pill=pillParts.length?"<div class=\"passage-provenance\"><span class=\"passage-pill\">"+esc(pillParts.join(" · "))+"</span></div>":"";
+  const paragraphs=passage.text.split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>"<p>"+esc(p)+"</p>").join("");
+  const desktop="<aside class=\"passage-pane\" aria-label=\"Shared comprehension passage\">"+
+    "<div class=\"passage-eyebrow\">"+esc(heading)+"</div>"+pill+
+    "<div class=\"passage-body\">"+paragraphs+"</div></aside>";
+  const mobile="<details class=\"passage-collapsible\">"+
+    "<summary class=\"passage-summary\"><span class=\"passage-summary-title\">"+esc(heading)+"</span><span class=\"passage-summary-hint\">Tap to read</span></summary>"+
+    "<div class=\"passage-collapsible-body\">"+pill+"<div class=\"passage-body\">"+paragraphs+"</div></div></details>";
+  return {desktop,mobile};
 }
 function practiceListHTML(items){
   return items.map(x=>"<div class=\"structured-item\"><span class=\"structured-item-label\">"+esc(x.label)+".</span><span>"+esc(x.text)+"</span></div>").join("");
@@ -793,12 +834,21 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
   const tags=Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:[source];
   const provenance=tags.join(' · ');
   const kind=q.kind||"direct";
-  const sourceLabel=q.session?String(q.session)+" · PYQ":provenance;
-  return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
-    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · Q"+esc(q.question_number??(i+1))+"</span>":"")+"</div>"+
-    structuredQuestionHTML(q)+
-    "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
-    "<div class=\"mcq-feedback\" hidden></div></article>";
+  const passage=resolvePassage(q);
+  const hasPassage=Boolean(passage);
+  const sourceParts=q.session?[String(q.session),q.paper?String(q.paper):""].filter(Boolean):[provenance];
+  const sourceLabel=sourceParts.join(" · ");
+  const qNum="Q"+esc(q.question_number??(i+1));
+  const meta="<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind,hasPassage))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · "+qNum+"</span>":"")+"</div>";
+  const options="<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>";
+  const mainBody=meta+structuredQuestionHTML(q)+options+"<div class=\"mcq-feedback\" hidden></div>";
+  if(hasPassage){
+    const rendered=passageHTML(passage);
+    return "<article class=\"mcq mcq-has-passage\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
+      rendered.mobile+
+      "<div class=\"mcq-layout has-passage\">"+rendered.desktop+"<div class=\"mcq-main\">"+mainBody+"</div></div></article>";
+  }
+  return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+mainBody+"</article>";
 }
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
@@ -1080,7 +1130,7 @@ function practice(){
       const lastWithSkipped=timed&&current===qs.length-1&&skippedList.length>0;
       const nextLabel=lastWithSkipped?'ATTEMPT SKIPPED →':current===qs.length-1?'FINISH PRACTICE →':'NEXT QUESTION →';
       const skippedPanel=lastWithSkipped?'<div class="timed-skipped-panel"><div class="eyebrow">SKIPPED QUESTIONS</div><p>You can return to these before finishing the timed session.</p><div class="timed-skipped-list">'+skippedList.map(i=>'<button class="btn timed-skipped-question" type="button" data-skipped-index="'+i+'">QUESTION '+(i+1)+'</button>').join('')+'</div></div>':'';
-      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
+      $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2></div><div class="session-head-actions">${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',true)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${answered?' disabled':''}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${answered?'':' disabled'}>${nextLabel}</button></div></section>`;
       const card=$('#practiceSet .mcq');
       const prevBtn=$('#prevQuestion'),skipBtn=$('#skipQuestion'),nextBtn=$('#nextQuestion');
       const skippedButtons=qsa('.timed-skipped-question');

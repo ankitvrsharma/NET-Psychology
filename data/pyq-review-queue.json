@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-16T04:12:55.693599+00:00",
+  "source": "telegram-quiz/data/question_bank.xlsx",
+  "count": 24,
+  "items": [
+    {
+      "workbook_row": 129,
+      "session": "December 2012",
+      "paper": "Paper II",
+      "question_number": 3,
+      "question": "What is the correct sequence of sympathetic and parasympathetic division given below?",
+      "options": [
+        "Thoracic – Sacral – Cranial – Cervical – Lumbar",
+        "Cranial – Lumbar – Thoracic – Cervical – Sacral",
+        "Sacral – Cervical –Thoracic – Cranial – Lumbar",
+        "Sacral – Cranial – Cervical – Thoracic – Lumbar"
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 130,
+      "session": "December 2012",
+      "paper": "Paper II",
+      "question_number": 4,
+      "question": "The human ear can generally hear sounds ranging from",
+      "options": [
+        "20 – 1000 Hz",
+        "10 – 2000 Hz",
+        "20 – 2000 Hz",
+        "1000 – 5000 Hz"
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 208,
+      "session": "December 2012",
+      "paper": "Paper III",
+      "question_number": 32,
+      "question": "Match the\n\nList I\na. Meaning of words\nb. Rules that govern the order of words\nc. Smallest unit of sound\nd. Smallest unit of meaning\n\nList II\ni) Morpheme\nii) Phoneme\niii) Semantics\niv) Syntax",
+      "options": [
+        "4 3 2 1",
+        "1 2 3 4",
+        "1 3 4 2",
+        "4 2 3 1"
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 318,
+      "session": "June 2013",
+      "paper": "Paper III",
+      "question_number": 17,
+      "question": "Read each of the following two statements-Assertion (A) and Reason (R) and indicate your answer using the codes given below: 1. Assertion (A): Teacher is effective when her students had good achievement/score well in the examination. 2. Reason (R): The teacher does not practice / gives corporeal punishment to her students. 3. Codes:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A).",
+        "Both (A) and (R) are true, but (R) is not the correct explanation of (A).",
+        "(A) is true, but (R) is false.",
+        "(A) is false, but (R) is true."
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 329,
+      "session": "June 2013",
+      "paper": "Paper III",
+      "question_number": 28,
+      "question": "Which of the following methods of probing increases the probability of eliciting increased information from eyewitness?",
+      "options": [
+        "Direct probing",
+        "Open-ended questions",
+        "Cognitive interview",
+        "Prompted recollection of events"
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 371,
+      "session": "June 2013",
+      "paper": "Paper III",
+      "question_number": 70,
+      "question": "Given below are two statements, one labelled as Assertion (A) and the other labelled as Reason (R). Indicate your answer using the codes given below: 1. Assertion (A): Emotional intelligence is the set of skills that underlie accurate assessment, evaluation, expression and regulation of situations. 2. Reason (R): Emotional intelligence is the basis of empathy for others, self- awareness and social skills. 3. Codes:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A).",
+        "Both (A) and (R) are true, but (R) is not the correct explanation of (A).",
+        "(A) is true, but (R) is false.",
+        "(A) is false, but (R) is true."
+      ],
+      "raw_correct_option": "X",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 437,
+      "session": "September 2013",
+      "paper": "Paper III",
+      "question_number": 11,
+      "question": "Psychologists believe that Rita’s personality is high on the dimension of ‘origins’. Hence Rita would tend to",
+      "options": [
+        "Engage in organized thinking",
+        "Engage in functional thinking",
+        "Engage in divergent thinking",
+        "There is no such dimension"
+      ],
+      "raw_correct_option": "*",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 488,
+      "session": "September 2013",
+      "paper": "Paper III",
+      "question_number": 62,
+      "question": "Out of following Psychologist who has emphasized that creativity is not different from intelligence?",
+      "options": [
+        "Torrance",
+        "Spearman",
+        "Guilford",
+        "Getzels and Jackson"
+      ],
+      "raw_correct_option": "*",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 493,
+      "session": "September 2013",
+      "paper": "Paper III",
+      "question_number": 67,
+      "question": "Match\n\nList I\na. Crystallized Intelligence\nb. Level II ability\nc. Specific abilities\nd. Emotional Intelligence\n\nList II\ni) Jensen\nii) Spearman\niii) Mayere and Salovey\niv) Cattell",
+      "options": [
+        "1 2 4 3",
+        "4 1 2 3",
+        "2 4 3 1",
+        "3 1 2 4"
+      ],
+      "raw_correct_option": "*",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 554,
+      "session": "December 2013",
+      "paper": "Paper III",
+      "question_number": 3,
+      "question": "Select one of the levels and one of the stages given below as envisaged by Kohlberg in the theory of development of moral reasoning: 1. Two levels 4. Five stages 2. Three levels 5. Six stages 3. Four levels 6. Eight stages Codes:",
+      "options": [
+        "1 and 5",
+        "2 and 4",
+        "2 and 6",
+        "3 and 6"
+      ],
+      "raw_correct_option": "WQ",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 819,
+      "session": "December 2014",
+      "paper": "Paper III",
+      "question_number": 18,
+      "question": "Match\n\nList I\na. Personology\nb. Individual Psychology\nc. Personal Construct theory\nd. Biological Trait theory\n\nList II\ni) George Kelly\nii) H. J. Eysenck\niii) Henry Murray\niv) Gordon Allport",
+      "options": [
+        "3 4 1 2",
+        "1 2 3 4",
+        "2 3 1 4",
+        "4 1 2 3"
+      ],
+      "raw_correct_option": "WQ",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1707,
+      "session": "June 2019",
+      "paper": "Paper II",
+      "question_number": 6,
+      "question": "Given below are two statements one labelled as Assertion (A) and other labelled as Reason (R). Read the statements. 1. Assertion (A): Focus group involves unstructured interview 2. Reason (R): Focus group involves interaction among participants moderated by the researcher, as a source of data. 3. Choose the correct answer from the options given below:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "Both (A) and (R) are true but (R) is not the correct explanation of (A)",
+        "(A) is true but (R) is false",
+        "(A) is false but (R) is true"
+      ],
+      "raw_correct_option": "3 & 4",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1737,
+      "session": "June 2019",
+      "paper": "Paper II",
+      "question_number": 36,
+      "question": "Match\n\nList I\na. Naturalistic intelligence\nb. Cognitive processing speed\nc. Meta- components\nd. Motivating oneself\n\nList II\ni) Skill critical and important for archaeologists and botanists\nii) Ability to execute easy and highly overleamed cognitive tasks\niii) Mental processes individuals use effectively to guide their problem- solving efforts\niv) Delaying gratification and stifling impulsiveness.",
+      "options": [
+        "(a)-(i); (b)-(ii); (c)-(iii); (d)-(iv)",
+        "(a)-(ii); (b)-(i); (c)-(iv); (d)-(iii)",
+        "(a)-(iii); (b)-(iv); (c)-(i); (d)-(ii)",
+        "(a)-(iv); (b)-(iii); (c)-(ii); (d)-(i)"
+      ],
+      "raw_correct_option": "N/F",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1739,
+      "session": "June 2019",
+      "paper": "Paper II",
+      "question_number": 38,
+      "question": "Mrs. B has attained the level of `self’ in that she now takes genuine pleasure in prayer, meditation and other spiritual activities. Which type of `self` is this in sufism?",
+      "options": [
+        "Serene Self",
+        "Inspired Self",
+        "Pleased Self",
+        "Pure Self"
+      ],
+      "raw_correct_option": "N/F",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1960,
+      "session": "September 2020",
+      "paper": "Paper II",
+      "question_number": 59,
+      "question": "Match List | with List II\n\nList I\na. The theory that an individual’s self- concept is driven partly from member- ship in a group\nb. The theory that prejudice arises from a real conflict of interest between groups theory\nc. The theory that all societies are organised in group hierarchies and sustained through discrimination\nd. The most import- ant social perspective in social psychology\n\nList II\ni) Realistic group conflict\nii) Social Dominance theory\niii) Social Identity theory\niv) Interdepen- dence theory",
+      "options": [
+        "A-II, B-lll, C-l, D-IV",
+        "A-III, B-IV, C-ll, D-I",
+        "A-l, B-II, C-lll, D-IV",
+        "A-II, B-lll, C-IV, D-I"
+      ],
+      "raw_correct_option": "S",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1970,
+      "session": "September 2020",
+      "paper": "Paper II",
+      "question_number": 69,
+      "question": "Match\n\nList I\na. Cancer that originates in the blood-forming cells such as stem cells\nb. Cancer of the epithelial tissue, cells that line the outer and inner surface of the body such as skin, stomach etc\nc. Cancer that arise from the cells in connective tissue such as bone, muscles\nd. Cancer of the sympathetic system which is one of the rare types of cancer\n\nList II\ni) Carcinoma\nii) Sarcoma\niii) Leukaemia\niv) Lymphoma",
+      "options": [
+        "A-II, B-lll, C-l, D-IV",
+        "A-l, B-II, C-IV, D-III",
+        "A-IV, B-II, C-lll, D-I",
+        "A-I, B-II, C-lll, D-IV"
+      ],
+      "raw_correct_option": "S",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1992,
+      "session": "September 2020",
+      "paper": "Paper II",
+      "question_number": 91,
+      "question": "Which of the following is df for F for the entire model?",
+      "options": [
+        "4; 7195",
+        "4; 199",
+        "4; 195",
+        "3; 199"
+      ],
+      "raw_correct_option": "1, 3",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 1997,
+      "session": "September 2020",
+      "paper": "Paper II",
+      "question_number": 96,
+      "question": "Using the Kaiser-Guttman criterion, how many factors would be retained in the above study?",
+      "options": [
+        "4",
+        "8",
+        "2",
+        "3"
+      ],
+      "raw_correct_option": "S",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2038,
+      "session": "June 2021",
+      "paper": "Paper II",
+      "question_number": 37,
+      "question": "Persons inclined to be verbally aggressive have:",
+      "options": [
+        "Low threshold for Behaviour Activation system",
+        "Low threshold for Flight–Fight system",
+        "High threshold for Behaviour Inhibition system",
+        "High threshold for Behaviour Activation system"
+      ],
+      "raw_correct_option": "1, 2, 3",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2073,
+      "session": "June 2021",
+      "paper": "Paper II",
+      "question_number": 72,
+      "question": "Match\n\nList I\na. Turiyavastha\nb. Aparvidya\nc. Paravidya\nd. ) Nididhasan\n\nList II\ni) Transcognitive realisation\nii) Highest state of consciousness\niii) Transcendental knowledge\niv) Empirical knowledge",
+      "options": [
+        "(A)-(I), (B)-(III), (C)-(II), (D)-(IV)",
+        "(A)-(II), (B)-(III), (C)-(IV), (D)-(I)",
+        "(A)-(II), (B)-(I), (C)-(III), (D)-(IV)",
+        "(A)-(III), (B)-(II), (C)-(IV), (D)-(I)"
+      ],
+      "raw_correct_option": "*",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2219,
+      "session": "March 2023",
+      "paper": "Paper II",
+      "question_number": 18,
+      "question": "The light sensation from the left and right visual field travels to the visual cortex through:",
+      "options": [
+        "Lateral geniculate nucleus",
+        "Superior colliculus",
+        "Optic radiations",
+        "Pulvinar nucleus"
+      ],
+      "raw_correct_option": "1 &3",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2254,
+      "session": "March 2023",
+      "paper": "Paper II",
+      "question_number": 53,
+      "question": "Which of the following are the types of long term memory? 1. Choose the most appropriate answer from the options given below: 1). A, B and C only 2). B, C and D only 3). A and D only 4). A and C only",
+      "options": [
+        "Declarative Memory",
+        "Flash Bulb memory",
+        "Episodic memory",
+        "Sensory Memory"
+      ],
+      "raw_correct_option": "1 & 4",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2332,
+      "session": "June 2023",
+      "paper": "Paper II",
+      "question_number": 31,
+      "question": "Which therapeutic approach to counselling is based on the premise “You are the architect of your life”?",
+      "options": [
+        "Gestalt",
+        "Existential",
+        "Adlerian",
+        "Reality"
+      ],
+      "raw_correct_option": "*",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    },
+    {
+      "workbook_row": 2364,
+      "session": "June 2023",
+      "paper": "Paper II",
+      "question_number": 63,
+      "question": "Which of the following does not come under the matrix reasoning subtest of WAIS IV 1. Visuospatial reasoning? (A). Visuospatial reasoning (B). Psychomotor speed (C). Abstract reasoning (D). Visual Organization (E). Ability to follow directions. 2. Choose the most appropriate answer from the options given below:",
+      "options": [
+        "A, B, C only",
+        "A, C, D only",
+        "B, C, D only",
+        "A, B, C, D only"
+      ],
+      "raw_correct_option": "Dropped",
+      "source_pdf_page": null,
+      "reason": "missing_or_ambiguous_answer_key"
+    }
+  ]
+}

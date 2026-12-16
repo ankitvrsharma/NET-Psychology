@@ -4,12 +4,9 @@ import asyncio, json, os, random, re, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from openpyxl import load_workbook
-from telethon import TelegramClient, functions, types
-from telethon.sessions import StringSession
 
 ROOT=Path(__file__).resolve().parent
-BOOK=ROOT/"data"/"question_bank.xlsx"
+QUESTIONS_FILE=ROOT.parent/"content"/"questions"/"questions.json"
 STATE=ROOT/"posted_ids.json"
 IST=ZoneInfo("Asia/Kolkata")
 DEFAULT_DAILY_QUESTION_COUNT=5
@@ -78,34 +75,63 @@ def split_telegram_text(text, limit=3500):
         raise RuntimeError("A question text part still exceeds the safe Telegram message size.")
     return chunks
 
-def load_questions():
-    wb=load_workbook(BOOK,read_only=True,data_only=True)
-    ws=wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows=ws.iter_rows(values_only=True)
-    headers=[str(v).strip() if v is not None else "" for v in next(rows)]
+def normalize_posted_id(raw_id):
+    """Map legacy spreadsheet posted_ids.json keys to canonical questions.json IDs."""
+    text=str(raw_id or "").strip()
+    if not text:
+        return ""
+    if "|" in text:
+        parts=[p.strip() for p in text.split("|")]
+        if len(parts)==3:
+            session,paper,qno=parts
+            sess_slug=re.sub(r"\s+","-",session)
+            qnum=re.sub(r"^Q","",qno,flags=re.I).strip()
+            if paper.lower()=="paper iii":
+                return f"{sess_slug}-Paper-III-{qnum}"
+            return f"{sess_slug}-{qnum}"
+    m=re.fullmatch(r"\d{4}-([A-Za-z]+_\d{4})-(Paper_II|Paper_III)-Q(\d+)",text)
+    if m:
+        sess_slug=m.group(1).replace("_","-")
+        paper=m.group(2).replace("_"," ")
+        qnum=m.group(3)
+        if paper.lower()=="paper iii":
+            return f"{sess_slug}-Paper-III-{qnum}"
+        return f"{sess_slug}-{qnum}"
+    return text
+
+def normalized_posted_ids(posted_ids):
+    return {nid for pid in posted_ids if (nid:=normalize_posted_id(pid))}
+
+def load_questions(path=QUESTIONS_FILE):
+    store=json.loads(Path(path).read_text(encoding="utf-8"))
+    passages=store.get("passages",{}) if isinstance(store,dict) else {}
+    raw_items=store if isinstance(store,list) else [*store.get("pyq",[]),*store.get("practice",[])]
     records=[]
-    for row in rows:
-        item=dict(zip(headers,row))
-        parts=[cell(item,"Shared Passage / Case Context","Passage / Case Context"),
-               cell(item,"Question / Instructions","Question"),
-               cell(item,"List I — Items","List I - Items","List I"),
-               cell(item,"List II — Items","List II - Items","List II")]
-        question="\n\n".join(x for x in parts if x)
-        options=[cell(item,f"Option {c}") for c in "ABCD"]
-        raw=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
-        match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw)
-        session=cell(item,"Exam Session","Exam Cycle / Session")
-        paper=cell(item,"Paper")
-        qno=cell(item,"Q No.","Question No.","Question Number")
-        rid="|".join(x for x in (session,paper,qno) if x)
-        source=" · ".join(x for x in (session,paper) if x)
-        if not rid or not question or not match or any(not x for x in options):
+    for item in raw_items:
+        if not isinstance(item,dict):
             continue
+        rid=str(item.get("id") or "").strip()
+        stem=str(item.get("question") or "").strip()
+        options=[str(o or "").strip() for o in (item.get("options") or [])]
+        answer=item.get("answer")
+        if not rid or not stem or len(options)!=4 or any(not x for x in options):
+            continue
+        if not isinstance(answer,int) or not (0<=answer<4):
+            continue
+        passage_text=""
+        pid=str(item.get("passage_id") or "").strip()
+        if pid and isinstance(passages.get(pid),dict):
+            passage_text=str(passages[pid].get("text") or "").strip()
+        elif isinstance(item.get("passage"),str):
+            passage_text=item["passage"].strip()
+        question="\n\n".join(x for x in (passage_text,stem) if x)
+        session=str(item.get("session") or "").strip()
+        paper=str(item.get("paper") or "").strip()
+        source=" · ".join(x for x in (session,paper) if x)
         records.append({"id":rid,"question":question,"options":options,
-                        "correct":"ABCD".index(match.group(1)),"source":source})
-    wb.close()
+                        "correct":answer,"source":source,"session":session,"paper":paper})
     if not records:
-        raise RuntimeError(f"No eligible questions in {ws.title!r}; columns={headers!r}")
+        raise RuntimeError(f"No eligible questions in {path!s}")
     return records
 
 def read_state():
@@ -193,6 +219,7 @@ def next_start_date(existing_quiz_dates,now):
     return first
 
 async def schedule_quiz(client,peer,selected,quiz_date,posted_ids):
+    from telethon import functions, types
     count=len(selected)
     slot=datetime.combine(quiz_date,datetime.min.time(),tzinfo=IST).replace(hour=18,minute=0)
     scheduled=0
@@ -237,16 +264,34 @@ async def schedule_quiz(client,peer,selected,quiz_date,posted_ids):
     return scheduled,slot
 
 async def main():
-    api_id=int(os.environ["TELEGRAM_API_ID"])
-    api_hash=os.environ["TELEGRAM_API_HASH"]
-    session=os.environ["TELEGRAM_SESSION"]
-    channel=os.environ["TELEGRAM_CHAT_ID"]
     count=int(os.getenv("DAILY_QUESTION_COUNT",str(DEFAULT_DAILY_QUESTION_COUNT)))
     target_quizzes=int(os.getenv("TARGET_QUIZZES_AHEAD",str(DEFAULT_TARGET_QUIZZES)))
     queue_limit=int(os.getenv("MAX_SCHEDULED_MESSAGES",str(DEFAULT_QUEUE_LIMIT)))
     test_mode=os.getenv("QUIZ_TEST_MODE","").lower() in {"1","true","yes"}
     if count<1 or target_quizzes<1 or queue_limit<1:
         raise RuntimeError("Question count, target quiz count and queue limit must be positive.")
+
+    all_questions=load_questions()
+    posted_ids=read_state()
+    used_ids=normalized_posted_ids(posted_ids)
+
+    if test_mode:
+        sessions=len({q["session"] for q in all_questions if q.get("session")})
+        unused_count=sum(1 for q in all_questions if q["id"] not in used_ids)
+        sample=choose_questions(all_questions,set(used_ids),count)
+        print(f"TEST MODE: Loaded {len(all_questions)} eligible questions across {sessions} sessions from {QUESTIONS_FILE.name}.")
+        print(f"TEST MODE: Respected {len(used_ids)} previously posted IDs ({unused_count} unused eligible questions remaining; sampled {len(sample)}).")
+        if not all(os.getenv(k) for k in ("TELEGRAM_API_ID","TELEGRAM_API_HASH","TELEGRAM_SESSION","TELEGRAM_CHAT_ID")):
+            print("TEST MODE: Telegram credentials not set; local canonical JSON dry-run succeeded.")
+            return
+
+    from telethon import TelegramClient, functions, types
+    from telethon.sessions import StringSession
+
+    api_id=int(os.environ["TELEGRAM_API_ID"])
+    api_hash=os.environ["TELEGRAM_API_HASH"]
+    session=os.environ["TELEGRAM_SESSION"]
+    channel=os.environ["TELEGRAM_CHAT_ID"]
 
     client=TelegramClient(StringSession(session),api_id,api_hash)
     await client.connect()
@@ -387,7 +432,7 @@ async def main():
 
         all_questions=load_questions()
         posted_ids=read_state()
-        used_ids=set(posted_ids)
+        used_ids=normalized_posted_ids(posted_ids)
         start_date=next_start_date(existing_quiz_dates,now)
         added_quizzes=0
         total_added_messages=0
