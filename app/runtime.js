@@ -176,22 +176,166 @@ function progressivePrefetchAllowed(){
   const type=String(c?.effectiveType||'').toLowerCase();
   return !['slow-2g','2g'].includes(type);
 }
-async function prepareDailyPracticeQuestions(){
-  const index=await loadIndex('questions');
-  const items=Array.isArray(index?.items)?index.items:[];
-  const today=todayKeyString();
-  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch(e){}
-  let ids=stored?.date===today&&Array.isArray(stored.ids)&&stored.ids.length===10?stored.ids:[];
-  if(ids.length!==10){
-    const seed=Number(stored?.date===today&&stored.seed)||dailyPracticeSeed(today);
-    ids=seededShuffle(items,seed).slice(0,10).map(x=>x.id);
-    try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed,ids}))}catch(e){}
+function questionIdOf(q){
+  return String(q?.id??q?.question??'').trim();
+}
+function mappedSyllabusRef(q){
+  if(q?.unit==null||q?.topic==null||q?.micro==null)return null;
+  const u=units().find(x=>String(x.id)===String(q.unit));
+  const t=u?.topics?.find(x=>String(x.id)===String(q.topic));
+  const m=t?.microtopics?.find(x=>String(x.id)===String(q.micro));
+  if(!u||!t||!m)return null;
+  return {u,t,m,k:key(u.id,t.id,m.id)};
+}
+function collectPracticeSignals(extraSeenIds=null){
+  const progress=state();
+  const history=Array.isArray(progress._practiceHistory)?progress._practiceHistory:[];
+  const questionStats=new Map();
+  const conceptStats=new Map();
+  const addConceptStat=(k,correct)=>{
+    if(!k)return;
+    const cur=conceptStats.get(k)||{correct:0,total:0};
+    cur.total+=1;
+    if(correct)cur.correct+=1;
+    conceptStats.set(k,cur);
+  };
+  const seenPracticeSigs=new Map();
+  const addSig=sig=>seenPracticeSigs.set(sig,(seenPracticeSigs.get(sig)||0)+1);
+  const takeSig=sig=>{const n=seenPracticeSigs.get(sig)||0;if(n>0){seenPracticeSigs.set(sig,n-1);return true}return false};
+  for(const item of history){
+    if(!item||typeof item!=='object')continue;
+    const correct=Boolean(item.correct);
+    const qid=item.questionId!=null?String(item.questionId).trim():'';
+    if(qid){
+      const cur=questionStats.get(qid)||{seen:true,lastCorrect:correct,missCount:0,attempts:0,lastAt:item.at||''};
+      cur.seen=true;
+      cur.lastCorrect=correct;
+      cur.attempts+=1;
+      if(!correct)cur.missCount+=1;
+      if(item.at)cur.lastAt=item.at;
+      questionStats.set(qid,cur);
+      if(item.at)addSig(`id|${item.source||''}|${item.at}|${qid}|${correct}`);
+    }
+    if(item.at)addSig(`at|${item.at}|${correct}`);
+    const k=item.key||(item.unit!=null&&item.topic!=null&&item.micro!=null?key(item.unit,item.topic,item.micro):'');
+    if(k)addConceptStat(k,correct);
   }
+  const now=Date.now();
+  const dueKeys=new Set();
+  const startedKeys=new Set();
+  for(const item of syllabusItems()){
+    const p=getP(item.k);
+    if(isStartedProgress(p))startedKeys.add(item.k);
+    if(p.next&&Number.isFinite(Date.parse(p.next))&&Date.parse(p.next)<=now)dueKeys.add(item.k);
+    for(const entry of (Array.isArray(p.mcqHistory)?p.mcqHistory:[])){
+      if(!entry||typeof entry!=='object')continue;
+      const correct=Boolean(entry.correct);
+      if(entry.questionId!=null&&entry.at&&takeSig(`id|${entry.source||''}|${entry.at}|${String(entry.questionId).trim()}|${correct}`)){
+        takeSig(`at|${entry.at}|${correct}`);
+        continue;
+      }
+      if((entry.source==='practice'||entry.source==='daily')&&entry.at&&takeSig(`at|${entry.at}|${correct}`)){
+        continue;
+      }
+      addConceptStat(item.k,correct);
+    }
+  }
+  const weakKeys=new Set();
+  for(const [k,stat] of conceptStats.entries()){
+    if(stat.total>0&&(stat.correct/stat.total)<0.7)weakKeys.add(k);
+  }
+  const seenIds=new Set(questionStats.keys());
+  if(extraSeenIds){
+    for(const id of extraSeenIds){if(id)seenIds.add(String(id));}
+  }
+  return {questionStats,conceptStats,dueKeys,weakKeys,startedKeys,seenIds};
+}
+function orderTierCandidates(list,{seed=null,groupingKey='random',tierOffset=0}={}){
+  if(!list.length)return [];
+  const shuffled=seed!=null
+    ? seededShuffle(list,stableSeed(String(seed)+'|tier|'+String(tierOffset)))
+    : list.slice().sort(()=>Math.random()-0.5);
+  if(groupingKey==='unit')return interleaveBy(shuffled,q=>q?.unit!=null?String(q.unit):'unmapped',shuffled.length);
+  if(groupingKey==='topic')return interleaveBy(shuffled,q=>q?.topic!=null?`${q.unit??''}:${q.topic}`:'unmapped',shuffled.length);
+  return shuffled;
+}
+function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null,groupingKey='unit',seenIds=null}={}){
+  const pool=Array.isArray(candidates)?candidates.filter(Boolean):[];
+  const target=Math.min(limit,pool.length);
+  if(target<=0)return [];
+  const signals=collectPracticeSignals(seenIds);
+  if(focus==='random'){
+    const fresh=pool.filter(q=>{const id=questionIdOf(q);return id&&!signals.seenIds.has(id)});
+    const sourcePool=fresh.length>=target?fresh:pool;
+    return orderTierCandidates(sourcePool,{seed,groupingKey,tierOffset:99}).slice(0,target);
+  }
+  const tier1UnresolvedMissed=[];
+  const tier1bResolvedMissed=[];
+  const tier2DueOrWeakUnseen=[];
+  const tier2bDueOrWeakSeen=[];
+  const tier3StartedUnseen=[];
+  const tier4GeneralUnseen=[];
+  const tier4bGeneralSeen=[];
+  for(const q of pool){
+    const qid=questionIdOf(q);
+    const qStat=qid?signals.questionStats.get(qid):null;
+    const isSeen=Boolean(qid&&signals.seenIds.has(qid));
+    const k=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';
+    const isDueOrWeak=Boolean(k&&(signals.dueKeys.has(k)||signals.weakKeys.has(k)));
+    const isStarted=Boolean(k&&signals.startedKeys.has(k));
+    if(qStat&&qStat.lastCorrect===false){
+      tier1UnresolvedMissed.push(q);
+    }else if(focus==='missed'&&qStat&&qStat.missCount>0){
+      tier1bResolvedMissed.push(q);
+    }else if(isDueOrWeak){
+      if(!isSeen)tier2DueOrWeakUnseen.push(q);
+      else tier2bDueOrWeakSeen.push(q);
+    }else if(isStarted&&!isSeen){
+      tier3StartedUnseen.push(q);
+    }else if(!isSeen){
+      tier4GeneralUnseen.push(q);
+    }else{
+      tier4bGeneralSeen.push(q);
+    }
+  }
+  const tierOrder=focus==='missed'
+    ? [tier1UnresolvedMissed,tier1bResolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen]
+    : focus==='weak'
+      ? [tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier1UnresolvedMissed,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen]
+      : [tier1UnresolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen];
+  const chosen=[];
+  const chosenIds=new Set();
+  tierOrder.forEach((tier,idx)=>{
+    if(chosen.length>=target||!tier.length)return;
+    const ordered=orderTierCandidates(tier,{seed,groupingKey,tierOffset:idx});
+    for(const q of ordered){
+      const id=questionIdOf(q);
+      if(id&&chosenIds.has(id))continue;
+      if(id)chosenIds.add(id);
+      chosen.push(q);
+      if(chosen.length>=target)break;
+    }
+  });
+  return chosen;
+}
+async function prepareDailyPracticeQuestions(){
+  await loadIndex('questions');
   await loadPool('questions');
-  const wanted=new Set(ids.map(String));
   const pool=CONTENT_POOLS.questions;
   const allQuestions=normalizeQuestionPool(pool);
-  PRACTICE_QUESTIONS=allQuestions.filter(q=>wanted.has(String(q.id)));
+  const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
+  const today=todayKeyString();
+  const currentSeed=dailyPracticeSeed(today);
+  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch(e){}
+  const validStored=stored?.date===today&&Number(stored?.seed)===currentSeed&&Array.isArray(stored.ids)&&stored.ids.length===10&&stored.ids.every(id=>byId.has(String(id)));
+  let selected=[];
+  if(validStored){
+    selected=stored.ids.map(id=>byId.get(String(id))).filter(Boolean);
+  }else{
+    selected=selectWeightedQuestions(allQuestions,{limit:10,focus:'adaptive',seed:currentSeed,groupingKey:'unit'});
+    try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed:currentSeed,ids:selected.map(q=>q.id)}))}catch(e){}
+  }
+  PRACTICE_QUESTIONS=selected;
 }
 async function preparePracticeSessionQuestions(){
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
@@ -304,7 +448,33 @@ function sourceNames(m){return sourceEntries(m).map(s=>s.title)}
 function isStartedProgress(p){return !!(p&&((p.status&&p.status!=='NEW')||p.started===true||p.last||p.lastRevision))}
 function startedMicrotopics(){return syllabusItems().filter(x=>isStartedProgress(getP(x.k))).map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)}))}
 function progressSummary(){
-  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length,answered=ps.flatMap(p=>p.mcqHistory||[]),practice=state()._practiceHistory||[],allAnswers=answered.concat(practice),correct=allAnswers.filter(x=>x.correct).length;
+  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length;
+  const practice=Array.isArray(state()._practiceHistory)?state()._practiceHistory:[];
+  const practiceSigCounts=new Map();
+  const addSig=sig=>practiceSigCounts.set(sig,(practiceSigCounts.get(sig)||0)+1);
+  const takeSig=sig=>{const n=practiceSigCounts.get(sig)||0;if(n>0){practiceSigCounts.set(sig,n-1);return true}return false};
+  for(const item of practice){
+    if(!item||typeof item!=='object')continue;
+    const correct=Boolean(item.correct);
+    if(item.questionId!=null&&item.at)addSig(`id|${item.source||''}|${item.at}|${String(item.questionId).trim()}|${correct}`);
+    if(item.at)addSig(`at|${item.at}|${correct}`);
+  }
+  const uniqueMcq=[];
+  for(const p of ps){
+    for(const item of (Array.isArray(p.mcqHistory)?p.mcqHistory:[])){
+      if(!item||typeof item!=='object')continue;
+      const correct=Boolean(item.correct);
+      if(item.questionId!=null&&item.at&&takeSig(`id|${item.source||''}|${item.at}|${String(item.questionId).trim()}|${correct}`)){
+        takeSig(`at|${item.at}|${correct}`);
+        continue;
+      }
+      if((item.source==='practice'||item.source==='daily')&&item.at&&takeSig(`at|${item.at}|${correct}`)){
+        continue;
+      }
+      uniqueMcq.push(item);
+    }
+  }
+  const allAnswers=practice.concat(uniqueMcq),correct=allAnswers.filter(x=>x&&x.correct).length;
   return {total,available,contentPending:Math.max(0,total-available),started,learned,activelyRecalled,revision,mastered,revisionScheduled:revision,coverage:total?Math.round(learned/total*100):0,mastery:total?Math.round(mastered/total*100):0,masteryAmongLearned:learned?Math.round(mastered/learned*100):0,retention:learned?Math.round(revision/learned*100):0,accuracy:allAnswers.length?Math.round(correct/allAnswers.length*100):0,answers:allAnswers.length};
 }
 function progressTopicSummary(){
@@ -594,24 +764,119 @@ function daily3(){
 }
 function nextLink(){const ps=state(),due=all().find(x=>ps[x.k]?.next&&new Date(ps[x.k].next)<=new Date());if(due)return microtopicHref(due.u,due.t,due.m);const started=all().find(x=>ps[x.k]?.status&&ps[x.k].status!=='NEW');if(started)return microtopicHref(started.u,started.t,started.m);return 'unit.html?id=1'}
 function dueItems(){const now=Date.now();return all().filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=now).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next))}
-function scheduleRevision(k,rating='initial'){const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];if(rating==='initial'){const next=new Date(now.getTime()+86400000);setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});return next}const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);let days=1;if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));const mastered=Boolean(p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&count>=2);const next=mastered?null:new Date(now.getTime()+days*86400000);setP(k,{next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,{rating,at:now.toISOString(),interval:mastered?0:days}].slice(-20),last:now.toISOString()});return next||now}
+function scheduleRevision(k,rating='initial'){const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];if(rating==='initial'){const existingNext=p.next&&Number.isFinite(Date.parse(p.next))?new Date(p.next):null;if(existingNext&&existingNext.getTime()<=now.getTime()){setP(k,{next:existingNext.toISOString(),nextInterval:Number(p.nextInterval)||1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});return existingNext}const next=new Date(now.getTime()+86400000);setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});return next}const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);let days=1;if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));const mastered=Boolean(p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&count>=2);const next=mastered?null:new Date(now.getTime()+days*86400000);setP(k,{next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,{rating,at:now.toISOString(),interval:mastered?0:days}].slice(-20),last:now.toISOString()});return next||now}
+function recordPracticeAttempt(q,wasCorrect,source='practice',at=new Date().toISOString()){
+  const ref=mappedSyllabusRef(q);
+  const questionId=questionIdOf(q);
+  const correct=Boolean(wasCorrect);
+  const entry={
+    questionId:questionId||null,
+    unit:q?.unit??null,
+    topic:q?.topic??null,
+    micro:q?.micro??null,
+    key:ref?ref.k:null,
+    correct,
+    at,
+    source
+  };
+  const s=state();
+  s._practiceHistory=[...(Array.isArray(s._practiceHistory)?s._practiceHistory:[]),entry].slice(-500);
+  save(s);
+  if(ref){
+    const p=getP(ref.k);
+    setP(ref.k,{mcqHistory:[...(Array.isArray(p.mcqHistory)?p.mcqHistory:[]),{questionId:questionId||null,key:ref.k,correct,at,source}].slice(-50)});
+    if(!correct){
+      scheduleRevision(ref.k,'initial');
+    }
+  }
+  return entry;
+}
+function buildMissedConceptsList(questions,answers){
+  const byKey=new Map();
+  const now=Date.now();
+  questions.forEach((q,i)=>{
+    const rec=answers[i];
+    if(!rec||rec.correct)return;
+    const ref=mappedSyllabusRef(q);
+    if(!ref)return;
+    if(byKey.has(ref.k)){
+      byKey.get(ref.k).missedCount+=1;
+      return;
+    }
+    const p=getP(ref.k);
+    const nextMs=p.next?Date.parse(p.next):NaN;
+    const dueNow=Number.isFinite(nextMs)&&nextMs<=now;
+    byKey.set(ref.k,{
+      ...ref,
+      href:microtopicHref(ref.u,ref.t,ref.m),
+      missedCount:1,
+      scheduleNote:dueNow?'Due for revision now':'Scheduled for tomorrow'
+    });
+  });
+  return Array.from(byKey.values());
+}
+function renderRemediationPanel(missedConcepts){
+  if(!missedConcepts.length)return '';
+  const count=missedConcepts.length;
+  const heading=count===1?'Strengthen this concept next.':'Strengthen these '+count+' concepts next.';
+  const items=missedConcepts.map(item=>
+    '<div class="practice-remediation-item">'+
+      '<div class="practice-remediation-copy">'+
+        '<p class="practice-remediation-unit">Unit '+esc(item.u.id)+' · '+esc(item.u.title)+'</p>'+
+        '<h3>'+esc(item.m.title)+'</h3>'+
+        '<p class="practice-remediation-schedule">'+esc(item.scheduleNote)+(item.missedCount>1?' · '+item.missedCount+' questions missed':'')+'</p>'+
+      '</div>'+
+      '<a class="btn practice-remediation-link" href="'+item.href+'">OPEN CONCEPT →</a>'+
+    '</div>'
+  ).join('');
+  return '<section class="practice-remediation card" id="missedConceptsPanel">'+
+    '<div class="eyebrow">MISSED CONCEPTS · ADDED TO REVISION</div>'+
+    '<h2>'+heading+'</h2>'+
+    '<p class="practice-remediation-intro">Each missed mapped question has been added to your spaced revision schedule.</p>'+
+    '<div class="practice-remediation-list">'+items+'</div>'+
+  '</section>';
+}
+function renderPracticeReviewSection(questions,answers,introCopy){
+  const review=questions.map((q,i)=>{
+    const record=answers[i],opts=q.options||q.o||[],answer=Number.isInteger(q.answer)?q.answer:0,chosen=record?record.chosen:null;
+    const selectedText=chosen==null?'Not answered':String.fromCharCode(65+chosen)+'. '+opts[chosen];
+    const correctText=String.fromCharCode(65+answer)+'. '+opts[answer];
+    const status=record?.correct?'correct':'incorrect';
+    return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+practiceQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(selectedText)+'</p><p><b>Correct answer:</b> '+esc(correctText)+'</p></div><div class="practice-review-explanation"><span class="eyebrow">EXPLANATION</span><p>'+esc(contextualExplanation(q))+'</p></div></article>';
+  }).join('');
+  return '<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>'+esc(introCopy)+'</p></div>'+review+'</section>';
+}
 function interleaveBy(list,keyFn,limit){const buckets=new Map();for(const item of list){const key=keyFn(item);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(item)}const out=[];while(out.length<limit&&buckets.size){for(const [key,bucket] of [...buckets]){const item=bucket.shift();if(item)out.push(item);if(!bucket.length)buckets.delete(key);if(out.length===limit)break}}return out}
 function dailyPractice(){
   const root=$('#dailyPracticeApp');if(!root)return;
   const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allQuestions=PRACTICE_QUESTIONS.slice();let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch{stored=null}
-  let questions=stored&&stored.date===todayKey&&Array.isArray(stored.ids)?stored.ids.map(id=>allQuestions.find(q=>String(q.id)===String(id))).filter(Boolean):[];
-  if(questions.length!==10){const seed=Number(stored?.date===todayKey&&stored?.seed)||dailyPracticeSeed(todayKey);questions=seededShuffle(allQuestions,seed).slice(0,10);localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:todayKey,seed,ids:questions.map(q=>q.id)}))}
+  const allQuestions=PRACTICE_QUESTIONS.slice();
+  const currentSeed=dailyPracticeSeed(todayKey);
+  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch{stored=null}
+  let questions=stored&&stored.date===todayKey&&Number(stored.seed)===currentSeed&&Array.isArray(stored.ids)?stored.ids.map(id=>allQuestions.find(q=>String(q.id)===String(id))).filter(Boolean):[];
+  if(questions.length!==10){questions=selectWeightedQuestions(allQuestions,{limit:10,focus:'adaptive',seed:currentSeed,groupingKey:'unit'});try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:todayKey,seed:currentSeed,ids:questions.map(q=>q.id)}))}catch{}}
   const startKey='netPsychDailyPracticeStarted',alreadyStarted=(()=>{try{return localStorage.getItem(startKey)===todayKey}catch{return false}})();
-  root.innerHTML='<section class="page-hero daily-practice-hero"><div class="eyebrow">DAILY PRACTICE</div><h1>Before you practice</h1><p>Today’s 10 questions are a focused check of what you have been learning. Practice helps you use knowledge rather than simply recognise it.</p></section><section id="dailyPracticeSession"></section>';
+  root.innerHTML='<section class="page-hero daily-practice-hero"><div class="eyebrow">DAILY PRACTICE</div><h1>Before you practice</h1><p>Today’s 10 questions adapt to your missed questions, due revisions, and studied concepts. Practice helps you use knowledge rather than simply recognise it.</p></section><section id="dailyPracticeSession"></section>';
   let current=0,ended=false,correctCount=0,answers={};
-  const renderComplete=()=>{ended=true;const percent=Math.round(correctCount/questions.length*100);const review=questions.map((q,i)=>{const record=answers[i],opts=q.options||q.o||[],answer=Number.isInteger(q.answer)?q.answer:0,chosen=record?.chosen,selectedText=chosen==null?'Not answered':String.fromCharCode(65+chosen)+'. '+opts[chosen],correctText=String.fromCharCode(65+answer)+'. '+opts[answer],status=record?.correct?'correct':'incorrect';return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+practiceQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(selectedText)+'</p><p><b>Correct answer:</b> '+esc(correctText)+'</p></div><div class="practice-review-explanation"><b>Explanation</b><p>'+esc(contextualExplanation(q))+'</p></div></article>'}).join('');
-    $('#dailyPracticeSession').innerHTML='<section class="practice-complete card"><div class="eyebrow">DAILY PRACTICE COMPLETE</div><h2>You completed today’s check.</h2><p class="practice-score">'+correctCount+' of '+questions.length+' correct · '+percent+'%</p><p>Now review the explanations. Focus on the concepts behind the questions you missed or found difficult.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="daily-practice.html">PRACTICE AGAIN</a></div></section>'+learningAccountPrompt('practice')+'<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>Your explanations are shown only after the full daily set is complete.</p></div>'+review+'</section>'};
-  const renderQuestion=()=>{if(ended)return;const q=questions[current],answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
+  const renderComplete=()=>{
+    ended=true;
+    const percent=questions.length?Math.round(correctCount/questions.length*100):0;
+    const missedConcepts=buildMissedConceptsList(questions,answers);
+    const continueHref=missedConcepts[0]?.href||'learner.html';
+    const summaryText=missedConcepts.length
+      ? missedConcepts.length+' missed '+(missedConcepts.length===1?'concept was':'concepts were')+' automatically added to your Revision schedule.'
+      : correctCount===questions.length
+        ? 'You answered every question correctly. Keep reinforcing these ideas through spaced revision.'
+        : 'Now review the explanations. Focus on the concepts behind the questions you missed or found difficult.';
+    const remediationPanel=renderRemediationPanel(missedConcepts);
+    const reviewSection=renderPracticeReviewSection(questions,answers,'Your explanations are shown after the full daily set is complete.');
+    $('#dailyPracticeSession').innerHTML='<section class="practice-complete card"><div class="eyebrow">DAILY PRACTICE COMPLETE</div><h2>You completed today’s check.</h2><p class="practice-score">'+correctCount+' of '+questions.length+' correct · '+percent+'%</p><p>'+esc(summaryText)+'</p><div class="complete-actions"><a class="btn primary" href="'+continueHref+'">CONTINUE LEARNING →</a><a class="btn" href="daily-practice.html">PRACTICE AGAIN</a></div></section>'+remediationPanel+learningAccountPrompt('practice')+reviewSection;
+  };
+  const renderQuestion=()=>{if(ended)return;const q=questions[current];let answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
     const card=$('#dailyPracticeSession .mcq'),nextBtn=$('#dailyNext'),prevBtn=$('#dailyPrev');if(answered)card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
     card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{if(answered||ended)return;answered=true;const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;answers[current]={chosen,correct:wasCorrect};if(wasCorrect)correctCount++;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);nextBtn.disabled=false});
     prevBtn.onclick=()=>{if(current<=0)return;current--;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})};
-    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const s=state();questions.forEach((q,i)=>s._practiceHistory=[...(s._practiceHistory||[]),{correct:Boolean(answers[i]?.correct),at:new Date().toISOString(),source:'daily'}].slice(-200));save(s);renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
+    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const finishedAt=Date.now();questions.forEach((q,i)=>{if(!answers[i])return;recordPracticeAttempt(q,Boolean(answers[i].correct),'daily',new Date(finishedAt+i).toISOString())});renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
   };
   if(!alreadyStarted){$('#dailyPracticeSession').innerHTML='<section class="practice-brief card"><div><div class="eyebrow">WHY THIS EXERCISE?</div><h2>Use what you know.</h2><p>Read each question carefully, think before choosing, eliminate options when useful, and commit to your best answer. Mistakes are feedback—not a reason to stop.</p></div><div><div class="eyebrow">AFTER THE 10 QUESTIONS</div><p>Review the explanations, identify the concepts behind your errors, and return to those concepts through learning or revision.</p></div><button class="btn primary" id="startDailyPractice" type="button">START TODAY’S PRACTICE →</button></section>';$('#startDailyPractice').onclick=()=>{try{localStorage.setItem(startKey,todayKey)}catch{};renderQuestion();};return}
   renderQuestion();
@@ -800,6 +1065,9 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
     "<div class=\"mcq-feedback\" hidden></div></article>";
 }
+function practiceQuestionHTML(q){
+  return structuredQuestionHTML(q);
+}
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
 }
@@ -864,6 +1132,7 @@ function practice(){
 <div class="practice-unit-field"><span class="practice-field-label">Select unit</span>${scopeHTML}</div>
 <div class="practice-choice-field"><span class="practice-field-label">Type of questions</span><div class="practice-choice-group" id="practiceTypeChoices" role="group" aria-label="Question types"><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false">MCQs</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="false">PYQs</button></div><small class="practice-choice-help">Select one or both.</small></div>
 <div class="practice-choice-field"><span class="practice-field-label">Practice mode</span><div class="practice-choice-group" id="practiceModeChoices" role="group" aria-label="Practice mode"><button class="practice-choice" type="button" data-practice-choice data-choice-group="mode" data-value="self-paced" aria-pressed="false">SELF-PACED</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="mode" data-value="timed" aria-pressed="false">TIMED</button></div></div>
+<div class="practice-choice-field" id="practiceFocusField"><span class="practice-field-label">Question focus</span><div class="practice-choice-group practice-focus-group" id="practiceFocusChoices" role="group" aria-label="Question focus"><button class="practice-choice selected" type="button" data-practice-choice data-choice-group="focus" data-value="adaptive" aria-pressed="true">ADAPTIVE MIX</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="focus" data-value="missed" aria-pressed="false">MISSED QUESTIONS</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="focus" data-value="weak" aria-pressed="false">WEAK CONCEPTS</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="focus" data-value="random" aria-pressed="false">RANDOM</button></div><small class="practice-choice-help">Adaptive mix prioritizes missed questions, due revisions, and concepts you have started.</small></div>
 <div class="practice-choice-field" id="practiceSizeField"><span class="practice-field-label">Number of questions</span><div class="practice-choice-group practice-size-group" id="practiceSizeChoices" role="group" aria-label="Number of questions"><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="10" aria-pressed="false">10</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="25" aria-pressed="false">25</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="50" aria-pressed="false">50</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="size" data-value="100" aria-pressed="false">100</button></div></div>
 </div></div><section class="practice-expect"><div class="eyebrow">WHAT TO EXPECT</div><p id="practiceExpectation">Choose your settings to shape the practice session around what you want to work on.</p></section><div class="practice-start"><button class="btn primary" id="startSet" type="button" disabled>START PRACTICE →</button></div></section><div id="practiceSet"></div>`;
   const unitTrigger=$('#practiceUnitTrigger');
@@ -935,14 +1204,22 @@ function practice(){
     const start=$('#startSet');
     start.disabled=!Boolean(size&&selectedTypes.length&&mode&&selected.length&&pool.length>=Number(size));
     const scopeLabel=hasAll?'the selected units':selected.filter(x=>x.dataset.scope!=='all').map(x=>x.dataset.scope==='unit'?'the selected unit':'the selected part').join(' and ');
+    const focus=selectedPracticeChoice('focus')||'adaptive';
+    const focusNote=focus==='missed'
+      ? ' Previously missed questions are prioritized first.'
+      : focus==='weak'
+        ? ' Concepts due for revision or with lower accuracy are prioritized first.'
+        : focus==='random'
+          ? ' Questions are drawn randomly from your selected scope.'
+          : ' Questions adapt to your missed items, due revisions, and started concepts.';
     const expectation=$('#practiceExpectation');
     if(expectation){
       if(!selectedTypes.length||!mode||!selected.length) expectation.textContent='Select your unit, question type, and practice mode to see what your session will be like.';
       else if(pool.length===0&&selectedTypes.length===1&&selectedTypes[0]==='mcq') expectation.textContent='No standalone MCQs are available in the question bank yet. The currently populated bank contains PYQs; choose PYQs or return when original practice MCQs have been added.';
       else if(pool.length<Number(size)) expectation.textContent='There are not enough questions for this practice selection. Choose a different question type or add more units.';
-      else if(hideSize) expectation.textContent='You’ll practice a focused 10-question set from '+scopeLabel+'. '+(mode==='timed'?'The session is timed, and explanations appear after you finish.':'The session is self-paced, with feedback as you work through each question.');
+      else if(hideSize) expectation.textContent='You’ll practice a focused 10-question set from '+scopeLabel+'. '+(mode==='timed'?'The session is timed, and explanations appear after you finish.':'The session is self-paced, with feedback as you work through each question.')+focusNote;
       else if(!size) expectation.textContent='Choose how many questions you want in this practice session.';
-      else expectation.textContent='You’ll practice '+size+' questions from '+scopeLabel+'. '+(mode==='timed'?'The session is timed, and explanations appear after you finish.':'The session is self-paced, with feedback as you work through each question.');
+      else expectation.textContent='You’ll practice '+size+' questions from '+scopeLabel+'. '+(mode==='timed'?'The session is timed, and explanations appear after you finish.':'The session is self-paced, with feedback as you work through each question.')+focusNote;
     }
   };
   qsa('[data-practice-choice]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1018,13 +1295,11 @@ function practice(){
     const limit=+selectedSize;
     const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
     const unitScope=selectedScopes;
+    const selectedFocus=selectedPracticeChoice('focus')||'adaptive';
     const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
     let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
-    const idOf=q=>String(q.id??q.question??'').trim();
-    const fresh=qs.filter(q=>{const id=idOf(q);return id&&!seen.includes(id)});
-    const pool=fresh.length>=limit?fresh:qs;
-    qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
-    try{const next=[...seen,...qs.map(idOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
+    qs=selectWeightedQuestions(qs,{limit,focus:selectedFocus,groupingKey,seenIds:seen});
+    try{const next=[...seen,...qs.map(questionIdOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
     if(!qs.length){
       $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>We couldn’t find questions for this selection.</h2><p>Try another question type or choose more units, then start again.</p></section>';
       return;
@@ -1032,29 +1307,34 @@ function practice(){
     const mode=selectedMode,timed=mode==='timed';
     const totalSeconds=timed?Math.round(qs.length*(180*60/100)):0;
     let remaining=totalSeconds,current=0,correct=0,answered=false,ended=false,answers={},skipped=new Set();
-    const recordPracticeAnswer=wasCorrect=>{
-      const s=state();
-      s._practiceHistory=[...(s._practiceHistory||[]),{correct:wasCorrect,at:new Date().toISOString()}].slice(-200);
-      save(s);
+    const recordPracticeAnswer=(q,wasCorrect)=>{
+      recordPracticeAttempt(q,wasCorrect,'practice');
     };
     const learningHrefForQuestion=q=>{
-      const u=units().find(x=>String(x.id)===String(q?.unit)),t=u?.topics.find(x=>String(x.id)===String(q?.topic)),m=t?.microtopics.find(x=>String(x.id)===String(q?.micro));
-      return u&&t&&m?microtopicHref(u,t,m):'learn.html';
+      const ref=mappedSyllabusRef(q);
+      return ref?microtopicHref(ref.u,ref.t,ref.m):'learn.html';
     };
     const renderComplete=(timeUp=false)=>{
       stopTimer();
       const percent=Math.round(correct/qs.length*100);
-      const resultText=timeUp?'The unanswered questions were left unanswered. Review the explanations now that the timed session has ended.':correct===qs.length?'You answered every question correctly.':'Some questions may need another look. Use the review below to understand the answer and explanation.';
-      const review=timed?qs.map((q,i)=>{
-        const record=answers[i],opts=q.options||q.o||[],answer=Number.isInteger(q.answer)?q.answer:0,chosen=record?record.chosen:null;
-        const selectedText=chosen==null?'Not answered':String.fromCharCode(65+chosen)+'. '+opts[chosen];
-        const correctText=String.fromCharCode(65+answer)+'. '+opts[answer];
-        const status=record?.correct?'correct':'incorrect';
-        return '<article class="practice-review-item"><div class="practice-review-head"><span class="eyebrow">QUESTION '+(i+1)+'</span><span class="practice-review-status '+status+'">'+(record?.correct?'CORRECT':record?'REVIEW':'NOT ANSWERED')+'</span></div>'+practiceQuestionHTML(q)+'<div class="practice-review-answers"><p><b>Your answer:</b> '+esc(selectedText)+'</p><p><b>Correct answer:</b> '+esc(correctText)+'</p></div><div class="practice-review-explanation"><b>Explanation</b><p>'+esc(contextualExplanation(q))+'</p></div></article>';
-      }).join(''):'';
-      const continueHref=learningHrefForQuestion(qs[0]);
-      const reviewSection=timed?'<section class="practice-review"><div class="practice-review-intro"><div class="eyebrow">REVIEW</div><h2>Now learn from the questions.</h2><p>Read the explanation only after finishing the test. Focus on why the correct answer fits and why your response needs another look.</p></div>'+review+'</section>':'';
-      $('#practiceSet').innerHTML='<section class="practice-complete card"><div class="eyebrow">'+(timeUp?'TIME UP':'PRACTICE COMPLETE')+'</div><h2>'+(timeUp?'Your practice time has ended.':'You completed the practice set.')+'</h2><p class="practice-score">'+correct+' of '+qs.length+' correct · '+percent+'%</p><p>'+resultText+'</p><div class="complete-actions"><a class="btn primary" href="practice.html">PRACTICE MORE →</a><a class="btn" href="'+continueHref+'">CONTINUE LEARNING →</a></div></section>'+reviewSection;
+      const missedConcepts=buildMissedConceptsList(qs,answers);
+      const resultText=timeUp
+        ? 'The unanswered questions were left unanswered. Review the explanations now that the timed session has ended.'
+        : missedConcepts.length
+          ? missedConcepts.length+' missed '+(missedConcepts.length===1?'concept was':'concepts were')+' automatically added to your Revision schedule.'
+          : correct===qs.length
+            ? 'You answered every question correctly.'
+            : 'Some questions may need another look. Use the review below to understand the answer and explanation.';
+      const continueHref=missedConcepts[0]?.href||learningHrefForQuestion(qs[0]);
+      const remediationPanel=renderRemediationPanel(missedConcepts);
+      const reviewIntro=timed
+        ? 'Read the explanation after finishing the test. Focus on why the correct answer fits and why your response needs another look.'
+        : 'Review every question from this session and revisit any missed concepts above.';
+      const reviewSection=renderPracticeReviewSection(qs,answers,reviewIntro);
+      const actions=missedConcepts.length
+        ? '<a class="btn primary" href="'+continueHref+'">CONTINUE LEARNING →</a><a class="btn" href="practice.html">PRACTICE MORE →</a>'
+        : '<a class="btn primary" href="practice.html">PRACTICE MORE →</a><a class="btn" href="'+continueHref+'">CONTINUE LEARNING →</a>';
+      $('#practiceSet').innerHTML='<section class="practice-complete card"><div class="eyebrow">'+(timeUp?'TIME UP':'PRACTICE COMPLETE')+'</div><h2>'+(timeUp?'Your practice time has ended.':'You completed the practice set.')+'</h2><p class="practice-score">'+correct+' of '+qs.length+' correct · '+percent+'%</p><p>'+esc(resultText)+'</p><div class="complete-actions">'+actions+'</div></section>'+remediationPanel+reviewSection;
     };
     const finishForTime=()=>{
       if(ended)return;
@@ -1092,7 +1372,7 @@ function practice(){
         const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;
         answers[current]={chosen,correct:wasCorrect};
         if(wasCorrect)correct++;
-        recordPracticeAnswer(wasCorrect);
+        recordPracticeAnswer(q,wasCorrect);
         card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
         if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=wasCorrect?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`}nextBtn.disabled=false;
         if(timed&&current===qs.length-1&&skipped.size)renderQuestion();
@@ -1114,14 +1394,14 @@ function practice(){
     }
   }
   $('#startSet').onclick=()=>{
-    const selected=selectedScope(),session={size:selectedPracticeChoice('size'),type:selectedPracticeChoices('type').join(','),mode:selectedPracticeChoice('mode'),units:selected.map(x=>({scope:x.dataset.scope,value:x.dataset.value,unit:x.dataset.unit||''}))};
+    const selected=selectedScope(),session={size:selectedPracticeChoice('size'),type:selectedPracticeChoices('type').join(','),mode:selectedPracticeChoice('mode'),focus:selectedPracticeChoice('focus')||'adaptive',units:selected.map(x=>({scope:x.dataset.scope,value:x.dataset.value,unit:x.dataset.unit||''}))};
     sessionStorage.setItem('netPsychPracticeSetup',JSON.stringify(session));
     location.href='practice-session.html';
   };
   if(document.body.dataset.page==='practice-session'){
     const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch{return null}})();
     if(saved){
-      setPracticeChoices('size',[String(saved.size||'')]);setPracticeChoices('type',String(saved.type||'').split(',').filter(Boolean));setPracticeChoices('mode',[String(saved.mode||'')]);
+      setPracticeChoices('size',[String(saved.size||'')]);setPracticeChoices('type',String(saved.type||'').split(',').filter(Boolean));setPracticeChoices('mode',[String(saved.mode||'')]);setPracticeChoices('focus',[String(saved.focus||'adaptive')]);
       document.querySelectorAll('[data-practice-choice][data-choice-group="scope"]').forEach(option=>{
         const match=(saved.units||[]).some(u=>u.scope===option.dataset.scope&&String(u.unit||'')===String(option.dataset.unit||'')&&String(u.value)===String(option.dataset.scope==='all'?'all':option.dataset.scope==='unit'?String(option.dataset.unit):String(option.dataset.value).split(':').slice(2).join(':')));
         option.classList.toggle('selected',match);
