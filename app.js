@@ -32,6 +32,7 @@ function appendOrderedScript(src,{onload,onerror}={}){
   document.head.appendChild(script);
   return script;
 }
+appendOrderedScript('./app/mobile-nav.js?v=1.0.0');
 appendOrderedScript('./supabase-config.js?v='+VERSION);
 appendOrderedScript('./app/supabase-auth.js?v='+VERSION,{
   onload:()=>{Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});}

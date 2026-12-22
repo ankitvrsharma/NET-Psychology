@@ -9,18 +9,7 @@
 const $=s=>document.querySelector(s);
 const qsa=s=>Array.from(document.querySelectorAll(s));
 function initMobileNavigation(){
-  const toggle=document.querySelector('.menu-toggle');
-  const nav=document.querySelector('#site-navigation');
-  if(!toggle||!nav||toggle.dataset.menuReady==='1') return;
-  toggle.dataset.menuReady='1';
-  // Navigation is controlled here so every page shares one interaction path.
-  if(toggle.hasAttribute('onclick')) toggle.removeAttribute('onclick');
-  const close=()=>{document.body.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation')};
-  const open=()=>{document.body.classList.add('menu-open');toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Close navigation')};
-  toggle.addEventListener('click',()=>document.body.classList.contains('menu-open')?close():open());
-  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',close));
-  document.addEventListener('click',e=>{if(!document.body.classList.contains('menu-open'))return;if(!toggle.contains(e.target)&&!nav.contains(e.target))close()});
-  window.addEventListener('resize',()=>{if(window.innerWidth>820)close()},{passive:true});
+  window.NETPSY_MOBILE_NAV?.init?.();
 }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{initMobileNavigation();initDataActions();initAdminNavigation()},{once:true}); else {initMobileNavigation();initDataActions();initAdminNavigation();}

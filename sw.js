@@ -18,6 +18,7 @@ const SHELL=[
   './daily-practice.html',
   './style.css',
   './app.js',
+  './app/mobile-nav.js',
   './app/runtime.js',
   './feedback-config.js',
   './content-version.js',
