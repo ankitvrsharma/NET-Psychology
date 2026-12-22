@@ -5,9 +5,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode, urljoin
 from zoneinfo import ZoneInfo
-from openpyxl import load_workbook
 from telethon import TelegramClient, functions, types
 from telethon.sessions import StringSession
+from question_loader import (
+    cell,
+    load_questions as load_shared_questions,
+    read_posted_ids,
+    save_posted_ids,
+)
 
 ROOT=Path(__file__).resolve().parent
 BOOK=ROOT/"data"/"question_bank.xlsx"
@@ -21,12 +26,6 @@ MESSAGE_GAP_MINUTES=1
 DEFAULT_WEB_APP_BASE_URL="https://ankitvrsharma.github.io/NET-Psychology/"
 TELEGRAM_POLL_SOLUTION_LIMIT=200
 TELEGRAM_POLL_SOLUTION_MAX_NEWLINES=2
-
-def cell(row,*names):
-    for name in names:
-        value=row.get(name)
-        if value is not None and str(value).strip(): return str(value).strip()
-    return ""
 
 def telegram_length(text):
     return len(text.encode("utf-16-le")) // 2
@@ -175,55 +174,35 @@ def match_pyq_record(question,session,qno,by_stem,by_session_qno):
             return candidates[0]
     return None
 
-def load_questions(book_path=BOOK,questions_path=QUESTIONS_JSON):
-    by_stem,by_session_qno=load_pyq_index(questions_path)
-    wb=load_workbook(book_path,read_only=True,data_only=True)
-    ws=wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows=ws.iter_rows(values_only=True)
-    headers=[str(v).strip() if v is not None else "" for v in next(rows)]
-    records=[]
-    for row in rows:
-        item=dict(zip(headers,row))
-        parts=[cell(item,"Shared Passage / Case Context","Passage / Case Context"),
-               cell(item,"Question / Instructions","Question"),
-               cell(item,"List I — Items","List I - Items","List I"),
-               cell(item,"List II — Items","List II - Items","List II")]
-        question="\n\n".join(x for x in parts if x)
-        options=[cell(item,f"Option {c}") for c in "ABCD"]
-        raw=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
-        match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw)
-        session=cell(item,"Exam Session","Exam Cycle / Session")
-        paper=cell(item,"Paper")
-        qno=cell(item,"Q No.","Question No.","Question Number")
-        rid="|".join(x for x in (session,paper,qno) if x)
-        source=" · ".join(x for x in (session,paper) if x)
-        if not rid or not question or not match or any(not x for x in options):
-            continue
-        matched=match_pyq_record(question,session,qno,by_stem,by_session_qno)
-        record={"id":rid,"question":question,"options":options,
-                "correct":"ABCD".index(match.group(1)),"source":source,
-                "explanation":str(matched.get("explanation") or "").strip() if matched else "",
-                "unit":matched.get("unit") if matched else None,
-                "topic":matched.get("topic") if matched else None,
-                "micro":matched.get("micro") if matched else None,
-                "pyq_id":matched.get("id") if matched else None,
-                "pyq_answer":matched.get("answer") if matched else None}
-        record["web_url"]=build_question_url(record)
-        records.append(record)
-    wb.close()
-    if not records:
-        raise RuntimeError(f"No eligible questions in {ws.title!r}; columns={headers!r}")
+def enrich_question_records(records, questions_path=QUESTIONS_JSON):
+    by_stem, by_session_qno = load_pyq_index(questions_path)
+    for record in records:
+        if "session" not in record or "qno" not in record:
+            parts = str(record.get("id") or "").split("|")
+            session = record.get("session") or (parts[0] if len(parts) >= 1 else "")
+            qno = record.get("qno") or (parts[2] if len(parts) >= 3 else "")
+        else:
+            session = record.get("session") or ""
+            qno = record.get("qno") or ""
+        matched = match_pyq_record(record.get("question", ""), session, qno, by_stem, by_session_qno)
+        record.setdefault("explanation", str(matched.get("explanation") or "").strip() if matched else "")
+        record.setdefault("unit", matched.get("unit") if matched else None)
+        record.setdefault("topic", matched.get("topic") if matched else None)
+        record.setdefault("micro", matched.get("micro") if matched else None)
+        record.setdefault("pyq_id", matched.get("id") if matched else None)
+        record.setdefault("pyq_answer", matched.get("answer") if matched else None)
+        record["web_url"] = build_question_url(record)
     return records
 
+def load_questions(book_path=BOOK, questions_path=QUESTIONS_JSON, **kwargs):
+    records = load_shared_questions(book_path, **kwargs)
+    return enrich_question_records(records, questions_path=questions_path)
+
 def read_state():
-    try:
-        data=json.loads(STATE.read_text(encoding="utf-8"))
-        return data if isinstance(data,list) else []
-    except (OSError,ValueError):
-        return []
+    return read_posted_ids(STATE)
 
 def save_state(ids):
-    STATE.write_text(json.dumps(ids,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    save_posted_ids(ids, STATE)
 
 TELEGRAM_POLL_QUESTION_LIMIT=255  # MTProto user-account limit; bots may use up to 300.
 TELEGRAM_POLL_OPTION_LIMIT=100
@@ -515,8 +494,11 @@ async def main():
         # Failed historical runs may have left question polls before an intro or after an outro.
         force_refresh=os.getenv("REFRESH_LEGACY_QUIZ_QUEUE","false").lower() in {"1","true","yes"}
         if force_refresh:
-            all_questions=load_questions()
-            known_question_texts={q["question"].strip() for q in all_questions}
+            # Load all historical rows (unfiltered by year/paper) so previously queued
+            # pre-2019 and Paper III polls are recognized and removed cleanly.
+            historical_questions=load_questions(
+                min_exam_year=None,allowed_papers=None,log_summary=False)
+            known_question_texts={q["question"].strip() for q in historical_questions}
             refresh_ids=[]
             ordered=sorted(queued,key=lambda m:getattr(m,"date",datetime.min.replace(tzinfo=IST)))
             for message in ordered:
