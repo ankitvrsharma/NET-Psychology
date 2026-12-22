@@ -124,6 +124,10 @@ assert.match(fetchJsonBlock, /\{cache:previewRequest\?'no-store':'default'\}/, '
 assert.doesNotMatch(fetchJsonBlock, /,\{cache:'no-store'\}\)/, 'fetchJSON must not pass unconditional cache:no-store.');
 assert.match(runtime, /fetch\('\.\/exam_schedule\.json\?v='\+DATA_VERSION,\{cache:'default'\}\)/, 'renderNetCountdown must fetch versioned exam_schedule.json with cache:default.');
 assert.match(runtime, /fetch\('\.\/data\/site-studio\.json\?v='\+Date\.now\(\),\{cache:'no-store'\}\)/, 'Homepage Site Studio copy must remain outside immutable versioned caching.');
+
+assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.html['"]/, 'The learner offline shell must not precache admin.html.');
+assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.js['"]/, 'The learner offline shell must not precache admin.js.');
+assert.match(serviceWorker, /await cache\.match\(cacheKey\)/, 'NETPSY_PREFETCH must check the active cache before issuing a network fetch.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /function dueItems\(\)\{[^}]*CONTENT_POOLS\.microtopics\?all\(\):syllabusItems\(\)/, 'dueItems() must fall back to syllabusItems() when the micro-topic pool is not loaded.');
 assert.match(runtime, /const activeRecallHref=\(u,t,m,extra=\{\}\)=>/, 'The runtime must expose an activeRecallHref helper for consistent recall routing.');
@@ -144,6 +148,10 @@ assert.match(runtime, /home:\[[^\]]*'content\/quick-learn\/quick_cards\.json'/, 
 assert.match(runtime, /if\(page==='home'\)[\s\S]*?loadPool\('quickLearn'\)/, 'The homepage must asynchronously load the Quick Learn card pool.');
 assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn must preserve the homeLearning.quick_learn fallback card.');
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
+const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
+assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
+assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?active-recall['"]?\s*:|['"]?revision['"]?\s*:|micro_topics\.json/, 'active-recall and revision must not prefetch already-loaded micro_topics.json.');
+assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?home['"]?\s*:|syllabus-index\.json/, 'home must not prefetch syllabus-index.json or unsolicited questions.json.');
 assert.match(runtime, /micro-support-grid/, 'Micro-topic pages must provide the three learning-support cards.');
 assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise short notes.');
 assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');

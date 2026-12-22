@@ -13,8 +13,6 @@ const SHELL=[
   './unit.html',
   './start.html',
   './progress.html',
-  './admin.html',
-  './admin.js',
   './revision.html',
   './daily3.html',
   './daily-practice.html',
