@@ -2405,5 +2405,39 @@ body[data-page="home"] .daily-focus-revision{border-color:#d9e2f6}
   .confidence-btn{text-align:center}
   .revision-rating{padding:18px 16px}
   .revision-rating-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Mastery-weighted practice focus selector and post-session remediation */
+.practice-focus-group{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+.practice-complete{background:#f1f5ff;border:1px solid #d5e0f7;border-radius:16px;padding:28px 30px}
+.practice-complete .practice-score{margin:10px 0 4px;font-size:19px;font-weight:750;color:var(--navy)}
+.practice-complete .complete-actions{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px}
+.practice-remediation{margin-top:20px;padding:28px 30px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.practice-remediation h2{margin:6px 0 4px;color:var(--navy);font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.practice-remediation-intro{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.practice-remediation-list{margin-top:20px;border-top:1px solid var(--line)}
+.practice-remediation-item{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.practice-remediation-item:last-child{padding-bottom:0;border-bottom:0}
+.practice-remediation-copy{min-width:0}
+.practice-remediation-unit{margin:0;color:var(--muted);font-size:12px;font-weight:600;line-height:1.4}
+.practice-remediation-copy h3{margin:3px 0 4px;color:var(--navy);font-size:18px;line-height:1.35;letter-spacing:-.01em}
+.practice-remediation-schedule{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.practice-remediation-link{flex-shrink:0;white-space:nowrap}
+.practice-review{margin-top:26px}
+.practice-review-status{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;border:1px solid transparent}
+.practice-review-status.correct{background:#eaf7f0;color:#186a4b;border-color:#c4e7d4}
+.practice-review-status.incorrect{background:#ffecee;color:#ac0033;border-color:#f8c4cb}
+.practice-review-explanation{margin-top:16px;padding:16px 18px;border:1px solid #d5e0f7;border-radius:12px;background:#eff4ff}
+.practice-review-explanation .eyebrow{display:block;margin-bottom:6px}
+.practice-review-explanation p{margin:0;color:var(--ink);font-size:14px;line-height:1.65}
+@media(max-width:720px){
+  .practice-focus-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .practice-focus-group .practice-choice{border-bottom:1px solid var(--line)}
+  .practice-focus-group .practice-choice:nth-child(2n){border-right:0}
+  .practice-focus-group .practice-choice:nth-last-child(-n+2){border-bottom:0}
+}
+@media(max-width:620px){
+  .practice-complete,.practice-remediation{padding:20px}
+  .practice-remediation-item{flex-direction:column;align-items:flex-start;gap:12px}
+  .practice-remediation-link{width:100%}
 }
 
