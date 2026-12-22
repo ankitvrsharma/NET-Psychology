@@ -50,6 +50,16 @@ WORKBOOK_PATH = ROOT / "telegram-quiz/data/question_bank.xlsx"
 EXPLANATION_PREFIX_RE = re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)(.*)$", re.DOTALL)
 
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.reconcile_pyq_yield import (
+    find_invalid_mapping_keys,
+    find_override_drift,
+    find_yield_mismatches,
+)
+
 def load(path):
     p = Path(path)
     if not p.is_absolute():

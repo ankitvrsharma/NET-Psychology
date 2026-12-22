@@ -2680,8 +2680,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Competition of the first task responses with the second task responses that inhibits the recall responses of the first task at the time of recall.. The stem describes the concept or relationship represented by Competition of the first task responses with the second task responses that inhibits the recall responses of the first task at the time of recall.; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 14,
+      "unit": 5,
+      "topic": 19,
       "micro": 1
     },
     {
@@ -5007,8 +5007,8 @@
       "explanation": "Correct answer: C. II, IV, I, III. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order. Bandura’s observational learning framework emphasizes learning by watching a model; attention, retention, reproduction, and motivation are important processes.",
       "kind": "sequence",
       "unit": 5,
-      "topic": 6,
-      "micro": 1
+      "topic": 14,
+      "micro": 2
     },
     {
       "id": "June-2014-17",
@@ -6279,9 +6279,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. (A) is false, but (R) is true.. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 2,
-      "topic": 6,
-      "micro": 1
+      "unit": 5,
+      "topic": 11,
+      "micro": 2
     },
     {
       "id": "December-2014-34",
@@ -6374,9 +6374,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. 1, 2, 3 and 4. The stem describes the concept or relationship represented by 1, 2, 3 and 4; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
+      "unit": 7,
       "topic": 5,
-      "micro": 10
+      "micro": 2
     },
     {
       "id": "December-2014-39",
@@ -6413,8 +6413,8 @@
       "explanation": "Correct answer: D. 2, 3 and 4 only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
       "unit": 3,
-      "topic": 5,
-      "micro": 1
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "December-2014-41",
@@ -7385,8 +7385,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (a), (b) and (d). The stem describes the concept or relationship represented by (a), (b) and (d); the alternatives refer to different concepts or conditions. Freud emphasized unconscious processes as an important influence on behaviour and mental life.",
       "kind": "direct",
-      "unit": 6,
-      "topic": 8,
+      "unit": 7,
+      "topic": 2,
       "micro": 1
     },
     {
@@ -9366,8 +9366,8 @@
       "explanation": "Correct answer: C. c and d only. Eysenck's Psychoticism (P) scale correlates negatively with the Big Five Agreeableness (A) and Conscientiousness (C) scales, and EPQ-R includes a Lie scale whereas Costa and McCrae's NEO-PI-3 does not.",
       "kind": "direct",
       "unit": 3,
-      "topic": 5,
-      "micro": 1
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "July-2016-46",
@@ -10905,8 +10905,8 @@
       "explanation": "Correct answer: D. (a), (c) and (d) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
       "unit": 3,
-      "topic": 5,
-      "micro": 1
+      "topic": 4,
+      "micro": 5
     },
     {
       "id": "November-2017-27",
@@ -11820,8 +11820,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (a), (b) and (d) are correct ; (c) is not correct.. The stem describes the concept or relationship represented by (a), (b) and (d) are correct ; (c) is not correct.; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 6,
-      "topic": 8,
+      "unit": 7,
+      "topic": 2,
       "micro": 1
     },
     {
@@ -12049,8 +12049,8 @@
       "explanation": "Correct answer: D. 0.70. The stem describes the concept or relationship represented by 0.70; the alternatives refer to different concepts or conditions. Correlation describes the degree and direction of association between variables; correlation by itself does not establish causation.",
       "kind": "direct",
       "unit": 2,
-      "topic": 11,
-      "micro": 5
+      "topic": 13,
+      "micro": 2
     },
     {
       "id": "July-2018-37",
@@ -12618,9 +12618,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. ( a) and (c) only. The stem describes the concept or relationship represented by ( a) and (c) only; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 5,
-      "micro": 13
+      "unit": 5,
+      "topic": 2,
+      "micro": 1
     },
     {
       "id": "July-2018-67",
@@ -13169,9 +13169,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (A) is true, but (R) is false.. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 3,
-      "topic": 2,
-      "micro": 1
+      "unit": 5,
+      "topic": 11,
+      "micro": 3
     },
     {
       "id": "July-2018-96",
@@ -14539,7 +14539,7 @@
       "kind": "direct",
       "unit": 2,
       "topic": 8,
-      "micro": 4
+      "micro": 2
     },
     {
       "id": "December-2018-68",
@@ -16019,8 +16019,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. Norman Triplett. The stem describes the concept or relationship represented by Norman Triplett; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 5,
+      "unit": 8,
+      "topic": 4,
       "micro": 1
     },
     {
@@ -17558,8 +17558,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. (a) —> (b) —> (c) —> (d). Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 2,
-      "topic": 14,
+      "unit": 7,
+      "topic": 16,
       "micro": 1
     },
     {
@@ -19553,9 +19553,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. Paired comparison. The stem describes the concept or relationship represented by Paired comparison; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 4,
-      "micro": 3
+      "unit": 8,
+      "topic": 3,
+      "micro": 4
     },
     {
       "id": "September-2020-35",
@@ -19800,9 +19800,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. 0.5. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 8,
-      "micro": 4
+      "unit": 3,
+      "topic": 2,
+      "micro": 2
     },
     {
       "id": "September-2020-48",
@@ -20656,8 +20656,8 @@
       "explanation": "Correct answer: A. Population correlation matrix is not an identity matrix. The stem describes the concept or relationship represented by Population correlation matrix is not an identity matrix; the alternatives refer to different concepts or conditions. Correlation describes the degree and direction of association between variables; correlation by itself does not establish causation.",
       "kind": "direct",
       "unit": 2,
-      "topic": 8,
-      "micro": 4
+      "topic": 14,
+      "micro": 1
     },
     {
       "id": "September-2020-98",
@@ -20999,7 +20999,7 @@
       "kind": "direct",
       "unit": 2,
       "topic": 8,
-      "micro": 4
+      "micro": 1
     },
     {
       "id": "June-2021-16",
@@ -21054,9 +21054,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. (A) and (B) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": 2,
+      "unit": 8,
       "topic": 4,
-      "micro": 3
+      "micro": 6
     },
     {
       "id": "June-2021-19",
@@ -21225,9 +21225,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. (A)-(II), (B)-(IV),(C)- (I), (D)-(III). Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": 8,
-      "topic": 7,
-      "micro": 4
+      "unit": 10,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "June-2021-28",
@@ -21396,9 +21396,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. (C) and (D) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 4,
+      "micro": 1
     },
     {
       "id": "June-2021-38",
@@ -21434,9 +21434,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. (A), (B) and (D) only. Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements.",
       "kind": "statement-set",
-      "unit": 2,
-      "topic": 8,
-      "micro": 4
+      "unit": 3,
+      "topic": 1,
+      "micro": 1
     },
     {
       "id": "June-2021-40",
@@ -21572,8 +21572,8 @@
       "explanation": "Correct answer: C. Social order maintaining orientation. The stem describes the concept or relationship represented by Social order maintaining orientation; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 19,
+      "micro": 1
     },
     {
       "id": "June-2021-47",
@@ -22084,8 +22084,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. A, B, C, D, E. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 6,
-      "topic": 8,
+      "unit": 7,
+      "topic": 11,
       "micro": 1
     },
     {
@@ -23053,8 +23053,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. 84. The stem describes the concept or relationship represented by 84; the alternatives refer to different concepts or conditions. The arithmetic mean is obtained by summing the scores and dividing by the number of scores.",
       "kind": "direct",
-      "unit": 8,
-      "topic": 6,
+      "unit": 3,
+      "topic": 3,
       "micro": 1
     },
     {
@@ -23642,9 +23642,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. 17.50. The stem describes the concept or relationship represented by 17.50; the alternatives refer to different concepts or conditions. The median is the middle score when observations are arranged in order; it is less affected by extreme scores than the mean.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 2,
+      "topic": 6,
+      "micro": 1
     },
     {
       "id": "July-2022-57",
@@ -23798,8 +23798,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Ryff’s theory of psychological well being. The stem describes the concept or relationship represented by Ryff’s theory of psychological well being; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 1,
+      "unit": 10,
+      "topic": 4,
       "micro": 1
     },
     {
@@ -23931,9 +23931,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A - III, B - I, C - IV, D - II. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option. The arithmetic mean is obtained by summing the scores and dividing by the number of scores.",
       "kind": "match",
-      "unit": 2,
-      "topic": 9,
-      "micro": 1
+      "unit": 6,
+      "topic": 4,
+      "micro": 2
     },
     {
       "id": "July-2022-72",
@@ -24083,9 +24083,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. A - IV, B - III, C - I, D - II. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option. A z score expresses how far a score lies from the mean in standard-deviation units.",
       "kind": "match",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 3,
+      "topic": 3,
+      "micro": 1
     },
     {
       "id": "July-2022-80",
@@ -24900,9 +24900,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. Habit strength. The stem describes the concept or relationship represented by Habit strength; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 2,
-      "topic": 5,
-      "micro": 10
+      "unit": 7,
+      "topic": 4,
+      "micro": 3
     },
     {
       "id": "March-2023-24",
@@ -25301,7 +25301,7 @@
       "kind": "statement-set",
       "unit": 2,
       "topic": 2,
-      "micro": 1
+      "micro": 5
     },
     {
       "id": "March-2023-45",
@@ -26135,9 +26135,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. Both A and R are true but R is not the correct explanation of A. Evaluate Assertion (A) and Reason (R) separately, then check whether R actually explains A. The keyed option represents the required truth/explanation relationship.",
       "kind": "assertion-reason",
-      "unit": 2,
-      "topic": 11,
-      "micro": 4
+      "unit": 5,
+      "topic": 12,
+      "micro": 2
     },
     {
       "id": "March-2023-90",
@@ -26667,9 +26667,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. We perceive an object is in motion whenever its image moves across our retina. The stem describes the concept or relationship represented by We perceive an object is in motion whenever its image moves across our retina; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": null,
-      "topic": null,
-      "micro": null
+      "unit": 5,
+      "topic": 5,
+      "micro": 7
     },
     {
       "id": "June-2023-18",
@@ -27067,8 +27067,8 @@
       "explanation": "Correct answer: C. Lack of genital activity. The stem describes the concept or relationship represented by Lack of genital activity; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 4,
-      "topic": 7,
-      "micro": 5
+      "topic": 10,
+      "micro": 3
     },
     {
       "id": "June-2023-40",
@@ -27163,7 +27163,7 @@
       "kind": "statement-set",
       "unit": 2,
       "topic": 13,
-      "micro": 1
+      "micro": 2
     },
     {
       "id": "June-2023-45",
@@ -27275,9 +27275,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: B. A, C, E only. The item tests a factual association: the relevant person, work, date, contribution, or term is A, C, E only.",
       "kind": "direct",
-      "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "unit": 9,
+      "topic": 4,
+      "micro": 2
     },
     {
       "id": "June-2023-51",
@@ -27351,9 +27351,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: D. A, B, D only. The stem describes the concept or relationship represented by A, B, D only; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
-      "unit": 1,
-      "topic": 2,
-      "micro": 3
+      "unit": 9,
+      "topic": 1,
+      "micro": 4
     },
     {
       "id": "June-2023-55",
@@ -27712,9 +27712,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: A. A-II, B-I, C-IV, D-III. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
-      "unit": 2,
-      "topic": 5,
-      "micro": 10
+      "unit": 8,
+      "topic": 8,
+      "micro": 1
     },
     {
       "id": "June-2023-75",
@@ -27902,9 +27902,9 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. C, A, B, D. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 7,
-      "topic": 2,
-      "micro": 4
+      "unit": 8,
+      "topic": 6,
+      "micro": 2
     },
     {
       "id": "June-2023-85",
@@ -29219,7 +29219,7 @@
       "kind": "statement-set",
       "unit": 2,
       "topic": 13,
-      "micro": 1
+      "micro": 2
     },
     {
       "id": "December-2023-54",
@@ -29598,8 +29598,8 @@
       "explanation": "Correct answer: B. A-III, B-I, C-IV, D-II. Check each List-I item against its specific person, concept, function, or description. The keyed code is correct only when all four pairings fit; a single incorrect pairing changes the option.",
       "kind": "match",
       "unit": 7,
-      "topic": 3,
-      "micro": 3
+      "topic": 19,
+      "micro": 1
     },
     {
       "id": "December-2023-74",
@@ -29730,8 +29730,8 @@
       "type": "PYQ",
       "explanation": "Correct answer: C. B, E, A, C, D. Arrange the items according to the established chronological, developmental, or logical order. The keyed option preserves that order.",
       "kind": "sequence",
-      "unit": 2,
-      "topic": 14,
+      "unit": 7,
+      "topic": 16,
       "micro": 1
     },
     {

@@ -306,7 +306,54 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
-const microtopicItem=(u,t,m)=>CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)]||m;
+const microtopicItem=(u,t,m)=>{
+  const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
+  if(!entry)return m;
+  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+};
+const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
+function yieldBand(item){
+  const band=String(item?.pyq_frequency_band||'none');
+  return Object.prototype.hasOwnProperty.call(YIELD_BAND_RANK,band)?band:'none';
+}
+function yieldCount(item){
+  return Math.max(0,Number(item?.pyq_count)||0);
+}
+function yieldBadgeHTML(item,{compact=false}={}){
+  const band=yieldBand(item),count=yieldCount(item);
+  const pyqLabel=count===1?'1 PYQ':count+' PYQs';
+  if(band==='none'||count===0){
+    return '<span class="yield-badge yield-band-none">'+(compact?'0 PYQs':'0 PYQs')+'</span>';
+  }
+  return '<span class="yield-badge yield-band-'+band.toLowerCase()+'">BAND '+band+' · '+pyqLabel+'</span>';
+}
+function compareByYield(a,b){
+  const ma=a?.m||a,mb=b?.m||b;
+  const bandDiff=YIELD_BAND_RANK[yieldBand(ma)]-YIELD_BAND_RANK[yieldBand(mb)];
+  if(bandDiff!==0)return bandDiff;
+  const countDiff=yieldCount(mb)-yieldCount(ma);
+  if(countDiff!==0)return countDiff;
+  const ua=Number(a?.u?.id??a?.id??0),ub=Number(b?.u?.id??b?.id??0);
+  if(ua!==ub)return ua-ub;
+  const ta=Number(a?.t?.id??0),tb=Number(b?.t?.id??0);
+  if(ta!==tb)return ta-tb;
+  return Number(ma?.id??0)-Number(mb?.id??0);
+}
+function selectDaily3Session(allItems,served,dueList){
+  const chosen=[];
+  const addInterleaved=candidates=>{
+    if(chosen.length>=3)return;
+    const remaining=candidates.filter(x=>!chosen.some(y=>y.k===x.k));
+    const picked=interleaveBy(remaining,x=>x.u.id,3-chosen.length);
+    for(const item of picked)chosen.push(item);
+  };
+  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)).sort(compareByYield));
+  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW').sort(compareByYield));
+  addInterleaved(allItems.filter(x=>!served.includes(x.k)).sort(compareByYield));
+  addInterleaved(dueList||[]);
+  addInterleaved(allItems.slice().sort(compareByYield));
+  return chosen;
+}
 function todayKeyString(){
   const now=new Date();
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -2207,7 +2254,7 @@ function unitPage(){
   const availableCount=u.topics.reduce((n,t)=>n+t.microtopics.filter(m=>microAvailable(u,t,m)).length,0);
   const topicCard=t=>{
     const total=t.microtopics.length,available=t.microtopics.filter(m=>microAvailable(u,t,m)).length,done=t.microtopics.filter(m=>isStartedProgress(getP(key(u.id,t.id,m.id)))).length;
-    const meta='<div class="topic-card-meta"><span class="eyebrow">TOPIC '+esc(t.id)+'</span><span class="topic-progress">'+available+' of '+total+' concepts available</span></div>';
+    const meta='<div class="topic-card-meta"><span class="eyebrow">TOPIC '+esc(t.id)+'</span><span class="topic-progress">'+available+' of '+total+' concepts available</span>'+yieldBadgeHTML(t,{compact:true})+'</div>';
     const body='<h3>'+esc(t.title)+'</h3>';
     if(!available)return '<article class="topic-card content-unavailable">'+meta+body+'<span class="content-status-badge">COMING SOON</span></article>';
     return '<a class="topic-card" href="topic.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'">'+meta+body+'<span class="content-status-badge available">'+done+' explored · OPEN TOPIC →</span></a>';

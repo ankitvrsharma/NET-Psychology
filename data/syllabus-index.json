@@ -68,21 +68,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Bhagavad Gita: Karma Yoga and Equanimity"
+              "title": "Bhagavad Gita: Karma Yoga and Equanimity",
+              "pyq_count": 44,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Buddhism"
+              "title": "Buddhism",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Sufism"
+              "title": "Sufism",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Integral Yoga"
+              "title": "Integral Yoga",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 56,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 2,
@@ -92,33 +102,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Pre-independence era"
+              "title": "Pre-independence era",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Post-independence era"
+              "title": "Post-independence era",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "1970s social issues"
+              "title": "1970s social issues",
+              "pyq_count": 15,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 4,
-              "title": "1980s indigenization"
+              "title": "1980s indigenization",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "1990s paradigmatic concerns"
+              "title": "1990s paradigmatic concerns",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "1990s disciplinary identity crisis"
+              "title": "1990s disciplinary identity crisis",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 7,
-              "title": "2000s Indian psychology in academia"
+              "title": "2000s Indian psychology in academia",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 31,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 3,
@@ -128,17 +154,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Colonial encounter"
+              "title": "Colonial encounter",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Postcolonialism and psychology"
+              "title": "Postcolonialism and psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Lack of distinct disciplinary identity"
+              "title": "Lack of distinct disciplinary identity",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 2,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 4,
@@ -148,17 +182,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Greek heritage"
+              "title": "Greek heritage",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Medieval period"
+              "title": "Medieval period",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Modern period"
+              "title": "Modern period",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 5,
@@ -168,41 +210,61 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Structuralism"
+              "title": "Structuralism",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Functionalism"
+              "title": "Functionalism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Psychoanalytical psychology"
+              "title": "Psychoanalytical psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Gestalt psychology"
+              "title": "Gestalt psychology",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 5,
-              "title": "Behaviorism"
+              "title": "Behaviorism",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Humanistic-Existential psychology"
+              "title": "Humanistic-Existential psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Transpersonal psychology"
+              "title": "Transpersonal psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Cognitive revolution"
+              "title": "Cognitive revolution",
+              "pyq_count": 13,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 9,
-              "title": "Multiculturalism"
+              "title": "Multiculturalism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 25,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 6,
@@ -212,21 +274,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Wundt"
+              "title": "Wundt",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Freud"
+              "title": "Freud",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "James"
+              "title": "James",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Dilthey"
+              "title": "Dilthey",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 15,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 7,
@@ -236,17 +308,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Experimental-analytical paradigm"
+              "title": "Experimental-analytical paradigm",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Logical empiricism"
+              "title": "Logical empiricism",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Crisis in psychology"
+              "title": "Crisis in psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 7,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 8,
@@ -256,9 +336,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Indic influences on modern psychology"
+              "title": "Indic influences on modern psychology",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 9,
@@ -268,17 +352,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Ontology"
+              "title": "Ontology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Epistemology"
+              "title": "Epistemology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Methodology"
+              "title": "Methodology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 10,
@@ -288,29 +380,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Positivism"
+              "title": "Positivism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Post-Positivism"
+              "title": "Post-Positivism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Critical perspective"
+              "title": "Critical perspective",
+              "pyq_count": 13,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 4,
-              "title": "Social Constructionism"
+              "title": "Social Constructionism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Existential Phenomenology"
+              "title": "Existential Phenomenology",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 6,
-              "title": "Co-operative Enquiry"
+              "title": "Co-operative Enquiry",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 15,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 11,
@@ -320,9 +426,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Paradigmatic controversies"
+              "title": "Paradigmatic controversies",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 12,
@@ -332,25 +442,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Yoga"
+              "title": "Yoga",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Bhagavad Gita"
+              "title": "Bhagavad Gita",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Buddhism"
+              "title": "Buddhism",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Sufism"
+              "title": "Sufism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Integral Yoga"
+              "title": "Integral Yoga",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 12,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 13,
@@ -360,17 +482,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Science and spirituality"
+              "title": "Science and spirituality",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Avidya"
+              "title": "Avidya",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Vidya"
+              "title": "Vidya",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 14,
@@ -380,13 +510,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Primacy of self-knowledge"
+              "title": "Primacy of self-knowledge",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Self-knowledge in Indian psychology"
+              "title": "Self-knowledge in Indian psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         }
       ]
     },
@@ -454,7 +590,7 @@
           ]
         }
       ],
-      "pyq_count": 416,
+      "pyq_count": 401,
       "pyq_frequency_band": "A",
       "topics": [
         {
@@ -465,17 +601,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Meaning of research"
+              "title": "Meaning of research",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Purpose of research"
+              "title": "Purpose of research",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Dimensions of research"
+              "title": "Dimensions of research",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 2,
@@ -485,45 +629,67 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Research problems"
+              "title": "Research problems",
+              "pyq_count": 27,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Variables"
+              "title": "Variables",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Operational definitions"
+              "title": "Operational definitions",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Hypothesis"
+              "title": "Hypothesis",
+              "pyq_count": 25,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 5,
-              "title": "Sampling"
+              "title": "Sampling",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Types of variables"
+              "title": "Types of variables",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Levels of measurement"
+              "title": "Levels of measurement",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Null and alternative hypotheses"
+              "title": "Null and alternative hypotheses",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Type I and Type II errors"
+              "title": "Type I and Type II errors",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Sampling techniques"
+              "title": "Sampling techniques",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 55,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 3,
@@ -533,13 +699,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Ethics in conducting research"
+              "title": "Ethics in conducting research",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Ethics in reporting research"
+              "title": "Ethics in reporting research",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 4,
@@ -549,17 +721,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Quantitative research"
+              "title": "Quantitative research",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Qualitative research"
+              "title": "Qualitative research",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Mixed methods approach"
+              "title": "Mixed methods approach",
+              "pyq_count": 14,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 18,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 5,
@@ -569,61 +749,91 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Observation"
+              "title": "Observation",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Survey"
+              "title": "Survey",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Interview"
+              "title": "Interview",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Questionnaires"
+              "title": "Questionnaires",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Experimental method"
+              "title": "Experimental method",
+              "pyq_count": 17,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 6,
-              "title": "Quasi-experimental method"
+              "title": "Quasi-experimental method",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Field studies"
+              "title": "Field studies",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 8,
-              "title": "Cross-cultural studies"
+              "title": "Cross-cultural studies",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 9,
-              "title": "Phenomenology"
+              "title": "Phenomenology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Grounded theory"
+              "title": "Grounded theory",
+              "pyq_count": 27,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 11,
-              "title": "Focus groups"
+              "title": "Focus groups",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 12,
-              "title": "Narratives"
+              "title": "Narratives",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 13,
-              "title": "Case studies"
+              "title": "Case studies",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 14,
-              "title": "Ethnography"
+              "title": "Ethnography",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 80,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 6,
@@ -633,25 +843,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Measures of central tendency"
+              "title": "Measures of central tendency",
+              "pyq_count": 16,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Measures of dispersion"
+              "title": "Measures of dispersion",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Descriptive and inferential statistics"
+              "title": "Descriptive and inferential statistics",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Mean, median and mode"
+              "title": "Mean, median and mode",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Variance and standard deviation"
+              "title": "Variance and standard deviation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 18,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 7,
@@ -661,9 +883,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Normal probability curve"
+              "title": "Normal probability curve",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 8,
@@ -673,41 +899,61 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Parametric tests"
+              "title": "Parametric tests",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "t-test"
+              "title": "t-test",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Non-parametric tests"
+              "title": "Non-parametric tests",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Sign test"
+              "title": "Sign test",
+              "pyq_count": 35,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 5,
-              "title": "Wilcoxon Signed rank test"
+              "title": "Wilcoxon Signed rank test",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 6,
-              "title": "Mann-Whitney test"
+              "title": "Mann-Whitney test",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 7,
-              "title": "Kruskal-Wallis test"
+              "title": "Kruskal-Wallis test",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Friedman test"
+              "title": "Friedman test",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 9,
-              "title": "Chi-square test"
+              "title": "Chi-square test",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 63,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 9,
@@ -717,9 +963,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Power analysis"
+              "title": "Power analysis",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 8,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 10,
@@ -729,9 +979,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Effect size"
+              "title": "Effect size",
+              "pyq_count": 18,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 18,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 11,
@@ -741,25 +995,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Correlation"
+              "title": "Correlation",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Product Moment correlation"
+              "title": "Product Moment correlation",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Rank Order correlation"
+              "title": "Rank Order correlation",
+              "pyq_count": 15,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 4,
-              "title": "Partial correlation"
+              "title": "Partial correlation",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 5,
-              "title": "Multiple correlation"
+              "title": "Multiple correlation",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 39,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 12,
@@ -769,21 +1035,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Biserial correlation"
+              "title": "Biserial correlation",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Point biserial correlation"
+              "title": "Point biserial correlation",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Tetrachoric correlation"
+              "title": "Tetrachoric correlation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Phi coefficient"
+              "title": "Phi coefficient",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 16,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 13,
@@ -793,13 +1069,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Simple linear regression"
+              "title": "Simple linear regression",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Multiple regression"
+              "title": "Multiple regression",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 8,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 14,
@@ -809,25 +1091,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Assumptions of factor analysis"
+              "title": "Assumptions of factor analysis",
+              "pyq_count": 21,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Methods of factor analysis"
+              "title": "Methods of factor analysis",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Rotation"
+              "title": "Rotation",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Interpretation"
+              "title": "Interpretation",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Factor extraction"
+              "title": "Factor extraction",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
+            },
+            {
+              "id": 6,
+              "title": "Main effects and interaction",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
+            },
+            {
+              "id": 7,
+              "title": "Post-hoc comparisons",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 26,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 15,
@@ -837,37 +1143,55 @@
           "microtopics": [
             {
               "id": 4,
-              "title": "Randomized Block Designs"
+              "title": "Randomized Block Designs",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Repeated Measures Design"
+              "title": "Repeated Measures Design",
+              "pyq_count": 14,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 6,
-              "title": "Latin Square"
+              "title": "Latin Square",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Cohort studies"
+              "title": "Cohort studies",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 8,
-              "title": "Time series"
+              "title": "Time series",
+              "pyq_count": 15,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 9,
-              "title": "MANOVA"
+              "title": "MANOVA",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "ANCOVA"
+              "title": "ANCOVA",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Single-subject designs"
+              "title": "Single-subject designs",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 35,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 16,
@@ -875,27 +1199,39 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "ANOVA"
+              "title": "ANOVA",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "One-way ANOVA"
+              "title": "One-way ANOVA",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Factorial ANOVA"
+              "title": "Factorial ANOVA",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Main effects and interaction"
+              "title": "Main effects and interaction",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Post-hoc comparisons"
+              "title": "Post-hoc comparisons",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
           ],
           "explanation": "Analysis of variance (ANOVA) evaluates mean differences across groups/conditions by comparing between-group variation with within-group variation. Factorial ANOVA also examines interactions between factors.",
-          "notes": "ONE-WAY ANOVA\nTests whether there is evidence that not all group means are equal for one categorical factor. A significant omnibus result does not by itself identify which groups differ; follow-up comparisons may be needed.\n\nFACTORIAL ANOVA\nExamines two or more factors and can estimate main effects and interactions.\n\nMAIN EFFECT\nThe effect of one factor averaged over the levels of the other factor(s), according to the model.\n\nINTERACTION\nThe effect of one factor changes depending on the level of another factor. Inspect the pattern of means/estimated effects rather than interpreting main effects in isolation when an interaction is important.\n\nPOST-HOC COMPARISONS\nUsed to investigate which comparisons account for a broader group difference, with an appropriate method for controlling error across comparisons.\n\nSOURCE BASIS\nANOVA, one-way/factorial ANOVA, main effects, interaction and post-hoc comparisons are included in the uploaded NET Unit 2 syllabus/material."
+          "notes": "ONE-WAY ANOVA\nTests whether there is evidence that not all group means are equal for one categorical factor. A significant omnibus result does not by itself identify which groups differ; follow-up comparisons may be needed.\n\nFACTORIAL ANOVA\nExamines two or more factors and can estimate main effects and interactions.\n\nMAIN EFFECT\nThe effect of one factor averaged over the levels of the other factor(s), according to the model.\n\nINTERACTION\nThe effect of one factor changes depending on the level of another factor. Inspect the pattern of means/estimated effects rather than interpreting main effects in isolation when an interaction is important.\n\nPOST-HOC COMPARISONS\nUsed to investigate which comparisons account for a broader group difference, with an appropriate method for controlling error across comparisons.\n\nSOURCE BASIS\nANOVA, one-way/factorial ANOVA, main effects, interaction and post-hoc comparisons are included in the uploaded NET Unit 2 syllabus/material.",
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         }
       ]
     },
@@ -946,7 +1282,7 @@
           ]
         }
       ],
-      "pyq_count": 110,
+      "pyq_count": 113,
       "pyq_frequency_band": "B",
       "topics": [
         {
@@ -957,9 +1293,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Types of psychological tests"
+              "title": "Types of psychological tests",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 7,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 2,
@@ -969,13 +1309,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Item writing"
+              "title": "Item writing",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Item analysis"
+              "title": "Item analysis",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 14,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 3,
@@ -985,33 +1331,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Standardization"
+              "title": "Standardization",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Reliability"
+              "title": "Reliability",
+              "pyq_count": 12,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 3,
-              "title": "Validity"
+              "title": "Validity",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Norms"
+              "title": "Norms",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Types of reliability"
+              "title": "Types of reliability",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Types of validity"
+              "title": "Types of validity",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Standard scores"
+              "title": "Standard scores",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 19,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 4,
@@ -1021,57 +1383,85 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Intelligence tests"
+              "title": "Intelligence tests",
+              "pyq_count": 28,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Creativity tests"
+              "title": "Creativity tests",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Neuropsychological tests"
+              "title": "Neuropsychological tests",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Aptitude tests"
+              "title": "Aptitude tests",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Personality assessment"
+              "title": "Personality assessment",
+              "pyq_count": 15,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 6,
-              "title": "Interest inventories"
+              "title": "Interest inventories",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Binet-Simon and Stanford-Binet"
+              "title": "Binet-Simon and Stanford-Binet",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Wechsler scales"
+              "title": "Wechsler scales",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Rorschach"
+              "title": "Rorschach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Thematic Apperception Test"
+              "title": "Thematic Apperception Test",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "MMPI"
+              "title": "MMPI",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "NEO personality inventory"
+              "title": "NEO personality inventory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 13,
-              "title": "EPQ personality inventory"
+              "title": "EPQ personality inventory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 49,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 5,
@@ -1081,21 +1471,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Semantic differential scale"
+              "title": "Semantic differential scale",
+              "pyq_count": 20,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Staples scale"
+              "title": "Staples scale",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Likert scale"
+              "title": "Likert scale",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Computer-based psychological testing"
+              "title": "Computer-based psychological testing",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 20,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 6,
@@ -1105,29 +1505,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Clinical settings"
+              "title": "Clinical settings",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Organizational and business settings"
+              "title": "Organizational and business settings",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Educational settings"
+              "title": "Educational settings",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Counseling settings"
+              "title": "Counseling settings",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Military settings"
+              "title": "Military settings",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Career guidance"
+              "title": "Career guidance",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         }
       ]
     },
@@ -1196,7 +1610,7 @@
           ]
         }
       ],
-      "pyq_count": 137,
+      "pyq_count": 136,
       "pyq_frequency_band": "B",
       "topics": [
         {
@@ -1207,21 +1621,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "General sensations"
+              "title": "General sensations",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Specific sensations"
+              "title": "Specific sensations",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 3,
-              "title": "Receptors"
+              "title": "Receptors",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 4,
-              "title": "Sensory processes"
+              "title": "Sensory processes",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 32,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 2,
@@ -1231,25 +1655,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Neuron structure"
+              "title": "Neuron structure",
+              "pyq_count": 20,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Neuron functions"
+              "title": "Neuron functions",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Types of neurons"
+              "title": "Types of neurons",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Neural impulse"
+              "title": "Neural impulse",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Synaptic transmission"
+              "title": "Synaptic transmission",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 26,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 3,
@@ -1259,9 +1695,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Neurotransmitters"
+              "title": "Neurotransmitters",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 4,
@@ -1271,33 +1711,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Central nervous system"
+              "title": "Central nervous system",
+              "pyq_count": 27,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Peripheral nervous system"
+              "title": "Peripheral nervous system",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Structure and functions"
+              "title": "Structure and functions",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Brain structures and major functions"
+              "title": "Brain structures and major functions",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Cerebral lobes and functions"
+              "title": "Cerebral lobes and functions",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Spinal cord and autonomic nervous system"
+              "title": "Spinal cord and autonomic nervous system",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 7,
-              "title": "Neuroplasticity"
+              "title": "Neuroplasticity",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 31,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 5,
@@ -1307,9 +1763,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Neuroplasticity"
+              "title": "Neuroplasticity",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 6,
@@ -1319,33 +1779,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Anatomical methods"
+              "title": "Anatomical methods",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Degeneration techniques"
+              "title": "Degeneration techniques",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Lesion techniques"
+              "title": "Lesion techniques",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Chemical methods"
+              "title": "Chemical methods",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Microelectrode studies"
+              "title": "Microelectrode studies",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "EEG"
+              "title": "EEG",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Scanning methods"
+              "title": "Scanning methods",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 7,
@@ -1355,13 +1831,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Muscular system"
+              "title": "Muscular system",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Glandular system"
+              "title": "Glandular system",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 5,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 8,
@@ -1371,13 +1853,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Limbic system"
+              "title": "Limbic system",
+              "pyq_count": 9,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Hormonal regulation of behavior"
+              "title": "Hormonal regulation of behavior",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 9,
@@ -1387,21 +1875,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Chromosomal anomalies"
+              "title": "Chromosomal anomalies",
+              "pyq_count": 22,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Nature-Nurture controversy"
+              "title": "Nature-Nurture controversy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Twin studies"
+              "title": "Twin studies",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Adoption studies"
+              "title": "Adoption studies",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 24,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 10,
@@ -1409,21 +1907,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Hunger"
+              "title": "Hunger",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Thirst"
+              "title": "Thirst",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Sleep"
+              "title": "Sleep",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Sex"
+              "title": "Sex",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         }
       ]
     },
@@ -1508,7 +2016,7 @@
           ]
         }
       ],
-      "pyq_count": 213,
+      "pyq_count": 227,
       "pyq_frequency_band": "A",
       "topics": [
         {
@@ -1519,13 +2027,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Forms of attention"
+              "title": "Forms of attention",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Models of attention"
+              "title": "Models of attention",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 5,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 2,
@@ -1535,9 +2049,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Perception"
+              "title": "Perception",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 3,
@@ -1547,13 +2065,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Gestalt approach"
+              "title": "Gestalt approach",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Physiological approach"
+              "title": "Physiological approach",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 4,
@@ -1563,17 +2087,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Gestalt organization"
+              "title": "Gestalt organization",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Figure and ground"
+              "title": "Figure and ground",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Laws of organization"
+              "title": "Laws of organization",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 7,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 5,
@@ -1583,33 +2115,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Size constancy"
+              "title": "Size constancy",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Shape constancy"
+              "title": "Shape constancy",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Color constancy"
+              "title": "Color constancy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Illusions"
+              "title": "Illusions",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Perception of form"
+              "title": "Perception of form",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 6,
-              "title": "Perception of depth"
+              "title": "Perception of depth",
+              "pyq_count": 9,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 7,
-              "title": "Perception of movement"
+              "title": "Perception of movement",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 27,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 6,
@@ -1619,13 +2167,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Motivation in perception"
+              "title": "Motivation in perception",
+              "pyq_count": 11,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Learning in perception"
+              "title": "Learning in perception",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 7,
@@ -1635,13 +2189,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Assumptions of signal detection theory"
+              "title": "Assumptions of signal detection theory",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Applications of signal detection theory"
+              "title": "Applications of signal detection theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 8,
@@ -1651,33 +2211,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Subliminal perception"
+              "title": "Subliminal perception",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Factors related to subliminal perception"
+              "title": "Factors related to subliminal perception",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 3,
-              "title": "Information processing approach to perception"
+              "title": "Information processing approach to perception",
+              "pyq_count": 27,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 4,
-              "title": "Culture and perception"
+              "title": "Culture and perception",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Perceptual styles"
+              "title": "Perceptual styles",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Pattern recognition"
+              "title": "Pattern recognition",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Ecological perspective on perception"
+              "title": "Ecological perspective on perception",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 45,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 9,
@@ -1687,21 +2263,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Learning process"
+              "title": "Learning process",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Thorndike's learning theory"
+              "title": "Thorndike's learning theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Guthrie's learning theory"
+              "title": "Guthrie's learning theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Hull's learning theory"
+              "title": "Hull's learning theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 10,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 10,
@@ -1711,37 +2297,55 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Classical conditioning procedure"
+              "title": "Classical conditioning procedure",
+              "pyq_count": 19,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Classical conditioning phenomena"
+              "title": "Classical conditioning phenomena",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Related issues in classical conditioning"
+              "title": "Related issues in classical conditioning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Acquisition"
+              "title": "Acquisition",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Extinction and spontaneous recovery"
+              "title": "Extinction and spontaneous recovery",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Generalization and discrimination"
+              "title": "Generalization and discrimination",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 7,
-              "title": "Higher-order conditioning"
+              "title": "Higher-order conditioning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Conditioning procedures"
+              "title": "Conditioning procedures",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 21,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 11,
@@ -1751,25 +2355,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Instrumental learning phenomena"
+              "title": "Instrumental learning phenomena",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Instrumental learning paradigms"
+              "title": "Instrumental learning paradigms",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Theoretical issues in instrumental learning"
+              "title": "Theoretical issues in instrumental learning",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Law of Effect"
+              "title": "Law of Effect",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Operant conditioning"
+              "title": "Operant conditioning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 12,
@@ -1779,13 +2395,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Basic reinforcement variables"
+              "title": "Basic reinforcement variables",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Reinforcement schedules"
+              "title": "Reinforcement schedules",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 13,
@@ -1795,13 +2417,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Behavior modification"
+              "title": "Behavior modification",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Applications of behavior modification"
+              "title": "Applications of behavior modification",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 14,
@@ -1811,17 +2439,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Latent learning"
+              "title": "Latent learning",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Observational learning"
+              "title": "Observational learning",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Stages of observational learning"
+              "title": "Stages of observational learning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 15,
@@ -1831,13 +2467,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Verbal learning"
+              "title": "Verbal learning",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Discrimination learning"
+              "title": "Discrimination learning",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 8,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 16,
@@ -1847,9 +2489,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Neurophysiology of learning"
+              "title": "Neurophysiology of learning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 17,
@@ -1859,17 +2505,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Encoding"
+              "title": "Encoding",
+              "pyq_count": 19,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Storage"
+              "title": "Storage",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Retrieval"
+              "title": "Retrieval",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 23,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 18,
@@ -1879,45 +2533,67 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Sensory memory"
+              "title": "Sensory memory",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Short-term memory"
+              "title": "Short-term memory",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Working memory"
+              "title": "Working memory",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 4,
-              "title": "Long-term memory"
+              "title": "Long-term memory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Declarative memory"
+              "title": "Declarative memory",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 6,
-              "title": "Episodic memory"
+              "title": "Episodic memory",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Semantic memory"
+              "title": "Semantic memory",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 8,
-              "title": "Procedural memory"
+              "title": "Procedural memory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Atkinson-Shiffrin model"
+              "title": "Atkinson-Shiffrin model",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Baddeley's working-memory model"
+              "title": "Baddeley's working-memory model",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 21,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 19,
@@ -1927,21 +2603,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Interference theory"
+              "title": "Interference theory",
+              "pyq_count": 9,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Retrieval failure"
+              "title": "Retrieval failure",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Decay"
+              "title": "Decay",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Motivated forgetting"
+              "title": "Motivated forgetting",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         }
       ]
     },
@@ -1995,7 +2681,7 @@
           ]
         }
       ],
-      "pyq_count": 116,
+      "pyq_count": 115,
       "pyq_frequency_band": "B",
       "topics": [
         {
@@ -2006,21 +2692,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Associationism"
+              "title": "Associationism",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Gestalt perspective"
+              "title": "Gestalt perspective",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Information processing perspective"
+              "title": "Information processing perspective",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 4,
-              "title": "Feature integration model"
+              "title": "Feature integration model",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 14,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 2,
@@ -2030,25 +2726,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Rules of concept formation"
+              "title": "Rules of concept formation",
+              "pyq_count": 18,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Types of concepts"
+              "title": "Types of concepts",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Strategies of concept formation"
+              "title": "Strategies of concept formation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Role of concepts in thinking"
+              "title": "Role of concepts in thinking",
+              "pyq_count": 8,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 5,
-              "title": "Types of reasoning"
+              "title": "Types of reasoning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 32,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 3,
@@ -2058,9 +2766,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Language and thought"
+              "title": "Language and thought",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 4,
@@ -2070,53 +2782,79 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Types of problem solving"
+              "title": "Types of problem solving",
+              "pyq_count": 28,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Problem-solving strategies"
+              "title": "Problem-solving strategies",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Obstacles to problem solving"
+              "title": "Obstacles to problem solving",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Stages of problem solving"
+              "title": "Stages of problem solving",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Algorithms"
+              "title": "Algorithms",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Heuristics"
+              "title": "Heuristics",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Means-end analysis"
+              "title": "Means-end analysis",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Working backward"
+              "title": "Working backward",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Analogy"
+              "title": "Analogy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Insight"
+              "title": "Insight",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Problem representation"
+              "title": "Problem representation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Mental set and functional fixedness"
+              "title": "Mental set and functional fixedness",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 31,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 5,
@@ -2126,13 +2864,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Metacognitive knowledge"
+              "title": "Metacognitive knowledge",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Metacognitive regulation"
+              "title": "Metacognitive regulation",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 6,
@@ -2142,37 +2886,55 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Spearman"
+              "title": "Spearman",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Thurstone"
+              "title": "Thurstone",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "Jensen"
+              "title": "Jensen",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Cattell"
+              "title": "Cattell",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Gardner"
+              "title": "Gardner",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 6,
-              "title": "Sternberg"
+              "title": "Sternberg",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Goleman"
+              "title": "Goleman",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 8,
-              "title": "Das, Kar & Parrila"
+              "title": "Das, Kar & Parrila",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 13,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 7,
@@ -2182,21 +2944,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Torrance"
+              "title": "Torrance",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Getzels & Jackson"
+              "title": "Getzels & Jackson",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Guilford"
+              "title": "Guilford",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Wallach & Kogan"
+              "title": "Wallach & Kogan",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 8,
@@ -2206,9 +2978,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Relationship between intelligence and creativity"
+              "title": "Relationship between intelligence and creativity",
+              "pyq_count": 17,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 17,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 9,
@@ -2216,17 +2992,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Types of decision-making"
+              "title": "Types of decision-making",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Decision-making models"
+              "title": "Decision-making models",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Heuristics and biases"
+              "title": "Heuristics and biases",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         }
       ]
     },
@@ -2304,7 +3088,7 @@
           ]
         }
       ],
-      "pyq_count": 125,
+      "pyq_count": 108,
       "pyq_frequency_band": "B",
       "topics": [
         {
@@ -2315,13 +3099,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Biological determinants"
+              "title": "Biological determinants",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Socio-cultural determinants"
+              "title": "Socio-cultural determinants",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 2,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 2,
@@ -2331,53 +3121,79 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Psychoanalytical approach"
+              "title": "Psychoanalytical approach",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Neo-Freudian approach"
+              "title": "Neo-Freudian approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Social learning approach"
+              "title": "Social learning approach",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 4,
-              "title": "Trait and Type approach"
+              "title": "Trait and Type approach",
+              "pyq_count": 15,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 5,
-              "title": "Cognitive approach"
+              "title": "Cognitive approach",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Humanistic approach"
+              "title": "Humanistic approach",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Existential approach"
+              "title": "Existential approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Transpersonal psychology"
+              "title": "Transpersonal psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Allport's trait approach"
+              "title": "Allport's trait approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Cattell's trait approach"
+              "title": "Cattell's trait approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Eysenck's trait approach"
+              "title": "Eysenck's trait approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Big Five model"
+              "title": "Big Five model",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 26,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 3,
@@ -2387,9 +3203,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Rotter's Locus of Control"
+              "title": "Rotter's Locus of Control",
+              "pyq_count": 23,
+              "pyq_frequency_band": "A"
             }
-          ]
+          ],
+          "pyq_count": 23,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 4,
@@ -2399,37 +3219,55 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Instincts"
+              "title": "Instincts",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Needs"
+              "title": "Needs",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Drives"
+              "title": "Drives",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Arousal"
+              "title": "Arousal",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Incentives"
+              "title": "Incentives",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Motivational cycle"
+              "title": "Motivational cycle",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Primary and secondary motives"
+              "title": "Primary and secondary motives",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Maslow's hierarchy of needs"
+              "title": "Maslow's hierarchy of needs",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 18,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 5,
@@ -2439,21 +3277,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Psychoanalytical approach"
+              "title": "Psychoanalytical approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Ethological approach"
+              "title": "Ethological approach",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 3,
-              "title": "S-R Cognitive approach"
+              "title": "S-R Cognitive approach",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Humanistic approach"
+              "title": "Humanistic approach",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 6,
@@ -2463,13 +3311,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Exploratory behavior"
+              "title": "Exploratory behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Curiosity"
+              "title": "Curiosity",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 7,
@@ -2479,9 +3333,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Zuckerman’s Sensation seeking"
+              "title": "Zuckerman’s Sensation seeking",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 8,
@@ -2491,17 +3349,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Achievement"
+              "title": "Achievement",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Affiliation"
+              "title": "Affiliation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Power"
+              "title": "Power",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 9,
@@ -2511,9 +3377,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Motivational competence"
+              "title": "Motivational competence",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 10,
@@ -2523,9 +3393,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Self-regulation"
+              "title": "Self-regulation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 11,
@@ -2535,9 +3409,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Flow"
+              "title": "Flow",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 2,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 12,
@@ -2547,9 +3425,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Physiological correlates of emotion"
+              "title": "Physiological correlates of emotion",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 13,
@@ -2559,29 +3441,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "James-Lange theory"
+              "title": "James-Lange theory",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Cannon-Bard theory"
+              "title": "Cannon-Bard theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Schachter and Singer theory"
+              "title": "Schachter and Singer theory",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 4,
-              "title": "Lazarus theory"
+              "title": "Lazarus theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Lindsley theory"
+              "title": "Lindsley theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Facial feedback theory"
+              "title": "Facial feedback theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 9,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 14,
@@ -2591,9 +3487,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Emotion regulation"
+              "title": "Emotion regulation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 15,
@@ -2603,13 +3503,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Sources of conflict"
+              "title": "Sources of conflict",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Types of conflict"
+              "title": "Types of conflict",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 16,
@@ -2619,45 +3525,67 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Concept of stress and coping"
+              "title": "Concept of stress and coping",
+              "pyq_count": 10,
+              "pyq_frequency_band": "A"
             },
             {
               "id": 2,
-              "title": "Models of stress and coping"
+              "title": "Models of stress and coping",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Type A behavior"
+              "title": "Type A behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Type B behavior"
+              "title": "Type B behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Type C behavior"
+              "title": "Type C behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Type D behavior"
+              "title": "Type D behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Eustress and distress"
+              "title": "Eustress and distress",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Selye's General Adaptation Syndrome"
+              "title": "Selye's General Adaptation Syndrome",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Cognitive appraisal of stress"
+              "title": "Cognitive appraisal of stress",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Problem-focused and emotion-focused coping"
+              "title": "Problem-focused and emotion-focused coping",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 10,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 17,
@@ -2667,41 +3595,61 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Biofeedback"
+              "title": "Biofeedback",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Music therapy"
+              "title": "Music therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Breathing exercises"
+              "title": "Breathing exercises",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Progressive Muscular Relaxation"
+              "title": "Progressive Muscular Relaxation",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Guided Imagery"
+              "title": "Guided Imagery",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Mindfulness"
+              "title": "Mindfulness",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 7,
-              "title": "Meditation"
+              "title": "Meditation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Yogasana"
+              "title": "Yogasana",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Stress Inoculation Training"
+              "title": "Stress Inoculation Training",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 18,
@@ -2709,9 +3657,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Seligman's Explanatory styles"
+              "title": "Seligman's Explanatory styles",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 19,
@@ -2719,9 +3671,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Kohlberg’s theory of Moral development"
+              "title": "Kohlberg’s theory of Moral development",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 2,
+          "pyq_frequency_band": "D"
         }
       ]
     },
@@ -2781,7 +3737,7 @@
           ]
         }
       ],
-      "pyq_count": 61,
+      "pyq_count": 66,
       "pyq_frequency_band": "C",
       "topics": [
         {
@@ -2792,17 +3748,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Nature of social psychology"
+              "title": "Nature of social psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Scope of social psychology"
+              "title": "Scope of social psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "History of social psychology"
+              "title": "History of social psychology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 2,
@@ -2812,25 +3776,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Field theory"
+              "title": "Field theory",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Cognitive Dissonance"
+              "title": "Cognitive Dissonance",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Sociobiology"
+              "title": "Sociobiology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Psychodynamic approaches"
+              "title": "Psychodynamic approaches",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Social Cognition"
+              "title": "Social Cognition",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 3,
@@ -2840,65 +3816,97 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Social perception"
+              "title": "Social perception",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Communication"
+              "title": "Communication",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Attributions"
+              "title": "Attributions",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Attitude"
+              "title": "Attitude",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Attitude change"
+              "title": "Attitude change",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 6,
-              "title": "Cultural context of attitudes"
+              "title": "Cultural context of attitudes",
+              "pyq_count": 4,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 7,
-              "title": "Prosocial behavior"
+              "title": "Prosocial behavior",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Fundamental attribution error"
+              "title": "Fundamental attribution error",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Actor-observer bias"
+              "title": "Actor-observer bias",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Self-serving bias"
+              "title": "Self-serving bias",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Attitude components and formation"
+              "title": "Attitude components and formation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Cognitive dissonance and attitude change"
+              "title": "Cognitive dissonance and attitude change",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 13,
-              "title": "Central and peripheral routes to persuasion"
+              "title": "Central and peripheral routes to persuasion",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 14,
-              "title": "Helping and altruism"
+              "title": "Helping and altruism",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 15,
-              "title": "Bystander effect and diffusion of responsibility"
+              "title": "Bystander effect and diffusion of responsibility",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 21,
+          "pyq_frequency_band": "A"
         },
         {
           "id": 4,
@@ -2908,57 +3916,85 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Social Facilitation"
+              "title": "Social Facilitation",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Social loafing"
+              "title": "Social loafing",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Conformity"
+              "title": "Conformity",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Peer Pressure"
+              "title": "Peer Pressure",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Persuasion"
+              "title": "Persuasion",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Compliance"
+              "title": "Compliance",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Obedience"
+              "title": "Obedience",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 8,
-              "title": "Social Power"
+              "title": "Social Power",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 9,
-              "title": "Reactance"
+              "title": "Reactance",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Asch conformity experiment"
+              "title": "Asch conformity experiment",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Sherif's social influence research"
+              "title": "Sherif's social influence research",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Milgram obedience experiment"
+              "title": "Milgram obedience experiment",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 13,
-              "title": "Zimbardo role research"
+              "title": "Zimbardo role research",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 5,
@@ -2968,25 +4004,37 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Aggression"
+              "title": "Aggression",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Biological approaches to aggression"
+              "title": "Biological approaches to aggression",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Frustration-aggression hypothesis"
+              "title": "Frustration-aggression hypothesis",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Social learning approach to aggression"
+              "title": "Social learning approach to aggression",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Situational and media influences"
+              "title": "Situational and media influences",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 6,
@@ -2996,17 +4044,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Group dynamics"
+              "title": "Group dynamics",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Leadership styles"
+              "title": "Leadership styles",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Leadership effectiveness"
+              "title": "Leadership effectiveness",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 7,
@@ -3016,33 +4072,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Minimal Group Experiment"
+              "title": "Minimal Group Experiment",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 2,
-              "title": "Social Identity Theory"
+              "title": "Social Identity Theory",
+              "pyq_count": 5,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Relative Deprivation Theory"
+              "title": "Relative Deprivation Theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Realistic Conflict Theory"
+              "title": "Realistic Conflict Theory",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Balance Theories"
+              "title": "Balance Theories",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Equity Theory"
+              "title": "Equity Theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Social Exchange Theory"
+              "title": "Social Exchange Theory",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 13,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 8,
@@ -3052,29 +4124,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Health applications"
+              "title": "Health applications",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Environmental applications"
+              "title": "Environmental applications",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Law applications"
+              "title": "Law applications",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Personal space"
+              "title": "Personal space",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Crowding"
+              "title": "Crowding",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Territoriality"
+              "title": "Territoriality",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         }
       ]
     },
@@ -3130,7 +4216,7 @@
           ]
         }
       ],
-      "pyq_count": 39,
+      "pyq_count": 41,
       "pyq_frequency_band": "C",
       "topics": [
         {
@@ -3141,21 +4227,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Nature of development"
+              "title": "Nature of development",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Principles of development"
+              "title": "Principles of development",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Factors in development"
+              "title": "Factors in development",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Stages of development"
+              "title": "Stages of development",
+              "pyq_count": 7,
+              "pyq_frequency_band": "B"
             }
-          ]
+          ],
+          "pyq_count": 10,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 2,
@@ -3165,9 +4261,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Successful aging"
+              "title": "Successful aging",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 3,
@@ -3177,33 +4277,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Psychoanalytical theories"
+              "title": "Psychoanalytical theories",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Behavioristic theories"
+              "title": "Behavioristic theories",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Cognitive theories"
+              "title": "Cognitive theories",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 4,
-              "title": "Piaget's cognitive development"
+              "title": "Piaget's cognitive development",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Vygotsky's sociocultural theory"
+              "title": "Vygotsky's sociocultural theory",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Erikson's psychosocial stages"
+              "title": "Erikson's psychosocial stages",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Kohlberg's moral development"
+              "title": "Kohlberg's moral development",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 4,
@@ -3213,29 +4329,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Sensory-motor development"
+              "title": "Sensory-motor development",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Cognitive development"
+              "title": "Cognitive development",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 3,
-              "title": "Language development"
+              "title": "Language development",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Emotional development"
+              "title": "Emotional development",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Social development"
+              "title": "Social development",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Moral development"
+              "title": "Moral development",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 7,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 5,
@@ -3245,69 +4375,103 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Concept of psychopathology"
+              "title": "Concept of psychopathology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Mental Status Examination"
+              "title": "Mental Status Examination",
+              "pyq_count": 6,
+              "pyq_frequency_band": "B"
             },
             {
               "id": 3,
-              "title": "Classification"
+              "title": "Classification",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Causes of psychopathology"
+              "title": "Causes of psychopathology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Neurodevelopmental disorders"
+              "title": "Neurodevelopmental disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Schizophrenia spectrum and psychotic disorders"
+              "title": "Schizophrenia spectrum and psychotic disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Depressive disorders"
+              "title": "Depressive disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Bipolar disorders"
+              "title": "Bipolar disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Anxiety disorders"
+              "title": "Anxiety disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Obsessive-compulsive and related disorders"
+              "title": "Obsessive-compulsive and related disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Trauma- and stressor-related disorders"
+              "title": "Trauma- and stressor-related disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Dissociative disorders"
+              "title": "Dissociative disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 13,
-              "title": "Somatic symptom and related disorders"
+              "title": "Somatic symptom and related disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 14,
-              "title": "Personality disorders"
+              "title": "Personality disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 15,
-              "title": "Eating disorders"
+              "title": "Eating disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 16,
-              "title": "Neurocognitive disorders"
+              "title": "Neurocognitive disorders",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 6,
@@ -3317,73 +4481,109 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Psychoanalysis"
+              "title": "Psychoanalysis",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Person-centered therapy"
+              "title": "Person-centered therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Gestalt therapy"
+              "title": "Gestalt therapy",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Existential therapy"
+              "title": "Existential therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Acceptance Commitment Therapy"
+              "title": "Acceptance Commitment Therapy",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Behavior therapy"
+              "title": "Behavior therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "REBT"
+              "title": "REBT",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 8,
-              "title": "CBT"
+              "title": "CBT",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "MBCT"
+              "title": "MBCT",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Play therapy"
+              "title": "Play therapy",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 11,
-              "title": "Positive psychotherapy"
+              "title": "Positive psychotherapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 12,
-              "title": "Transactional Analysis"
+              "title": "Transactional Analysis",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 13,
-              "title": "Dialectic behavior therapy"
+              "title": "Dialectic behavior therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 14,
-              "title": "Art therapy"
+              "title": "Art therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 15,
-              "title": "Performing Art Therapy"
+              "title": "Performing Art Therapy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 16,
-              "title": "Family therapy"
+              "title": "Family therapy",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 17,
-              "title": "Therapeutic goals, techniques and applications"
+              "title": "Therapeutic goals, techniques and applications",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 11,
+          "pyq_frequency_band": "B"
         },
         {
           "id": 7,
@@ -3393,13 +4593,19 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Applications of motivation theories in school"
+              "title": "Applications of motivation theories in school",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Applications of learning theories in school"
+              "title": "Applications of learning theories in school",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 2,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 8,
@@ -3409,9 +4615,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Factors in educational achievement"
+              "title": "Factors in educational achievement",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 9,
@@ -3421,9 +4631,13 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Teacher effectiveness"
+              "title": "Teacher effectiveness",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         },
         {
           "id": 10,
@@ -3433,17 +4647,25 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Needs for school guidance"
+              "title": "Needs for school guidance",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Organizational setup for school guidance"
+              "title": "Organizational setup for school guidance",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "School guidance techniques"
+              "title": "School guidance techniques",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 0,
+          "pyq_frequency_band": "none"
         },
         {
           "id": 11,
@@ -3453,21 +4675,31 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Counselling process"
+              "title": "Counselling process",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Counselling skills"
+              "title": "Counselling skills",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Counselling techniques"
+              "title": "Counselling techniques",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Basic counselling skills: listening, questioning and empathy"
+              "title": "Basic counselling skills: listening, questioning and empathy",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 3,
+          "pyq_frequency_band": "D"
         }
       ]
     },
@@ -3518,7 +4750,7 @@
           ]
         }
       ],
-      "pyq_count": 22,
+      "pyq_count": 24,
       "pyq_frequency_band": "D",
       "topics": [
         {
@@ -3529,45 +4761,67 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Gender"
+              "title": "Gender",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Poverty"
+              "title": "Poverty",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Disability"
+              "title": "Disability",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Migration"
+              "title": "Migration",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Cultural bias"
+              "title": "Cultural bias",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Discrimination"
+              "title": "Discrimination",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Gender inequality and cultural bias"
+              "title": "Gender inequality and cultural bias",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Poverty and discrimination"
+              "title": "Poverty and discrimination",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Disability and discrimination"
+              "title": "Disability and discrimination",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 10,
-              "title": "Migration and psychological consequences"
+              "title": "Migration and psychological consequences",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 2,
@@ -3577,37 +4831,55 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Stigma"
+              "title": "Stigma",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Marginalization"
+              "title": "Marginalization",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Social suffering"
+              "title": "Social suffering",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Child abuse"
+              "title": "Child abuse",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Domestic violence"
+              "title": "Domestic violence",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Stigma and marginalisation"
+              "title": "Stigma and marginalisation",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Child abuse: psychological consequences"
+              "title": "Child abuse: psychological consequences",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 9,
-              "title": "Domestic violence: psychological consequences"
+              "title": "Domestic violence: psychological consequences",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 3,
@@ -3617,33 +4889,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Violence"
+              "title": "Violence",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Non-violence"
+              "title": "Non-violence",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Conflict resolution at macro level"
+              "title": "Conflict resolution at macro level",
+              "pyq_count": 3,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 4,
-              "title": "Role of media in conflict resolution"
+              "title": "Role of media in conflict resolution",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 5,
-              "title": "Violence and non-violence"
+              "title": "Violence and non-violence",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Macro-level conflict resolution"
+              "title": "Macro-level conflict resolution",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 7,
-              "title": "Media and conflict resolution"
+              "title": "Media and conflict resolution",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 4,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 4,
@@ -3653,33 +4941,49 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Types of wellbeing"
+              "title": "Types of wellbeing",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 2,
-              "title": "Hedonic wellbeing"
+              "title": "Hedonic wellbeing",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Eudemonic wellbeing"
+              "title": "Eudemonic wellbeing",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Character strengths"
+              "title": "Character strengths",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 5,
-              "title": "Resilience"
+              "title": "Resilience",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 6,
-              "title": "Post-Traumatic Growth"
+              "title": "Post-Traumatic Growth",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 7,
-              "title": "Hedonic and eudemonic wellbeing"
+              "title": "Hedonic and eudemonic wellbeing",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 5,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 5,
@@ -3689,49 +4993,73 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Health-promoting behaviors"
+              "title": "Health-promoting behaviors",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 2,
-              "title": "Health-compromising behaviors"
+              "title": "Health-compromising behaviors",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Lifestyle"
+              "title": "Lifestyle",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Diabetes"
+              "title": "Diabetes",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Hypertension"
+              "title": "Hypertension",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Coronary Heart Disease"
+              "title": "Coronary Heart Disease",
+              "pyq_count": 2,
+              "pyq_frequency_band": "C"
             },
             {
               "id": 7,
-              "title": "Psychoneuroimmunology"
+              "title": "Psychoneuroimmunology",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 8,
-              "title": "Cancer"
+              "title": "Cancer",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 9,
-              "title": "HIV/AIDS"
+              "title": "HIV/AIDS",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             },
             {
               "id": 10,
-              "title": "Health-promoting and health-compromising behaviours"
+              "title": "Health-promoting and health-compromising behaviours",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 11,
-              "title": "Lifestyle and chronic disease"
+              "title": "Lifestyle and chronic disease",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             }
-          ]
+          ],
+          "pyq_count": 6,
+          "pyq_frequency_band": "C"
         },
         {
           "id": 6,
@@ -3741,29 +5069,43 @@
           "microtopics": [
             {
               "id": 1,
-              "title": "Digital learning"
+              "title": "Digital learning",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 2,
-              "title": "Digital etiquette"
+              "title": "Digital etiquette",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 3,
-              "title": "Cyberbullying"
+              "title": "Cyberbullying",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 4,
-              "title": "Cyber pornography: consumption"
+              "title": "Cyber pornography: consumption",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 5,
-              "title": "Cyber pornography: implications"
+              "title": "Cyber pornography: implications",
+              "pyq_count": 0,
+              "pyq_frequency_band": "none"
             },
             {
               "id": 6,
-              "title": "Parental mediation of digital usage"
+              "title": "Parental mediation of digital usage",
+              "pyq_count": 1,
+              "pyq_frequency_band": "D"
             }
-          ]
+          ],
+          "pyq_count": 1,
+          "pyq_frequency_band": "D"
         }
       ]
     }

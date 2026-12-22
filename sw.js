@@ -30,7 +30,8 @@ const SHELL=[
   './assets/icons/apple-touch-icon.png'
 ];
 // Cache only explicitly listed learner shell files and public study-data pools.
-// Authentication and preview requests remain outside this allowlist by default.
+// Authentication, preview requests, and build-time authoring assets (e.g. data/mcq_mapping.json)
+// remain outside this allowlist by default.
 const RUNTIME_DATA=new Set([
   'syllabus-index.json',
   'availability.json',
