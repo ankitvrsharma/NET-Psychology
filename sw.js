@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.20';
+const CACHE='netpsych-shell-v1.11.21';
 const SHELL=[
   './',
   './index.html',
@@ -39,6 +39,21 @@ const RUNTIME_DATA=new Set([
   'verification-state.json'
 ]);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
+const versionedRequest=(url,v)=>new Request(url.origin+url.pathname+'?v='+encodeURIComponent(v),{method:'GET'});
+const isPreviewUrl=url=>url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData');
+async function putVersionedRuntimeData(cache,url,cacheKey,response){
+  await cache.put(cacheKey,response);
+  const keys=await cache.keys();
+  await Promise.all(keys.map(existing=>{
+    try{
+      const existingUrl=new URL(existing.url);
+      if(existingUrl.origin===url.origin&&existingUrl.pathname===url.pathname&&existing.url!==cacheKey.url){
+        return cache.delete(existing);
+      }
+    }catch(e){}
+    return null;
+  }));
+}
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
@@ -53,10 +68,16 @@ self.addEventListener('message',event=>{
     for(const raw of data.urls.slice(0,4)){
       try{
         const url=new URL(raw,self.location.origin);
-        if(url.origin!==self.location.origin)continue;
-        const request=new Request(url.href,{cache:'no-store'});
-        const response=await fetch(request);
-        if(response.ok)await cache.put(canonicalRequest(url),response.clone());
+        if(url.origin!==self.location.origin||isPreviewUrl(url))continue;
+        const name=url.pathname.split('/').pop();
+        const version=url.searchParams.get('v');
+        const isVersionedRuntime=RUNTIME_DATA.has(name)&&!!version;
+        const cacheKey=isVersionedRuntime?versionedRequest(url,version):canonicalRequest(url);
+        if(version&&await cache.match(cacheKey))continue;
+        const response=await fetch(new Request(url.href,{cache:'default'}));
+        if(!response.ok)continue;
+        if(isVersionedRuntime)await putVersionedRuntimeData(cache,url,cacheKey,response.clone());
+        else await cache.put(cacheKey,response.clone());
       }catch(e){}
     }
   })());
@@ -66,11 +87,27 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
+  if(isPreviewUrl(url)){event.respondWith(fetch(req,{cache:'no-store'}));return;}
   const name=url.pathname.split('/').pop();
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
   const isRuntimeData=RUNTIME_DATA.has(name);
   if(!isShell&&!isRuntimeData)return;
+  const version=url.searchParams.get('v');
+  if(isRuntimeData&&version){
+    const cacheKey=versionedRequest(url,version);
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE);
+      const cached=await cache.match(cacheKey);
+      if(cached)return cached;
+      const res=await fetch(req);
+      if(res.ok){
+        const copy=res.clone();
+        event.waitUntil(putVersionedRuntimeData(cache,url,cacheKey,copy));
+      }
+      return res;
+    })());
+    return;
+  }
   const cacheKey=canonicalRequest(url);
   event.respondWith((async()=>{
     const cached=await caches.match(cacheKey);
