@@ -27,6 +27,8 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Build content shards
+        run: node scripts/build-content-shards.mjs
       - name: Build static site
         run: node scripts/build-web.mjs
       - name: Configure Pages

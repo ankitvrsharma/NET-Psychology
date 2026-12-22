@@ -33,6 +33,7 @@ const SHELL=[
 // Authentication and preview requests remain outside this allowlist by default.
 const RUNTIME_DATA=new Set([
   'syllabus-index.json',
+  'availability.json',
   'active_recall.json',
   'quick_cards.json',
   'micro_topics.json',
@@ -47,6 +48,8 @@ const RUNTIME_DATA=new Set([
 ]);
 const UNIT_SHARD_PATTERN=/\/content\/(?:microtopics|deep-dive|active-recall|questions)\/units\/unit-(?:\d+|unmapped)\.json$/;
 const isUnitShard=pathname=>UNIT_SHARD_PATTERN.test(pathname);
+const RUNTIME_SHARD_PATTERN=/\/content\/(?:availability\.json|(?:microtopics\/(?:items|topics)|deep-dive\/items|active-recall\/items)\/[0-9]+-[0-9]+(?:-[0-9]+)?\.json)$/;
+const isRuntimeShard=pathname=>RUNTIME_SHARD_PATTERN.test(pathname);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
 const isRuntimeDataUrl=url=>RUNTIME_DATA.has(url.pathname.split('/').pop())||isUnitShard(url.pathname);
 const cacheKeyForUrl=url=>{

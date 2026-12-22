@@ -1,8 +1,10 @@
 # Local persistent source extraction cache; never commit extracted book text.
 .cache/source-extraction/
 
-# Generated static site build output (built in CI for GitHub Pages).
+# Build-time generated content shards and web bundle.
 www/
-# Built static web output (minified JSON and unit-sharded pools).
-www/
-
+content/availability.json
+content/microtopics/items/
+content/microtopics/topics/
+content/deep-dive/items/
+content/active-recall/items/

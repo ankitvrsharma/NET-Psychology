@@ -155,6 +155,7 @@ const FULL_POOLS_LOADED=new Set();
 const QUESTION_UNIT_SHARDS=Object.create(null);
 let QUESTIONS_INDEX_CACHE=null;
 let STATE_CACHE=null;
+let AVAILABLE_KEYS=null;
 function unitShardPath(poolName,unitId){
   const dir=UNIT_SHARD_DIRS[poolName];
   if(!dir||unitId==null||unitId==='')return '';
@@ -236,6 +237,44 @@ async function loadQuestionsForUnits(unitIds){
   if(!unique.length)return [];
   const shards=await Promise.all(unique.map(u=>loadUnitShard('questions',u)));
   return mergeNormalizedQuestions(shards.filter(Boolean));
+}
+async function loadAvailability(){
+  if(AVAILABLE_KEYS)return AVAILABLE_KEYS;
+  const manifest=await fetchJSON('content/availability.json','Content availability');
+  const keys=Array.isArray(manifest)?manifest:Array.isArray(manifest?.available)?manifest.available:[];
+  AVAILABLE_KEYS=new Set(keys.map(String));
+  return AVAILABLE_KEYS;
+}
+async function loadMicrotopicShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.microtopics)CONTENT_POOLS.microtopics=Object.create(null);
+  if(CONTENT_POOLS.microtopics[k]!=null)return CONTENT_POOLS.microtopics[k];
+  const item=await fetchJSON('content/microtopics/items/'+k+'.json','Micro-topic '+k);
+  CONTENT_POOLS.microtopics[k]=item;
+  return item;
+}
+async function loadTopicShard(topicKey){
+  if(!topicKey)return null;
+  const shard=await fetchJSON('content/microtopics/topics/'+topicKey+'.json','Topic '+topicKey);
+  if(!CONTENT_POOLS.microtopics)CONTENT_POOLS.microtopics=Object.create(null);
+  if(shard&&typeof shard==='object')Object.assign(CONTENT_POOLS.microtopics,shard);
+  return shard;
+}
+async function loadDeepDiveShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.deepDive)CONTENT_POOLS.deepDive=Object.create(null);
+  if(CONTENT_POOLS.deepDive[k]!=null)return CONTENT_POOLS.deepDive[k];
+  const item=await fetchJSON('content/deep-dive/items/'+k+'.json','Deep Dive '+k);
+  CONTENT_POOLS.deepDive[k]=item;
+  return item;
+}
+async function loadActiveRecallShard(k){
+  if(!k)return null;
+  if(!CONTENT_POOLS.activeRecall)CONTENT_POOLS.activeRecall=Object.create(null);
+  if(CONTENT_POOLS.activeRecall[k]!=null)return CONTENT_POOLS.activeRecall[k];
+  const item=await fetchJSON('content/active-recall/items/'+k+'.json','Active Recall '+k);
+  CONTENT_POOLS.activeRecall[k]=item;
+  return item;
 }
 function normalizeQuestionPool(pool){
   if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
@@ -816,6 +855,7 @@ const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Iden
 const LEARNING_CONTENT_CACHE=new WeakMap();
 const computeHasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
+  if(m?.has_learning_content===false)return false;
   const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
   const text=values.map(v=>{
     if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' ');

@@ -254,6 +254,10 @@ for (const file of htmlFiles) {
 assert.match(runtime, /function initInstallPrompt\(\)/, 'Shared runtime must define initInstallPrompt.');
 assert.match(runtime, /beforeinstallprompt/, 'Shared runtime must handle beforeinstallprompt events.');
 assert.match(runtime, /appinstalled/, 'Shared runtime must handle appinstalled events.');
+
+assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+assert.match(serviceWorker, /availability\.json/, 'The service worker must allowlist the content availability manifest.');
+assert.match(serviceWorker, /microtopics\\\/\(\?:items\|topics\)/, 'The service worker must allowlist micro-topic item and topic shards.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /function dueItems\(\)\{[^}]*CONTENT_POOLS\.microtopics\?all\(\):syllabusItems\(\)/, 'dueItems() must fall back to syllabusItems() when the micro-topic pool is not loaded.');
 assert.match(runtime, /const activeRecallHref=\(u,t,m,extra=\{\}\)=>/, 'The runtime must expose an activeRecallHref helper for consistent recall routing.');
@@ -277,6 +281,9 @@ assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn
 assert.match(runtime, /async function loadUnitShard\(poolName,unitId\)/, 'The shared runtime must provide a unit shard loader with fallback.');
 assert.match(runtime, /overviewPages\.has\(page\)&&!syllabusHasAvailabilityFlags\(\)/, 'Overview pages must rely on syllabus availability flags and only fall back to micro_topics.json when flags are absent.');
 assert.match(runtime, /unitShardPath\('activeRecall',unitId\)/, 'Progressive prefetch must prefetch unit-scoped active-recall shards rather than monolithic pools.');
+
+assert.match(runtime, /const summaryPages=new Set\(\['learn','learner','daily3','unit','revision','progress'\]\);\s*if\(summaryPages\.has\(page\)\)await loadAvailability\(\);/, 'The progress and revision pages must load the availability manifest before calculating content availability.');
+assert.match(runtime, /content\/active-recall\/items\//, 'Progressive prefetch must target the sharded active-recall item path.');
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
 const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
 assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
@@ -299,6 +306,14 @@ assert.match(runtime, /loadPool\(['"]quickLearn['"]\)/, 'The homepage must hydra
 
 assert.match(runtime, /if\(page==='deep-dive'&&unitId!==null\)[\s\S]*?loadUnitShard\('deepDive',unitId\)/, 'Deep Dive unit shards must load eagerly only on deep-dive pages.');
 assert.match(runtime, /deepDetails\.addEventListener\('toggle'[\s\S]*?loadUnitShard\('deepDive',u\.id\)/, 'Micro-topic pages must defer loading the deep-dive unit shard until Detailed Explanation is expanded.');
+
+const loadStudyDataMatch = runtime.match(/const loadStudyData=async\(\)=>\{([\s\S]*?)\n\};/);
+assert.ok(loadStudyDataMatch, 'The shared runtime must define loadStudyData.');
+const loadStudyDataBody = loadStudyDataMatch[1];
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]microtopics['"]\)/, 'loadStudyData must not revert to monolithic loadPool(\'microtopics\') on summary or single-concept routes.');
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]deepDive['"]\)/, 'loadStudyData must load scoped Deep Dive item shards rather than monolithic loadPool(\'deepDive\').');
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]activeRecall['"]\)/, 'loadStudyData must load scoped Active Recall item shards rather than monolithic loadPool(\'activeRecall\').');
+assert.match(loadStudyDataBody, /if\(page==='microtopic'\)[\s\S]*loadDeepDiveShard\(k\)[\s\S]*if\(page==='deep-dive'\)[\s\S]*loadDeepDiveShard\(k\)/, 'Scoped Deep Dive shard loading must run only on microtopic and deep-dive pages.');
 assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');

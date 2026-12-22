@@ -1,9 +1,11 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { buildContentShards } from './build-content-shards.mjs';
 import { generateStaticPages } from './generate-static-pages.mjs';
 
 const root = process.cwd();
 const out = join(root, 'www');
+await buildContentShards(root);
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2', '.txt', '.xml', '.woff', '.woff2']);
