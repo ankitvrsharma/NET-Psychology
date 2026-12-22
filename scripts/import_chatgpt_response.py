@@ -13,6 +13,8 @@ APPROVED=ROOT/"content-staging/canonical-content-approved.json"
 REPORT=ROOT/"content-staging/chatgpt-import-report.json"
 REQUEST=ROOT/"data/content-generation-request.json"
 VERIFICATION=ROOT/"data/verification-state.json"
+LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
+EXPLANATION_PREFIX_RE=re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)")
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 
@@ -134,6 +136,12 @@ def validate_package_response(raw,request,refs,verification):
         errors.extend(vc.check_prompt_title_alignment(incoming_revision,"revisionGuidance",canonical_titles))
     return cleaned,errors
 
+def load_ledger_entries():
+    if not LEDGER.exists(): return {}
+    data=stc.load(LEDGER)
+    entries=data.get("entries") if isinstance(data,dict) else {}
+    return entries if isinstance(entries,dict) else {}
+
 def validate_record_updates(raw,operation,request):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
@@ -145,7 +153,8 @@ def validate_record_updates(raw,operation,request):
         syllabus_raw=stc.load(stc.SYLLABUS)
         if isinstance(syllabus_raw,dict) and isinstance(syllabus_raw.get("units"),list):
             canonical_titles={mid:str(ref.get("title","")) for mid,ref in stc.canonical(syllabus_raw).items()}
-    group="pyq" if operation=="pyq_improvement" else "practice"
+    ledger_entries=load_ledger_entries() if operation=="pyq_key_correction" else {}
+    group="pyq" if operation in {"pyq_improvement","pyq_key_correction"} else "practice"
     rows=list(quick_store.values()) if isinstance(quick_store,dict) else []
     if operation!="quick_cards_rewrite": rows=records_in(qstore,group)
     current_by_id={str(x.get("id","")):x for x in rows if isinstance(x,dict)}
@@ -178,6 +187,8 @@ def validate_record_updates(raw,operation,request):
                     errors.append(f"{rid}: quick_card_title_mismatch: title {proposed['title']!r} must match canonical micro-topic title {canonical_titles[mid]!r}")
         else:
             allowed={"question","options","explanation"}
+            if operation=="pyq_key_correction":
+                allowed={"question","options","explanation","answer","ledger_citation"}
             for field in proposed:
                 if field not in allowed: errors.append(f"{rid}: cannot update question field {field}")
             if "explanation" not in proposed or not isinstance(proposed.get("explanation"),str) or len(proposed["explanation"].strip())<60:
@@ -189,6 +200,27 @@ def validate_record_updates(raw,operation,request):
                 old=current.get("options",current.get("o",[])); new=proposed["options"]
                 if not isinstance(old,list) or not isinstance(new,list) or len(old)!=len(new) or any(normalize_space(a)!=normalize_space(b) for a,b in zip(old,new)):
                     errors.append(rid+": option wording/order may not change; only whitespace formatting is allowed")
+            if operation=="pyq_key_correction" and "answer" in proposed:
+                new_answer=proposed["answer"]
+                citation=proposed.get("ledger_citation")
+                entry=ledger_entries.get(rid)
+                if not isinstance(new_answer,int) or isinstance(new_answer,bool) or not (0<=new_answer<4):
+                    errors.append(f"{rid}: answer must be an integer between 0 and 3")
+                elif not isinstance(entry,dict):
+                    errors.append(f"{rid}: answer update requires an existing entry in data/pyq-answer-key-ledger.json")
+                elif new_answer!=entry.get("answer"):
+                    errors.append(f"{rid}: proposed answer {new_answer} does not match canonical ledger answer {entry.get('answer')}")
+                elif not str(entry.get("provenance") or "").strip():
+                    errors.append(f"{rid}: canonical ledger entry is missing provenance")
+                else:
+                    cited_prov=citation.get("provenance","") if isinstance(citation,dict) else str(citation or "")
+                    if not cited_prov.strip() or cited_prov.strip()!=str(entry.get("provenance")).strip():
+                        errors.append(f"{rid}: answer update requires ledger_citation matching canonical ledger provenance")
+                exp_text=str(proposed.get("explanation") or "")
+                prefix_match=EXPLANATION_PREFIX_RE.match(exp_text)
+                if isinstance(new_answer,int) and not isinstance(new_answer,bool) and 0<=new_answer<4 and prefix_match:
+                    if prefix_match.group(1).upper()!="ABCD"[new_answer]:
+                        errors.append(f"{rid}: explanation prefix 'Correct answer: {prefix_match.group(1).upper()}.' disagrees with proposed answer {'ABCD'[new_answer]}")
         cleaned.append({"id":rid,"updates":proposed})
     if operation=="quick_cards_rewrite" and cleaned:
         by_angle_exp={}
@@ -236,7 +268,7 @@ def main():
             if requested_ids: expected &= requested_ids
             actual={g.get("microtopic_id") for g in approved["packages"]}
             if expected and actual!=expected: errors.append("whole-unit rewrite must return every requested canonical micro-topic in the selected unit; missing: "+", ".join(sorted(expected-actual)))
-    elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement"}:
+    elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         result,errors=validate_record_updates(raw,operation,request)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
         else: approved["question_updates"]=result

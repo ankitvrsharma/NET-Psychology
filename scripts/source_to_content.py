@@ -17,6 +17,7 @@ REVISION=ROOT/"content/revision/revision_guidance.json"
 MICRO=ROOT/"content/microtopics/micro_topics.json"
 STAGING=ROOT/"content-staging"
 VERIFICATION=ROOT/"data/verification-state.json"
+LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
 VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
@@ -230,7 +231,7 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":1,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"quick_cards":0,"question_updates":0}
+    applied={"packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
     if quick_updates:
         quick_pool=load(QUICK)
         if not isinstance(quick_pool,dict): raise SystemExit("Quick Learn pool must be an object keyed by card ID.")
@@ -241,6 +242,7 @@ def main():
         save(QUICK,quick_pool)
     if question_updates:
         qstore=load(QUESTIONS)
+        ledger_entries=(load(LEDGER).get("entries") or {}) if LEDGER.exists() else {}
         groups=list(qstore.values()) if isinstance(qstore,dict) else [qstore]
         for row in question_updates:
             rid=str(row["id"]); current=None
@@ -249,7 +251,22 @@ def main():
                     current=next((q for q in group if isinstance(q,dict) and str(q.get("id",""))==rid),None)
                     if current: break
             if current is None: raise SystemExit("Question disappeared after validation: "+rid)
-            for field,value in row["updates"].items():
+            updates=row["updates"]
+            if "answer" in updates:
+                if operation!="pyq_key_correction":
+                    raise SystemExit(f"Answer update for {rid} is permitted only in pyq_key_correction.")
+                entry=ledger_entries.get(rid)
+                citation=updates.get("ledger_citation")
+                cited_prov=citation.get("provenance","") if isinstance(citation,dict) else str(citation or "")
+                if (not isinstance(entry,dict) or updates["answer"]!=entry.get("answer")
+                    or not cited_prov.strip() or cited_prov.strip()!=str(entry.get("provenance") or "").strip()):
+                    raise SystemExit(f"Answer update for {rid} is not backed by a matching ledger citation.")
+                applied["pyq_key_corrections"].append({
+                    "id":rid,"previous_answer":current.get("answer"),"new_answer":updates["answer"],
+                    "ledger_citation":cited_prov.strip()
+                })
+            for field,value in updates.items():
+                if field=="ledger_citation": continue
                 actual=field
                 if field=="question" and field not in current and "q" in current: actual="q"
                 if field=="options" and field not in current and "o" in current: actual="o"
