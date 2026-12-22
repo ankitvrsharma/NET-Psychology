@@ -6,6 +6,8 @@ on:
     paths:
       - data/syllabus-index.json
       - data/pyq-answer-key-ledger.json
+
+      - data/verification-state.json
       - content/**
       - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js
@@ -25,6 +27,8 @@ on:
     paths:
       - data/syllabus-index.json
       - data/pyq-answer-key-ledger.json
+
+      - data/verification-state.json
       - content/**
       - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js

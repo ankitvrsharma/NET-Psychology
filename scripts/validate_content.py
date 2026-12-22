@@ -60,6 +60,19 @@ from scripts.reconcile_pyq_yield import (
     find_yield_mismatches,
 )
 
+VERIFICATION_BUCKETS = {
+    "microtopics",
+    "deepDive",
+    "activeRecall",
+    "revision",
+    "practice",
+    "questions",
+    "quickCards",
+}
+MICROTOPIC_BUCKETS = {"microtopics", "deepDive", "activeRecall", "revision", "practice"}
+VERIFICATION_STATUSES = {"AI REVIEWED", "EXPERT VERIFIED", "NEEDS_REVISION"}
+
+
 def load(path):
     p = Path(path)
     if not p.is_absolute():

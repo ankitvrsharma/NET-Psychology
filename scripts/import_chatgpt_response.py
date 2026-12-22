@@ -287,6 +287,8 @@ def validate_record_updates(raw,operation,request):
     requested={str(x) for x in request.get("target_microtopics",[]) if str(x)}
     requested_records={str(x) for x in request.get("target_record_ids",[]) if str(x)}
     target_unit=str(request.get("target_unit_id") or "")
+    verify_bucket="quickCards" if operation=="quick_cards_rewrite" else "questions"
+    verify_items=((verification or {}).get("items") or {}).get(verify_bucket) or {}
     seen=set(); cleaned=[]; errors=[]
     for i,row in enumerate(updates):
         if not isinstance(row,dict) or not isinstance(row.get("id"),(str,int)) or not isinstance(row.get("updates"),dict):
@@ -294,6 +296,8 @@ def validate_record_updates(raw,operation,request):
         rid=str(row["id"])
         if rid in seen: errors.append("duplicate update ID "+rid); continue
         seen.add(rid)
+        if str(verify_items.get(rid,""))=="EXPERT VERIFIED":
+            errors.append(f"{rid}: record is EXPERT VERIFIED and cannot be overwritten"); continue
         current=current_by_id.get(rid)
         if not current: errors.append("unknown record ID "+rid); continue
         if requested_records and rid not in requested_records: errors.append("record ID "+rid+" was not requested"); continue

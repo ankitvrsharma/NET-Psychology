@@ -1241,14 +1241,68 @@ const getP=k=>state()[k]||{status:'NEW',stage:0,lastCompletedStage:-1};
 const setP=(k,patch)=>{const s=state();s[k]={...getP(k),...patch};save(s);return s[k]};
 const feedbackKey=(type,id)=>'netPsychContentFeedback:'+type+':'+String(id)+':'+String(DATA_VERSION);
 const feedbackState=(type,id)=>{try{return localStorage.getItem(feedbackKey(type,id))||''}catch{return ''}};
-const submitLearnerFeedback=async(type,id,rating)=>{
-  const payload={content_id:String(id),content_type:type,rating,content_version:DATA_VERSION,at:new Date().toISOString()};
-  try{localStorage.setItem(feedbackKey(type,id),rating)}catch(e){}
-  const endpoint=String(window.NETPSY_FEEDBACK_ENDPOINT||'').trim();
-  if(endpoint){
-    try{await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),keepalive:true})}catch(e){}
+const submitLearnerFeedback=async(type,id,category,note='')=>{
+  const cleanNote=String(note||'').trim();
+  const cleanCategory=String(category||'other').trim()||'other';
+  if(feedbackState(type,id))return {ok:false,duplicate:true,message:'You have already reported an issue for this item.'};
+  if(cleanNote.length<5)return {ok:false,message:'Please add at least 5 characters describing the issue.'};
+  const payload={content_id:String(id),content_type:type,category:cleanCategory,note:cleanNote.slice(0,1000),content_version:String(DATA_VERSION)};
+  let delivered=false,lastError='';
+  if(window.NETPSY_AUTH?.submitContentFeedback){
+    try{await window.NETPSY_AUTH.submitContentFeedback(payload);delivered=true;}catch(e){lastError=String(e?.message||e||'');}
   }
+  const endpoint=String(window.NETPSY_FEEDBACK_ENDPOINT||'').trim();
+  if(!delivered&&endpoint){
+    try{
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...payload,at:new Date().toISOString()}),keepalive:true});
+      if(r.ok)delivered=true;
+    }catch(e){lastError=String(e?.message||e||'');}
+  }
+  if(!delivered)return {ok:false,message:lastError||'Could not submit your report right now. Please try again later.'};
+  try{localStorage.setItem(feedbackKey(type,id),JSON.stringify({category:cleanCategory,at:new Date().toISOString()}))}catch(e){}
+  return {ok:true,message:'Thank you. Your error report has been queued for editorial review.'};
 };
+function learnerFeedbackHTML(type,id,compact=false){
+  if(!id)return '';
+  const already=Boolean(feedbackState(type,id));
+  if(already)return '<div class="learner-feedback-done'+(compact?' is-compact':'')+'" role="status">Error report submitted for review — thank you.</div>';
+  return '<details class="learner-feedback-box'+(compact?' is-compact':'')+'"><summary>Report an error</summary>'+
+    '<form class="learner-feedback-form" data-feedback-type="'+esc(type)+'" data-feedback-id="'+esc(id)+'">'+
+    '<label class="learner-feedback-field"><span>Issue category</span><select name="category">'+
+      '<option value="factual_error">Factual error</option>'+
+      '<option value="wrong_answer">Wrong answer / distractor</option>'+
+      '<option value="typo_formatting">Typo or formatting</option>'+
+      '<option value="unclear_explanation">Unclear explanation</option>'+
+      '<option value="other">Other</option>'+
+    '</select></label>'+
+    '<label class="learner-feedback-field"><span>Short note (no personal info)</span><textarea name="note" rows="3" maxlength="1000" required placeholder="Briefly describe what looks wrong…"></textarea></label>'+
+    '<div class="learner-feedback-actions"><button class="btn" type="submit">SUBMIT REPORT</button></div>'+
+    '<div class="learner-feedback-status" aria-live="polite"></div>'+
+    '</form></details>';
+}
+function wireFeedbackForms(container){
+  if(!container)return;
+  container.querySelectorAll('.learner-feedback-form').forEach(form=>{
+    if(form.dataset.wired==='1')return;
+    form.dataset.wired='1';
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=form.querySelector('button[type="submit"]'),status=form.querySelector('.learner-feedback-status');
+      const category=form.querySelector('[name="category"]')?.value||'other';
+      const note=form.querySelector('[name="note"]')?.value||'';
+      if(btn){btn.disabled=true;btn.textContent='SUBMITTING…';}
+      if(status)status.textContent='';
+      const res=await submitLearnerFeedback(form.dataset.feedbackType,form.dataset.feedbackId,category,note);
+      if(res.ok){
+        const box=form.closest('.learner-feedback-box');
+        if(box)box.outerHTML='<div class="learner-feedback-done" role="status">'+esc(res.message)+'</div>';
+      }else{
+        if(status)status.textContent=res.message||'Could not submit report.';
+        if(btn){btn.disabled=false;btn.textContent='SUBMIT REPORT';}
+      }
+    });
+  });
+}
 const units=()=>D?.units||[];
 const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
 const LEARNING_CONTENT_CACHE=new WeakMap();
@@ -1730,12 +1784,14 @@ function deepDive(){
     '<div class="micro-breadcrumb"><a href="'+backHref+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
     '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(deep)+'</div></article>'+
+    learnerFeedbackHTML('deepDive',k)+
     '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
       '<a class="micro-learning-next-link" href="'+backHref+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
       '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
       '<a class="micro-learning-next-link" href="'+backHref+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
+  wireFeedbackForms(root);
 }
 function dailySessionNext(currentKey){
   try{
@@ -2348,6 +2404,7 @@ function dailyPractice(){
   };
   const renderQuestion=()=>{if(ended)return;const q=questions[current];let answered=Boolean(answers[current]);$('#dailyPracticeSession').innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">DAILY PRACTICE</div><h2 id="dailySessionTitle">Question '+(current+1)+' of '+questions.length+'</h2></div><a class="text-link" href="daily3.html">Back to Daily Learning</a></div><div class="session-progress"><i style="width:'+(((current+1)/questions.length)*100)+'%"></i></div><div class="session-questions">'+mcqHTML(q,0,'DAILY PRACTICE',false)+'</div><div class="session-navigation"><button class="btn" id="dailyPrev" type="button"'+(current===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" id="dailyNext" type="button"'+(answered?'':' disabled')+'>'+(current===questions.length-1?'FINISH PRACTICE':'NEXT QUESTION')+'</button></div></section>';
     const card=$('#dailyPracticeSession .mcq'),nextBtn=$('#dailyNext'),prevBtn=$('#dailyPrev');if(answered)card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
+    wireFeedbackForms($('#dailyPracticeSession'));
     card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{if(answered||ended)return;answered=true;const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;answers[current]={chosen,correct:wasCorrect};if(wasCorrect)correctCount++;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);nextBtn.disabled=false});
     prevBtn.onclick=()=>{if(current<=0)return;current--;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})};
     nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const finishedAt=Date.now();questions.forEach((q,i)=>{if(!answers[i])return;recordPracticeAttempt(q,Boolean(answers[i].correct),'daily',new Date(finishedAt+i).toISOString())});renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
@@ -2565,7 +2622,7 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
     "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+qNumSuffix+"</span>":"")+"</div>"+
     structuredQuestionHTML(q)+
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
-    "<div class=\"mcq-feedback\" hidden></div></article>";
+    "<div class=\"mcq-feedback\" hidden></div>"+learnerFeedbackHTML('questions',q.id,true)+"</article>";
 }
 function contextualExplanation(q){
   return String(q?.explanation||PRACTICE_EXPLANATIONS?.[q?.id]||'').trim();
@@ -2614,6 +2671,7 @@ function micro(){
     breadcrumb+
     '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
+    learnerFeedbackHTML('microtopics',k)+
     '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
       '<article class="micro-support-card"><div class="eyebrow">01 · CONSOLIDATE</div><h2>Short Notes</h2><div class="micro-support-copy">'+shortNotes+'</div></article>'+
       '<article class="micro-support-card"><div class="eyebrow">02 · SELF-CHECK</div><h2>I Understand</h2><div class="micro-support-copy">'+renderLearningRichText(understandPrompt)+'</div><p class="micro-support-hint">Try explaining the idea without looking at the explanation.</p><a class="btn primary" href="'+recallHref+'">CHECK MY RECALL →</a></article>'+
@@ -3003,6 +3061,7 @@ function practice(){
       const skippedPanel=showSkippedPanel?'<div class="timed-skipped-panel"><div class="timed-skipped-copy"><div class="eyebrow">SKIPPED QUESTIONS</div><p>Return to skipped questions before finishing.</p></div><div class="timed-skipped-list">'+skippedList.map(i=>'<button class="btn timed-skipped-question" type="button" data-skipped-index="'+i+'">QUESTION '+(i+1)+'</button>').join('')+skippedFinishBtn+'</div></div>':'';
       $('#practiceSet').innerHTML=`<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2 id="sessionTitle">Question ${current+1} of ${qs.length}</h2>${scopeLabel?`<p class="session-scope-label" id="sessionScopeLabel">${esc(scopeLabel)}</p>`:''}</div><div class="session-head-actions"><span class="session-save-status" id="sessionSaveStatus">Saved locally</span>${timed?`<span class="practice-timer" id="practiceTimer" aria-live="polite">${formatTime(remaining)}</span>`:''}<a class="text-link" id="sessionStartOver" href="practice.html">Start over</a></div></div><div class="session-progress"><i id="sessionProgress" style="width:${((current+1)/qs.length)*100}%"></i></div>${skippedPanel}<div class="session-questions">${mcqHTML(q,0,'PYQ',false)}</div><div class="session-navigation"><button class="btn" id="prevQuestion" type="button"${current===0?' disabled':''}>← PREVIOUS</button><button class="btn" id="skipQuestion" type="button"${canSkip?'':' disabled'}>SKIP QUESTION</button><button class="btn primary" id="nextQuestion" type="button"${canAdvance?'':' disabled'}>${nextLabel}</button></div></section>`;
       const card=$('#practiceSet .mcq');
+      wireFeedbackForms($('#practiceSet'));
       const prevBtn=$('#prevQuestion'),skipBtn=$('#skipQuestion'),nextBtn=$('#nextQuestion');
       const skippedButtons=qsa('.timed-skipped-question[data-skipped-index]');
       $('#sessionStartOver')?.addEventListener('click',()=>{
