@@ -5,6 +5,7 @@ import re
 import sys
 from collections import defaultdict
 
+
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -58,6 +59,26 @@ def load(path):
 
 def normalize_text(value):
     return re.sub(r"\s+", " ", str(value or "").strip().lower())
+
+def is_numeric_syllabus_id(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return value > 0
+    return isinstance(value, str) and bool(re.fullmatch(r"\d+", value)) and int(value) > 0
+
+syllabus=load("data/syllabus-index.json")
+assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
+
+canonical={}
+for unit in syllabus["units"]:
+    assert is_numeric_syllabus_id(unit.get("id")), f"syllabus-index.json: invalid unit id: {unit.get('id')!r}"
+    for topic in unit.get("topics",[]):
+        assert is_numeric_syllabus_id(topic.get("id")), f"syllabus-index.json: invalid topic id in unit {unit['id']}: {topic.get('id')!r}"
+        for micro in topic.get("microtopics",[]):
+            assert is_numeric_syllabus_id(micro.get("id")), f"syllabus-index.json: invalid microtopic id in {unit['id']}-{topic['id']}: {micro.get('id')!r}"
+            key=f"{unit['id']}-{topic['id']}-{micro['id']}"
+            canonical[key]=micro.get("title","")
 
 
 def domain_tokens(text):
