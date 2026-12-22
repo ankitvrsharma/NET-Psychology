@@ -137,6 +137,14 @@ assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)await load
 assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');
+
+assert.match(runtime, /function structuredQuestionHTML\(q\)/, 'structuredQuestionHTML(q) must be defined for question and review rendering.');
+assert.doesNotMatch(runtime, /\bpracticeQuestionHTML\s*\(/, 'Runtime review rendering must use structuredQuestionHTML(q), not the undefined practiceQuestionHTML(q).');
+const dailyPracticeMatch = runtime.match(/function dailyPractice\(\)\{[\s\S]*?\n\}(?=\nfunction |\s*$)/);
+assert.ok(dailyPracticeMatch, 'Expected dailyPractice() to be defined in app/runtime.js.');
+assert.doesNotMatch(dailyPracticeMatch[0], /\bconst\b[^;]*\banswered\s*=/, 'dailyPractice() must not declare answered with const before reassigning it.');
+assert.match(dailyPracticeMatch[0], /\blet\b[^;]*\banswered\s*=/, 'dailyPractice() must declare answered with let so answer clicks can update it.');
+assert.match(dailyPracticeMatch[0], /structuredQuestionHTML\(q\)/, 'dailyPractice() review rendering must call structuredQuestionHTML(q).');
 assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation must compare coverage and mastery using the same syllabus-wide denominator.');
 const learnPageMatch = runtime.match(/function learnPage\(\)\{([\s\S]*?)\n\}function learningAccountPrompt/);
 assert.ok(learnPageMatch, 'The shared runtime must define learnPage().');
