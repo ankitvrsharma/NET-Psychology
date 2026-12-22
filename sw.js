@@ -42,6 +42,7 @@ const RUNTIME_DATA=new Set([
   'questions-index.json',
   'home-learning.json',
   'mcq_mapping.json',
+  'question-counts.json',
   'verification-state.json',
   'revision_guidance.json',
   'practice_mcqs.json'

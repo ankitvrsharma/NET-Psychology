@@ -67,6 +67,41 @@ def is_numeric_syllabus_id(value):
         return value > 0
     return isinstance(value, str) and bool(re.fullmatch(r"\d+", value)) and int(value) > 0
 
+def question_category(q, fallback=""):
+    raw = str(q.get("questionCategory") or q.get("type") or fallback).strip().lower()
+    if raw == "pyq" or "previous year" in raw or "previous-year" in raw:
+        return "pyq"
+    if raw in ("mcq", "practice", "practice mcq"):
+        return "mcq"
+    return fallback
+
+def compute_question_counts(questions_raw):
+    counts = {}
+    if isinstance(questions_raw, list):
+        tagged = [(q, question_category(q)) for q in questions_raw]
+    else:
+        tagged = [
+            *[(q, "pyq") for q in questions_raw.get("pyq", [])],
+            *[(q, "mcq") for q in questions_raw.get("practice", [])],
+        ]
+    for q, cat in tagged:
+        unit, topic, micro = q.get("unit"), q.get("topic"), q.get("micro")
+        if unit is None or topic is None or micro is None:
+            continue
+        k = f"{unit}-{topic}-{micro}"
+        entry = counts.setdefault(k, {"pyq": 0, "mcq": 0, "total": 0})
+        if cat == "pyq":
+            entry["pyq"] += 1
+        elif cat == "mcq":
+            entry["mcq"] += 1
+        entry["total"] += 1
+    def sort_key(item):
+        parts = item[0].split("-")
+        return tuple(int(p) if p.isdigit() else p for p in parts)
+    return dict(sorted(counts.items(), key=sort_key))
+
+write_counts = "--write-counts" in sys.argv[1:]
+
 syllabus=load("data/syllabus-index.json")
 assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
 

@@ -129,7 +129,7 @@ function initDataActions(){
   });
 }
 
-const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={};
+const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={},QUESTION_COUNTS=null;
 const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
 const KEY='netPsychProgress';
 const CONTENT_POOLS=Object.create(null);
@@ -759,6 +759,7 @@ async function preparePracticeSessionQuestions(){
   PRACTICE_QUESTIONS=loadedQuestions.filter(q=>wanted.has(String(q.id)));
 }
 async function preparePracticeSessionQuestions(){
+  const hasMicroParams=Boolean(practiceSessionMicroParams());
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
   if(!saved)return;
   const unitEntries=Array.isArray(saved.units)?saved.units:[];
@@ -1762,8 +1763,8 @@ function topicPage(){
     const s=progress(),pinned=firstOpen();
     const list=topicItems.filter(m=>{const p=getP(key(u.id,t.id,m.id));if(filter==='new')return p.status==='NEW';if(filter==='learning')return p.status==='LEARNING'||p.status==='RETENTION';if(filter==='mastered')return p.status==='MASTERED';if(filter==='due')return p.next&&new Date(p.next)<=new Date();return true});
     const cards=list.map(m=>{
-      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qs=practiceFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
-      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qs.length+' practice '+(qs.length===1?'question':'questions')+'</span></div>';
+      const p=getP(key(u.id,t.id,m.id)),available=microAvailable(u,t,m),concept=(String(m.content_notes||'').trim().split(/\n\s*\n/)[0]||m.title),kp=bullets(m.content_notes).slice(1,6),qCount=questionCountFor(u.id,t.id,m.id),due=p.next&&new Date(p.next)<=new Date();
+      const body='<div class="micro-card-top"><span class="micro-index">'+String(topicItems.indexOf(m)+1).padStart(2,'0')+'</span><span class="status '+String(p.status||'NEW').toLowerCase()+'">'+(p.status||'NEW')+'</span>'+(due?'<span class="due">DUE</span>':'')+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(concept)+'</p><div class="micro-card-info"><span>'+(kp.length||'Key')+' key ideas</span><span>'+qCount+' practice '+(qCount===1?'question':'questions')+'</span></div>';
       if(!available)return '<article class="micro-card topic-micro-card content-unavailable">'+body+'<span class="link content-soon-link">COMING SOON <b>•</b></span></article>';
       return '<a class="micro-card topic-micro-card" href="microtopic.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+'">'+body+'<span class="link">'+(p.status==='NEW'?'Start learning':due?'Review now':'Continue learning')+' <b>→</b></span></a>';
     }).join('');
@@ -1774,9 +1775,29 @@ function topicPage(){
   };
   render('all');
 }
+const microNumericId=(u,t,m)=>{
+  const s=String(m??'').trim(),prefix=`${u}-${t}-`;
+  const raw=s.startsWith(prefix)?s.slice(prefix.length):s;
+  return /^\d+$/.test(raw)?Number(raw):Number(m);
+};
+const microKey=(u,t,m)=>{
+  const s=String(m??'').trim(),prefix=`${u}-${t}-`;
+  return s.startsWith(prefix)?s:key(u,t,m);
+};
+function practiceSessionMicroParams(){
+  const unit=routeId('unit'),topic=routeId('topic'),rawMicro=Q.get('micro');
+  if(unit===null||topic===null||rawMicro===null)return null;
+  const micro=microNumericId(unit,topic,rawMicro);
+  return Number.isInteger(micro)?{unit,topic,micro}:null;
+}
 function practiceFor(u,t,m){
   const microId=String(m??'').includes('-')?String(m).split('-').pop():m;
   return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(microId));
+}
+function questionCountFor(u,t,m){
+  const entry=QUESTION_COUNTS?.[microKey(u,t,m)];
+  if(entry&&typeof entry==='object'&&Number.isFinite(Number(entry.total)))return Number(entry.total);
+  return practiceFor(u,t,m).length;
 }
 
 function cleanPracticeText(value){
@@ -1958,6 +1979,8 @@ function micro(){
       : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>')
     : '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy" data-deep-dive-body><p>Loading detailed explanation...</p></div></details>';
   const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const qCount=questionCountFor(u.id,t.id,m.id);
+  const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     dailyBanner+
@@ -2008,6 +2031,12 @@ function practice(){
     const partOptions=unitParts(u).map(part=>`<button class="practice-unit-option practice-part-option" type="button" data-practice-choice data-choice-group="scope" data-multi="true" data-scope="part" data-unit="${esc(u.id)}" data-value="${esc(part.id)}" aria-pressed="false"><span>Part ${esc(part.id)} — ${esc(part.title)}</span></button>`).join('');
     return `<div class="practice-unit-group" data-unit-group="${esc(u.id)}">${unit}${partOptions? `<div class="practice-unit-parts">${partOptions}</div>`:''}</div>`;
   }).join('');
+  const mcqCount=PRACTICE_QUESTIONS.filter(q=>questionCategory(q)==='mcq').length;
+  const hasMcqs=mcqCount>0;
+  const typeChoicesHTML=hasMcqs
+    ? '<button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false">MCQs</button><button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="false">PYQs</button>'
+    : '<button class="practice-choice" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="mcq" aria-pressed="false" disabled>MCQs (Coming soon)</button><button class="practice-choice selected" type="button" data-practice-choice data-choice-group="type" data-multi="true" data-value="pyq" aria-pressed="true">PYQs</button>';
+  const typeHelpText=hasMcqs?'Select one or both.':'PYQs are pre-selected. Standalone MCQs are coming soon.';
   const scopeHTML=`<button class="practice-unit-trigger" id="practiceUnitTrigger" type="button" aria-expanded="false" aria-controls="practiceUnitList"><span class="practice-unit-summary" id="practiceUnitSummary">No units selected</span></button><div class="practice-unit-list" id="practiceUnitList" hidden><button class="practice-unit-option practice-all-option" type="button" data-practice-choice data-choice-group="scope" data-multi="true" data-scope="all" data-value="all" aria-pressed="false"><span><b>All Units</b></span></button>${unitOptions}</div>`;
   const existingCheckpoint=document.body.dataset.page==='practice'?readPracticeCheckpoint():null;
   const resumeBannerHTML=existingCheckpoint?`<section class="practice-resume-banner" id="practiceResumeBanner"><div class="practice-resume-copy"><div class="eyebrow">RESUME UNFINISHED SESSION</div><h2>Pick up where you left off.</h2><p>Question ${Math.min((Number(existingCheckpoint.current)||0)+1,existingCheckpoint.questionIds.length)} of ${existingCheckpoint.questionIds.length} · ${esc(existingCheckpoint.setup?.scopeLabel||formatPracticeScopeLabel(existingCheckpoint.setup))}${existingCheckpoint.setup?.mode==='timed'&&Number.isFinite(Number(existingCheckpoint.remainingSeconds))?' · '+esc(String(Math.floor(Math.max(0,Number(existingCheckpoint.remainingSeconds))/60)).padStart(2,'0')+':'+String(Math.max(0,Number(existingCheckpoint.remainingSeconds))%60).padStart(2,'0'))+' left':''}</p></div><div class="practice-resume-actions"><a class="btn primary" href="practice-session.html" id="resumePracticeSession">RESUME SESSION →</a><button class="btn" type="button" id="discardPracticeSession">DISCARD</button></div></section>`:'';
