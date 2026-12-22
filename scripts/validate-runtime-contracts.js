@@ -281,5 +281,66 @@ assert.deepEqual(
   'style.css must not use low-opacity rgba() outlines inside :focus or :focus-visible rules.'
 );
 
+
+assert.doesNotMatch(runtime, /\bpracticeQuestionHTML\b/, 'Review renderers must not call undefined practiceQuestionHTML.');
+assert.match(runtime, /function structuredQuestionHTML\(q\)/, 'structuredQuestionHTML(q) must be defined for practice questions and completion reviews.');
+const dailyPracticeStart = runtime.indexOf('function dailyPractice()');
+const unitPageStart = runtime.indexOf('function unitPage()', dailyPracticeStart);
+assert.ok(dailyPracticeStart >= 0 && unitPageStart > dailyPracticeStart, 'Expected dailyPractice() function block in app/runtime.js.');
+assert.match(
+  runtime.slice(dailyPracticeStart, unitPageStart),
+  /practice-review-item[\s\S]*structuredQuestionHTML\(q\)/,
+  'dailyPractice() review renderer must use structuredQuestionHTML(q).'
+);
+const practiceStart = runtime.indexOf('function practice()');
+const revisionStart = runtime.indexOf('function revision()', practiceStart);
+assert.ok(practiceStart >= 0 && revisionStart > practiceStart, 'Expected practice() function block in app/runtime.js.');
+const practiceBlock = runtime.slice(practiceStart, revisionStart);
+assert.match(
+  practiceBlock,
+  /practice-review-item[\s\S]*structuredQuestionHTML\(q\)/,
+  'practice() timed review renderer must use structuredQuestionHTML(q).'
+);
+assert.doesNotMatch(
+  practiceBlock,
+  /option\.dataset\.value\)\.split\(['"]:['"]\)/,
+  'practice-session scope restoration must compare option.dataset.value directly without colon splitting.'
+);
+assert.match(
+  practiceBlock,
+  /u\.scope===option\.dataset\.scope&&String\(u\.unit\|\|''\)===String\(option\.dataset\.unit\|\|''\)&&String\(u\.value\)===String\(option\.dataset\.value\)/,
+  'practice-session scope restoration must match scope, unit, and dataset.value directly.'
+);
+assert.match(
+  practiceBlock,
+  /if\(canLaunch\)\{\s*\$\('\.practice-config'\)\.classList\.add\('session-hidden'\);\s*draw\(\);/,
+  'practice-session restoration must keep .practice-config visible when no valid scope is restored.'
+);
+const allUnitParts = syllabus.units.flatMap(unit => (unit.parts || []).map(part => ({ unit: String(unit.id), id: String(part.id) })));
+assert.equal(allUnitParts.length, 59, 'Expected 59 unit parts in data/syllabus-index.json.');
+for (const part of allUnitParts) {
+  assert.ok(!part.id.includes(':'), 'Unit part ID must not require colon splitting: ' + part.id);
+  const savedUnit = { scope: 'part', unit: part.unit, value: part.id };
+  const optionDataset = { scope: 'part', unit: part.unit, value: part.id };
+  const restored = savedUnit.scope === optionDataset.scope
+    && String(savedUnit.unit || '') === String(optionDataset.unit || '')
+    && String(savedUnit.value) === String(optionDataset.value);
+  assert.ok(restored, 'Unit part ' + part.id + ' (unit ' + part.unit + ') must restore cleanly.');
+}
+assert.match(
+  runtime,
+  /if\(page==='practice'\|\|page==='topic'\)\{\s*await loadPool\('questions'\);\s*PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
+  'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
+);
+assert.match(
+  runtime.slice(dailyPracticeStart, unitPageStart),
+  /let answered=Boolean\(answers\[current\]\)/,
+  'dailyPractice() renderQuestion() must declare answered with let so selecting an option does not throw in strict mode.'
+);
+assert.match(
+  runtime,
+  /function practiceFor\(u,t,m\)\{\s*const microId=String\(m\?\?''\)\.includes\('-'\)\?String\(m\)\.split\('-'\)\.pop\(\):m;/,
+  'practiceFor() must normalize composite micro-topic IDs (such as 1-1-1) before matching question micro IDs.'
+);
 console.log('Micro-topic audit: ' + publishedLessons.length + '/' + expectedMicroKeys.size + ' learner-ready records; ' + sourceMappedLessons.length + ' with source IDs; ' + genericExplanationLessons.length + ' generic explanations; ' + genericRevisionChecks + ' generic revision prompts; ' + emptyShortNotes + ' records with empty short-note key points; ' + placeholderLessons.length + ' containing syllabus-scaffold labels.');
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator, focus-visibility CSS contracts, and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');

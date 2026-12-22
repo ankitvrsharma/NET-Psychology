@@ -245,10 +245,9 @@ const loadStudyData=async()=>{
   if(microPages.has(page))await loadPool('microtopics');
   if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
   if(page==='home')await loadPool('homeLearning');
-  if(page==='practice'){
+  if(page==='practice'||page==='topic'){
     await loadPool('questions');
-    const qpool=CONTENT_POOLS.questions;
-    PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
@@ -816,7 +815,8 @@ function topicPage(){
   render('all');
 }
 function practiceFor(u,t,m){
-  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(m));
+  const microId=String(m??'').includes('-')?String(m).split('-').pop():m;
+  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(microId));
 }
 
 function cleanPracticeText(value){
@@ -1290,13 +1290,18 @@ function practice(){
     if(saved){
       setPracticeChoices('size',[String(saved.size||'')]);setPracticeChoices('type',String(saved.type||'').split(',').filter(Boolean));setPracticeChoices('mode',[String(saved.mode||'')]);
       document.querySelectorAll('[data-practice-choice][data-choice-group="scope"]').forEach(option=>{
-        const match=(saved.units||[]).some(u=>u.scope===option.dataset.scope&&String(u.unit||'')===String(option.dataset.unit||'')&&String(u.value)===String(option.dataset.scope==='all'?'all':option.dataset.scope==='unit'?String(option.dataset.unit):String(option.dataset.value).split(':').slice(2).join(':')));
+        const match=Array.isArray(saved.units)&&saved.units.some(u=>u&&u.scope===option.dataset.scope&&String(u.unit||'')===String(option.dataset.unit||'')&&String(u.value)===String(option.dataset.value));
         option.classList.toggle('selected',match);
         option.setAttribute('aria-pressed',String(match));
       });
       updateScopeSummary();syncPracticeSetup();
-      $('.practice-config').classList.add('session-hidden');
-      draw();
+      const canLaunch=Boolean(selectedScope().length&&selectedPracticeChoices('type').length&&selectedPracticeChoice('mode')&&selectedPracticeChoice('size'));
+      if(canLaunch){
+        $('.practice-config').classList.add('session-hidden');
+        draw();
+      }else{
+        $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Your previous practice selection could not be restored.</h2><p>Choose your unit or part, question type, and mode above to start a practice session.</p></section>';
+      }
     }
   }
 }function revision(){
