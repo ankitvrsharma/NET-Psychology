@@ -69,7 +69,6 @@ function initDataActions(){
 const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={};
 const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.4.2';
 const KEY='netPsychProgress';
-let VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};
 const CONTENT_POOLS=Object.create(null);
 const CONTENT_POOL_PATHS=Object.freeze({
   microtopics:'content/microtopics/micro_topics.json',
@@ -251,12 +250,7 @@ const loadStudyData=async()=>{
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
-  if(page==='microtopic'){
-    try{VERIFICATION_STATE=await fetchJSON('data/verification-state.json','Verification state');}catch(e){VERIFICATION_STATE={schema_version:1,items:{},updated_at:''};}
-  }
-  if(page==='active-recall'){
-    await loadPool('activeRecall');
-  }
+  if(page==='active-recall')await loadPool('activeRecall');
   if(page==='home')prepareHomeDecision();
   safeRender();
   if(page==='home'){
@@ -271,26 +265,6 @@ const save=s=>{STATE_CACHE=s;localStorage.setItem(KEY,JSON.stringify(s));};
 const key=(u,t,m)=>`${u}-${t}-${m}`;
 const getP=k=>state()[k]||{status:'NEW',stage:0,lastCompletedStage:-1};
 const setP=(k,patch)=>{const s=state();s[k]={...getP(k),...patch};save(s);return s[k]};
-function recordQuestionOutcome(q,correct,source='practice'){
-  const at=new Date().toISOString();
-  const outcome={correct:Boolean(correct),at,source};
-  const s=state();
-  s._practiceHistory=[...(s._practiceHistory||[]),outcome].slice(-200);
-  save(s);
-  const mappedKey=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';
-  if(!mappedKey||!syllabusItems().some(x=>x.k===mappedKey))return;
-  const p=getP(mappedKey);
-  const mcqHistory=[...(p.mcqHistory||[]),outcome].slice(-50);
-  const patch={mcqHistory};
-  if(outcome.correct&&p.learnedAt&&p.recallCompletedAt&&(Number(p.revisionCount)||0)>=2&&p.status!=='MASTERED'){
-    patch.status='MASTERED';
-    patch.next=null;
-    patch.nextInterval=null;
-    patch.last=at;
-  }
-  setP(mappedKey,patch);
-}
-const learnerVerificationTag=(type,id)=>String(VERIFICATION_STATE?.items?.[type]?.[String(id)]||'');
 const feedbackKey=(type,id)=>'netPsychContentFeedback:'+type+':'+String(id)+':'+String(DATA_VERSION);
 const feedbackState=(type,id)=>{try{return localStorage.getItem(feedbackKey(type,id))||''}catch{return ''}};
 const submitLearnerFeedback=async(type,id,rating)=>{
