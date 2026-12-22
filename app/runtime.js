@@ -291,7 +291,7 @@ const hasLearningContent=m=>{
     if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' ');
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
-  }).join(' ').replace(/\\s+/g,' ').trim();
+  }).join(' ').replace(/\s+/g,' ').trim();
   const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
@@ -473,16 +473,16 @@ function learnerPage(){
   '<section class="learn-up-next compact-section"><div class="section-head"><div><div class="eyebrow">OTHER LEARNING TOOLS</div><h2>Choose when you need them.</h2></div></div><div class="hero-actions"><a class="btn" href="practice.html">PRACTICE</a><a class="btn" href="revision.html">REVISION</a><a class="btn" href="progress.html">PROGRESS</a></div></section>';
 }
 function renderLearningRichText(text){
-  const lines=String(text||'').replace(/\\r/g,'').split('\\n');
+  const lines=String(text||'').replace(/\r/g,'').split('\n');
   let html='',list=[];
   const flush=()=>{if(list.length){html+='<ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>';list=[];}};
   for(const raw of lines){
     const line=raw.trim();
     if(!line){flush();continue}
-    if(/^###\\s+/.test(line)){flush();html+='<h3>'+esc(line.replace(/^###\\s+/,''))+'</h3>';continue}
-    if(/^##\\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^##\\s+/,''))+'</h2>';continue}
-    if(/^#\\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^#\\s+/,''))+'</h2>';continue}
-    if(/^[-•]\\s+/.test(line)){list.push(esc(line.replace(/^[-•]\\s+/,'')));continue}
+    if(/^###\s+/.test(line)){flush();html+='<h3>'+esc(line.replace(/^###\s+/,''))+'</h3>';continue}
+    if(/^##\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^##\s+/,''))+'</h2>';continue}
+    if(/^#\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^#\s+/,''))+'</h2>';continue}
+    if(/^[-•]\s+/.test(line)){list.push(esc(line.replace(/^[-•]\s+/,'')));continue}
     flush();html+='<p>'+esc(line)+'</p>';
   }
   flush();
@@ -663,7 +663,9 @@ function home(){
   }else{
     hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="start.html"><span>START LEARNING</span></a></div>';
   }
-  // Apply owner-approved homepage copy from Site Studio; learning actions and progress logic remain code-controlled.\n  fetch('./data/site-studio.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{const s=cfg?.site;if(!s)return;const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;if(description&&s.home_hero_description)description.textContent=s.home_hero_description;if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;if(!hasStarted&&cta){const label=cta.querySelector('span');if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;const url=String(s.home_hero_cta_url||'start.html');if(/^https:\/\//i.test(url)||/^[a-z0-9-]+\\.html(?:[?#].*)?$/i.test(url))cta.href=url;}}).catch(()=>{});\n  renderNetCountdown(summary);
+  // Apply owner-approved homepage copy from Site Studio; learning actions and progress logic remain code-controlled.
+  fetch('./data/site-studio.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{const s=cfg?.site;if(!s)return;const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;if(description&&s.home_hero_description)description.textContent=s.home_hero_description;if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;if(!hasStarted&&cta){const label=cta.querySelector('span');if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;const url=String(s.home_hero_cta_url||'start.html');if(/^https:\/\//i.test(url)||/^[a-z0-9-]+\.html(?:[?#].*)?$/i.test(url))cta.href=url;}}).catch(()=>{});
+  renderNetCountdown(summary);
   const dueCount=dueItems().length;
   const cards={learn:'<a class="daily-focus-card" href="daily3.html"><strong>LEARN</strong><span>→</span></a>',practice:'<a class="daily-focus-card" href="daily-practice.html"><strong>PRACTICE</strong><span>→</span></a>',revision:'<a class="daily-focus-card daily-focus-revision" href="revision.html" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'};
   const sequence=[cards.learn,cards.revision,cards.practice];
