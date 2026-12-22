@@ -322,40 +322,275 @@ function seededShuffle(list,seed){
   for(let i=out.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
   return out;
 }
-function dailyPracticeSeed(today=todayKeyString()){
-  const progress=state();
-  const started=Object.keys(progress).filter(k=>k!=='_practiceHistory'&&progress[k]&&typeof progress[k]==='object'&&progress[k].status&&progress[k].status!=='NEW').length;
-  const answers=Array.isArray(progress._practiceHistory)?progress._practiceHistory.length:0;
-  return stableSeed(today+'|'+started+'|'+answers);
+let EXAM_SCHEDULE_CACHE=null;
+const ADAPTIVE_TARGETS=[3,5,8];
+function defaultAdaptiveProfile(){
+  return {version:1,dailyTarget:3,targetExamDate:'',diagnosticCompletedAt:null,diagnosticScores:{},unitFamiliarity:{},placementMode:null,updatedAt:null};
 }
-function prepareHomeDecision(){
-  const today=todayKeyString(),allItems=syllabusItems(),stored=(()=>{try{return JSON.parse(localStorage.getItem('netPsychDaily3')||'null')}catch{return null}})();
-  const valid=new Set(allItems.map(x=>x.k));
-  if(!(stored?.date===today&&Array.isArray(stored.items)&&stored.items.length===3&&stored.items.every(k=>valid.has(k)))){
-    let rotation={served:[],cycle:0};
-    try{const saved=JSON.parse(localStorage.getItem('netPsychDailyLearning')||'null');if(saved&&Array.isArray(saved.served))rotation={served:saved.served,cycle:Number(saved.cycle)||0}}catch(e){}
-    let served=rotation.served.filter(k=>valid.has(k));
-    const chosen=[];
-    const addUnique=list=>{for(const x of list){if(!chosen.some(y=>y.k===x.k))chosen.push(x);if(chosen.length===3)break}};
-    addUnique(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)));
-    addUnique(allItems.filter(x=>getP(x.k).status==='NEW'));
-    addUnique(allItems.filter(x=>!served.includes(x.k)));
-    addUnique(allItems.filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=Date.now()).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next)));
-    addUnique(allItems);
-    const session=interleaveBy(chosen,x=>x.u.id,3);
-    if(session.length===3){
-      const nextServed=[...served,...session.map(x=>x.k)],completedCycle=nextServed.length>=allItems.length;
-      try{
-        localStorage.setItem('netPsychDaily3',JSON.stringify({date:today,items:session.map(x=>x.k)}));
-        localStorage.setItem('netPsychDailyLearning',JSON.stringify({served:completedCycle?[]:nextServed,cycle:completedCycle?rotation.cycle+1:rotation.cycle,lastDate:today}));
-      }catch(e){}
+function getAdaptiveProfile(){
+  const raw=state()._adaptiveProfile;
+  const base=defaultAdaptiveProfile();
+  if(!raw||typeof raw!=='object')return base;
+  const target=ADAPTIVE_TARGETS.includes(Number(raw.dailyTarget))?Number(raw.dailyTarget):3;
+  return {
+    ...base,
+    ...raw,
+    dailyTarget:target,
+    targetExamDate:typeof raw.targetExamDate==='string'?raw.targetExamDate:'',
+    diagnosticScores:raw.diagnosticScores&&typeof raw.diagnosticScores==='object'?raw.diagnosticScores:{},
+    unitFamiliarity:raw.unitFamiliarity&&typeof raw.unitFamiliarity==='object'?raw.unitFamiliarity:{}
+  };
+}
+function saveAdaptiveProfile(patch){
+  const s=state();
+  const current=getAdaptiveProfile();
+  const next={
+    ...current,
+    ...(patch||{}),
+    version:1,
+    updatedAt:new Date().toISOString()
+  };
+  if(!ADAPTIVE_TARGETS.includes(Number(next.dailyTarget)))next.dailyTarget=3;
+  else next.dailyTarget=Number(next.dailyTarget);
+  s._adaptiveProfile=next;
+  save(s);
+  return next;
+}
+function getDailyTarget(){
+  return getAdaptiveProfile().dailyTarget;
+}
+function invalidateDailyQueue(){
+  try{localStorage.removeItem('netPsychDaily3')}catch(e){}
+}
+function setDailyTarget(target){
+  const valid=ADAPTIVE_TARGETS.includes(Number(target))?Number(target):3;
+  const profile=saveAdaptiveProfile({dailyTarget:valid});
+  buildAdaptiveDailyQueue(valid,true);
+  return profile;
+}
+async function loadExamSchedule(){
+  if(EXAM_SCHEDULE_CACHE)return EXAM_SCHEDULE_CACHE;
+  try{
+    const r=await fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'no-store'});
+    if(r.ok){
+      EXAM_SCHEDULE_CACHE=await r.json();
+      return EXAM_SCHEDULE_CACHE;
+    }
+  }catch(e){}
+  return null;
+}
+function getExamTargetInfo(profile=getAdaptiveProfile(),cfg=EXAM_SCHEDULE_CACHE){
+  const now=new Date();
+  const customDate=String(profile?.targetExamDate||'').trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(customDate)){
+    const customTarget=new Date(customDate+'T00:00:00+05:30');
+    if(!Number.isNaN(customTarget.getTime())&&customTarget>now){
+      const daysLeft=Math.max(1,Math.ceil((customTarget-now)/86400000));
+      const dateText=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(customTarget);
+      return {label:'Custom Target Date',cycleLabel:'Custom Target',startDate:customDate,status:'custom',statusText:'Custom target',targetDate:customTarget,dateText,daysLeft,isCustom:true};
     }
   }
+  const configured=cfg?.next_exam||{};
+  let exam={...configured};
+  let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
+  if(!target||Number.isNaN(target.getTime())||target<=now){
+    const future=now.getMonth()<6?new Date(now.getFullYear(),6,1):new Date(now.getFullYear(),11,1);
+    if(future<=now)future.setFullYear(future.getFullYear()+1);
+    const cycle=cycleForFallback(future);
+    exam={label:'UGC NET '+cycle.label,start_date:future.getFullYear()+'-'+String(future.getMonth()+1).padStart(2,'0')+'-'+String(future.getDate()).padStart(2,'0'),status:'fallback'};
+    target=future;
+  }
+  const cycleLabel=String(exam.label||'UGC NET cycle').replace(/^UGC NET\s*/i,'');
+  const status=exam.status||(exam.tentative===true?'tentative':'confirmed');
+  const statusText=status==='confirmed'?'Confirmed date':status==='tentative'?'Tentative date':'Reference date';
+  const daysLeft=Math.max(1,Math.ceil(Math.max(0,target-now)/86400000));
+  const dateText=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(target);
+  return {label:exam.label||('UGC NET '+cycleLabel),cycleLabel,startDate:exam.start_date||'',status,statusText,targetDate:target,dateText,daysLeft,isCustom:false};
+}
+function computeExamPace(examInfo=getExamTargetInfo(),summary=progressSummary(),profile=getAdaptiveProfile()){
+  const total=summary.total||0;
+  const mastered=summary.mastered||0;
+  const unmastered=Math.max(0,total-mastered);
+  const daysLeft=Math.max(1,Number(examInfo?.daysLeft)||1);
+  const requiredPerDay=unmastered>0?Math.max(1,Math.ceil(unmastered/daysLeft)):0;
+  const dailyTarget=ADAPTIVE_TARGETS.includes(Number(profile?.dailyTarget))?Number(profile.dailyTarget):3;
+  const onTrack=unmastered===0||dailyTarget>=requiredPerDay;
+  const statusLabel=unmastered===0?'All mastered':onTrack?('On track at '+dailyTarget+'/day'):('Behind at '+dailyTarget+'/day');
+  return {total,mastered,unmastered,daysLeft,requiredPerDay,dailyTarget,onTrack,statusLabel};
+}
+function unitAnalytics(){
+  const profile=getAdaptiveProfile(),now=Date.now(),list=units();
+  const maxUnitSize=Math.max(1,...list.map(u=>countMicro(u)));
+  return list.map(u=>{
+    const items=(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(ref=>{
+      const k=key(u.id,t.id,ref.id);
+      return {u,t,m:microtopicItem(u,t,ref),ref,k,p:getP(k)};
+    }));
+    const total=items.length;
+    const available=items.filter(x=>hasLearningContent(x.m)).length;
+    const started=items.filter(x=>isStartedProgress(x.p)).length;
+    const learned=items.filter(x=>x.p.learnedAt||x.p.recallCompletedAt).length;
+    const mastered=items.filter(x=>x.p.status==='MASTERED').length;
+    const dueList=items.filter(x=>x.p.next&&Date.parse(x.p.next)<=now).sort((a,b)=>Date.parse(a.p.next)-Date.parse(b.p.next));
+    const due=dueList.length;
+    const overdueDaysMax=dueList.length?Math.max(0,...dueList.map(x=>(now-Date.parse(x.p.next))/86400000)):0;
+    const mcqAll=items.flatMap(x=>Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[]);
+    const diag=profile.diagnosticScores?.[String(u.id)]||null;
+    const fam=profile.unitFamiliarity?.[String(u.id)]||null;
+    const totalAnswers=mcqAll.length+(diag?Number(diag.total||1):0);
+    const totalCorrect=mcqAll.filter(a=>a.correct===true).length+(diag?Number(diag.correct||0):0);
+    const accuracy=totalAnswers>0?Math.round((totalCorrect/totalAnswers)*100):null;
+    const errorRate=totalAnswers>0?1-(totalCorrect/totalAnswers):null;
+    let weakness=null;
+    if(diag&&typeof diag.score==='number')weakness=1-(Math.max(0,Math.min(100,diag.score))/100);
+    if(fam){
+      const famScore=fam==='weak'?1:fam==='moderate'?0.5:0.1;
+      weakness=weakness===null?famScore:(weakness*0.6+famScore*0.4);
+    }
+    const unmastered=Math.max(0,total-mastered);
+    const masteryPct=total?Math.round((mastered/total)*100):0;
+    const coveragePct=total?Math.round((started/total)*100):0;
+    const readinessPct=mastered>0?masteryPct:started>0?Math.min(65,Math.round((learned*0.8+started*0.4)/Math.max(1,total)*100)):weakness!==null?Math.round((1-weakness)*75):0;
+    const errorComponent=(errorRate!==null?errorRate:0.35)*35;
+    const weaknessComponent=(weakness!==null?weakness:0.45)*30;
+    const dueComponent=Math.min(20,due*6+Math.min(8,overdueDaysMax*2));
+    const sizeComponent=(unmastered/maxUnitSize)*15;
+    const priorityScore=unmastered===0?-1:Number((errorComponent+weaknessComponent+dueComponent+sizeComponent).toFixed(2));
+    const missedItems=items.filter(x=>{
+      const hist=Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[];
+      return hist.length>0&&hist[hist.length-1].correct===false&&x.p.status!=='MASTERED';
+    });
+    const inProgressItems=items.filter(x=>isStartedProgress(x.p)&&x.p.status!=='MASTERED');
+    const newItems=items.filter(x=>x.p.status==='NEW');
+    const recommendedItem=dueList[0]||missedItems[0]||inProgressItems[0]||newItems[0]||items[0]||null;
+    let reason='High syllabus weight';
+    if(due>0)reason=due+' due revision'+(due===1?'':'s');
+    else if(errorRate!==null&&errorRate>=0.4)reason=Math.round(errorRate*100)+'% error rate';
+    else if(weakness!==null&&weakness>=0.75)reason=diag?'Diagnostic focus area':'Marked weak';
+    else if(accuracy!==null)reason=accuracy+'% unit accuracy';
+    return {
+      unit:u,id:u.id,title:u.title,total,available,started,learned,mastered,unmastered,due,overdueDaysMax,
+      answers:totalAnswers,correct:totalCorrect,accuracy,errorRate,diagnostic:diag,familiarity:fam,weakness,
+      masteryPct,coveragePct,readinessPct,priorityScore,recommendedItem,reason
+    };
+  });
+}
+function topRecommendedAction(){
+  const ranked=unitAnalytics().slice().sort((a,b)=>b.priorityScore-a.priorityScore||a.id-b.id);
+  const top=ranked[0]||null;
+  if(!top)return {unit:null,item:null,unitHref:'learn.html',itemHref:'learn.html',reason:'Start learning'};
+  const item=top.recommendedItem;
+  const unitHref='unit.html?id='+encodeURIComponent(top.id);
+  const itemHref=item?microtopicHref(item.u,item.t,item.m):unitHref;
+  return {unit:top,item,unitHref,itemHref,reason:top.reason};
+}
+function buildAdaptiveDailyQueue(targetCount=getDailyTarget(),forceRebuild=false){
+  const target=ADAPTIVE_TARGETS.includes(Number(targetCount))?Number(targetCount):3;
+  const today=todayKeyString();
+  const baseItems=all().length?all():syllabusItems();
+  const itemByKey=new Map(baseItems.map(x=>[x.k,x]));
+  let stored=null;
+  try{stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null')}catch(e){}
+  if(!forceRebuild&&stored?.date===today&&Number(stored.target)===target&&Array.isArray(stored.items)&&stored.items.length===target&&stored.items.every(k=>itemByKey.has(k))){
+    return stored.items.map(k=>itemByKey.get(k));
+  }
+  const completedTodayKeys=(stored?.date===today&&Array.isArray(stored.items))
+    ? stored.items.filter(k=>{if(!itemByKey.has(k))return false;const p=getP(k);return !!p.recallCompletedAt||p.status==='MASTERED'})
+    : [];
+  let rotation={served:[],cycle:0,lastDate:null};
+  try{const saved=JSON.parse(localStorage.getItem('netPsychDailyLearning')||'null');if(saved&&Array.isArray(saved.served))rotation={served:saved.served,cycle:Number(saved.cycle)||0,lastDate:saved.lastDate||null}}catch(e){}
+  const servedSet=new Set(rotation.served.filter(k=>itemByKey.has(k)));
+  const analytics=unitAnalytics();
+  const unitMap=new Map(analytics.map(a=>[Number(a.id),a]));
+  const now=Date.now();
+  const scored=baseItems.map(x=>{
+    const p=getP(x.k);
+    const ua=unitMap.get(Number(x.u.id));
+    let score=ua?ua.priorityScore:20;
+    const isDue=!!(p.next&&Date.parse(p.next)<=now);
+    const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
+    const recentlyMissed=hist.length>0&&hist[hist.length-1].correct===false;
+    if(isDue)score+=25;
+    if(recentlyMissed)score+=20;
+    if(p.status==='NEW')score+=12;
+    else if(p.status==='MASTERED')score-=50;
+    else score+=8;
+    if(!servedSet.has(x.k))score+=10;
+    return {item:x,score,unitId:Number(x.u.id),isDue,recentlyMissed};
+  }).sort((a,b)=>b.score-a.score||a.unitId-b.unitId||a.item.k.localeCompare(b.item.k));
+  const chosen=[];
+  const chosenKeys=new Set();
+  const unitCounts=new Map();
+  const maxPerUnit=Math.max(1,Math.ceil(target/2));
+  for(const k of completedTodayKeys){
+    if(chosen.length>=target)break;
+    const item=itemByKey.get(k);
+    if(item&&!chosenKeys.has(k)){
+      chosen.push(item);
+      chosenKeys.add(k);
+      unitCounts.set(Number(item.u.id),(unitCounts.get(Number(item.u.id))||0)+1);
+    }
+  }
+  for(const entry of scored){
+    if(chosen.length>=target)break;
+    if(chosenKeys.has(entry.item.k))continue;
+    const count=unitCounts.get(entry.unitId)||0;
+    if(count>=maxPerUnit)continue;
+    chosen.push(entry.item);
+    chosenKeys.add(entry.item.k);
+    unitCounts.set(entry.unitId,count+1);
+  }
+  for(const entry of scored){
+    if(chosen.length>=target)break;
+    if(chosenKeys.has(entry.item.k))continue;
+    chosen.push(entry.item);
+    chosenKeys.add(entry.item.k);
+  }
+  const session=chosen.slice(0,target);
+  if(session.length){
+    const nextServed=[...servedSet,...session.map(x=>x.k)],completedCycle=nextServed.length>=baseItems.length;
+    try{
+      localStorage.setItem('netPsychDaily3',JSON.stringify({date:today,target,adaptive:true,items:session.map(x=>x.k)}));
+      localStorage.setItem('netPsychDailyLearning',JSON.stringify({served:completedCycle?[]:nextServed,cycle:completedCycle?rotation.cycle+1:rotation.cycle,lastDate:today}));
+    }catch(e){}
+  }
+  return session;
+}
+function selectAdaptiveDailyPracticeIds(allQuestions,today,seed){
+  const list=Array.isArray(allQuestions)?allQuestions:[];
+  if(list.length<=10)return list.map(q=>q.id);
+  const analytics=unitAnalytics();
+  const unitScoreMap=new Map(analytics.map(a=>[Number(a.id),Math.max(1,a.priorityScore+15)]));
+  let x=(seed>>>0)||stableSeed(today);
+  const rand=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return Math.max(1e-7,(x>>>0)/4294967296)};
+  const weighted=list.map(q=>{
+    let weight=unitScoreMap.get(Number(q.unit))||20;
+    if(q.unit!=null&&q.topic!=null&&q.micro!=null){
+      const p=getP(key(q.unit,q.topic,q.micro));
+      const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
+      if(hist.length&&hist[hist.length-1].correct===false)weight*=2.4;
+      else if(p.status==='LEARNING'||p.status==='RETENTION')weight*=1.3;
+      else if(p.status==='MASTERED')weight*=0.5;
+    }
+    const sortKey=Math.pow(rand(),1/Math.max(0.5,weight));
+    return {id:q.id,sortKey};
+  }).sort((a,b)=>b.sortKey-a.sortKey);
+  return weighted.slice(0,10).map(item=>item.id);
+}
+function dailyPracticeSeed(today=todayKeyString()){
+  const progress=state();
+  const started=Object.keys(progress).filter(k=>!k.startsWith('_')&&progress[k]&&typeof progress[k]==='object'&&progress[k].status&&progress[k].status!=='NEW').length;
+  const answers=Array.isArray(progress._practiceHistory)?progress._practiceHistory.length:0;
+  const diagAt=progress._adaptiveProfile?.diagnosticCompletedAt||progress._adaptiveProfile?.placementMode||'';
+  return stableSeed(today+'|'+started+'|'+answers+'|'+diagAt);
+}
+function prepareHomeDecision(){
+  const today=todayKeyString();
+  const session=buildAdaptiveDailyQueue(getDailyTarget(),false);
   const quickId=CONTENT_POOLS.homeLearning?.quick_learn?.id||'';
   const seed=dailyPracticeSeed(today);
   try{
-    const daily=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');
-    localStorage.setItem('netPsychHomeDecision',JSON.stringify({date:today,daily3:daily?.items||[],practiceSeed:seed,quickLearnId:quickId}));
+    localStorage.setItem('netPsychHomeDecision',JSON.stringify({date:today,daily3:session.map(x=>x.k),practiceSeed:seed,quickLearnId:quickId}));
     const practice=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null');
     if(!(practice?.date===today&&Array.isArray(practice.ids)&&practice.ids.length===10)){
       localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed}));
@@ -820,6 +1055,9 @@ const loadStudyData=async()=>{
   if(page==='practice'||page==='topic'){
     PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
   }
+  if(['home','start','learner','daily3','progress'].includes(page)){
+    await loadExamSchedule().catch(()=>null);
+  }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){
     if(Q.get('previewQuestion')){
@@ -923,12 +1161,166 @@ function progressTopicSummary(){
   const notRevision=topics.filter(x=>x.microtopics.every(m=>{const p=getP(key(x.u.id,x.t.id,m.id));return !(p.revisionCount>0||p.next||p.lastRevision)}));
   return {total:topics.length,touched:touched.length,mastered:mastered.length,untouched:topics.length-touched.length,revised:revised.length,pending:pending.length,notRevision:notRevision.length};
 }
+function selectDiagnosticQuestions(){
+  const allQuestions=normalizeQuestionPool(CONTENT_POOLS.questions||PRACTICE_QUESTIONS);
+  return units().map(u=>{
+    const unitQs=allQuestions.filter(q=>Number(q.unit)===Number(u.id)&&Array.isArray(q.options||q.o)&&(q.options||q.o).length>=4&&Number.isInteger(q.answer));
+    const direct=unitQs.filter(q=>(q.kind||'direct')==='direct');
+    const pool=direct.length?direct:unitQs;
+    if(!pool.length)return null;
+    const idx=stableSeed('diag-u'+u.id)%pool.length;
+    return {unit:u,question:pool[idx]};
+  }).filter(Boolean);
+}
 function startPage(){
   document.title='Start Learning — UGC NET Psychology';
   const root=$('#startPage');
   if(!root)return;
-  const startHref=dailyStartHref();
-  root.innerHTML='<section class="start-hero"><div class="eyebrow">UGC NET PSYCHOLOGY</div><h1>Start with the next concept.</h1><p>Follow the syllabus, understand one micro-topic at a time, retrieve what you learn, and return for scheduled revision and practice.</p><a class="btn primary" href="'+startHref+'">START LEARNING →</a></section>';
+  let profile=getAdaptiveProfile();
+  let mode=Q.get('mode')==='diagnostic'?'diagnostic':Q.get('mode')==='familiarity'?'familiarity':'overview';
+  const diagnosticItems=selectDiagnosticQuestions();
+  let diagIndex=0;
+  const diagAnswers={};
+  const famDraft={};
+  units().forEach(u=>{famDraft[String(u.id)]=profile.unitFamiliarity?.[String(u.id)]||'moderate'});
+
+  const renderPaceCard=()=>{
+    profile=getAdaptiveProfile();
+    const exam=getExamTargetInfo(profile);
+    const pace=computeExamPace(exam,progressSummary(),profile);
+    const dateValue=profile.targetExamDate||exam.startDate||'';
+    return '<section class="adaptive-pace-card card">'+
+      '<div class="adaptive-pace-head"><div><div class="eyebrow">EXAM TIMELINE &amp; DAILY LOAD</div><h2>Set your target exam date and study pace.</h2><p>Your daily queue and exam-readiness pace adjust automatically to these settings.</p></div>'+
+      '<span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span></div>'+
+      '<div class="adaptive-pace-controls">'+
+        '<label class="adaptive-date-field"><span>TARGET EXAM DATE</span><div class="adaptive-date-row"><input type="date" id="adaptiveExamDate" value="'+esc(dateValue)+'">'+(profile.targetExamDate?'<button class="btn adaptive-date-reset" type="button" id="resetExamDate">Use official cycle</button>':'')+'</div><small>'+esc(exam.cycleLabel)+' · '+exam.daysLeft+' days left · Pace needed: <b>'+pace.requiredPerDay+' concepts/day</b> ('+pace.unmastered+' unmastered)</small></label>'+
+        '<div class="adaptive-load-field"><span>DAILY STUDY LOAD</span><div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+
+          ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(pace.dailyTarget===n?' active':'')+'" data-pace-target="'+n+'" aria-pressed="'+(pace.dailyTarget===n?'true':'false')+'">'+n+' / day</button>').join('')+
+        '</div><small>Applies across Home, My Learning, and Daily Learning.</small></div>'+
+      '</div></section>';
+  };
+
+  const renderDiagnosticResult=()=>{
+    const scores=Object.entries(getAdaptiveProfile().diagnosticScores||{});
+    const correctCount=scores.filter(([,v])=>v.correct===1).length;
+    const ranked=unitAnalytics().slice().sort((a,b)=>b.priorityScore-a.priorityScore||a.id-b.id);
+    const weakest=ranked.slice(0,3);
+    const top=topRecommendedAction();
+    return '<section class="adaptive-diag-result card">'+
+      '<div class="eyebrow">DIAGNOSTIC COMPLETE</div>'+
+      '<h2>Your adaptive pathway is ready ('+correctCount+' of '+diagnosticItems.length+' correct).</h2>'+
+      '<p>We scored all 10 units and prioritized your weakest areas first. You can jump straight into your personalized workspace or open your highest-priority unit now.</p>'+
+      '<div class="adaptive-diag-summary">'+weakest.map((ua,i)=>'<div class="adaptive-diag-unit"><span class="eyebrow">PRIORITY 0'+(i+1)+' · UNIT '+ua.id+'</span><strong>'+esc(ua.title)+'</strong><small>'+esc(ua.reason)+'</small></div>').join('')+'</div>'+
+      '<div class="hero-actions"><a class="btn primary" href="learner.html">START LEARNING →</a><a class="btn" href="'+top.unitHref+'">OPEN UNIT '+esc(top.unit?.id||1)+' →</a></div>'+
+    '</section>';
+  };
+
+  const renderDiagnostic=()=>{
+    if(!diagnosticItems.length){
+      return '<section class="panel empty"><h2>Diagnostic questions unavailable.</h2><p>Rate your unit familiarity instead or go straight to My Learning.</p><a class="btn primary" href="learner.html">START LEARNING →</a></section>';
+    }
+    if(diagIndex>=diagnosticItems.length)return renderDiagnosticResult();
+    const entry=diagnosticItems[diagIndex],q=entry.question,opts=q.options||q.o||[],chosen=diagAnswers[entry.unit.id];
+    const pct=Math.round(((diagIndex+1)/diagnosticItems.length)*100);
+    return '<section class="adaptive-diag-card card">'+
+      '<div class="adaptive-diag-head"><div><div class="eyebrow">10-QUESTION DIAGNOSTIC · UNIT '+entry.unit.id+' OF '+diagnosticItems.length+'</div><h2>'+esc(entry.unit.title)+'</h2></div><button class="text-link" type="button" id="exitDiagnostic">Back to options</button></div>'+
+      '<div class="session-progress"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="adaptive-diag-question">'+structuredQuestionHTML(q)+'</div>'+
+      '<div class="mcq-options adaptive-diag-options">'+opts.map((o,j)=>'<button class="mcq-option'+(chosen===j?' selected':'')+'" type="button" data-diag-opt="'+j+'" aria-pressed="'+(chosen===j?'true':'false')+'"><span class="option-letter">'+String.fromCharCode(65+j)+'</span><span class="option-text">'+esc(o)+'</span></button>').join('')+'</div>'+
+      '<div class="adaptive-diag-nav"><button class="btn" type="button" id="diagPrev"'+(diagIndex===0?' disabled':'')+'>← PREVIOUS</button><button class="btn primary" type="button" id="diagNext"'+(chosen==null?' disabled':'')+'>'+(diagIndex===diagnosticItems.length-1?'FINISH DIAGNOSTIC →':'NEXT UNIT →')+'</button></div>'+
+    '</section>';
+  };
+
+  const renderFamiliarity=()=>{
+    return '<section class="adaptive-fam-card card">'+
+      '<div class="adaptive-diag-head"><div><div class="eyebrow">QUICK UNIT SELF-RATING</div><h2>Rate your familiarity across all 10 units.</h2><p>Mark weaker units so your daily queue and practice focus on them first.</p></div><button class="text-link" type="button" id="exitFamiliarity">Back to options</button></div>'+
+      '<div class="adaptive-fam-list">'+units().map(u=>{
+        const current=famDraft[String(u.id)]||'moderate';
+        return '<div class="adaptive-fam-row" data-fam-unit="'+u.id+'"><div class="adaptive-fam-info"><span class="eyebrow">UNIT '+String(u.id).padStart(2,'0')+'</span><strong>'+esc(u.title)+'</strong></div><div class="adaptive-fam-choices" role="group" aria-label="Unit '+u.id+' familiarity">'+
+          ['weak','moderate','strong'].map(level=>'<button type="button" class="adaptive-fam-btn'+(current===level?' active '+level:'')+'" data-fam-unit-id="'+u.id+'" data-fam-level="'+level+'" aria-pressed="'+(current===level?'true':'false')+'">'+level[0].toUpperCase()+level.slice(1)+'</button>').join('')+
+        '</div></div>';
+      }).join('')+'</div>'+
+      '<div class="adaptive-diag-nav"><a class="start-skip" href="learner.html">Skip and start learning →</a><button class="btn primary" type="button" id="saveFamiliarity">SAVE &amp; START LEARNING →</button></div>'+
+    '</section>';
+  };
+
+  const draw=()=>{
+    profile=getAdaptiveProfile();
+    let panel='';
+    if(mode==='diagnostic')panel=renderDiagnostic();
+    else if(mode==='familiarity')panel=renderFamiliarity();
+    else{
+      panel='<section class="adaptive-start-modes">'+
+        '<article class="adaptive-mode-card card"><div class="eyebrow">OPTION 01 · RECOMMENDED (3 MIN)</div><h2>10-Question Cross-Unit Diagnostic</h2><p>Answer one UGC NET question from each of the 10 units so we can pinpoint your weakest areas and route your first lesson automatically.</p><button class="btn primary" type="button" id="openDiagnostic">TAKE 10-QUESTION DIAGNOSTIC →</button></article>'+
+        '<article class="adaptive-mode-card card"><div class="eyebrow">OPTION 02 · FAST (30 SEC)</div><h2>Rate Your Unit Familiarity</h2><p>Skip the quiz and mark each of the 10 syllabus units as Weak, Moderate, or Strong to build a weakness-weighted study queue right away.</p><button class="btn" type="button" id="openFamiliarity">RATE UNIT FAMILIARITY →</button></article>'+
+      '</section>';
+    }
+    root.innerHTML='<section class="start-hero"><div class="eyebrow">UGC NET PSYCHOLOGY · ADAPTIVE SETUP</div><h1>Start with the next concept.</h1><p>Take an optional 10-question diagnostic, rate your unit familiarity, or jump straight into your adaptive learning workspace.</p><div class="hero-actions"><a class="btn primary" href="learner.html" id="skipSetupPrimary">START LEARNING →</a><a class="start-skip" href="learner.html" id="skipSetupLink">Skip diagnostic and go to My Learning →</a></div></section>'+
+      renderPaceCard()+panel;
+
+    $('#adaptiveExamDate')?.addEventListener('change',e=>{
+      saveAdaptiveProfile({targetExamDate:e.target.value||''});
+      draw();
+    });
+    $('#resetExamDate')?.addEventListener('click',()=>{
+      saveAdaptiveProfile({targetExamDate:''});
+      draw();
+    });
+    root.querySelectorAll('[data-pace-target]').forEach(btn=>btn.addEventListener('click',()=>{
+      setDailyTarget(Number(btn.dataset.paceTarget));
+      draw();
+    }));
+    const markSkipped=()=>{
+      const p=getAdaptiveProfile();
+      if(!p.placementMode)saveAdaptiveProfile({placementMode:'skipped'});
+    };
+    $('#skipSetupPrimary')?.addEventListener('click',markSkipped);
+    $('#skipSetupLink')?.addEventListener('click',markSkipped);
+    $('#openDiagnostic')?.addEventListener('click',()=>{mode='diagnostic';diagIndex=0;draw()});
+    $('#openFamiliarity')?.addEventListener('click',()=>{mode='familiarity';draw()});
+    $('#exitDiagnostic')?.addEventListener('click',()=>{mode='overview';draw()});
+    $('#exitFamiliarity')?.addEventListener('click',()=>{mode='overview';draw()});
+
+    root.querySelectorAll('[data-diag-opt]').forEach(btn=>btn.addEventListener('click',()=>{
+      const entry=diagnosticItems[diagIndex];
+      if(!entry)return;
+      diagAnswers[entry.unit.id]=Number(btn.dataset.diagOpt);
+      draw();
+    }));
+    $('#diagPrev')?.addEventListener('click',()=>{if(diagIndex>0){diagIndex--;draw()}});
+    $('#diagNext')?.addEventListener('click',()=>{
+      const entry=diagnosticItems[diagIndex];
+      if(!entry||diagAnswers[entry.unit.id]==null)return;
+      if(diagIndex<diagnosticItems.length-1){
+        diagIndex++;
+        draw();
+      }else{
+        const scores={};
+        diagnosticItems.forEach(item=>{
+          const chosen=diagAnswers[item.unit.id];
+          const isCorrect=chosen===Number(item.question.answer);
+          scores[String(item.unit.id)]={correct:isCorrect?1:0,total:1,score:isCorrect?100:0,questionId:item.question.id};
+        });
+        saveAdaptiveProfile({diagnosticCompletedAt:new Date().toISOString(),diagnosticScores:scores,unitFamiliarity:{},placementMode:'diagnostic'});
+        buildAdaptiveDailyQueue(getDailyTarget(),true);
+        try{localStorage.removeItem('netPsychDailyPractice')}catch(e){}
+        diagIndex=diagnosticItems.length;
+        draw();
+      }
+    });
+
+    root.querySelectorAll('[data-fam-unit-id]').forEach(btn=>btn.addEventListener('click',()=>{
+      famDraft[String(btn.dataset.famUnitId)]=btn.dataset.famLevel;
+      draw();
+    }));
+    $('#saveFamiliarity')?.addEventListener('click',()=>{
+      saveAdaptiveProfile({unitFamiliarity:{...famDraft},diagnosticScores:{},placementMode:'manual'});
+      buildAdaptiveDailyQueue(getDailyTarget(),true);
+      try{localStorage.removeItem('netPsychDailyPractice')}catch(e){}
+      location.href='learner.html';
+    });
+  };
+  draw();
 }
 function learnPage(){
   document.title='Learn — UGC NET Psychology';
@@ -1054,21 +1446,97 @@ function learnerPage(){
   document.title='My Learning — UGC NET Psychology';
   const root=$('#learnJourney');
   if(!root)return;
-  const started=startedMicrotopics().sort((a,b)=>new Date(getP(b.k).last||0)-new Date(getP(a.k).last||0));
-  const current=started[0]||all()[0];
-  if(!current){root.innerHTML='<section class="panel empty"><h2>Your learning path is ready.</h2><p>Start with Learn when you are ready.</p><a class="btn primary" href="learn.html">START LEARNING →</a></section>';return}
-  const p=getP(current.k),currentIndex=all().findIndex(x=>x.k===current.k),dailyKeys=todayLearningKeys();
-  const upcoming=all().filter(x=>!dailyKeys.has(x.k)).slice(Math.max(0,currentIndex+1),Math.max(0,currentIndex+1)+3);
-  const due=dueItems().slice(0,3);
-  const dailyDone=Array.from(dailyKeys).filter(k=>{const item=allByKey().get(k),pp=item?getP(item.k):null;return !!pp?.recallCompletedAt||pp?.status==='MASTERED'}).length;
-  root.innerHTML='<section class="learn-journey-hero"><div class="eyebrow">MY LEARNING</div><h1>What should you do next?</h1><p>Your learning page is your action queue. Continue the current concept, complete today’s learning, or return to concepts that are due.</p></section>'+
-  '<section class="learn-current card"><div class="learn-current-head"><div><div class="eyebrow">CONTINUE LEARNING</div><h2>'+esc(current.m.title)+'</h2><p>'+esc(current.t.title)+' · Unit '+esc(current.u.id)+'</p></div><span class="learn-current-progress">'+(p.recallCompletedAt?'READY FOR REVISION':p.status&&p.status!=='NEW'?'IN PROGRESS':'NOT STARTED')+'</span></div><p class="learn-current-note">Pick up from the concept you last worked on.</p><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(current.u.id)+'&topic='+encodeURIComponent(current.t.id)+'&micro='+encodeURIComponent(current.m.id)+'">CONTINUE LEARNING →</a></section>'+
-  '<section class="learning-action-grid"><article class="learning-action-card card"><div class="eyebrow">TODAY’S LEARNING</div><h2>3 concepts</h2><p>'+dailyDone+' of 3 concepts completed in today’s set.</p><a class="btn" href="daily3.html">CONTINUE TODAY →</a></article>'+
-  '<article class="learning-action-card card"><div class="eyebrow">TODAY’S PRACTICE</div><h2>10 questions</h2><p>Complete the fixed daily practice when you are ready.</p><a class="btn" href="daily-practice.html">START PRACTICE →</a></article>'+
-  '<article class="learning-action-card card"><div class="eyebrow">REVISION</div><h2>'+due.length+' due now</h2><p>'+(due.length?'Return to the concepts waiting for revision.':'Nothing is due right now.')+'</p><a class="btn" href="revision.html">'+(due.length?'REVISE NOW →':'VIEW REVISION →')+'</a></article></section>'+
-  learningAccountPrompt('learning')+
-  (upcoming.length?'<section class="learn-up-next"><div class="section-head"><div><div class="eyebrow">UP NEXT</div><h2>Continue through the syllabus.</h2></div></div>'+upcoming.map(x=>'<a class="learn-up-next-item" href="microtopic.html?unit='+encodeURIComponent(x.u.id)+'&topic='+encodeURIComponent(x.t.id)+'&micro='+encodeURIComponent(x.m.id)+'"><span><small>UNIT '+esc(x.u.id)+' · '+esc(x.t.title)+'</small><strong>'+esc(x.m.title)+'</strong></span><b>→</b></a>').join('')+'</section>':'')+
-  '<section class="learn-up-next compact-section"><div class="section-head"><div><div class="eyebrow">OTHER LEARNING TOOLS</div><h2>Choose when you need them.</h2></div></div><div class="hero-actions"><a class="btn" href="practice.html">PRACTICE</a><a class="btn" href="revision.html">REVISION</a><a class="btn" href="progress.html">PROGRESS</a></div></section>';
+  const draw=()=>{
+    const profile=getAdaptiveProfile();
+    const summary=progressSummary();
+    const exam=getExamTargetInfo(profile);
+    const pace=computeExamPace(exam,summary,profile);
+    const analytics=unitAnalytics();
+    const ranked=analytics.slice().sort((a,b)=>b.priorityScore-a.priorityScore||a.id-b.id);
+    const focusUnit=ranked[0]||null;
+    const queue=buildAdaptiveDailyQueue(pace.dailyTarget,false);
+    const topAction=topRecommendedAction();
+    const focusItem=topAction.item||queue[0]||all()[0];
+    if(!focusItem){
+      root.innerHTML='<section class="panel empty"><h2>Your learning path is ready.</h2><p>Start with Learn when you are ready.</p><a class="btn primary" href="learn.html">START LEARNING →</a></section>';
+      return;
+    }
+    const due=dueItems();
+    const dailyDone=queue.filter(x=>{const pp=getP(x.k);return !!pp.recallCompletedAt||pp.status==='MASTERED'}).length;
+    let firstPendingAssigned=false;
+    const queueRows=queue.map(x=>{
+      const pp=getP(x.k);
+      const done=!!pp.recallCompletedAt||pp.status==='MASTERED';
+      const isNext=!done&&!firstPendingAssigned;
+      if(isNext)firstPendingAssigned=true;
+      const href=microtopicHref(x.u,x.t,x.m);
+      return '<div class="adaptive-queue-row'+(done?' is-done':isNext?' is-active':'')+'">'+
+        '<div class="adaptive-queue-copy"><span class="adaptive-queue-unit">Unit '+esc(x.u.id)+'</span><strong class="adaptive-queue-title">'+esc(x.m.title)+'</strong></div>'+
+        (done
+          ? '<a class="adaptive-queue-badge done" href="'+href+'">COMPLETED ✓</a>'
+          : isNext
+            ? '<a class="btn primary adaptive-queue-cta" href="'+href+'">START LEARNING</a>'
+            : '<a class="btn adaptive-queue-cta subtle" href="'+href+'">UP NEXT</a>')+
+      '</div>';
+    }).join('');
+    const heatmapRows=analytics.map(ua=>{
+      const pct=ua.mastered>0?ua.masteryPct:ua.readinessPct;
+      const tone=pct>=70?'strong':pct>=40?'mid':pct>=25?'amber':'weak';
+      const isFocus=focusUnit&&ua.id===focusUnit.id;
+      return '<a class="adaptive-heatmap-row" href="unit.html?id='+ua.id+'">'+
+        '<div class="adaptive-heatmap-meta"><span class="adaptive-heatmap-label"><span>Unit '+ua.id+'</span>'+(isFocus?'<b class="adaptive-focus-badge">Focus</b>':'')+'</span><span class="adaptive-heatmap-pct '+tone+'">'+pct+'%</span></div>'+
+        '<div class="adaptive-heatmap-bar"><i class="'+tone+'" style="width:'+Math.max(4,pct)+'%"></i></div>'+
+      '</a>';
+    }).join('');
+    const focusSubtitle=esc(focusUnit?.title||focusItem.t.title)+' · '+(focusUnit?.accuracy!=null?(focusUnit.accuracy+'% unit accuracy'):esc(focusUnit?.reason||focusItem.t.title));
+
+    root.innerHTML='<section class="adaptive-learner-header"><div class="eyebrow">MY LEARNING</div><h1>Your adaptive study pathway.</h1></section>'+
+      '<section class="adaptive-pace-strip card" aria-label="Exam pace and daily load">'+
+        '<div class="adaptive-pace-strip-left">'+
+          '<div class="adaptive-pace-cycle">'+esc(exam.cycleLabel)+' · '+exam.daysLeft+' days left</div>'+
+          '<div class="adaptive-pace-divider" aria-hidden="true"></div>'+
+          '<div class="adaptive-pace-needed">Pace needed: <strong>'+pace.requiredPerDay+' concepts/day</strong> ('+pace.unmastered+' unmastered)</div>'+
+          '<span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span>'+
+        '</div>'+
+        '<div class="adaptive-pace-strip-right">'+
+          '<div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+
+            ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(pace.dailyTarget===n?' active':'')+'" data-learner-pace="'+n+'" aria-pressed="'+(pace.dailyTarget===n?'true':'false')+'">'+n+' / day</button>').join('')+
+          '</div>'+
+          '<a class="adaptive-retake-link" href="start.html?mode=diagnostic">Retake 10-question diagnostic</a>'+
+        '</div>'+
+      '</section>'+
+      '<div class="adaptive-workspace-grid">'+
+        '<div class="adaptive-workspace-main">'+
+          '<section class="adaptive-focus-card card">'+
+            '<div class="adaptive-focus-copy"><div class="eyebrow">HIGHEST PRIORITY · UNIT '+esc(focusItem.u.id)+'</div><h2>'+esc(focusItem.m.title)+'</h2><p>'+focusSubtitle+'</p></div>'+
+            '<a class="btn primary adaptive-focus-btn" href="'+microtopicHref(focusItem.u,focusItem.t,focusItem.m)+'">START ADAPTIVE LESSON →</a>'+
+          '</section>'+
+          '<section class="adaptive-queue-card card">'+
+            '<div class="adaptive-queue-head"><h3 class="eyebrow">TODAY’S ADAPTIVE QUEUE ('+dailyDone+' OF '+queue.length+' DONE)</h3><span class="adaptive-queue-tag">Weakness-prioritized</span></div>'+
+            '<div class="adaptive-queue-list">'+queueRows+'</div>'+
+          '</section>'+
+          learningAccountPrompt('learning')+
+        '</div>'+
+        '<aside class="adaptive-workspace-side">'+
+          '<section class="adaptive-heatmap-card card">'+
+            '<div class="adaptive-heatmap-head"><h3 class="eyebrow">UNIT MASTERY HEATMAP</h3></div>'+
+            '<div class="adaptive-heatmap-list">'+heatmapRows+'</div>'+
+            '<div class="adaptive-heatmap-foot"><a class="text-link" href="progress.html#unitMasteryHeatmap">Open full breakdown →</a></div>'+
+          '</section>'+
+          '<section class="adaptive-side-actions card">'+
+            '<h3 class="eyebrow">DUE REVISION &amp; PRACTICE</h3>'+
+            '<div class="adaptive-side-row"><span>'+due.length+' concept'+(due.length===1?'':'s')+' due now</span><a class="btn adaptive-side-btn" href="revision.html">'+(due.length?'REVISE NOW →':'VIEW REVISION →')+'</a></div>'+
+            '<div class="adaptive-side-row"><span>10 weakness-weighted questions</span><a class="btn adaptive-side-btn" href="daily-practice.html">DAILY PRACTICE →</a></div>'+
+          '</section>'+
+        '</aside>'+
+      '</div>';
+
+    root.querySelectorAll('[data-learner-pace]').forEach(btn=>btn.addEventListener('click',()=>{
+      setDailyTarget(Number(btn.dataset.learnerPace));
+      draw();
+    }));
+  };
+  draw();
 }
 function renderLearningRichText(text){
   const lines=String(text||'').replace(/\r/g,'').split('\n');
@@ -1356,39 +1824,27 @@ function activeRecall(){
 }
 function cycleForFallback(date){
   const july=date.getMonth()===6;
-  return {label:'July '+date.getFullYear()+' cycle',dateLabel:july?'1 July '+date.getFullYear():'1 December '+date.getFullYear()};
+  return {label:(july?'July ':'December ')+date.getFullYear()+' cycle',dateLabel:july?'1 July '+date.getFullYear():'1 December '+date.getFullYear()};
 }
 function renderNetCountdown(summary=progressSummary()){
   const root=$('#netCountdown');
   if(!root)return;
   const coverage=summary.coverage||0,total=summary.total||0,started=summary.started||0;
-  fetch(urlFor('exam_schedule.json')+'?v='+DATA_VERSION,{cache:'default'}).then(r=>r.ok?r.json():null).then(cfg=>{
-    const configured=cfg?.next_exam||{},now=new Date();
-    let exam={...configured};
-    let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
-    if(!target||Number.isNaN(target.getTime())||target<=now){
-      const future=now.getMonth()<6?new Date(now.getFullYear(),6,1):new Date(now.getFullYear(),11,1);
-      if(future<=now)future.setFullYear(future.getFullYear()+1);
-      const cycle=cycleForFallback(future);
-      exam={label:'UGC NET '+cycle.label,start_date:future.getFullYear()+'-'+String(future.getMonth()+1).padStart(2,'0')+'-'+String(future.getDate()).padStart(2,'0'),status:'fallback'};
-      target=future;
-    }
-    const cycleLabel=String(exam.label||'UGC NET cycle').replace(/^UGC NET\s*/i,'');
-    const status=exam.status||(exam.tentative===true?'tentative':'confirmed');
-    const statusText=status==='confirmed'?'Confirmed date':status==='tentative'?'Tentative date':'Reference date';
-    const update=()=>{
-      const diff=Math.max(0,target-new Date()),days=Math.ceil(diff/86400000);
-      const dateText=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(target);
-      root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div><div class="net-countdown-copy"><div class="eyebrow">NEXT UGC NET</div><strong>'+days+' <span>DAYS TO GO</span></strong><p>'+esc(cycleLabel)+' · '+statusText+': '+dateText+'</p></div><div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong><div class="coverage-bar"><i style="width:'+coverage+'%"></i></div><span>'+started+' of '+total+' micro-topics started</span></div></div>';
-    };
-    update();
-    clearInterval(window.__netCountdownTimer);window.__netCountdownTimer=setInterval(update,60000);
-  }).catch(()=>{
-    const now=new Date(),future=now.getMonth()<6?new Date(now.getFullYear(),6,1):new Date(now.getFullYear(),11,1);
-    if(future<=now)future.setFullYear(future.getFullYear()+1);
-    const cycle=cycleForFallback(future),days=Math.ceil(Math.max(0,future-now)/86400000);
-    root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div><div class="net-countdown-copy"><div class="eyebrow">NEXT UGC NET</div><strong>'+days+' <span>DAYS TO GO</span></strong><p>UGC NET '+esc(cycle.label)+' · Reference date: '+esc(cycle.dateLabel)+'</p></div><div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong><div class="coverage-bar"><i style="width:'+coverage+'%"></i></div><span>'+started+' of '+total+' micro-topics started</span></div></div>';
-  });
+  const draw=(cfg)=>{
+    const profile=getAdaptiveProfile();
+    const exam=getExamTargetInfo(profile,cfg||EXAM_SCHEDULE_CACHE);
+    const pace=computeExamPace(exam,summary,profile);
+    root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div><div class="net-countdown-copy"><div class="eyebrow">NEXT UGC NET</div><strong>'+exam.daysLeft+' <span>DAYS TO GO</span></strong><p>'+esc(exam.cycleLabel)+' · '+esc(exam.statusText)+': '+esc(exam.dateText)+'</p></div><div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong><div class="coverage-bar"><i style="width:'+coverage+'%"></i></div><span>'+started+' of '+total+' micro-topics started</span></div><div class="countdown-pace-row"><div class="countdown-pace-info"><span>Pace needed: <b>'+pace.requiredPerDay+' concepts/day</b> ('+pace.unmastered+' unmastered)</span><span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span></div><div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(pace.dailyTarget===n?' active':'')+'" data-countdown-pace="'+n+'" aria-pressed="'+(pace.dailyTarget===n?'true':'false')+'">'+n+' / day</button>').join('')+'</div></div></div>';
+    root.querySelectorAll('[data-countdown-pace]').forEach(btn=>btn.addEventListener('click',()=>{
+      setDailyTarget(Number(btn.dataset.countdownPace));
+      draw(cfg);
+    }));
+  };
+  loadExamSchedule().then(cfg=>{
+    draw(cfg);
+    clearInterval(window.__netCountdownTimer);
+    window.__netCountdownTimer=setInterval(()=>draw(cfg),60000);
+  }).catch(()=>draw(null));
 }
 function quickLearnFallbackHref(item){
   if(item&&item.unit!=null&&item.topic!=null&&item.micro!=null&&String(item.unit).trim()!==''&&String(item.topic).trim()!==''&&String(item.micro).trim()!==''){
@@ -1503,28 +1959,36 @@ function home(){
 }
 function daily3(){
   document.title='Daily Learning — UGC NET Psychology';
-  const now=new Date(); const todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allItems=dailyLearningItems(),byKey=allByKey(),keyName='netPsychDailyLearning';
-  let existingToday=null;
-  try{const storedToday=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');if(storedToday?.date===todayKey&&Array.isArray(storedToday.items))existingToday=storedToday.items.map(k=>byKey.get(k)).filter(Boolean)}catch(e){}
-  if(existingToday?.length){
-    $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+existingToday.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(()=>{const p=getP(key(x.u.id,x.t.id,x.m.id));const done=!!p.recallCompletedAt||p.status==='MASTERED';const href=microtopicHref(x.u,x.t,x.m,{from:'daily3'});return done?'<a class="btn primary" href="'+href+'">COMPLETED ✓</a>':'<a class="btn primary" href="'+href+'">START LEARNING</a>'})()+'</article>').join('')+'</section><section class="panel daily3-note"><b>Today’s set is fixed.</b><span>Return tomorrow for the next syllabus set. Scheduled revision remains handled by the separate Revision system.</span></section>';
-    return;
-  }
-  let rotation={served:[],cycle:0,lastDate:null};
-  try{const stored=JSON.parse(localStorage.getItem(keyName)||'null');if(stored&&Array.isArray(stored.served))rotation={served:stored.served,cycle:Number(stored.cycle)||0,lastDate:stored.lastDate||null}}catch(e){}
-  const validKeys=new Set(allItems.map(x=>x.k)); let served=rotation.served.filter(k=>validKeys.has(k));
-  const chosen=[]; const addUnique=list=>{for(const x of list){if(!chosen.some(y=>y.k===x.k))chosen.push(x);if(chosen.length===3)break}};
-  addUnique(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)));
-  addUnique(allItems.filter(x=>getP(x.k).status==='NEW'));
-  addUnique(allItems.filter(x=>!served.includes(x.k)));
-  addUnique(dueItems());
-  addUnique(allItems);
-  const session=interleaveBy(chosen,x=>x.u.id,3);
-  if(!session.length){$('#daily3App').innerHTML='<section class="panel empty"><h2>No concepts available</h2><p>Choose a topic from Learn when you are ready to continue.</p></section>';return}
-  const nextServed=[...served,...session.map(x=>x.k)],completedCycle=nextServed.length>=allItems.length;
-  try{localStorage.setItem('netPsychDaily3',JSON.stringify({date:todayKey,items:session.map(x=>x.k)}));localStorage.setItem(keyName,JSON.stringify({served:completedCycle?[]:nextServed,cycle:completedCycle?rotation.cycle+1:rotation.cycle,lastDate:todayKey}))}catch(e){}
-  $('#daily3App').innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY LEARNING</div><h1>Learn three concepts today.</h1><p>Work through today’s three concepts one at a time. Learn each concept fully, check your recall, and move on when you are ready.</p></section><section class="daily3-list">'+session.map((x,i)=>'<article class="daily3-item card"><div class="daily3-number">0'+(i+1)+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div><a class="btn primary" href="'+microtopicHref(x.u,x.t,x.m,{from:'daily3'})+'">START LEARNING</a></article>').join('')+'</section><section class="panel daily3-note"><b>Why three concepts?</b><span>Three concepts give you a manageable study load while helping you keep moving through the syllabus. Your scheduled revisions remain available separately when concepts are due.</span></section>';
+  const root=$('#daily3App');
+  if(!root)return;
+  const draw=()=>{
+    const profile=getAdaptiveProfile();
+    const target=profile.dailyTarget;
+    const exam=getExamTargetInfo(profile);
+    const pace=computeExamPace(exam,progressSummary(),profile);
+    const session=buildAdaptiveDailyQueue(target,false);
+    if(!session.length){
+      root.innerHTML='<section class="panel empty"><h2>No concepts available</h2><p>Choose a topic from Learn when you are ready to continue.</p></section>';
+      return;
+    }
+    const unitMap=new Map(unitAnalytics().map(a=>[Number(a.id),a]));
+    const wordMap={3:'three',5:'five',8:'eight'};
+    const headingCount=wordMap[target]||String(target);
+    root.innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY ADAPTIVE LEARNING</div><h1>Learn '+headingCount+' concepts today.</h1><p>Weakness-prioritized from your diagnostic, unit accuracy, overdue revisions, and syllabus weight. Pace needed: <b>'+pace.requiredPerDay+' concepts/day</b> ('+pace.daysLeft+' days left).</p><div class="daily3-pace-bar"><span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span><div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(target===n?' active':'')+'" data-daily3-pace="'+n+'" aria-pressed="'+(target===n?'true':'false')+'">'+n+' / day</button>').join('')+'</div></div></section>'+
+      '<section class="daily3-list">'+session.map((x,i)=>{
+        const p=getP(x.k);
+        const done=!!p.recallCompletedAt||p.status==='MASTERED';
+        const ua=unitMap.get(Number(x.u.id));
+        const href=microtopicHref(x.u,x.t,x.m);
+        return '<article class="daily3-item card"><div class="daily3-number">'+String(i+1).padStart(2,'0')+'</div><div class="daily3-copy"><div class="eyebrow">UNIT '+x.u.id+(partForTopic(x.u,x.t)?' · PART '+esc(partForTopic(x.u,x.t).id):'')+' · TOPIC '+x.t.id+(ua?.reason?' · '+esc(ua.reason):'')+'</div><h2>'+esc(x.m.title)+'</h2><p>'+esc(x.t.title)+'</p></div>'+(done?'<a class="btn primary" href="'+href+'">COMPLETED ✓</a>':'<a class="btn primary" href="'+href+'">START LEARNING</a>')+'</article>';
+      }).join('')+'</section>'+
+      '<section class="panel daily3-note"><b>Adaptive daily queue ('+target+' concepts/day).</b><span>Concepts are selected from your highest-priority units. Change your daily study load anytime above or adjust your target exam date in <a class="text-link" href="start.html">Adaptive Setup</a>.</span></section>';
+    root.querySelectorAll('[data-daily3-pace]').forEach(btn=>btn.addEventListener('click',()=>{
+      setDailyTarget(Number(btn.dataset.daily3Pace));
+      draw();
+    }));
+  };
+  draw();
 }
 function nextLink(){const ps=state(),due=all().find(x=>ps[x.k]?.next&&new Date(ps[x.k].next)<=new Date());if(due)return microtopicHref(due.u,due.t,due.m);const started=all().find(x=>ps[x.k]?.status&&ps[x.k].status!=='NEW');if(started)return microtopicHref(started.u,started.t,started.m);return 'unit.html?id=1'}
 function dueItems(){const now=Date.now(),source=CONTENT_POOLS.microtopics?all():syllabusItems();return source.filter(x=>{const at=Date.parse(getP(x.k).next||'');return Number.isFinite(at)&&at<=now}).sort((a,b)=>Date.parse(getP(a.k).next)-Date.parse(getP(b.k).next))}
@@ -2557,6 +3021,7 @@ function practice(){
     return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status scheduled">SCHEDULED</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+'</small></div></article>';
   };
   const dueRows=due.slice(0,5).map(dueRow).join(''),upcomingRows=upcoming.slice(0,5).map(upcomingRow).join('');
+  const recAction=topRecommendedAction();
   const stateBlock=allScheduled.length
     ? '<section class="panel empty"><h2>'+allScheduled.length+' concept'+(allScheduled.length===1?' is':'s are')+' in your revision cycle</h2><p>'+(due.length?due.length+' '+(due.length===1?'concept is':'concepts are')+' ready to revise now. '+upcoming.length+' '+(upcoming.length===1?'concept is':'concepts are')+' scheduled for later.':'Your completed concepts are scheduled. They will become ready to revise when their revision date arrives.')+'</p>'+(due[0]?'<a class="btn primary" href="'+activeRecallHref(due[0].u,due[0].t,due[0].m,{from:'revision'})+'">REVISE →</a>':'')+'</section>'
     : '<section class="panel empty"><h2>You’re caught up.</h2><p>Complete a concept and its first spaced revision will appear here when it is scheduled.</p><a class="btn primary" href="unit.html?id=1">CONTINUE LEARNING →</a></section>';
@@ -2572,10 +3037,35 @@ function progress(){
   const accountPrompt=signedIn
     ? ''
     : '<section class="progress-next card"><div><div class="eyebrow">OPTIONAL</div><h2>Keep your progress when you change devices.</h2><p>Your learning currently stays on this device. Create a free account or sign in when you want your progress, revision schedule and practice history to follow you across devices.</p></div><a class="btn" href="login.html">SAVE &amp; SYNC PROGRESS →</a></section>';
-  const nextAction=!s.available?{label:'Practice Questions',href:'practice.html',note:'Learner-ready explanations are not available for the selected syllabus concepts yet. Use the question bank to practise while lesson content is being prepared.'}:topics.pending?{label:'Start Revision',href:'revision.html',note:topics.pending+' topic'+(topics.pending===1?'':'s')+' have revision work due.'}:started<total?{label:'Continue Learning',href:'unit.html?id=1',note:'Build your foundation one concept at a time. Continue from the learning path, work through the explanation, check your recall, and then move forward. Completing this cycle helps turn a concept from something you have read into something you can recall and use in questions.'}:{label:'Practice Questions',href:'practice.html',note:'Use recall and practice to test what you know.'};
+  const rec=topRecommendedAction();
+  const analytics=unitAnalytics();
+  const focusUnit=analytics.slice().sort((a,b)=>b.priorityScore-a.priorityScore||a.id-b.id)[0]||null;
+  const nextAction=!s.available
+    ? {label:'Practice Questions',href:'practice.html',note:'Learner-ready explanations are not available for the selected syllabus concepts yet. Use the question bank to practise while lesson content is being prepared.'}
+    : topics.pending
+      ? {label:'Start Revision',href:'revision.html',note:topics.pending+' topic'+(topics.pending===1?'':'s')+' have revision work due.'}
+      : started<total
+        ? {label:'Focus on Unit '+(rec.unit?.id||1),href:rec.itemHref,note:'Recommended next step: '+(rec.item?esc(rec.item.m.title)+' (Unit '+rec.unit.id+' — '+esc(rec.unit.title)+', '+esc(rec.reason)+').':'Continue with your highest-priority unit.')}
+        : {label:'Practice Questions',href:'practice.html',note:'Use recall and practice to test what you know.'};
   const errorRate=s.answers?100-s.accuracy:0;
+  const heatmapCards=analytics.map(ua=>{
+    const isFocus=focusUnit&&ua.id===focusUnit.id;
+    const pct=ua.mastered>0?ua.masteryPct:ua.readinessPct;
+    const tone=pct>=70?'strong':pct>=40?'mid':pct>=25?'amber':'weak';
+    const accText=ua.accuracy!=null?(ua.accuracy+'% accuracy ('+(100-ua.accuracy)+'% error)'):'Not tested yet';
+    const weakestHref=ua.recommendedItem?microtopicHref(ua.recommendedItem.u,ua.recommendedItem.t,ua.recommendedItem.m):('unit.html?id='+ua.id);
+    const weakestLabel=ua.recommendedItem?ua.recommendedItem.m.title:'Explore Unit '+ua.id;
+    return '<article class="unit-heatmap-card'+(isFocus?' is-focus':'')+'">'+
+      '<div class="unit-heatmap-top"><span class="eyebrow">UNIT '+String(ua.id).padStart(2,'0')+'</span>'+(isFocus?'<span class="adaptive-focus-badge">Focus</span>':'')+'<b class="adaptive-heatmap-pct '+tone+'">'+ua.masteryPct+'% mastered</b></div>'+
+      '<h3>'+esc(ua.title)+'</h3>'+
+      '<div class="adaptive-heatmap-bar"><i class="'+tone+'" style="width:'+Math.max(4,pct)+'%"></i></div>'+
+      '<div class="unit-heatmap-metrics"><span>Started: <b>'+ua.started+'/'+ua.total+'</b></span><span>Mastered: <b>'+ua.mastered+'/'+ua.total+'</b></span><span>'+esc(accText)+'</span></div>'+
+      '<div class="unit-heatmap-links"><a class="text-link" href="unit.html?id='+ua.id+'">Open Unit →</a><a class="text-link unit-weakest-link" href="'+weakestHref+'" title="'+esc(weakestLabel)+'">Weakest topic →</a></div>'+
+    '</article>';
+  }).join('');
   $('#progressApp').innerHTML=`<section class="page-hero progress-hero"><div class="eyebrow">PROGRESS</div><h1>See how your learning is building.</h1><p>See what you have explored, what you can recall, how you are performing in questions, and how consistently you are returning to what you have learned.</p></section>
   ${accountPrompt}
+  <section class="unit-progress-section" id="unitMasteryHeatmap"><div class="section-head"><div><div class="eyebrow">10-UNIT MASTERY &amp; ACCURACY HEATMAP</div><h2>Inspect unit gaps and jump straight into weak areas.</h2><p class="page-guidance">Coverage, mastery, and question accuracy across all 10 UGC NET Psychology units. Click any unit or jump directly to its highest-priority micro-topic.</p></div></div><div class="unit-heatmap-grid">${heatmapCards}</div></section>
   <section class="progress-signals"><div class="section-head"><div><div class="eyebrow">YOUR LEARNING SIGNALS</div><h2>Look at the pattern, not just the numbers.</h2><p class="page-guidance">These signals show different parts of your learning process. Use them together to understand where your learning is becoming secure and where it needs more work.</p></div></div>
     <div class="progress-category-stack">
       <section class="progress-category card"><div class="progress-category-head"><div><div class="eyebrow">LEARNING PATH</div><h2>Track your learning checkpoints.</h2><p>These counts describe recorded activity. Opening a concept is a start; mastery is recorded only after the required learning, recall, successful question and spaced-revision checkpoints.</p></div></div><div class="progress-indicators">

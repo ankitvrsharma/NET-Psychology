@@ -265,6 +265,10 @@ async function ensureState(){
   const localPathway=readLocalPathway();
   if(isPlainObject(remote)){
     const merged=mergeProgressState(remote,local);
+    if(isPlainObject(remote._adaptiveProfile)&&isPlainObject(local._adaptiveProfile)){
+      const rAt=Date.parse(remote._adaptiveProfile.updatedAt||'')||0,lAt=Date.parse(local._adaptiveProfile.updatedAt||'')||0;
+      merged._adaptiveProfile=rAt>lAt?{...local._adaptiveProfile,...remote._adaptiveProfile}:{...remote._adaptiveProfile,...local._adaptiveProfile};
+    }
     const mergedPathway=mergePathwayState(remote._pathway,localPathway);
     if(user?.id!==uid)return;
     applyingRemote=true;
