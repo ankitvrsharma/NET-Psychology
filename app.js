@@ -6,7 +6,7 @@
 'use strict';
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
-const VERSION='1.2.3';
+const VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
 function loadAnalytics(){
   const aCfg=document.createElement('script');
   aCfg.src='./analytics-config.js?v='+VERSION;
@@ -37,7 +37,7 @@ appendOrderedScript('./supabase-config.js?v='+VERSION);
 appendOrderedScript('./app/supabase-auth.js?v='+VERSION,{
   onload:()=>{Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});}
 });
-appendOrderedScript('./app/runtime.js?v=1.2.4',{
+appendOrderedScript('./app/runtime.js?v='+VERSION,{
   onerror:()=>console.error('NET Psychology learner runtime could not be loaded.')
 });
 appendOrderedScript('./app/admin-navigation.js?v=1.0.0');

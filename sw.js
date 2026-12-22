@@ -44,23 +44,40 @@ const RUNTIME_DATA=new Set([
   'revision_guidance.json',
   'practice_mcqs.json'
 ]);
-const versionParam=url=>url.searchParams.get('v')||'';
-const canonicalRequest=url=>{
-  const v=versionParam(url);
-  return new Request(url.origin+url.pathname+(v?'?v='+encodeURIComponent(v):''),{method:'GET'});
+const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
+const isRuntimeDataUrl=url=>RUNTIME_DATA.has(url.pathname.split('/').pop());
+const cacheKeyForUrl=url=>{
+  const version=url.searchParams.get('v');
+  if(isRuntimeDataUrl(url)&&version){
+    const keyUrl=new URL(url.origin+url.pathname);
+    keyUrl.searchParams.set('v',version);
+    return new Request(keyUrl.href,{method:'GET'});
+  }
+  return canonicalRequest(url);
 };
-const isPreviewUrl=url=>url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData');
-const isShellPath=pathname=>SHELL.some(path=>new URL(path,self.location.href).pathname===pathname);
-const pruneOlderVersions=async(cache,url,keepKey,isShell)=>{
+async function pruneOldRuntimeVersions(cache,url,keepHref){
   const keys=await cache.keys();
-  await Promise.all(keys.map(key=>{
-    const keyUrl=new URL(key.url);
-    if(keyUrl.origin===url.origin&&keyUrl.pathname===url.pathname&&key.url!==keepKey.url&&(keyUrl.searchParams.has('v')||!isShell)){
-      return cache.delete(key);
-    }
-    return Promise.resolve();
-  }));
-};
+  await Promise.all(keys.filter(key=>{
+    try{
+      const keyUrl=new URL(key.url);
+      return keyUrl.origin===url.origin&&keyUrl.pathname===url.pathname&&key.url!==keepHref;
+    }catch(e){return false;}
+  }).map(key=>cache.delete(key)));
+}
+async function findRuntimeFallback(url){
+  const cache=await caches.open(CACHE);
+  const keys=await cache.keys();
+  for(let i=keys.length-1;i>=0;i--){
+    try{
+      const keyUrl=new URL(keys[i].url);
+      if(keyUrl.origin===url.origin&&keyUrl.pathname===url.pathname){
+        const match=await cache.match(keys[i]);
+        if(match)return match;
+      }
+    }catch(e){}
+  }
+  return null;
+}
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
@@ -74,15 +91,14 @@ self.addEventListener('message',event=>{
     const cache=await caches.open(CACHE);
     for(const raw of data.urls.slice(0,4)){
       try{
-        const url=new URL(raw,self.location.origin);
-        if(url.origin!==self.location.origin||isPreviewUrl(url))continue;
-        const cacheKey=canonicalRequest(url);
-        if(await cache.match(cacheKey))continue;
-        const request=new Request(url.href,{cache:'default'});
+        const url=new URL(raw,self.location.href);
+        if(url.origin!==self.location.origin)continue;
+        const request=new Request(url.href,{cache:'no-store'});
         const response=await fetch(request);
         if(response.ok){
+          const cacheKey=cacheKeyForUrl(url);
           await cache.put(cacheKey,response.clone());
-          if(versionParam(url))await pruneOlderVersions(cache,url,cacheKey,isShellPath(url.pathname));
+          if(isRuntimeDataUrl(url))await pruneOldRuntimeVersions(cache,url,cacheKey.url);
         }
       }catch(e){}
     }
@@ -93,48 +109,50 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  if(isPreviewUrl(url)){event.respondWith(fetch(req,{cache:'no-store'}));return;}
-  const name=url.pathname.split('/').pop();
-  const isShell=isShellPath(url.pathname);
-  const isRuntimeData=RUNTIME_DATA.has(name);
-  if(!isShell&&!isRuntimeData)return;
-  const cacheKey=canonicalRequest(url);
-  if(versionParam(url)){
+  if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
+  const isContentVersion=new URL('./content-version.js',self.location.href).pathname===url.pathname;
+  if(isContentVersion){
+    const cacheKey=canonicalRequest(url);
     event.respondWith((async()=>{
-      const cache=await caches.open(CACHE);
-      const cached=await cache.match(cacheKey);
-      if(cached)return cached;
       try{
-        const fresh=await fetch(req,{cache:'default'});
-        if(!fresh.ok)throw new Error('Network response '+fresh.status);
-        const copy=fresh.clone();
-        event.waitUntil((async()=>{
-          await cache.put(cacheKey,copy);
-          await pruneOlderVersions(cache,url,cacheKey,isShell);
-        })());
-        return fresh;
-      }catch(err){
-        if(isShell){
-          const fallback=await cache.match(new Request(url.origin+url.pathname,{method:'GET'}));
-          if(fallback)return fallback;
+        const fresh=await fetch(req,{cache:'no-store'});
+        if(fresh.ok){
+          const copy=fresh.clone();
+          event.waitUntil(caches.open(CACHE).then(cache=>cache.put(cacheKey,copy)));
+          return fresh;
         }
-        throw err;
-      }
+      }catch(e){}
+      const cached=await caches.match(cacheKey);
+      if(cached)return cached;
+      throw new Error('Cached resource unavailable and network request failed');
     })());
     return;
   }
+  const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
+  const isRuntimeData=isRuntimeDataUrl(url);
+  if(!isShell&&!isRuntimeData)return;
+  const cacheKey=cacheKeyForUrl(url);
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
-    try{
-      const fresh=await fetch(cacheKey,{cache:'no-cache'});
-      if(!fresh.ok)throw new Error('Network response '+fresh.status);
-      const copy=fresh.clone();
-      event.waitUntil(cache.put(cacheKey,copy));
-      return fresh;
-    }catch(err){
-      const cached=await cache.match(cacheKey);
-      if(cached)return cached;
-      throw new Error('Cached resource unavailable and network request failed');
+    const cached=await caches.match(cacheKey);
+    const refresh=fetch(req,{cache:'no-store'}).then(res=>{
+      if(!res.ok)throw new Error('Network response '+res.status);
+      const copy=res.clone();
+      event.waitUntil(caches.open(CACHE).then(async cache=>{
+        await cache.put(cacheKey,copy);
+        if(isRuntimeData)await pruneOldRuntimeVersions(cache,url,cacheKey.url);
+      }));
+      return res;
+    }).catch(()=>null);
+    if(cached){
+      event.waitUntil(refresh.then(()=>undefined));
+      return cached;
     }
+    const fresh=await refresh;
+    if(fresh)return fresh;
+    if(isRuntimeData){
+      const fallback=await findRuntimeFallback(url);
+      if(fallback)return fallback;
+    }
+    throw new Error('Cached resource unavailable and network request failed');
   })());
 });
