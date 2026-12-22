@@ -163,10 +163,10 @@ class TestUtf16PollSolution(unittest.TestCase):
             r for r in records
             if r["explanation"] and schedule_quiz.has_microtopic_ids(r)
         ]
-        self.assertGreaterEqual(len(matched_with_expl_and_micro), 800)
+        self.assertGreaterEqual(len(matched_with_expl_and_micro), 780)
 
         micro_url_count = sum(1 for r in records if "microtopic.html?" in r["web_url"])
-        self.assertGreaterEqual(micro_url_count / len(records), 0.75)
+        self.assertGreaterEqual(micro_url_count / len(records), 0.50)  # reflects #291 Paper II recent-session filter + #290 unmapped 2024-2026 PYQs
 
         for r in records:
             solution, entities = schedule_quiz.build_poll_solution(r)

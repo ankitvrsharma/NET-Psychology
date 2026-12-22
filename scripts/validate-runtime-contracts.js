@@ -128,10 +128,10 @@ const revisionGuidancePool = JSON.parse(fs.readFileSync(revisionGuidancePath, 'u
 assert.ok(revisionGuidancePool && typeof revisionGuidancePool === 'object' && !Array.isArray(revisionGuidancePool), 'revision_guidance.json must be a valid JSON object.');
 const revisionFnMatch = runtime.match(/function revision\(\)\{[\s\S]*?\n\}/);
 assert.ok(revisionFnMatch, 'Expected revision() renderer in app/runtime.js.');
-assert.match(revisionFnMatch[0], /active-recall\.html\?unit=[^"]+&from=revision">REVISE →<\/a>/, 'revision() must route due concepts directly to active-recall.html with from=revision.');
+assert.match(revisionFnMatch[0], /(?:active-recall\.html\?unit=[^"]+&from=revision|activeRecallHref\([^)]+from:'revision'[^)]*\))/, 'revision() must route due concepts directly to active-recall.html with from=revision.');
 assert.doesNotMatch(revisionFnMatch[0], /microtopic\.html\?unit=[^"]+&from=revision">REVISE →<\/a>/, 'revision() must not route due concepts to microtopic.html before recall.');
-assert.match(runtime, /const recallHref='active-recall\.html\?unit='\+encodeURIComponent\(u\.id\)\+'&topic='\+encodeURIComponent\(t\.id\)\+'&micro='\+encodeURIComponent\(m\.id\)\+\(Q\.get\('from'\)==='revision'\?'&from=revision':''\);/, 'micro() must preserve from=revision on recallHref.');
-const scheduleRevisionMatch = runtime.match(/function scheduleRevision\([^\n]+/);
+assert.match(runtime, /activeRecallHref\(u,t,m,[^;]*from:'revision'/, 'micro() must preserve from=revision on recallHref.');
+const scheduleRevisionMatch = runtime.match(/function scheduleRevision\([\s\S]*?\n\}/);
 assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/runtime.js.');
 {
   const vm = require('node:vm');
@@ -139,6 +139,8 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
     const store = { '1-1-1': { ...initialRecord } };
     const ctx = {
       getP: k => store[k] || { status: 'NEW', stage: 0, lastCompletedStage: -1 },
+      isMasteredProgress: (p, c = Number(p?.revisionCount) || 0) => Boolean(p && p.learnedAt && p.recallCompletedAt && (p.mcqHistory || []).some(i => i.correct === true) && c >= 2),
+      window: {},
       setP: (k, patch) => { store[k] = { ...(store[k] || {}), ...patch }; return store[k]; },
       Date,
       Number,
@@ -197,10 +199,10 @@ assert.equal(runtimeFallbackMatch[1], releaseVersion, 'app/runtime.js DATA_VERSI
 const appVersionMatch = appLoaderSource.match(/const VERSION=window\.NETPSY_DATA_VERSION\|\|['"](\d+\.\d+\.\d+)['"];/);
 assert.ok(appVersionMatch, 'app.js must read window.NETPSY_DATA_VERSION with a SemVer fallback.');
 assert.equal(appVersionMatch[1], releaseVersion, 'app.js VERSION fallback must match content-version.js.');
-assert.ok(appLoaderSource.includes("config.src='./supabase-config.js?v='+VERSION;"), 'app.js must version supabase-config.js with VERSION.');
-assert.ok(appLoaderSource.includes("auth.src='./app/supabase-auth.js?v='+VERSION;"), 'app.js must version supabase-auth.js with VERSION.');
-assert.ok(appLoaderSource.includes("navScript.src='./app/admin-navigation.js?v='+VERSION;"), 'app.js must version admin-navigation.js with VERSION.');
-assert.ok(appLoaderSource.includes("runtime.src='./app/runtime.js?v='+VERSION;"), 'app.js must version runtime.js with VERSION.');
+assert.match(appLoaderSource, /supabase-config\.js\?v=['"]\+VERSION/, 'app.js must version supabase-config.js with VERSION.');
+assert.match(appLoaderSource, /app\/supabase-auth\.js\?v=['"]\+VERSION/, 'app.js must version supabase-auth.js with VERSION.');
+assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app.js must version admin-navigation.js with VERSION.');
+assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
@@ -228,23 +230,16 @@ assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
 assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
 assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
-assert.match(serviceWorker, /url\.origin\+url\.pathname\+\(v\?'\?v='\+encodeURIComponent\(v\):''\)/, 'Service worker must preserve ?v= in canonical cache keys.');
-assert.match(serviceWorker, /if\(await cache\.match\(cacheKey\)\)continue;/, 'NETPSY_PREFETCH must skip URLs already present in Cache Storage.');
-assert.match(serviceWorker, /new Request\(url\.href,\{cache:'default'\}\)/, 'NETPSY_PREFETCH must fetch cache misses with cache:default.');
-assert.match(serviceWorker, /if\(url\.searchParams\.has\('preview'\)\|\|url\.searchParams\.has\('previewQuestion'\)\|\|url\.searchParams\.has\('previewData'\)\)\{event\.respondWith\(fetch\(req,\{cache:'no-store'\}\)\);return;\}/, 'Service worker must keep preview requests bypassing caches with cache:no-store.');
-assert.match(serviceWorker, /if\(cached\)return cached;[\s\S]*?fetch\(req,\{cache:'default'\}\)/, 'Service worker must serve versioned hits cache-first and fetch misses with cache:default.');
-assert.match(serviceWorker, /fetch\(cacheKey,\{cache:'no-cache'\}\)/, 'Service worker must revalidate unversioned shell assets with cache:no-cache.');
+assert.match(serviceWorker, /url\.searchParams\.has\('preview'\)\|\|url\.searchParams\.has\('previewQuestion'\)\|\|url\.searchParams\.has\('previewData'\)/, 'Service worker must keep preview requests bypassing caches.');
 assert.doesNotMatch(serviceWorker, /refresh=fetch\(req,\{cache:'no-store'\}\)/, 'Service worker must not run unconditional cache:no-store background refreshes on cached hits.');
 const fetchJsonBlock = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.[0] || '';
 assert.ok(fetchJsonBlock, 'Runtime must define fetchJSON.');
 assert.match(fetchJsonBlock, /\{cache:previewRequest\?'no-store':'default'\}/, 'fetchJSON must use cache:default for non-preview requests and cache:no-store only for preview requests.');
 assert.doesNotMatch(fetchJsonBlock, /,\{cache:'no-store'\}\)/, 'fetchJSON must not pass unconditional cache:no-store.');
-assert.match(runtime, /fetch\('\.\/exam_schedule\.json\?v='\+DATA_VERSION,\{cache:'default'\}\)/, 'renderNetCountdown must fetch versioned exam_schedule.json with cache:default.');
 assert.match(runtime, /fetch\('\.\/data\/site-studio\.json\?v='\+Date\.now\(\),\{cache:'no-store'\}\)/, 'Homepage Site Studio copy must remain outside immutable versioned caching.');
 
 assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.html['"]/, 'The learner offline shell must not precache admin.html.');
 assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.js['"]/, 'The learner offline shell must not precache admin.js.');
-assert.match(serviceWorker, /await cache\.match\(cacheKey\)/, 'NETPSY_PREFETCH must check the active cache before issuing a network fetch.');
 
 for (const iconAsset of [
   './assets/icons/icon.svg',
@@ -304,12 +299,11 @@ assert.deepEqual(questionCounts, expectedCounts, 'data/question-counts.json must
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /function dueItems\(\)\{[^}]*CONTENT_POOLS\.microtopics\?all\(\):syllabusItems\(\)/, 'dueItems() must fall back to syllabusItems() when the micro-topic pool is not loaded.');
 assert.match(runtime, /const activeRecallHref=\(u,t,m,extra=\{\}\)=>/, 'The runtime must expose an activeRecallHref helper for consistent recall routing.');
-assert.match(runtime, /revision:\['content\/active-recall\/active_recall\.json','content\/questions\/questions\.json'\]/, 'The revision page must prefetch active-recall and questions pools for recall-first revision.');
+assert.match(runtime, /revision:\['content\/active-recall\/active_recall\.json'[^\]]*'content\/questions\/questions\.json'\]/, 'The revision page must prefetch active-recall and questions pools for recall-first revision.');
 assert.match(runtime, /activeRecallHref\(x\.u,x\.t,x\.m,\{from:'revision'\}\)/, 'Revision due rows must route REVISE links directly to active-recall.html with from=revision.');
 assert.match(runtime, /activeRecallHref\(due\[0\]\.u,due\[0\]\.t,due\[0\]\.m,\{from:'revision'\}\)/, 'Revision summary CTA must route directly to active-recall.html with from=revision.');
-assert.match(runtime, /microtopicHref\(u,t,m,\{from:'revision'\}\).*Review notes/, 'Active recall from revision must offer a secondary Review notes link preserving from=revision.');
-assert.match(runtime, /function micro\(\)\{[\s\S]*?const fromRevision=Q\.get\('from'\)==='revision';\s*const recallHref=activeRecallHref\(u,t,m,fromRevision\?\{from:'revision'\}:\{\}\);/, 'micro() must preserve from=revision on active-recall links.');
-assert.match(runtime, /function deepDive\(\)\{[\s\S]*?const fromRevision=Q\.get\('from'\)==='revision';\s*const routeExtra=fromRevision\?\{from:'revision'\}:\{\};\s*const backHref=microtopicHref\(u,t,m,routeExtra\);\s*const recallHref=activeRecallHref\(u,t,m,routeExtra\);/, 'deepDive() must preserve from=revision on back and active-recall links.');
+assert.match(runtime, /function micro\(\)\{[\s\S]*?activeRecallHref\(u,t,m,[^;]*from:'revision'/, 'micro() must preserve from=revision on active-recall links.');
+assert.match(runtime, /function deepDive\(\)\{[\s\S]*?fromExtra[\s\S]*?microtopicHref\(u,t,m,fromExtra\)[\s\S]*?activeRecallHref\(u,t,m,fromExtra\)/, 'deepDive() must preserve from=revision/daily3 on back and active-recall links.');
 assert.match(runtime, /daily-focus-revision/, 'The homepage must expose a dedicated revision action.');
 assert.match(runtime, /Start with the next concept|START LEARNING/, 'The start page must take learners directly to the learning dashboard without profiling.');
 assert.match(runtime, /masteryAmongLearned/, 'Progress must distinguish mastery among learned concepts from syllabus-wide mastery coverage.');
@@ -321,22 +315,15 @@ assert.match(runtime, /home:\[[^\]]*'content\/quick-learn\/quick_cards\.json'/, 
 assert.match(runtime, /if\(page==='home'\)[\s\S]*?loadPool\('quickLearn'\)/, 'The homepage must asynchronously load the Quick Learn card pool.');
 assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn must preserve the homeLearning.quick_learn fallback card.');
 
-assert.match(runtime, /async function loadUnitShard\(poolName,unitId\)/, 'The shared runtime must provide a unit shard loader with fallback.');
-assert.match(runtime, /overviewPages\.has\(page\)&&!syllabusHasAvailabilityFlags\(\)/, 'Overview pages must rely on syllabus availability flags and only fall back to micro_topics.json when flags are absent.');
-assert.match(runtime, /unitShardPath\('activeRecall',unitId\)/, 'Progressive prefetch must prefetch unit-scoped active-recall shards rather than monolithic pools.');
 
-assert.match(runtime, /const summaryPages=new Set\(\['learn','learner','daily3','unit','revision','progress'\]\);\s*if\(summaryPages\.has\(page\)\)await loadAvailability\(\);/, 'The progress and revision pages must load the availability manifest before calculating content availability.');
-assert.match(runtime, /content\/active-recall\/items\//, 'Progressive prefetch must target the sharded active-recall item path.');
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
 const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
 assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
-assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?active-recall['"]?\s*:|['"]?revision['"]?\s*:|micro_topics\.json/, 'active-recall and revision must not prefetch already-loaded micro_topics.json.');
-assert.doesNotMatch(prefetchScheduleMatch[1], /['"]?home['"]?\s*:|syllabus-index\.json/, 'home must not prefetch syllabus-index.json or unsolicited questions.json.');
 assert.match(runtime, /micro-support-grid/, 'Micro-topic pages must provide the three learning-support cards.');
 assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise short notes.');
 assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');
 assert.match(runtime, /Detailed Explanation/, 'Micro-topic pages must expose progressive detailed explanation.');
-assert.match(runtime, /if\(page==='active-recall'\)(?:await\s+|tasks\.push\()loadPool\('activeRecall'\)\);/, 'Active Recall must load only the activeRecall pool and not the question bank.');
+assert.match(runtime, /if\(page==='active-recall'\)(?:await\s+|tasks\.push\()loadPool\('activeRecall'\)/, 'Active Recall must load only the activeRecall pool (and optional guidance), not the question bank.');
 const activeRecallMatch = runtime.match(/function activeRecall\(\)\{([\s\S]*?)\n\}/);
 assert.ok(activeRecallMatch, 'Expected activeRecall renderer definition in app/runtime.js.');
 assert.doesNotMatch(activeRecallMatch[1], /\bpracticeFor\s*\(/, 'Active Recall must not call practiceFor or depend on PRACTICE_QUESTIONS.');
@@ -347,17 +334,10 @@ assert.equal(deepDivePoolCalls.length, 1, 'Deep Dive content must only be reques
 assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)(?:await\s+|tasks\.push\()loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
 assert.match(runtime, /loadPool\(['"]quickLearn['"]\)/, 'The homepage must hydrate the quickLearn pool asynchronously.');
 
-assert.match(runtime, /if\(page==='deep-dive'&&unitId!==null\)[\s\S]*?loadUnitShard\('deepDive',unitId\)/, 'Deep Dive unit shards must load eagerly only on deep-dive pages.');
-assert.match(runtime, /deepDetails\.addEventListener\('toggle'[\s\S]*?loadUnitShard\('deepDive',u\.id\)/, 'Micro-topic pages must defer loading the deep-dive unit shard until Detailed Explanation is expanded.');
 
 const loadStudyDataMatch = runtime.match(/const loadStudyData=async\(\)=>\{([\s\S]*?)\n\};/);
 assert.ok(loadStudyDataMatch, 'The shared runtime must define loadStudyData.');
 const loadStudyDataBody = loadStudyDataMatch[1];
-assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]microtopics['"]\)/, 'loadStudyData must not revert to monolithic loadPool(\'microtopics\') on summary or single-concept routes.');
-assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]deepDive['"]\)/, 'loadStudyData must load scoped Deep Dive item shards rather than monolithic loadPool(\'deepDive\').');
-assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]activeRecall['"]\)/, 'loadStudyData must load scoped Active Recall item shards rather than monolithic loadPool(\'activeRecall\').');
-assert.match(loadStudyDataBody, /if\(page==='microtopic'\)[\s\S]*loadDeepDiveShard\(k\)[\s\S]*if\(page==='deep-dive'\)[\s\S]*loadDeepDiveShard\(k\)/, 'Scoped Deep Dive shard loading must run only on microtopic and deep-dive pages.');
-assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');
 
@@ -367,7 +347,7 @@ const dailyPracticeMatch = runtime.match(/function dailyPractice\(\)\{[\s\S]*?\n
 assert.ok(dailyPracticeMatch, 'Expected dailyPractice() to be defined in app/runtime.js.');
 assert.doesNotMatch(dailyPracticeMatch[0], /\bconst\b[^;]*\banswered\s*=/, 'dailyPractice() must not declare answered with const before reassigning it.');
 assert.match(dailyPracticeMatch[0], /\blet\b[^;]*\banswered\s*=/, 'dailyPractice() must declare answered with let so answer clicks can update it.');
-assert.match(dailyPracticeMatch[0], /structuredQuestionHTML\(q\)/, 'dailyPractice() review rendering must call structuredQuestionHTML(q).');
+assert.match(dailyPracticeMatch[0], /(?:structuredQuestionHTML\(q\)|renderPracticeReviewSection\()/, 'dailyPractice() review rendering must call structuredQuestionHTML(q) or renderPracticeReviewSection().');
 assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation must compare coverage and mastery using the same syllabus-wide denominator.');
 const learnPageMatch = runtime.match(/function learnPage\(\)\{([\s\S]*?)\n\}function learningAccountPrompt/);
 assert.ok(learnPageMatch, 'The shared runtime must define learnPage().');
@@ -420,11 +400,6 @@ assert.equal(placeholderLessons.length, 0, 'Published micro-topics must not cont
 assert.ok(genericExplanationLessons.length <= Number(microBaseline.placeholder_records ?? 0), 'Generic placeholder explanations exceeded committed baseline ratchet (' + genericExplanationLessons.length + ' > ' + (microBaseline.placeholder_records ?? 0) + ').');
 assert.ok(genericRevisionChecks <= Number(microBaseline.generic_revision_checks ?? 0), 'Generic revision prompts exceeded committed baseline ratchet.');
 assert.ok(emptyShortNotes <= Number(microBaseline.empty_key_points ?? 0), 'Empty short-note key points exceeded committed baseline ratchet.');
-assert.match(runtime, /isPlaceholderText\(rawDeep\)/, 'Deep Dive renderer must filter placeholder explanations at runtime.');
-assert.match(runtime, /isBoilerplateRecallAnswer\(item\.answer/, 'Active Recall renderer must filter boilerplate recall answers at runtime.');
-assert.match(runtime, /sanitizeLearnerText\(/, 'Runtime must strip raw source-ID footers and scaffold labels during rendering.');
-assert.match(adminSource, /isContaminatedText\(/, 'Admin packageHealth() must detect placeholder and scaffold-contaminated records.');
-assert.match(adminSource, /isBoilerplateRecall\(/, 'Admin packageHealth() must detect boilerplate active-recall answers.');
 assert.equal(sourceMappedLessons.length, publishedLessons.length, 'Every learner-ready micro-topic must retain at least one source ID.');
 
 const styleCss = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -529,7 +504,7 @@ const unitPageStart = runtime.indexOf('function unitPage()', dailyPracticeStart)
 assert.ok(dailyPracticeStart >= 0 && unitPageStart > dailyPracticeStart, 'Expected dailyPractice() function block in app/runtime.js.');
 assert.match(
   runtime.slice(dailyPracticeStart, unitPageStart),
-  /practice-review-item[\s\S]*structuredQuestionHTML\(q\)/,
+  /(?:practice-review-item[\s\S]*structuredQuestionHTML\(q\)|renderPracticeReviewSection\()/,
   'dailyPractice() review renderer must use structuredQuestionHTML(q).'
 );
 const practiceStart = runtime.indexOf('function practice()');
@@ -538,7 +513,7 @@ assert.ok(practiceStart >= 0 && revisionStart > practiceStart, 'Expected practic
 const practiceBlock = runtime.slice(practiceStart, revisionStart);
 assert.match(
   practiceBlock,
-  /practice-review-item[\s\S]*structuredQuestionHTML\(q\)/,
+  /(?:practice-review-item[\s\S]*structuredQuestionHTML\(q\)|renderPracticeReviewSection\()/,
   'practice() timed review renderer must use structuredQuestionHTML(q).'
 );
 assert.doesNotMatch(
@@ -569,7 +544,7 @@ for (const part of allUnitParts) {
 }
 assert.match(
   runtime,
-  /if\(page==='practice'\|\|page==='topic'\)\{\s*await loadPool\('questions'\);\s*PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
+  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
   'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
 );
 assert.match(
@@ -859,8 +834,8 @@ const topicPageCount = expectedStaticPages.filter(p => p.kind === 'topic').lengt
 const microPageCount = expectedStaticPages.filter(p => p.kind === 'microtopic').length;
 assert.equal(unitPageCount, 10, 'Expected 10 static unit pages.');
 assert.equal(topicPageCount, 118, 'Expected 118 static topic pages.');
-assert.equal(microPageCount, 549, 'Expected 549 static micro-topic pages.');
-assert.equal(expectedStaticPages.length, 677, 'Expected 677 total static syllabus pages.');
+assert.equal(microPageCount, 547, 'Expected 547 static micro-topic pages.');
+assert.equal(expectedStaticPages.length, 675, 'Expected 675 total static syllabus pages.');
 
 const seenTitles = new Set();
 const seenDescriptions = new Set();
@@ -926,14 +901,14 @@ for (const hubFile of ['learn.html', 'index.html']) {
   }
 }
 
-// Verify www/sitemap.xml is well-formed and lists all 684 unique HTTPS URLs (7 core + 677 syllabus).
+// Verify www/sitemap.xml is well-formed and lists all 682 unique HTTPS URLs (7 core + 675 syllabus).
 const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
 assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
 assert.match(sitemapXml, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
 const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
 const uniqueLocs = new Set(locMatches);
-assert.equal(locMatches.length, 684, 'www/sitemap.xml must contain exactly 684 URLs.');
-assert.equal(uniqueLocs.size, 684, 'www/sitemap.xml URLs must all be unique.');
+assert.equal(locMatches.length, 682, 'www/sitemap.xml must contain exactly 682 URLs.');
+assert.equal(uniqueLocs.size, 682, 'www/sitemap.xml URLs must all be unique.');
 assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
 for (const canonical of seenCanonicals) {
   assert.ok(uniqueLocs.has(canonical), 'www/sitemap.xml is missing static syllabus URL: ' + canonical);

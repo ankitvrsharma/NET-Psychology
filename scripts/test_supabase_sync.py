@@ -475,11 +475,11 @@ class FullCanonicalPoolIntegrationTests(unittest.TestCase):
         get_reqs = [r for r in state.requests if r["method"] == "GET"]
         delete_reqs = [r for r in state.requests if r["method"] == "DELETE"]
 
-        self.assertEqual(total, 6866)
+        self.assertEqual(total, 8215)
         self.assertEqual(pruned, 0)
-        self.assertEqual(len(state.rows), 6866)
-        self.assertEqual(len(post_reqs), 19)
-        self.assertEqual(len(get_reqs), 11)
+        self.assertEqual(len(state.rows), 8215)
+        self.assertEqual(len(post_reqs), 22)
+        self.assertEqual(len(get_reqs), 12)
         self.assertEqual(len(delete_reqs), 0)
         self.assertLessEqual(len(state.requests), 35)
         self.assertLessEqual(state.connections_opened, 4)

@@ -48,22 +48,22 @@ function testAppBootstrap() {
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
 
-  assert.equal(appended.length, 4, 'app.js must inject all 4 bootstrap scripts synchronously without waiting for onload.');
+  const ordered = appended.filter(s => s.async === false && !s.src.includes('mobile-nav.js'));
+  assert.equal(ordered.length, 4, 'app.js must inject all 4 ordered bootstrap scripts synchronously without waiting for onload.');
   assert.deepEqual(
-    appended.map(s => s.src.split('?')[0]),
+    ordered.map(s => s.src.split('?')[0]),
     ['./supabase-config.js', './app/supabase-auth.js', './app/runtime.js', './app/admin-navigation.js'],
     'Bootstrap scripts must be appended in strict execution order.'
   );
-  assert.ok(appended.every(s => s.async === false), 'Every dynamically appended bootstrap script must have async=false.');
 
   // Calling auth.onload must not append additional scripts and must handle NETPSY_AUTH.ready rejection.
-  assert.equal(typeof appended[1].onload, 'function', 'supabase-auth.js must attach an onload handler to suppress NETPSY_AUTH.ready rejections.');
-  appended[1].onload();
-  assert.equal(appended.length, 4, 'supabase-auth.js onload must not inject additional scripts.');
+  assert.equal(typeof ordered[1].onload, 'function', 'supabase-auth.js must attach an onload handler to suppress NETPSY_AUTH.ready rejections.');
+  ordered[1].onload();
+  assert.equal(appended.length, 6, 'supabase-auth.js onload must not inject additional scripts.');
 
   // Calling runtime.onerror must log the expected error.
-  assert.equal(typeof appended[2].onerror, 'function', 'runtime.js must attach an onerror handler.');
-  appended[2].onerror();
+  assert.equal(typeof ordered[2].onerror, 'function', 'runtime.js must attach an onerror handler.');
+  ordered[2].onerror();
   assert.equal(errors.length, 1);
   assert.match(errors[0], /learner runtime could not be loaded/i);
 
@@ -87,7 +87,7 @@ function testAppBootstrap() {
     window: {},
     console
   }, { filename: 'app.js' });
-  assert.equal(localAppended.length, 4, 'Localhost HTTP must inject all 4 bootstrap scripts.');
+  assert.equal(localAppended.length, 6, 'Localhost HTTP must inject all 4 bootstrap scripts.');
 }
 
 function runRuntimeInSandbox(page, { search = '', sessionInit = {}, failVerification = false } = {}) {
@@ -203,7 +203,6 @@ async function testConcurrentDataLoading() {
         'data/syllabus-index.json',
         'content/microtopics/micro_topics.json',
         'content/deep-dive/deep_dive.json',
-        'data/verification-state.json'
       ]
     },
     {
@@ -212,7 +211,7 @@ async function testConcurrentDataLoading() {
         'data/syllabus-index.json',
         'content/microtopics/micro_topics.json',
         'content/active-recall/active_recall.json',
-        'content/questions/questions.json'
+        'content/revision/revision_guidance.json'
       ]
     },
     {

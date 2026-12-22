@@ -43,5 +43,5 @@ appendOrderedScript(BASE+'app/supabase-auth.js?v='+VERSION,{
 appendOrderedScript(BASE+'app/runtime.js?v='+VERSION,{
   onerror:()=>console.error('NET Psychology learner runtime could not be loaded.')
 });
-appendOrderedScript(BASE+'app/admin-navigation.js?v=1.0.0');
+appendOrderedScript(BASE+'app/admin-navigation.js?v='+VERSION);
 })();

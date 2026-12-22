@@ -105,14 +105,11 @@ self.addEventListener('message',event=>{
         const url=new URL(raw,self.location.href);
         if(url.origin!==self.location.origin)continue;
         if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData'))continue;
-        const name=url.pathname.split('/').pop();
-        const isRuntimeData=RUNTIME_DATA.has(name)||isUnitShard(url.pathname);
-        const cacheKey=cacheKeyFor(url,isRuntimeData);
+        const cacheKey=cacheKeyForUrl(url);
         if(await cache.match(cacheKey))continue;
         const request=new Request(url.href);
         const response=await fetch(request);
         if(response.ok){
-          const cacheKey=cacheKeyForUrl(url);
           await cache.put(cacheKey,response.clone());
           if(isRuntimeDataUrl(url))await pruneOldRuntimeVersions(cache,url,cacheKey.url);
         }

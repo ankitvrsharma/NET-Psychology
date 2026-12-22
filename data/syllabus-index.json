@@ -1118,18 +1118,6 @@
               "title": "Factor extraction",
               "pyq_count": 0,
               "pyq_frequency_band": "none"
-            },
-            {
-              "id": 6,
-              "title": "Main effects and interaction",
-              "pyq_count": 0,
-              "pyq_frequency_band": "none"
-            },
-            {
-              "id": 7,
-              "title": "Post-hoc comparisons",
-              "pyq_count": 0,
-              "pyq_frequency_band": "none"
             }
           ],
           "pyq_count": 26,

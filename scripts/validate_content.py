@@ -160,15 +160,6 @@ def validate_practice_pool(practice, canonical):
     pct = (len(practice) / len(canonical) * 100.0) if canonical else 0.0
     return len(practice), total_mcqs, pct
 
-canonical={}
-for unit in syllabus["units"]:
-    assert is_numeric_syllabus_id(unit.get("id")), f"syllabus-index.json: invalid unit id: {unit.get('id')!r}"
-    for topic in unit.get("topics",[]):
-        assert is_numeric_syllabus_id(topic.get("id")), f"syllabus-index.json: invalid topic id in unit {unit['id']}: {topic.get('id')!r}"
-        for micro in topic.get("microtopics",[]):
-            assert is_numeric_syllabus_id(micro.get("id")), f"syllabus-index.json: invalid microtopic id in {unit['id']}-{topic['id']}: {micro.get('id')!r}"
-            key=f"{unit['id']}-{topic['id']}-{micro['id']}"
-            canonical[key]=micro.get("title","")
 
 
 def domain_tokens(text):
@@ -393,7 +384,6 @@ def validate_all(root=ROOT, verbose=True):
         "deepDive": root / "content/deep-dive/deep_dive.json",
         "activeRecall": root / "content/active-recall/active_recall.json",
         "revisionGuidance": root / "content/revision/revision_guidance.json",
-        "practice": root / "content/practice/practice_mcqs.json",
     }
     loaded_pools = {}
     for name, path in pool_paths.items():
@@ -451,7 +441,7 @@ def validate_all(root=ROOT, verbose=True):
             f"stale/non-canonical references: {len(stale_quick)}"
         )
 
-    practice = loaded_pools["practice"]
+    practice = load(root / "content/practice/practice_mcqs.json")
     if not isinstance(practice, dict):
         errors.append("practice_mcqs.json: expected object/map")
     else:
@@ -720,7 +710,6 @@ def validate_all():
         "deepDive": "content/deep-dive/deep_dive.json",
         "activeRecall": "content/active-recall/active_recall.json",
         "revisionGuidance": "content/revision/revision_guidance.json",
-        "practice": "content/practice/practice_mcqs.json",
     }
     for name, path in pool_paths.items():
         pool = load(path)
@@ -844,7 +833,6 @@ def main():
         "deepDive":"content/deep-dive/deep_dive.json",
         "activeRecall":"content/active-recall/active_recall.json",
         "revisionGuidance":"content/revision/revision_guidance.json",
-        "practice":"content/practice/practice_mcqs.json",
     }
     for name,path in pool_paths.items():
         pool=load(path)

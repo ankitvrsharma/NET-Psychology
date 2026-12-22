@@ -8,9 +8,31 @@ const out = join(root, 'www');
 await buildContentShards(root);
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2', '.txt', '.xml', '.woff', '.woff2']);
+const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
 const rootDirs = new Set(['assets', 'app', 'data', 'content']);
+const LESSON_FIELDS = [
+  'expert_explanation', 'detailed_explanation', 'deep_learning', 'deep',
+  'content_notes', 'study_notes', 'application_question', 'recall_cue',
+  'memory_hook', 'exam_takeaway'
+];
+const PLACEHOLDER_PATTERN = /(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+
+function hasLearningContent(record) {
+  if (!record || typeof record !== 'object') return false;
+  if (record.has_learning_content === true) return true;
+  const text = LESSON_FIELDS.map(field => {
+    const value = record[field];
+    if (Array.isArray(value)) {
+      return value.map(item => (typeof item === 'object' && item ? JSON.stringify(item) : String(item || ''))).join(' ');
+    }
+    if (value && typeof value === 'object') return JSON.stringify(value);
+    return String(value || '');
+  }).join(' ').replace(/\s+/g, ' ').trim();
+  if (PLACEHOLDER_PATTERN.test(text)) return false;
+  return text.length >= 80;
+}
+
 async function copyTree(from, to, isRoot = true) {
   await mkdir(to, { recursive: true });
   for (const item of await readdir(from, { withFileTypes: true })) {

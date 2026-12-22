@@ -17947,8 +17947,8 @@
       "explanation": "Correct answer: B. Main effect of organization of material is non-significant. The stem describes the concept or relationship represented by Main effect of organization of material is non-significant; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 2,
-      "topic": 14,
-      "micro": 6,
+      "topic": 16,
+      "micro": 4,
       "passage": "A researcher wanted to study the effect of organization of material (A) on recall. She expected that retention interval (B) would moderate the effect of organization of material. She varied A at three levels— Low organization. Moderate organization, and High organization. She varied B at two levels— Short retention interval and Long retention interval. The subjects were randomly assigned to the different groups. Each subject received the List of words with specified level of organization. Each of them learnt the list up to one errorless trial and was tested after the specified retention interval. All the subjects had also received the intelligence test. The number of items, recalled by the subject was the dependent variable. The data were analyzed by the appropriate ANOVA, treating intelligence as a covariate. The partial results are given here-(i) the sum of squares for organization of material (A) was 255.00; (ii) the degrees of freedom for error variance was 115; (iii) the F ratio for interaction (AxB) was 0.95; The obtained results were appropriately interpreted",
       "explanation_status": "boilerplate"
     },
@@ -23840,8 +23840,8 @@
       "explanation": "Correct answer: D. Neither necessary for the effect of stress nor the type of material. The stem describes the concept or relationship represented by Neither necessary for the effect of stress nor the type of material; the alternatives refer to different concepts or conditions.",
       "kind": "direct",
       "unit": 2,
-      "topic": 14,
-      "micro": 7,
+      "topic": 16,
+      "micro": 5,
       "passage": "An experimental psychologist wanted to test two hypotheses. The first hypothesis proposed that stress would adversely affect the rate of serial learning. The second hypothesis proposed that the type of material (meaningless vs. meaningful) would moderate the effect of stress. The psychologist formed six groups by manipulating stress (A) at three levels — Low. Moderate and High and Type of material (B) at two levels. The subjects were randomly assigned to these groups from an initial pool of subjects. The list of 15 CVC trigrams constituted meaningless material and the list of 15 three lettered meaningful words constituted meaningful material. The number of trials required to learn the list was the dependent variable. The data were analysed by suitable analysis of variance. Following are the selected findings.",
       "explanation_status": "boilerplate"
     },

@@ -198,7 +198,10 @@ class TestWorkbookIngestion(unittest.TestCase):
 class TestTelegramQuizBackwardCompatibility(unittest.TestCase):
     def test_quiz_poster_reads_shifted_2024_2026_rows_cleanly(self):
         with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "dummy", "TELEGRAM_CHAT_ID": "dummy"}):
-            poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
+            import sys
+        tq = str(Path("telegram-quiz").resolve())
+        if tq not in sys.path: sys.path.insert(0, tq)
+        poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
             records = poster.load_questions()
         recent = [r for r in records if any(y in r["session"] for y in ("2024", "2025", "2026"))]
         self.assertGreater(len(recent), 0, "Expected eligible 2024-2026 rows to be loaded by quiz_poster.py")

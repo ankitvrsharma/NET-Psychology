@@ -2129,20 +2129,20 @@ function renderQuickLearn(){
     const top=document.createElement('div');top.className='quick-learn-top';
     const eyebrow=document.createElement('div');eyebrow.className='eyebrow';eyebrow.textContent='QUICK LEARN';
     const type=document.createElement('span');type.className='quick-learn-type';type.textContent=String(quick.category??'');
-    top.append(eyebrow,type);
+    top.appendChild(eyebrow);top.appendChild(type);
     const body=document.createElement('div');body.className='quick-learn-body';
     const heading=document.createElement('h3');heading.textContent=String(quick.title??'');
     const copy=document.createElement('p');copy.textContent=String(quick.explanation??'');
-    body.append(heading,copy);
+    body.appendChild(heading);body.appendChild(copy);
     if(quick.visual!=null&&String(quick.visual).trim()){
       const visual=document.createElement('p');visual.className='quick-learn-secondary';visual.textContent=String(quick.visual);
-      body.append(visual);
+      body.appendChild(visual);
     }
     const link=document.createElement('a');link.className='quick-learn-link';
     link.setAttribute('href',safeQuickLearnHref(quick.href,quickLearnFallbackHref(quick)));
     link.textContent='Explore this concept →';
-    card.append(top,body,link);
-    quickBox.append(card);
+    card.appendChild(top);card.appendChild(body);card.appendChild(link);
+    quickBox.appendChild(card);
   }
   const quickId=quick?.id||'';
   updateHomeDecisionQuickLearn(quickId);
@@ -2272,7 +2272,7 @@ function scheduleRevision(k,rating='initial',confidence=null){
   if(conf){patch.lastConfidence=conf;patch.calibrationFlag=calibrationFlag;}
   setP(k,patch);
   window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:String(rating),mastered});
-  return next||now;
+  return next;
 }
 function recordPracticeAttempt(q,wasCorrect,source='practice',at=new Date().toISOString()){
   const ref=mappedSyllabusRef(q);
@@ -2732,7 +2732,7 @@ function micro(){
       ? '<details class="micro-support-details" data-deep-loaded="1"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
       : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>')
     : '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy" data-deep-dive-body><p>Loading detailed explanation...</p></div></details>';
-  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
+  const recallHref=activeRecallHref(u,t,m,Q.get('from')==='revision'?{from:'revision'}:{});
   const qCount=questionCountFor(u.id,t.id,m.id);
   const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
@@ -3311,7 +3311,7 @@ function practice(){
     const p=getP(x.k),nextAt=Date.parse(p.next||''),late=Number.isFinite(nextAt)?(now-nextAt)/86400000:0;
     const isBlindSpot=p.calibrationFlag==='overconfident';
     const dateText=late>0?'Overdue by '+Math.max(1,Math.floor(late))+' day'+(Math.floor(late)===1?'':'s'):'Due today',last=p.rating?' · Last: '+esc(p.rating):'',confNote=isBlindSpot?' · High-confidence miss':'';
-    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status due">DUE NOW</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div><a class="btn primary" href="microtopic.html?unit='+encodeURIComponent(x.u.id)+'&topic='+encodeURIComponent(x.t.id)+'&micro='+encodeURIComponent(x.m.id)+'&from=revision">REVISE →</a></article>';
+    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status due">DUE NOW</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div><a class="btn primary" href="'+activeRecallHref(x.u,x.t,x.m,{from:'revision'})+'">REVISE →</a></article>';
   };
   const upcomingRow=x=>{
     const p=getP(x.k),nextAt=Date.parse(p.next||''),isBlindSpot=p.calibrationFlag==='overconfident',dateText='Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(nextAt)),last=p.rating?' · Last: '+esc(p.rating):'';

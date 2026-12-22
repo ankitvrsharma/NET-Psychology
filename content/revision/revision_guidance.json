@@ -4860,21 +4860,5 @@
     "self_check": "Recall Parental mediation of digital usage first, then explain why this caution matters: Restriction alone does not build self-regulation.",
     "weak_point_prompt": "Before reopening Parental mediation of digital usage, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
-  },
-  "2-14-6": {
-    "id": "2-14-6",
-    "title": "Main effects and interaction",
-    "recall_before_review": "Before reviewing Main effects and interaction, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate."
-  },
-  "2-14-7": {
-    "id": "2-14-7",
-    "title": "Post-hoc comparisons",
-    "recall_before_review": "Before reviewing Post-hoc comparisons, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate."
   }
 }

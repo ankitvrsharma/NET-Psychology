@@ -90,7 +90,7 @@ function mergeMicrotopicRecord(remoteRec,localRec){
   const rankR=statusR?STATUS_RANK[statusR]:-1;
   const rankL=statusL?STATUS_RANK[statusL]:-1;
   if(rankR>=0||rankL>=0)merged.status=rankR>=rankL?statusR:statusL;
-  merged.started=Boolean(r?.started||l?.started);
+  if(r?.started!==undefined||l?.started!==undefined)merged.started=Boolean(r?.started||l?.started);
   if(typeof r?.stage==='number'||typeof l?.stage==='number')merged.stage=Math.max(Number(r?.stage)||0,Number(l?.stage)||0);
   if(typeof r?.lastCompletedStage==='number'||typeof l?.lastCompletedStage==='number')merged.lastCompletedStage=Math.max(Number(r?.lastCompletedStage??-1),Number(l?.lastCompletedStage??-1));
   for(const field of ['learnedAt','recallCompletedAt','revisionStartedAt']){
