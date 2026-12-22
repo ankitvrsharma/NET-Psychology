@@ -2473,7 +2473,7 @@ function practiceSessionMicroParams(){
 }
 function practiceFor(u,t,m){
   const microId=String(m??'').includes('-')?String(m).split('-').pop():m;
-  return PRACTICE_QUESTIONS.filter(q=>Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(microId));
+  return PRACTICE_QUESTIONS.filter(q=>!q?.quarantined&&Number(q.unit)===Number(u)&&Number(q.topic)===Number(t)&&Number(q.micro)===Number(microId));
 }
 function questionCountFor(u,t,m){
   const entry=QUESTION_COUNTS?.[microKey(u,t,m)];
@@ -2605,8 +2605,78 @@ function structuredQuestionHTML(q){
   }
   return "<div class=\"question-stem direct-stem\"><p>"+esc(stripQuestionTail(raw))+"</p></div>";
 }
-function practiceQuestionHTML(q){
-  return structuredQuestionHTML(q);
+function passageRangeLabel(groupId){
+  const m=String(groupId||'').match(/(\d+)-(\d+)$/);
+  return m?`QUESTIONS ${m[1]}–${m[2]}`:'';
+}
+function passageClusterLabel(q,clusterMeta){
+  if(clusterMeta&&clusterMeta.total>1)return `Passage ${clusterMeta.pos} of ${clusterMeta.total}`;
+  const m=String(q?.passage_group_id||'').match(/(\d+)-(\d+)$/);
+  if(m&&Number.isInteger(q?.question_number)){
+    const start=Number(m[1]),end=Number(m[2]),total=end-start+1,pos=q.question_number-start+1;
+    if(total>1&&pos>=1&&pos<=total)return `Passage ${pos} of ${total}`;
+  }
+  return '';
+}
+function passageCardHTML(q){
+  const text=cleanPracticeText(q?.passage||'');
+  if(!text)return '';
+  const range=passageRangeLabel(q?.passage_group_id);
+  const eyebrow=range?`SHARED PASSAGE · ${range}`:'SHARED PASSAGE';
+  return `<section class="shared-passage-card" aria-label="Shared passage"><div class="shared-passage-eyebrow">${esc(eyebrow)}</div><p class="shared-passage-body">${esc(text)}</p></section>`;
+}
+function explanationNoteHTML(q){
+  return q?.explanation_status==='boilerplate'?'<p class="explanation-status-note">Basic key note · Detailed psychology explanation queued for review</p>':'';
+}
+function mcqFeedbackHTML(q,wasCorrect,answer){
+  const opts=(q.options||q.o||[]).map(o=>cleanPracticeText(o));
+  const expl=esc(contextualExplanation(q));
+  const note=explanationNoteHTML(q);
+  if(wasCorrect)return `<div class="feedback-head"><b class="correct">✓ Correct</b></div><p class="feedback-body">${expl}</p>${note}`;
+  return `<div class="feedback-head"><b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc(opts[answer]||'')}</b></div><p class="feedback-body">${expl}</p>${note}`;
+}
+function groupPassageClusters(selectedPool,fullPool,limit){
+  const byGroup=new Map();
+  for(const item of fullPool){
+    const gid=String(item?.passage_group_id||'').trim();
+    if(!gid)continue;
+    if(!byGroup.has(gid))byGroup.set(gid,[]);
+    byGroup.get(gid).push(item);
+  }
+  for(const members of byGroup.values()){
+    members.sort((a,b)=>(Number(a.question_number)||0)-(Number(b.question_number)||0));
+  }
+  const out=[],used=new Set();
+  const idOf=q=>String(q?.id??q?.question??'').trim();
+  for(const item of selectedPool){
+    if(out.length>=limit)break;
+    const id=idOf(item);
+    if(used.has(id))continue;
+    const gid=String(item?.passage_group_id||'').trim();
+    if(gid&&byGroup.has(gid)){
+      const members=byGroup.get(gid).filter(m=>!used.has(idOf(m)));
+      const remaining=limit-out.length;
+      if(members.length<=remaining||out.length===0){
+        for(const m of members.slice(0,remaining)){
+          used.add(idOf(m));
+          out.push(m);
+        }
+      }
+      continue;
+    }
+    used.add(id);
+    out.push(item);
+  }
+  if(out.length<limit){
+    for(const item of fullPool){
+      if(out.length>=limit)break;
+      const id=idOf(item);
+      if(used.has(id))continue;
+      used.add(id);
+      out.push(item);
+    }
+  }
+  return out;
 }
 function mcqHTML(q,i,source='MCQ',showSource=true){
   const opts=q.options||q.o||[];
@@ -2785,7 +2855,7 @@ function practice(){
     });
   });
   const getPracticePool=(types,selected)=>{
-    let qs=PRACTICE_QUESTIONS.slice();
+    let qs=PRACTICE_QUESTIONS.filter(q=>!q?.quarantined);
     if(types.length===1){
       qs=qs.filter(q=>questionCategory(q)===types[0]);
     }

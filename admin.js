@@ -88,6 +88,9 @@ function packageHealth(id){
   return {status:missing.length?'FAIL':'PASS',score,issues:missing.length?['Missing or incomplete: '+missing.join(', ')]:[],checks};
 }
 function questionHealth(q){
+  if(q?.quarantined){
+    return {status:'FAIL',score:0,issues:['Quarantined: '+String(q.quarantine_reason||'Excluded from learner delivery pending verification.')]};
+  }
   const ok=Boolean(q&&String(q.question||q.q||'').trim()&&Array.isArray(q.options||q.o)&&(q.options||q.o).length===4&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4&&String(q.explanation||'').trim());
   return {status:ok?'PASS':'FAIL',score:ok?100:0,issues:ok?[]:['Question fields are incomplete or invalid.']};
 }

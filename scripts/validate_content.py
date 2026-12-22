@@ -73,6 +73,11 @@ MICROTOPIC_BUCKETS = {"microtopics", "deepDive", "activeRecall", "revision", "pr
 VERIFICATION_STATUSES = {"AI REVIEWED", "EXPERT VERIFIED", "NEEDS_REVISION"}
 
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import clean_pyq_bank as cpb
+
+
 def load(path):
     p = Path(path)
     if not p.is_absolute():

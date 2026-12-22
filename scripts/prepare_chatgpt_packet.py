@@ -329,10 +329,16 @@ def main():
     elif operation in {"mcq_improvement","pyq_improvement","pyq_key_correction"}:
         group="practice" if operation=="mcq_improvement" else "pyq"
         source_records=records_for(qstore,group)
+        if operation=="pyq_improvement" and not requested_ids:
+            source_records=sorted(
+                source_records,
+                key=lambda x: (0 if isinstance(x,dict) and x.get("explanation_status")=="boilerplate" else 1, str(x.get("id","")) if isinstance(x,dict) else "")
+            )
         for item in source_records:
             if not isinstance(item,dict): continue
             rid=str(item.get("id",""))
             if requested_ids and rid not in requested_ids: continue
+            if not requested_ids and item.get("quarantined"): continue
             mid=canonical_id(item)
             if unit_id and (not mid or str(refs.get(mid,{}).get("unit"))!=unit_id): continue
             ref=refs.get(mid)
