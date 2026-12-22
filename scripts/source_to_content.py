@@ -413,6 +413,20 @@ def main():
         save(MICRO,micro_pool); save(ROOT/"content/deep-dive/deep_dive.json",deep_pool)
         save(ROOT/"content/active-recall/active_recall.json",recall_pool); save(REVISION,revision_pool)
         save(practice_path,practice_pool); save(VERIFICATION,verification)
+    if practice_packages:
+        def practice_locked(mid):
+            return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS["practice"],{}).get(mid,""))=="EXPERT VERIFIED"
+        for item in practice_packages:
+            mid=str(item.get("microtopic_id",""))
+            if mid not in micro_pool: raise SystemExit("Canonical micro-topic disappeared after validation: "+mid)
+            if practice_locked(mid):
+                continue
+            micro=micro_pool[mid]
+            qs=item.get("practice_mcqs") or []
+            if qs:
+                practice_pool[mid]={"id":mid+"P","microtopic_id":mid,"title":micro.get("title",""),"questions":qs}
+                applied["practice_packages"]+=1
+        save(practice_path,practice_pool)
     now=datetime.now(timezone.utc).isoformat()
     provenance_path=ROOT/"content-provenance.json"
     provenance=load(provenance_path) if provenance_path.exists() else {"schema_version":1,"sources":[],"runs":[]}

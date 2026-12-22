@@ -112,8 +112,35 @@ def compute_question_counts(questions_raw):
 
 write_counts = "--write-counts" in sys.argv[1:]
 
-syllabus=load("data/syllabus-index.json")
-assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
+def validate_practice_pool(practice, canonical):
+    assert isinstance(practice, dict), "practice_mcqs.json: expected object/map"
+    extra = [k for k in practice if k not in canonical]
+    assert not extra, f"practice: non-canonical micro-topic IDs: {len(extra)}"
+    mismatched = [k for k in practice if str(practice[k].get("title", "")) != str(canonical[k])]
+    assert not mismatched, f"practice: title mismatches: {len(mismatched)}"
+    total_mcqs = 0
+    for mid, item in practice.items():
+        assert isinstance(item, dict), f"practice {mid}: expected object"
+        assert str(item.get("id", "")) == mid + "P", f"practice: invalid component id for {mid}"
+        assert str(item.get("microtopic_id", "")) == mid, f"practice: invalid microtopic_id for {mid}"
+        qs = item.get("questions")
+        assert isinstance(qs, list) and len(qs) > 0, f"practice {mid}: questions must be a non-empty list"
+        for q in qs:
+            assert isinstance(q, dict) and str(q.get("question", "")).strip(), f"practice {mid}: missing question"
+            opts = q.get("options")
+            assert isinstance(opts, list) and len(opts) == 4 and all(isinstance(o, str) and o.strip() for o in opts), (
+                f"practice {mid}: options must contain four non-empty strings"
+            )
+            correct_answer = q.get("correct_answer")
+            assert isinstance(correct_answer, str) and correct_answer.strip() and correct_answer in opts, (
+                f"practice {mid}: correct_answer must match one of the options exactly"
+            )
+            assert isinstance(q.get("explanation"), str) and q["explanation"].strip(), (
+                f"practice {mid}: missing explanation"
+            )
+            total_mcqs += 1
+    pct = (len(practice) / len(canonical) * 100.0) if canonical else 0.0
+    return len(practice), total_mcqs, pct
 
 canonical={}
 for unit in syllabus["units"]:

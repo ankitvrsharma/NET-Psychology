@@ -140,6 +140,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
   deepDive:'content/deep-dive/deep_dive.json',
   activeRecall:'content/active-recall/active_recall.json',
   revisionGuidance:'content/revision/revision_guidance.json',
+  practice:'content/practice/practice_mcqs.json',
   questions:'content/questions/questions.json',
   practiceMcqs:'content/practice/practice_mcqs.json',
   homeLearning:'content/home/home-learning.json'
@@ -281,6 +282,58 @@ function normalizeQuestionPool(pool){
   if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
   const tag=(items,category)=>(Array.isArray(items)?items:[]).map(q=>({...q,questionCategory:category}));
   return [...tag(pool?.pyq,'pyq'),...tag(pool?.practice,'mcq')];
+}
+function normalizePracticePool(pool){
+  if(!pool||typeof pool!=='object'||Array.isArray(pool))return [];
+  const out=[];
+  const entries=Object.entries(pool).sort(([a],[b])=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+  for(const [mid,pkg] of entries){
+    if(!pkg||typeof pkg!=='object'||!Array.isArray(pkg.questions))continue;
+    const microId=String(pkg.microtopic_id||mid||'').trim();
+    const match=microId.match(/^(\d+)-(\d+)-(\d+)$/);
+    if(!match)continue;
+    const unit=Number(match[1]),topic=Number(match[2]),micro=Number(match[3]);
+    pkg.questions.forEach((q,index)=>{
+      if(!q||typeof q!=='object')return;
+      const question=String(q.question||q.q||'').trim();
+      const options=Array.isArray(q.options)?q.options.map(o=>String(o??'').trim()):[];
+      if(!question||options.length<2)return;
+      let answer=-1;
+      if(typeof q.correct_answer==='string'){
+        answer=options.indexOf(q.correct_answer);
+        if(answer<0)answer=options.indexOf(q.correct_answer.trim());
+      }
+      if(answer<0&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<options.length)answer=q.answer;
+      if(answer<0)return;
+      const cleanTags=Array.isArray(q.source_tags)?q.source_tags.filter(t=>!/pyq/i.test(String(t))):[];
+      const normalized={
+        ...q,
+        id:String(q.id||(microId+'-P'+(index+1))),
+        question,
+        options,
+        answer,
+        explanation:String(q.explanation||'').trim(),
+        type:'MCQ',
+        questionCategory:'mcq',
+        kind:q.kind||'direct',
+        unit,
+        topic,
+        micro,
+        microtopic_id:microId,
+        source_tags:cleanTags.length?cleanTags:['Practice MCQ']
+      };
+      delete normalized.session;
+      out.push(normalized);
+    });
+  }
+  return out;
+}
+function combineQuestionPools(questionsPool,practicePool){
+  return [...normalizeQuestionPool(questionsPool),...normalizePracticePool(practicePool)];
+}
+async function loadAllQuestions(){
+  const [qpool,ppool]=await Promise.all([loadPool('questions'),loadPool('practice').catch(()=>({}))]);
+  return combineQuestionPools(qpool,ppool);
 }
 function questionCategory(q){
   const type=String(q?.questionCategory||q?.type||'').trim().toLowerCase();

@@ -203,6 +203,23 @@ def canonical_id(record):
     if record.get("unit") is None or record.get("topic") is None or record.get("micro") is None: return ""
     return f'{record.get("unit")}-{record.get("topic")}-{record.get("micro")}'
 
+def covered_microtopic_ids():
+    covered=set()
+    if stc.QUESTIONS.exists():
+        qstore=stc.load(stc.QUESTIONS)
+        for q in records_for(qstore):
+            if isinstance(q,dict):
+                mid=canonical_id(q)
+                if mid: covered.add(mid)
+    practice_path=ROOT/"content/practice/practice_mcqs.json"
+    if practice_path.exists():
+        pstore=stc.load(practice_path)
+        if isinstance(pstore,dict):
+            for mid,item in pstore.items():
+                if isinstance(item,dict) and isinstance(item.get("questions"),list) and item["questions"]:
+                    covered.add(str(mid))
+    return covered
+
 def make_markdown(packet):
     prompt=packet["chatgpt_prompt"]
     return "# ChatGPT Content Generation Packet\n\n"+prompt+"\n\n---\n\n## Packet metadata\n\n- Request ID: "+str(packet["request"].get("request_id",""))+"\n- Operation: "+packet["operation"]+"\n- Approved repository source files: "+str(len(packet["source_manifest"]))+"\n- Topic packages: "+str(len(packet["topics"]))+"\n- Additional records: "+str(len(packet.get("records",[])))+"\n\nThe source manifest and excerpts below are the only factual sources permitted for this task. Do not use external resources or general model knowledge.\n\n## Source manifest\n\n"+json.dumps(packet["source_manifest"],ensure_ascii=False,indent=2)+"\n\n## Packet JSON\n\n"+json.dumps({k:v for k,v in packet.items() if k!="chatgpt_prompt"},ensure_ascii=False,indent=2)+"\n"
@@ -269,7 +286,6 @@ def main():
     if operation=="unit_rewrite" and len(target_ids)>MAX_TOPICS:
         raise SystemExit(f"Unit {unit_id} has {len(target_ids)} micro-topics, exceeding safe packet limit {MAX_TOPICS}. Split this unit into smaller topic-scoped requests.")
     topics=[]
-    statuses=verification.get("items") or {}
     for mid in target_ids:
         ref=refs[mid]; excerpts=select_evidence(ref,source_chunks)
         current_pkg=published(ref)

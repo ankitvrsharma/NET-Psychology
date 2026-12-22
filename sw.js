@@ -39,6 +39,7 @@ const RUNTIME_DATA=new Set([
   'quick_cards.json',
   'micro_topics.json',
   'deep_dive.json',
+  'practice_mcqs.json',
   'questions.json',
   'questions-index.json',
   'home-learning.json',
