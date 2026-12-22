@@ -89,6 +89,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
   quickLearn:'content/quick-learn/quick_cards.json',
   deepDive:'content/deep-dive/deep_dive.json',
   activeRecall:'content/active-recall/active_recall.json',
+  revisionGuidance:'content/revision/revision_guidance.json',
   questions:'content/questions/questions.json',
   homeLearning:'content/home/home-learning.json'
 });
@@ -387,7 +388,7 @@ function scheduleProgressivePrefetch(page){
     home:['data/syllabus-index.json','content/questions/questions.json','content/quick-learn/quick_cards.json'],
     daily3:['content/active-recall/active_recall.json','content/questions/questions.json'],
     'active-recall':['content/microtopics/micro_topics.json'],
-    revision:['content/active-recall/active_recall.json','content/questions/questions.json'],
+    revision:['content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/microtopics/micro_topics.json','content/questions/questions.json'],
     microtopic:['content/active-recall/active_recall.json'],
     'deep-dive':['content/active-recall/active_recall.json']
   };
@@ -406,7 +407,7 @@ const loadStudyData=async()=>{
     const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
     if(hasSavedSetup)tasks.push(loadPool('questions'));
   }
-  if(page==='active-recall')tasks.push(loadPool('activeRecall'));
+  if(page==='active-recall')tasks.push(loadPool('activeRecall'),loadPool('revisionGuidance').catch(()=>null));
   await Promise.all(tasks);
   D=await syllabusPromise;
   invalidateAllCache();
@@ -720,12 +721,41 @@ function dailySessionNext(currentKey){
   }catch(e){}
   return null;
 }
+function normalizedRevisionGuidance(k){
+  const entry=CONTENT_POOLS.revisionGuidance?.[k];
+  if(!entry||typeof entry!=='object')return null;
+  const selfCheck=String(entry.self_check||'').trim();
+  const weakPoint=String(entry.weak_point_prompt||entry.weak_point||'').trim();
+  const recallCue=String(entry.recall_before_review||entry.recall_first||'').trim();
+  const ratingInstruction=String(entry.rating_instruction||'').trim();
+  const nextStep=String(entry.next_step||'').trim();
+  if(!selfCheck&&!weakPoint&&!recallCue&&!ratingInstruction&&!nextStep)return null;
+  return {selfCheck,weakPoint,recallCue,ratingInstruction,nextStep};
+}
 function activeRecall(){
   const {u,t,m,k}=find(),root=$('#activeRecallPage');
   const fromRevision=Q.get('from')==='revision';
   if(!root)return;
   if(!u||!t||!m){root.innerHTML='<section class="panel empty"><h2>Micro-topic not found.</h2><p>Return to Learn and choose a concept.</p></section>';return}
-  document.title='Recall — '+m.title+' — UGC NET Psychology';
+  document.title=(fromRevision?'Revision Recall — ':'Recall — ')+m.title+' — UGC NET Psychology';
+  const guidance=fromRevision?normalizedRevisionGuidance(k):null;
+  const notesHref='microtopic.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id)+(fromRevision?'&from=revision':'');
+  const guidanceRows=[
+    guidance?.selfCheck?'<div class="revision-guidance-row"><span class="revision-guidance-label">Self-check</span><p>'+esc(guidance.selfCheck)+'</p></div>':'',
+    guidance?.weakPoint?'<div class="revision-guidance-row"><span class="revision-guidance-label">Watch out for</span><p>'+esc(guidance.weakPoint)+'</p></div>':''
+  ].filter(Boolean).join('');
+  const guidanceCue=guidance?.recallCue
+    ? '<details class="revision-guidance-cue"><summary>Show memory cue (open only after recall)</summary><div class="revision-guidance-cue-body"><p><strong>Cue:</strong> '+esc(guidance.recallCue)+'</p></div></details>'
+    : '';
+  const guidanceCard=fromRevision&&(guidanceRows||guidanceCue)
+    ? '<section class="revision-guidance card" aria-label="Revision guidance"><div class="eyebrow">REVISION GUIDANCE</div>'+(guidanceRows?'<div class="revision-guidance-rows">'+guidanceRows+'</div>':'')+guidanceCue+'</section>'
+    : '';
+  const heroHtml=fromRevision
+    ? '<section class="page-hero active-recall-hero"><div class="eyebrow">REVISION RECALL</div><h1>'+esc(m.title)+'</h1><p>Unit '+esc(u.id)+' · Topic '+esc(t.id)+' · Bring this idea back from memory before looking at the explanation.</p></section>'
+    : '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p></section>';
+  const ratingCopy=fromRevision&&guidance?.ratingInstruction
+    ? guidance.ratingInstruction
+    : 'Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.';
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
   const promptCards=prompts.map((item,index)=>
     '<article class="active-recall-card card" data-recall-card="'+index+'">'+
@@ -738,9 +768,10 @@ function activeRecall(){
   ).join('');
   const notesFallback=fromRevision?'<p class="active-recall-notes-fallback"><a class="text-link" href="'+microtopicHref(u,t,m,{from:'revision'})+'">Review notes →</a></p>':'';
   root.innerHTML=
-    '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p>'+notesFallback+'</section>'+
+    heroHtml+
+    guidanceCard+
     (promptCards||'<section class="panel empty"><h2>Recall this concept from memory.</h2><p>This concept needs a little more source material before a recall set can be built.</p><button class="btn primary" type="button" id="confirmRecall">I RECALLED THIS CONCEPT</button></section>')+
-    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p>Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.</p><div class="revision-rating-actions"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div></section>'+
+    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p class="revision-rating-copy">'+esc(ratingCopy)+'</p><div class="revision-rating-bar"><div class="revision-rating-actions"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div>'+(fromRevision?'<a class="revision-notes-link" href="'+notesHref+'">Open full notes after recall →</a>':'')+'</div></section>'+
     '<section class="active-recall-complete card" id="activeRecallComplete" hidden></section>';
   const recallCards=Array.from(root.querySelectorAll('[data-recall-card]'));
   const finishRecall=()=>{
@@ -770,13 +801,25 @@ function activeRecall(){
   if(!recallCards.length)$('#confirmRecall')?.addEventListener('click',finishRecall);
   root.querySelectorAll('[data-revision-rating]').forEach(btn=>btn.addEventListener('click',()=>{
     const rating=btn.dataset.revisionRating,next=scheduleRevision(k,rating);
-    const days=Math.max(1,Math.round((Date.parse(next)-Date.now())/86400000));
+    const ratingLabel=rating[0].toUpperCase()+rating.slice(1);
     const nextItem=fromRevision?null:dailySessionNext(k);
     const box=$('#revisionRating');
-    if(box)box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(rating[0].toUpperCase()+rating.slice(1))+' · next revision in '+days+' day'+(days===1?'':'s')+'</h3>';
+    if(box){
+      if(next===null){
+        box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(ratingLabel)+' · Concept mastered</h3>';
+      }else{
+        const nextMs=next instanceof Date?next.getTime():Date.parse(next);
+        const days=Math.max(1,Math.round((nextMs-Date.now())/86400000));
+        box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(ratingLabel)+' · next revision in '+days+' day'+(days===1?'':'s')+'</h3>';
+      }
+    }
     const complete=$('#activeRecallComplete');if(!complete)return;
     if(fromRevision){
-      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
+      const nextStepHtml=guidance?.nextStep?'<p class="revision-next-step">'+esc(guidance.nextStep)+'</p>':'';
+      const completeBody=next===null
+        ? 'You’ve mastered this concept through recall, revision, and question practice.'
+        : 'This concept has been scheduled according to your rating.';
+      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>'+completeBody+'</p>'+nextStepHtml+'<div class="complete-actions"><a class="btn" href="'+notesHref+'">OPEN FULL NOTES →</a><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
     }else if(nextItem){
       const nextDailyHref=microtopicHref(nextItem.u,nextItem.t,nextItem.m,{from:'daily3'});
       complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>Ready for the next concept?</h2><p>Move to the next concept in today’s daily set or pause here.</p><div class="complete-actions"><a class="btn primary" href="'+nextDailyHref+'">NEXT DAILY CONCEPT →</a><a class="btn" href="learner.html">FINISH</a></div>';
@@ -994,7 +1037,7 @@ function recordPracticeAnswer(q,wasCorrect,source='practice',options={}){
   if(options.persist!==false)save(s);
   return mappedKey;
 }
-function scheduleRevision(k,rating='initial'){const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];const [unit,topic,micro]=String(k||'').split('-');if(rating==='initial'){const next=new Date(now.getTime()+86400000);setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:'initial',mastered:false});return next}const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);let days=1;if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));const mastered=isMasteredProgress(p,count);const next=mastered?null:new Date(now.getTime()+days*86400000);setP(k,{next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,{rating,at:now.toISOString(),interval:mastered?0:days}].slice(-20),last:now.toISOString()});window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:String(rating),mastered});return next||now}
+function scheduleRevision(k,rating='initial'){const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];const [unit,topic,micro]=String(k||'').split('-');if(rating==='initial'){const next=new Date(now.getTime()+86400000);setP(k,{next:next.toISOString(),nextInterval:1,revisionCount:Number(p.revisionCount)||0,revisionStartedAt:p.revisionStartedAt||now.toISOString(),revisionHistory:history});window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:'initial',mastered:false});return next}const count=(Number(p.revisionCount)||0)+1,previous=Math.max(1,Number(p.nextInterval)||1);let days=1;if(rating==='hard')days=Math.max(2,Math.round(previous*1.5));if(rating==='good')days=count===1?3:Math.max(4,Math.round(previous*2));if(rating==='easy')days=count===1?7:Math.max(7,Math.round(previous*2.5));const mastered=Boolean((rating==='good'||rating==='easy')&&isMasteredProgress(p,count));const next=mastered?null:new Date(now.getTime()+days*86400000);setP(k,{next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,{rating,at:now.toISOString(),interval:mastered?0:days}].slice(-20),last:now.toISOString()});window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:String(rating),mastered});return next||now}
 function interleaveBy(list,keyFn,limit){const buckets=new Map();for(const item of list){const key=keyFn(item);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(item)}const out=[];while(out.length<limit&&buckets.size){for(const [key,bucket] of [...buckets]){const item=bucket.shift();if(item)out.push(item);if(!bucket.length)buckets.delete(key);if(out.length===limit)break}}return out}
 function dailyPracticeScopeCopy(scope,total){
   const n=total||scope?.total||10;
@@ -1726,7 +1769,8 @@ function progressInterpretation(s){
 }
 function render(){
   const page=document.body?.dataset?.page||'';
-  document.querySelectorAll('.nav-link[data-nav]').forEach(link=>link.classList.toggle('active',link.dataset.nav===(page==='practice-session'?'practice':page)));
+  const activeNav=page==='practice-session'?'practice':(page==='active-recall'&&Q.get('from')==='revision')?'revision':page;
+  document.querySelectorAll('.nav-link[data-nav]').forEach(link=>link.classList.toggle('active',link.dataset.nav===activeNav));
   const routes={home,learn:learnPage,learner:learnerPage,'deep-dive':deepDive,'active-recall':activeRecall,start:startPage,daily3,'daily-practice':dailyPractice,unit:unitPage,topic:topicPage,microtopic:micro,practice, 'practice-session':practice,revision,progress};
   const fn=routes[page];
   if(typeof fn==='function') fn();
