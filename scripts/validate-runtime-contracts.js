@@ -206,6 +206,25 @@ assert.equal(registry.version, releaseVersion, 'content-pools/registry.json vers
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
 assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
+
+const styleVersions = new Set();
+const homeCssPages = [];
+const adminCssPages = [];
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const styleMatch = html.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css\?v=([^"']+)["'][^>]*>/i);
+  assert.ok(styleMatch, file + ' must link style.css with a semantic version query string (?v=MAJOR.MINOR.PATCH).');
+  assert.match(styleMatch[1], /^\d+\.\d+\.\d+$/, file + ' style.css version must be MAJOR.MINOR.PATCH semantic versioning: ' + styleMatch[1]);
+  styleVersions.add(styleMatch[1]);
+  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']home\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) homeCssPages.push(file);
+  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']admin\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) adminCssPages.push(file);
+}
+assert.equal(styleVersions.size, 1, 'All root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
+assert.deepEqual(homeCssPages, ['index.html'], 'Only index.html may load home.css.');
+assert.deepEqual(adminCssPages, ['admin.html'], 'Only admin.html may load admin.css.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
+assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
 assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
 assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
