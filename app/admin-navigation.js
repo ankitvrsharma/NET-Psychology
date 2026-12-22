@@ -10,7 +10,8 @@ function sync(){
     if(!existing){
       const link=document.createElement('a');
       link.className='nav-link';
-      link.href='./site-studio.html';
+      const base=document.body?.dataset?.base||window.NETPSY_BASE||'./';
+      link.href=(base.endsWith('/')?base:base+'/')+'site-studio.html';
       link.textContent='Site Studio';
       link.dataset.adminSiteStudio='true';
       nav.appendChild(link);

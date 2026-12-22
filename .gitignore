@@ -1,2 +1,5 @@
 # Local persistent source extraction cache; never commit extracted book text.
 .cache/source-extraction/
+
+# Generated static site build output (built in CI for GitHub Pages).
+www/

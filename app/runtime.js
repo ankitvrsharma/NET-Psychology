@@ -8,6 +8,13 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const qsa=s=>Array.from(document.querySelectorAll(s));
+const BASE=(()=>{const b=document.body?.dataset?.base||window.NETPSY_BASE||'./';return b.endsWith('/')?b:b+'/';})();
+const urlFor=p=>BASE+String(p||'').replace(/^\.\//,'');
+const useStaticRoutes=()=>document.body?.dataset?.staticRoutes==='1'||Boolean(document.body?.dataset?.base);
+const slugify=value=>String(value??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80).replace(/-+$/g,'')||'item';
+const unitHref=u=>useStaticRoutes()?urlFor(`units/unit-${u.id}-${slugify(u.title)}/`):urlFor(`unit.html?id=${encodeURIComponent(u.id)}`);
+const topicHref=(u,t)=>useStaticRoutes()?urlFor(`topics/${u.id}-${t.id}-${slugify(t.title)}/`):urlFor(`topic.html?unit=${encodeURIComponent(u.id)}&topic=${encodeURIComponent(t.id)}`);
+const microId=(u,t,m)=>{const raw=String(m?.id??'');const prefix=`${u?.id}-${t?.id}-`;return raw.startsWith(prefix)?raw.slice(prefix.length):raw;};
 function initMobileNavigation(){
   window.NETPSY_MOBILE_NAV?.init?.();
 }
@@ -76,7 +83,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='signin';
-    a.href='login.html';
+    a.href=urlFor('login.html');
     a.textContent='Sign in';
     nav.appendChild(a);
   }
@@ -84,7 +91,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='account';
-    a.href='account.html';
+    a.href=urlFor('account.html');
     a.textContent='Account';
     nav.appendChild(a);
   }
@@ -92,7 +99,7 @@ function initAdminNavigation(){
     const a=document.createElement('a');
     a.className='nav-link';
     a.dataset.nav='admin';
-    a.href='admin.html';
+    a.href=urlFor('admin.html');
     a.textContent='Admin';
     nav.appendChild(a);
   }
@@ -139,7 +146,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
 let STATE_CACHE=null;
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
-  const response=await fetch('./'+path+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
+  const response=await fetch(urlFor(path)+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
 }
@@ -630,7 +637,7 @@ function progressivePrefetch(paths){
   const loadedPaths=new Set(Object.entries(CONTENT_POOL_PATHS).filter(([name])=>CONTENT_POOLS[name]!=null).map(([,path])=>path));
   const pending=[...new Set(paths)].filter(path=>!(path==='data/syllabus-index.json'&&D)&&!loadedPaths.has(path));
   if(!pending.length)return;
-  const urls=pending.map(path=>new URL('./'+path+'?v='+DATA_VERSION,document.baseURI).href);
+  const urls=pending.map(path=>new URL(urlFor(path)+'?v='+DATA_VERSION,document.baseURI).href);
   const run=async()=>{
     try{
       if('serviceWorker' in navigator){
@@ -1218,7 +1225,7 @@ function renderNetCountdown(summary=progressSummary()){
   const root=$('#netCountdown');
   if(!root)return;
   const coverage=summary.coverage||0,total=summary.total||0,started=summary.started||0;
-  fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'default'}).then(r=>r.ok?r.json():null).then(cfg=>{
+  fetch(urlFor('exam_schedule.json')+'?v='+DATA_VERSION,{cache:'default'}).then(r=>r.ok?r.json():null).then(cfg=>{
     const configured=cfg?.next_exam||{},now=new Date();
     let exam={...configured};
     let target=exam.start_date?new Date(exam.start_date+'T00:00:00+05:30'):null;
@@ -1588,9 +1595,10 @@ function dailyPractice(){
   renderQuestion();
 }
 function unitPage(){
-  const u=units().find(x=>String(x.id)===String(Q.get('id')||1));
+  const targetUnitId=Q.get('id')??Q.get('unit')??document.body?.dataset?.unit??1;
+  const u=units().find(x=>String(x.id)===String(targetUnitId));
   if(!u)return $('#unitPage').innerHTML='<div class="panel empty">Unit not found.</div>';
-  document.title=`${u.title} — UGC NET Psychology`;
+  document.title=`Unit ${u.id}: ${u.title} — UGC NET Psychology`;
   const pos=units().findIndex(x=>String(x.id)===String(u.id)),prev=units()[pos-1],next=units()[pos+1];
   const prevLink=prev?`<a href="unit.html?id=${encodeURIComponent(prev.id)}">← Previous</a>`:'<span class="disabled">← Previous</span>';
   const nextLink=next?`<a href="unit.html?id=${encodeURIComponent(next.id)}">Next →</a>`:'<span class="disabled">Next →</span>';
@@ -1787,7 +1795,7 @@ function micro(){
   const p=getP(k);
   document.title=m.title+' — UGC NET Psychology';
   if(!hasLearningContent(m)){
-    root.innerHTML='<section class="panel empty"><div class="eyebrow">COMING SOON</div><h1>This learning content is not available yet.</h1><p>We have the syllabus entry, but the learner-ready content has not been released for this concept.</p><a class="btn primary" href="learn.html">BACK TO LEARN</a></section>';
+    root.innerHTML='<section class="panel empty"><div class="eyebrow">COMING SOON</div><h1>This learning content is not available yet.</h1><p>We have the syllabus entry, but the learner-ready content has not been released for this concept.</p><a class="btn primary" href="'+urlFor('learn.html')+'">BACK TO LEARN</a></section>';
     return;
   }
   const fromParam=Q.get('from');
@@ -2430,7 +2438,7 @@ function safeRender(){
     if(root&&!root.innerHTML.trim()) root.innerHTML='<section class="panel empty"><h1>This section could not be rendered.</h1><p>Please refresh once the site connection is available.</p><button class="btn primary" type="button" data-action="reload">Retry</button></section>';
   }
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register(urlFor('sw.js')).catch(()=>{}));}
 
 loadStudyData().catch(err=>{
   console.error('NET Psychology data loading failed:',err);

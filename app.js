@@ -7,13 +7,16 @@
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
 const VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
+const rawBase=document.body?.dataset?.base||window.NETPSY_BASE||'./';
+const BASE=rawBase.endsWith('/')?rawBase:rawBase+'/';
+window.NETPSY_BASE=BASE;
 function loadAnalytics(){
   const aCfg=document.createElement('script');
-  aCfg.src='./analytics-config.js?v='+VERSION;
+  aCfg.src=BASE+'analytics-config.js?v='+VERSION;
   aCfg.async=true;
   const loadHelper=()=>{
     const helper=document.createElement('script');
-    helper.src='./app/analytics.js?v='+VERSION;
+    helper.src=BASE+'app/analytics.js?v='+VERSION;
     helper.async=true;
     helper.onerror=()=>{};
     document.head.appendChild(helper);
@@ -32,13 +35,13 @@ function appendOrderedScript(src,{onload,onerror}={}){
   document.head.appendChild(script);
   return script;
 }
-appendOrderedScript('./app/mobile-nav.js?v=1.0.0');
-appendOrderedScript('./supabase-config.js?v='+VERSION);
-appendOrderedScript('./app/supabase-auth.js?v='+VERSION,{
+appendOrderedScript(BASE+'app/mobile-nav.js?v=1.0.0');
+appendOrderedScript(BASE+'supabase-config.js?v='+VERSION);
+appendOrderedScript(BASE+'app/supabase-auth.js?v='+VERSION,{
   onload:()=>{Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});}
 });
-appendOrderedScript('./app/runtime.js?v='+VERSION,{
+appendOrderedScript(BASE+'app/runtime.js?v='+VERSION,{
   onerror:()=>console.error('NET Psychology learner runtime could not be loaded.')
 });
-appendOrderedScript('./app/admin-navigation.js?v=1.0.0');
+appendOrderedScript(BASE+'app/admin-navigation.js?v=1.0.0');
 })();
