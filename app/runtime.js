@@ -24,6 +24,60 @@ function initMobileNavigation(){
 }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{initMobileNavigation();initDataActions();initAdminNavigation()},{once:true}); else {initMobileNavigation();initDataActions();initAdminNavigation();}
+initInstallPrompt();
+function isStandaloneMode(){
+  return !!(window.matchMedia?.('(display-mode: standalone)')?.matches||window.navigator?.standalone===true);
+}
+function isInstallDismissed(){
+  try{return localStorage.getItem('netPsychInstallDismissed')==='1';}catch{return false;}
+}
+function markInstallDismissed(){
+  try{localStorage.setItem('netPsychInstallDismissed','1');}catch{}
+}
+function initInstallPrompt(){
+  if(document.documentElement.dataset.installPromptReady==='1') return;
+  document.documentElement.dataset.installPromptReady='1';
+  if(isStandaloneMode()||isInstallDismissed()) return;
+  let deferredPrompt=null;
+  const removeBanner=()=>{document.getElementById('pwaInstallBanner')?.remove();};
+  const showBanner=()=>{
+    if(!deferredPrompt||isStandaloneMode()||isInstallDismissed()) return;
+    if(!document.body){document.addEventListener('DOMContentLoaded',showBanner,{once:true});return;}
+    if(document.getElementById('pwaInstallBanner')) return;
+    const banner=document.createElement('aside');
+    banner.id='pwaInstallBanner';
+    banner.className='pwa-install-banner';
+    banner.setAttribute('role','region');
+    banner.setAttribute('aria-label','Install NET Psychology app');
+    banner.innerHTML='<div class="pwa-install-body"><span class="pwa-install-icon" aria-hidden="true">Ψ</span><div class="pwa-install-content"><h2 class="pwa-install-title">Install NET Psychology</h2><p class="pwa-install-desc">Add to your home screen for quick daily study.</p><div class="pwa-install-actions"><button class="pwa-install-dismiss" type="button">Not now</button><button class="pwa-install-btn" type="button">Install</button></div></div></div>';
+    banner.querySelector('.pwa-install-dismiss')?.addEventListener('click',()=>{
+      markInstallDismissed();
+      deferredPrompt=null;
+      removeBanner();
+    });
+    banner.querySelector('.pwa-install-btn')?.addEventListener('click',async()=>{
+      const promptEvent=deferredPrompt;
+      if(!promptEvent){removeBanner();return;}
+      deferredPrompt=null;
+      try{
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
+      }catch{}
+      removeBanner();
+    });
+    document.body.appendChild(banner);
+  };
+  window.addEventListener('beforeinstallprompt',event=>{
+    if(isStandaloneMode()||isInstallDismissed()) return;
+    event.preventDefault();
+    deferredPrompt=event;
+    showBanner();
+  });
+  window.addEventListener('appinstalled',()=>{
+    deferredPrompt=null;
+    removeBanner();
+  });
+}
 function initAdminNavigation(){
   const nav=document.querySelector('#site-navigation');
   if(!nav)return;

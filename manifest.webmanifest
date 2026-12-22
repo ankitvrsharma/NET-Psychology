@@ -8,6 +8,9 @@
   "theme_color":"#12284f",
   "description":"A learner-first UGC NET Psychology system for understanding, retrieval, practice and spaced revision.",
   "icons":[
-    {"src":"./assets/icons/icon.svg","sizes":"64x64","type":"image/svg+xml","purpose":"any"}
+    {"src":"./assets/icons/icon.svg","sizes":"64x64","type":"image/svg+xml","purpose":"any"},
+    {"src":"./assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./assets/icons/icon-512-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
