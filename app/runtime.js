@@ -70,6 +70,7 @@ const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],P
 const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.4.2';
 const KEY='netPsychProgress';
 const CONTENT_POOLS=Object.create(null);
+const CONTENT_POOL_PROMISES=Object.create(null);
 const CONTENT_POOL_PATHS=Object.freeze({
   microtopics:'content/microtopics/micro_topics.json',
   quickLearn:'content/quick-learn/quick_cards.json',
@@ -87,11 +88,19 @@ async function fetchJSON(path,label){
 }
 async function loadPool(name){
   if(CONTENT_POOLS[name]!=null)return CONTENT_POOLS[name];
+  if(CONTENT_POOL_PROMISES[name])return CONTENT_POOL_PROMISES[name];
   const path=CONTENT_POOL_PATHS[name];
   if(!path)throw new Error('Unknown content pool: '+name);
-  const value=await fetchJSON(path,'Content pool '+name);
-  CONTENT_POOLS[name]=value;
-  return value;
+  const pending=fetchJSON(path,'Content pool '+name).then(value=>{
+    CONTENT_POOLS[name]=value;
+    delete CONTENT_POOL_PROMISES[name];
+    return value;
+  },err=>{
+    delete CONTENT_POOL_PROMISES[name];
+    throw err;
+  });
+  CONTENT_POOL_PROMISES[name]=pending;
+  return pending;
 }
 function normalizeQuestionPool(pool){
   if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
@@ -238,19 +247,30 @@ function scheduleProgressivePrefetch(page){
 }
 const loadStudyData=async()=>{
   const page=document.body?.dataset?.page||'';
-  D=await fetchJSON('data/syllabus-index.json','Syllabus index');
-  if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   const microPages=new Set(['learn','learner','daily3','unit','topic','microtopic','deep-dive','active-recall','revision','progress']);
-  if(microPages.has(page))await loadPool('microtopics');
-  if(page==='microtopic'||page==='deep-dive')await loadPool('deepDive');
-  if(page==='home')await loadPool('homeLearning');
+  const syllabusPromise=fetchJSON('data/syllabus-index.json','Syllabus index');
+  const tasks=[syllabusPromise];
+  if(microPages.has(page))tasks.push(loadPool('microtopics'));
+  if(page==='microtopic'||page==='deep-dive')tasks.push(loadPool('deepDive'));
+  if(page==='home')tasks.push(loadPool('homeLearning'));
+  if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
+  if(page==='practice-session'){
+    const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
+    if(hasSavedSetup)tasks.push(loadPool('questions'));
+  }
+  if(page==='active-recall')tasks.push(loadPool('activeRecall'));
+  await Promise.all(tasks);
+  D=await syllabusPromise;
+  if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   if(page==='practice'||page==='topic'){
-    await loadPool('questions');
     PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
-  if(page==='practice-session'){if(Q.get('previewQuestion')){await loadPool('questions');const qpool=CONTENT_POOLS.questions;PRACTICE_QUESTIONS=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];}else await preparePracticeSessionQuestions();}
-  if(page==='active-recall')await loadPool('activeRecall');
+  if(page==='practice-session'){
+    if(Q.get('previewQuestion')){
+      PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+    }else await preparePracticeSessionQuestions();
+  }
   if(page==='home')prepareHomeDecision();
   safeRender();
   if(page==='home'){
