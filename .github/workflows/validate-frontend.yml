@@ -50,7 +50,9 @@ jobs:
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
       - name: Check runtime loading and page route contracts
-        run: node scripts/validate-runtime-contracts.js
+        run: |
+          node scripts/validate-runtime-contracts.js
+          node scripts/test-runtime-memoization.js
       - name: Run auth startup unit tests
         run: node scripts/test-supabase-auth.js
       - name: Check architecture documentation
