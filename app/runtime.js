@@ -832,7 +832,10 @@ function safeQuickLearnHref(rawHref,fallbackHref='learn.html'){
 }
 function quickLearnItem(){
   const pool=CONTENT_POOLS.quickLearn;
-  const bank=pool&&typeof pool==='object'?Object.values(pool).filter(x=>x&&x.id):[];
+  const canonicalKeys=new Set(syllabusItems().map(x=>x.k));
+  const bank=pool&&typeof pool==='object'
+    ? Object.values(pool).filter(x=>x&&x.id&&x.unit!=null&&x.topic!=null&&x.micro!=null&&canonicalKeys.has(key(x.unit,x.topic,x.micro)))
+    : [];
   const fallback=CONTENT_POOLS.homeLearning?.quick_learn;
   if(!bank.length&&fallback?.id){
     return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:safeQuickLearnHref(fallback.href,quickLearnFallbackHref(fallback))};
@@ -840,9 +843,28 @@ function quickLearnItem(){
   if(!bank.length)return null;
   const keyName='netPsychQuickLearnCycle';let cycle={seen:[],cycle:0};
   try{const stored=JSON.parse(localStorage.getItem(keyName)||'null');if(stored&&Array.isArray(stored.seen))cycle={seen:stored.seen,cycle:Number(stored.cycle)||0}}catch(e){}
-  const validIds=new Set(bank.map(x=>x.id));let seen=cycle.seen.filter(id=>validIds.has(id));let unseen=bank.filter(x=>!seen.includes(x.id));
+  const validIds=new Set(bank.map(x=>x.id));
+  const prevLast=cycle.seen[cycle.seen.length-1];
+  let seen=cycle.seen.filter(id=>validIds.has(id));
+  let unseen=bank.filter(x=>!seen.includes(x.id));
   if(!unseen.length){cycle={seen:[],cycle:cycle.cycle+1};seen=[];unseen=bank.slice()}
-  const last=seen[seen.length-1];let poolItems=unseen.filter(x=>x.id!==last);if(!poolItems.length)poolItems=unseen;
+  const now=Date.now(),progressByKey=new Map();
+  const progressFor=k=>{if(!progressByKey.has(k))progressByKey.set(k,getP(k));return progressByKey.get(k)};
+  const isDue=k=>{const p=progressFor(k);return Boolean(p.next&&Date.parse(p.next)<=now)};
+  const isWeak=k=>{
+    const p=progressFor(k);
+    if(p.lastRating==='again'||p.lastRating==='hard'||p.rating==='again'||p.rating==='hard')return true;
+    const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
+    if(!hist.length)return false;
+    return hist.filter(x=>x&&x.correct===true).length/hist.length<0.6;
+  };
+  const isStarted=k=>isStartedProgress(progressFor(k));
+  const cardKey=x=>key(x.unit,x.topic,x.micro);
+  const dueCards=unseen.filter(x=>isDue(cardKey(x)));
+  const weakCards=dueCards.length?[]:unseen.filter(x=>isWeak(cardKey(x)));
+  const startedCards=(dueCards.length||weakCards.length)?[]:unseen.filter(x=>isStarted(cardKey(x)));
+  const candidates=dueCards.length?dueCards:weakCards.length?weakCards:startedCards.length?startedCards:unseen;
+  let poolItems=candidates.filter(x=>x.id!==prevLast);if(!poolItems.length)poolItems=candidates;
   const item=poolItems[Math.floor(Math.random()*poolItems.length)];seen=[...seen,item.id];
   try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
   return {...item,category:item.category||item.angle||'CONCEPT',href:safeQuickLearnHref(item.href,quickLearnFallbackHref(item))};
@@ -873,6 +895,11 @@ function renderQuickLearn(){
   const quickId=quick?.id||'';
   updateHomeDecisionQuickLearn(quickId);
   return quickId;
+}
+function renderQuickLearnCard(item){
+  const quickBox=$('#quickLearn');
+  if(!quickBox||!item)return;
+  quickBox.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div><span class="quick-learn-type">'+esc(item.category)+'</span></div><div class="quick-learn-body"><h3>'+esc(item.title)+'</h3><p>'+esc(item.explanation)+'</p>'+(item.visual||'')+'</div><a class="quick-learn-link" href="'+esc(item.href)+'">Explore this concept →</a></section>';
 }
 function home(){
   const started=startedMicrotopics().sort((a,b)=>new Date(getP(b.k).lastRevision||getP(b.k).last||0)-new Date(getP(a.k).lastRevision||getP(a.k).last||0));
