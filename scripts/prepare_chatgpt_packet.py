@@ -52,6 +52,19 @@ ACRONYM_EXPANSIONS={
 }
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
+PRACTICE_GEN_OP="practice_mcq_generation"
+
+def uncovered_microtopic_ids(refs,qstore,practice_store):
+    covered=set()
+    for item in records_for(qstore):
+        if isinstance(item,dict):
+            mid=canonical_id(item)
+            if mid in refs: covered.add(mid)
+    if isinstance(practice_store,dict):
+        for mid,pkg in practice_store.items():
+            if mid in refs and isinstance(pkg,dict) and isinstance(pkg.get("questions"),list) and pkg["questions"]:
+                covered.add(mid)
+    return [mid for mid in refs if mid not in covered]
 
 def published(ref):
     mid=ref["id"]
@@ -202,7 +215,7 @@ def main():
     operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
-    if operation not in PACKAGE_OPS|{"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
+    if operation not in PACKAGE_OPS|{PRACTICE_GEN_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
     source_chunks,source_meta,stats=stc.load_source_library()
@@ -218,6 +231,28 @@ def main():
             if unknown: raise SystemExit("Requested micro-topic IDs are not in unit "+unit_id+": "+", ".join(unknown))
             target_ids=[mid for mid in target_ids if mid in set(requested_ids)]
         if not target_ids: raise SystemExit("No canonical micro-topics found for unit "+unit_id)
+    elif operation==PRACTICE_GEN_OP:
+        qstore_all=stc.load(stc.QUESTIONS) if stc.QUESTIONS.exists() else {}
+        practice_path=ROOT/"content/practice/practice_mcqs.json"
+        practice_store=stc.load(practice_path) if practice_path.exists() else {}
+        uncovered=uncovered_microtopic_ids(refs,qstore_all,practice_store)
+        if unit_id:
+            unit_mids=[mid for mid,ref in refs.items() if str(ref["unit"])==unit_id]
+            if not unit_mids: raise SystemExit("No canonical micro-topics found for unit "+unit_id)
+            if requested_ids:
+                unknown=sorted(set(requested_ids)-set(unit_mids))
+                if unknown: raise SystemExit("Requested micro-topic IDs are not in unit "+unit_id+": "+", ".join(unknown))
+                target_ids=[mid for mid in unit_mids if mid in set(requested_ids)][:MAX_TOPICS]
+            else:
+                target_ids=[mid for mid in uncovered if str(refs[mid]["unit"])==unit_id][:MAX_TOPICS]
+        elif requested_ids and "__ALL__" not in requested_ids:
+            unknown=sorted(set(requested_ids)-set(refs))
+            if unknown: raise SystemExit("Unknown target micro-topic IDs: "+", ".join(unknown))
+            target_ids=requested_ids[:MAX_TOPICS]
+        else:
+            target_ids=uncovered[:MAX_TOPICS]
+        if not target_ids:
+            raise SystemExit("No uncovered canonical micro-topics found for "+PRACTICE_GEN_OP+(" in unit "+unit_id if unit_id else "")+".")
     elif operation in PACKAGE_OPS:
         if args.source_triggered or not requested_ids or "__ALL__" in requested_ids:
             ranked=[]
@@ -237,15 +272,26 @@ def main():
     statuses=verification.get("items") or {}
     for mid in target_ids:
         ref=refs[mid]; excerpts=select_evidence(ref,source_chunks)
+        current_pkg=published(ref)
         if not excerpts:
-            if operation in PACKAGE_OPS:
+            if operation==PRACTICE_GEN_OP and str(current_pkg["microtopic"].get("core_explanation","")).strip():
+                excerpts=[{"source":"content/microtopics/micro_topics.json","chunk":0,"relevance_score":1,"text":str(current_pkg["microtopic"]["core_explanation"])[:MAX_CHARS_PER_EXCERPT]}]
+            elif operation in PACKAGE_OPS:
                 if requested_ids or operation=="unit_rewrite":
                     raise SystemExit("No matching repository source evidence for requested micro-topic "+mid+"; add a source file to sources/inbox or choose a supported target.")
                 print("Skipping "+mid+": no matching repository source evidence.")
-            continue
+                continue
+            else:
+                continue
         locked=[c for c,k in VERIFY_KEYS.items() if str((statuses.get(k) or {}).get(mid,""))=="EXPERT VERIFIED"]
-        topics.append({"canonical":ref,"expert_verified_components_locked":locked,"current_published_package":published(ref),"source_excerpts":excerpts})
-    if operation in PACKAGE_OPS and not topics:
+        if operation==PRACTICE_GEN_OP:
+            if "practice" in locked:
+                print("Skipping "+mid+": practice component is EXPERT VERIFIED and locked.")
+                continue
+            topics.append({"canonical":ref,"expert_verified_components_locked":locked,"current_published_package":{"microtopic":current_pkg["microtopic"],"practice":current_pkg["practice"]},"source_excerpts":excerpts})
+        else:
+            topics.append({"canonical":ref,"expert_verified_components_locked":locked,"current_published_package":current_pkg,"source_excerpts":excerpts})
+    if operation in (PACKAGE_OPS|{PRACTICE_GEN_OP}) and not topics:
         raise SystemExit("No target micro-topics have matching source evidence in repository files.")
 
     records=[]
@@ -283,7 +329,7 @@ def main():
             if not ref: continue
             excerpts=select_evidence(ref,source_chunks)
             if excerpts: records.append({"record_type":group,"id":rid,"microtopic_id":mid,"current":item,"source_excerpts":excerpts})
-    if operation not in PACKAGE_OPS and not records:
+    if operation not in (PACKAGE_OPS|{PRACTICE_GEN_OP}) and not records:
         raise SystemExit("No eligible records with canonical syllabus mapping and repository source evidence were found for "+operation+". Specify a unit or record IDs.")
     if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} and len(records)>MAX_RECORDS:
         records=records[:MAX_RECORDS]
@@ -312,6 +358,7 @@ ADMIN TASK INSTRUCTION: """+str(request.get("instruction") or "Complete the sele
 Always copy request_id and operation exactly from the packet request into your JSON response. For package_rewrite/unit_rewrite: treat the Micro-topic as canonical; generate connected Micro-topic, Deep Dive, Active Recall, Revision and original Practice MCQs. Deep Dive must add source-supported depth; Recall tests taught content; Revision adds no facts; Practice is never a fabricated PYQ. Keep EXPERT VERIFIED components exactly unchanged. Use only canonical IDs supplied.
 PROVENANCE AND CITATIONS (REQUIRED FOR EVERY PACKAGE): Every package object MUST include "sources" (a non-empty array of registered paper2_psychology source_id strings from source_manifest) and "citations" (a non-empty array of {"source_id": "<registered source_id>", "pages": "<page or range e.g. 142-145>", "scope": "<component or claim scope e.g. core_explanation|detailed_explanation|recall_prompts|practice_mcqs>"} objects). Every cited source_id must appear in "sources" and in source_manifest, and every cited page number must come from the supplied source_excerpts (never invent page numbers or external sources such as simply-psychology).
 For unit_rewrite, cover every micro-topic in the selected unit represented in topics, not just the first few.
+For practice_mcq_generation: output ONLY practice_packages containing {microtopic_id, practice_mcqs} for the supplied uncovered micro-topics. Do NOT output or modify core_explanation, detailed_explanation, recall_prompts, cross_references, or revision_guidance. Every MCQ must have unique id, question, exactly four non-empty options, correct_answer matching one option verbatim, and a concise source-grounded explanation. Never label or represent generated practice MCQs as authentic PYQs.
 For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite only fields already present in current; make cards concise, precise and useful for rapid retrieval. No unsupported facts.
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
 For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.

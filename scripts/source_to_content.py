@@ -313,9 +313,10 @@ def main():
     if not approved_path.exists(): raise SystemExit("Missing validated content-staging/canonical-content-approved.json.")
     staged=load(approved_path)
     if isinstance(staged,list):
-        packages=staged; quick_updates=[]; question_updates=[]; operation="package_rewrite"
+        packages=staged; practice_packages=[]; quick_updates=[]; question_updates=[]; operation="package_rewrite"
     elif isinstance(staged,dict):
-        packages=staged.get("packages") or []; quick_updates=staged.get("quick_cards") or []
+        packages=staged.get("packages") or []; practice_packages=staged.get("practice_packages") or []
+        quick_updates=staged.get("quick_cards") or []
         question_updates=staged.get("question_updates") or []; operation=staged.get("operation","package_rewrite")
     else: raise SystemExit("Validated staged content has an invalid root shape.")
     micro_pool=load(MICRO); deep_pool=load(ROOT/"content/deep-dive/deep_dive.json")
@@ -324,7 +325,17 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":1,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    def is_locked(component,mid):
+        return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
+    if practice_packages:
+        for item in practice_packages:
+            mid=str(item.get("microtopic_id",""))
+            if mid not in micro_pool: raise SystemExit("Canonical micro-topic disappeared after validation: "+mid)
+            if not is_locked("practice",mid) and item.get("practice_mcqs"):
+                practice_pool[mid]={"id":mid+"P","microtopic_id":mid,"title":micro_pool[mid].get("title",""),"questions":item.get("practice_mcqs") or []}
+                applied["practice_packages"]+=1
+        save(practice_path,practice_pool)
     if quick_updates:
         quick_pool=load(QUICK)
         if not isinstance(quick_pool,dict): raise SystemExit("Quick Learn pool must be an object keyed by card ID.")

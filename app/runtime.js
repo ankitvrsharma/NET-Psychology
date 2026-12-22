@@ -141,6 +141,7 @@ const CONTENT_POOL_PATHS=Object.freeze({
   activeRecall:'content/active-recall/active_recall.json',
   revisionGuidance:'content/revision/revision_guidance.json',
   questions:'content/questions/questions.json',
+  practiceMcqs:'content/practice/practice_mcqs.json',
   homeLearning:'content/home/home-learning.json'
 });
 const UNIT_SHARD_DIRS=Object.freeze({
@@ -286,6 +287,65 @@ function questionCategory(q){
   if(type==='pyq'||type.includes('previous year')||type.includes('previous-year'))return 'pyq';
   if(type==='mcq'||type==='practice'||type==='practice mcq')return 'mcq';
   return '';
+}
+function questionProvenanceLabel(q){
+  return questionCategory(q)==='mcq'?'Practice MCQ':'PYQ';
+}
+function normalizePracticeMcqPool(pool){
+  if(!pool||typeof pool!=='object'||Array.isArray(pool))return [];
+  const out=[];
+  for(const [mid,entry] of Object.entries(pool)){
+    if(!entry||typeof entry!=='object')continue;
+    const microId=String(entry.microtopic_id||mid||'').trim();
+    const match=microId.match(/^(\d+)-(\d+)-(\d+)$/);
+    if(!match)continue;
+    const unit=Number(match[1]),topic=Number(match[2]),micro=Number(match[3]);
+    const qs=Array.isArray(entry.questions)?entry.questions:[];
+    qs.forEach((q,idx)=>{
+      if(!q||typeof q!=='object')return;
+      const options=Array.isArray(q.options)?q.options:(Array.isArray(q.o)?q.o:[]);
+      if(options.length<2)return;
+      let answer=Number.isInteger(q.answer)&&q.answer>=0&&q.answer<options.length?q.answer:-1;
+      if(answer<0&&typeof q.correct_answer==='string'){
+        const target=q.correct_answer.trim();
+        answer=options.findIndex(o=>String(o)===q.correct_answer);
+        if(answer<0)answer=options.findIndex(o=>String(o).trim()===target);
+        if(answer<0)answer=options.findIndex(o=>String(o).trim().toLowerCase()===target.toLowerCase());
+      }
+      if(answer<0)return;
+      out.push({
+        ...q,
+        id:q.id||`${microId}-MCQ-${idx+1}`,
+        question:q.question||q.q||'',
+        options,
+        answer,
+        explanation:q.explanation||'',
+        unit,
+        topic,
+        micro,
+        microtopic_id:microId,
+        type:'Practice MCQ',
+        questionCategory:'mcq',
+        source_tags:Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:['Practice MCQ']
+      });
+    });
+  }
+  return out;
+}
+async function loadMergedQuestions(){
+  const [qpool,practicePool]=await Promise.all([
+    loadPool('questions'),
+    loadPool('practiceMcqs').catch(()=>({}))
+  ]);
+  const combined=[...normalizeQuestionPool(qpool),...normalizePracticeMcqPool(practicePool)];
+  const seen=new Set();
+  return combined.filter(q=>{
+    const id=q?.id!=null?String(q.id):'';
+    if(!id)return true;
+    if(seen.has(id))return false;
+    seen.add(id);
+    return true;
+  });
 }
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
@@ -2441,12 +2501,15 @@ function practiceQuestionHTML(q){
 function mcqHTML(q,i,source='MCQ',showSource=true){
   const opts=q.options||q.o||[];
   const ans=Number.isInteger(q.answer)?q.answer:0;
-  const tags=Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:[source];
-  const provenance=tags.join(' · ');
+  const cat=questionCategory(q);
+  const defaultSource=cat==='mcq'?'Practice MCQ':(source||'PYQ');
+  const tags=Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:[defaultSource];
+  const provenance=cat==='mcq'?'Practice MCQ':tags.join(' · ');
   const kind=q.kind||"direct";
-  const sourceLabel=q.session?String(q.session)+" · PYQ":provenance;
+  const sourceLabel=cat==='mcq'?'Practice MCQ':(q.session?String(q.session)+" · PYQ":provenance);
+  const qNumSuffix=q.question_number!=null?" · Q"+esc(q.question_number):(cat==='mcq'?'':" · Q"+esc(i+1));
   return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
-    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+" · Q"+esc(q.question_number??(i+1))+"</span>":"")+"</div>"+
+    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+qNumSuffix+"</span>":"")+"</div>"+
     structuredQuestionHTML(q)+
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
     "<div class=\"mcq-feedback\" hidden></div></article>";
@@ -2534,7 +2597,7 @@ function practice(){
   if(previewQuestion){
     const q=PRACTICE_QUESTIONS.find(item=>String(item.id??item.question??'')===String(previewQuestion));
     if(!q){box.innerHTML='<section class="panel empty"><div class="eyebrow">LEARNER PREVIEW</div><h2>Question not found.</h2></section>';return}
-    box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,'PYQ',true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
+    box.innerHTML='<section class="practice-session card"><div class="session-head"><div><div class="eyebrow">PRACTICE SESSION</div><h2>Question 1 of 1</h2></div><div class="session-head-actions"><span class="practice-preview-label">LEARNER PREVIEW</span></div></div><div class="session-progress"><i style="width:100%"></i></div><div class="session-questions">'+mcqHTML(q,0,questionProvenanceLabel(q),true)+'</div><div class="session-navigation"><button class="btn" type="button" disabled>← PREVIOUS</button><button class="btn" type="button" disabled>SKIP QUESTION</button><button class="btn primary" type="button" disabled>FINISH PRACTICE →</button></div></section>';
     return;
   }
   const unitOptions=units().map(u=>{
@@ -2684,6 +2747,11 @@ function practice(){
     if(typeHelp)typeHelp.textContent=mcqAvailable?'Select one or both.':'PYQs are available now. Standalone MCQs are coming soon.';
     const selectedTypes=selectedPracticeChoices('type'),mode=selectedPracticeChoice('mode'),selected=selectedScope();
     const pool=getPracticePool(selectedTypes,selected);
+    const pyqAvailable=getPracticePool(['pyq'],selected).length;
+    const totalMcqBank=PRACTICE_QUESTIONS.filter(q=>questionCategory(q)==='mcq').length;
+    const mcqCountEl=$('#practiceMcqCount'),pyqCountEl=$('#practicePyqCount');
+    if(mcqCountEl)mcqCountEl.textContent=mcqAvailable+' available';
+    if(pyqCountEl)pyqCountEl.textContent=pyqAvailable+' available';
     const unitCount=new Set(selected.filter(x=>x.dataset.scope==='unit').map(x=>String(x.dataset.value))).size;
     const hasAll=selected.some(x=>x.dataset.scope==='all');
     const hideSize=!hasAll&&((selectedTypes.length===1&&unitCount>0&&unitCount<=5)||(selectedTypes.length===2&&unitCount>0&&unitCount<=3));

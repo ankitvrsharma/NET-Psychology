@@ -1302,6 +1302,10 @@ body[data-page="practice-session"] .practice-hero{display:none}
 .practice-choice-help{display:block;color:var(--muted);font-size:11px;line-height:1.4}
 .practice-choice-group{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
 .practice-choice{min-width:0;min-height:50px;margin:0;padding:11px 13px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--navy);font:inherit;font-size:12px;font-weight:850;letter-spacing:.04em;cursor:pointer;transition:background .15s ease,color .15s ease}
+.practice-type-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.25}
+.practice-choice-label{display:block;font-weight:850}
+.practice-choice-count{display:block;font-size:11px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.practice-choice.selected .practice-choice-count{color:var(--navy);opacity:.82}
 .practice-choice:last-child{border-right:0}
 .practice-choice:hover{background:#f5f7fb}
 .practice-choice.selected{background:#eef3ff;color:var(--navy);border-radius:10px;position:relative;z-index:1}
