@@ -20,19 +20,27 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install parser dependencies
-        run: pip install requests beautifulsoup4 pypdf
+        run: pip install requests beautifulsoup4 pypdf openpyxl
       - name: Discover official NTA Psychology assets
         run: python scripts/nta_pyq_sync.py
+      - name: Ingest missing Paper II PYQs from workbook
+        run: python scripts/ingest_workbook_pyqs.py
+      - name: Validate content integrity
+        run: python scripts/validate_content.py
+      - name: Guard against content pool reductions
+        run: python scripts/guard_content_pool_reductions.py origin/main
       - name: Open a review PR for discovered changes
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ github.token }}
           branch: automation/nta-psychology-pyq-sync
           delete-branch: true
-          add-paths: data/nta_pyq_registry.json
-          commit-message: "chore: sync official NTA Psychology PYQ assets"
+          add-paths: |
+            data/nta_pyq_registry.json
+            content/questions/questions.json
+          commit-message: "chore: sync official NTA Psychology PYQ assets and workbook bank"
           title: "NTA Psychology PYQ sync"
           body: |
-            Automated discovery of official NTA Psychology answer-key/question-paper assets.
+            Automated discovery of official NTA Psychology answer-key/question-paper assets and workbook Paper II PYQ ingestion.
 
-            Review the discovered sources and registry changes before merging into the live PYQ bank.
+            Review the discovered sources, registry updates, and newly ingested question bank entries before merging into `main`.

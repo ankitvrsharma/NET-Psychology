@@ -6,6 +6,7 @@ on:
     paths:
       - "sources/inbox/**"
       - "sources/source-policy.json"
+      - "sources/source-registry.json"
       - "scripts/source_intake.py"
       - ".github/workflows/source-intake.yml"
   pull_request:
@@ -13,7 +14,9 @@ on:
     paths:
       - "sources/inbox/**"
       - "sources/source-policy.json"
+      - "sources/source-registry.json"
       - "scripts/source_intake.py"
+      - ".github/workflows/source-intake.yml"
 
 permissions:
   contents: read
@@ -30,10 +33,14 @@ jobs:
 
       - name: Validate and inventory source library
         run: |
+          set +e
           python scripts/source_intake.py > source-intake-report.json
+          status=$?
           cat source-intake-report.json
+          exit "$status"
 
       - name: Upload source intake report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: source-intake-report

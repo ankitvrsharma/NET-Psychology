@@ -4,6 +4,11 @@ on:
   # 17:35 IST (12:05 UTC): top up Telegram's native queue to seven days ahead.
   schedule:
     - cron: "5 12 * * *"
+  pull_request:
+    branches: [main]
+    paths:
+      - "telegram-quiz/**"
+      - ".github/workflows/telegram-daily-quiz.yml"
   workflow_dispatch:
     inputs:
       quiz_test_mode:
@@ -18,16 +23,38 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: telegram-daily-quiz
+  group: telegram-daily-quiz-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  schedule:
-    if: github.ref == 'refs/heads/main'
+  validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: telegram-quiz/requirements.txt
+      - name: Install dependencies
+        run: pip install -r telegram-quiz/requirements.txt
+      - name: Validate question bank workbook
+        working-directory: telegram-quiz
+        run: python validate_workbook.py
+      - name: Run Telegram quiz unit tests
+        run: python -m unittest discover -s telegram-quiz -p "test_*.py" -v
+
+  schedule:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +66,9 @@ jobs:
           cache-dependency-path: telegram-quiz/requirements.txt
       - name: Install dependencies
         run: pip install -r telegram-quiz/requirements.txt
+      - name: Validate question bank workbook
+        working-directory: telegram-quiz
+        run: python validate_workbook.py
       - name: Top up Telegram's native scheduled queue
         working-directory: telegram-quiz
         env:
@@ -51,6 +81,7 @@ jobs:
           QUIZ_POST_MINUTE_IST: "0"
           TARGET_QUIZZES_AHEAD: "7"
           MAX_SCHEDULED_MESSAGES: "80"
+          WEB_APP_BASE_URL: ${{ vars.WEB_APP_BASE_URL || 'https://ankitvrsharma.github.io/NET-Psychology/' }}
           QUIZ_TEST_MODE: ${{ inputs.quiz_test_mode }}
           REFRESH_LEGACY_QUIZ_QUEUE: ${{ inputs.refresh_legacy_queue }}
         run: python schedule_quiz.py

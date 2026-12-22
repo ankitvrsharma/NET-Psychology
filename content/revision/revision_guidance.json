@@ -510,7 +510,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Levels of measurement, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-2-8": {
     "id": "2-2-8",
@@ -519,7 +521,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Null and alternative hypotheses, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-2-9": {
     "id": "2-2-9",
@@ -528,7 +532,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Type I and Type II errors, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-2-10": {
     "id": "2-2-10",
@@ -537,7 +543,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Sampling techniques, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-3-1": {
     "id": "2-3-1",
@@ -714,7 +722,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Descriptive and inferential statistics, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-6-4": {
     "id": "2-6-4",
@@ -723,7 +733,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Mean, median and mode, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-6-5": {
     "id": "2-6-5",
@@ -732,7 +744,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Variance and standard deviation, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-7-1": {
     "id": "2-7-1",
@@ -813,7 +827,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Chi-square test, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-9-1": {
     "id": "2-9-1",
@@ -922,16 +938,16 @@
   "2-14-1": {
     "id": "2-14-1",
     "title": "Assumptions of factor analysis",
-    "recall_before_review": "Factors → hidden dimensions",
-    "self_check": "Recall Assumptions of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
+    "recall_before_review": "Assumptions of factor analysis → Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity • Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios • Extreme multicollinearity (determinant near zero) and severe outliers distort factor loadings and communalities",
+    "self_check": "Recall the central definition of Assumptions of factor analysis and explain: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors.",
     "weak_point_prompt": "Before reopening Assumptions of factor analysis, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "2-14-2": {
     "id": "2-14-2",
     "title": "Methods of factor analysis",
-    "recall_before_review": "Factors → hidden dimensions",
-    "self_check": "Recall Methods of factor analysis first, then explain the following caution in your own words: A factor is not automatically causal.",
+    "recall_before_review": "Methods of factor analysis → PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components • Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs • EFA discovers unknown factor structures empirically, whereas CFA tests a theoretically specified measurement model",
+    "self_check": "Recall the central definition of Methods of factor analysis and explain: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs.",
     "weak_point_prompt": "Before reopening Methods of factor analysis, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -958,25 +974,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
-  },
-  "2-14-6": {
-    "id": "2-14-6",
-    "title": "Main effects and interaction",
-    "recall_first": "Before reviewing Main effects and interaction, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
-  },
-  "2-14-7": {
-    "id": "2-14-7",
-    "title": "Post-hoc comparisons",
-    "recall_first": "Before reviewing Post-hoc comparisons, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
-    "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Factor extraction, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-15-4": {
     "id": "2-15-4",
@@ -1049,7 +1049,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing ANOVA, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-16-2": {
     "id": "2-16-2",
@@ -1058,7 +1060,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing One-way ANOVA, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-16-3": {
     "id": "2-16-3",
@@ -1067,7 +1071,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Factorial ANOVA, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-16-4": {
     "id": "2-16-4",
@@ -1076,7 +1082,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Main effects and interaction, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "2-16-5": {
     "id": "2-16-5",
@@ -1085,7 +1093,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Post-hoc comparisons, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-1-1": {
     "id": "3-1-1",
@@ -1150,7 +1160,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Types of reliability, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-3-6": {
     "id": "3-3-6",
@@ -1159,7 +1171,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Types of validity, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-3-7": {
     "id": "3-3-7",
@@ -1168,7 +1182,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Standard scores, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-1": {
     "id": "3-4-1",
@@ -1225,7 +1241,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Binet-Simon and Stanford-Binet, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-8": {
     "id": "3-4-8",
@@ -1234,7 +1252,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Wechsler scales, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-9": {
     "id": "3-4-9",
@@ -1243,7 +1263,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Rorschach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-10": {
     "id": "3-4-10",
@@ -1252,7 +1274,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Thematic Apperception Test, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-11": {
     "id": "3-4-11",
@@ -1261,7 +1285,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing MMPI, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-12": {
     "id": "3-4-12",
@@ -1270,7 +1296,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing NEO personality inventory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-4-13": {
     "id": "3-4-13",
@@ -1279,7 +1307,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing EPQ personality inventory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "3-5-1": {
     "id": "3-5-1",
@@ -1360,7 +1390,9 @@
     "self_check": "Guidance is broader than one counselling session.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Career guidance, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-1-1": {
     "id": "4-1-1",
@@ -1425,7 +1457,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neural impulse, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-2-5": {
     "id": "4-2-5",
@@ -1434,7 +1468,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Synaptic transmission, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-3-1": {
     "id": "4-3-1",
@@ -1443,7 +1479,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neurotransmitters, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-1": {
     "id": "4-4-1",
@@ -1452,7 +1490,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Central nervous system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-2": {
     "id": "4-4-2",
@@ -1461,7 +1501,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Peripheral nervous system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-3": {
     "id": "4-4-3",
@@ -1470,7 +1512,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Structure and functions, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-4": {
     "id": "4-4-4",
@@ -1479,7 +1523,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Brain structures and major functions, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-5": {
     "id": "4-4-5",
@@ -1488,7 +1534,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Cerebral lobes and functions, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-6": {
     "id": "4-4-6",
@@ -1497,7 +1545,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Spinal cord and autonomic nervous system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-4-7": {
     "id": "4-4-7",
@@ -1506,7 +1556,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neuroplasticity, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-5-1": {
     "id": "4-5-1",
@@ -1515,7 +1567,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neuroplasticity, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-1": {
     "id": "4-6-1",
@@ -1524,7 +1578,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Anatomical methods, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-2": {
     "id": "4-6-2",
@@ -1533,7 +1589,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Degeneration techniques, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-3": {
     "id": "4-6-3",
@@ -1542,7 +1600,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Lesion techniques, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-4": {
     "id": "4-6-4",
@@ -1551,7 +1611,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Chemical methods, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-5": {
     "id": "4-6-5",
@@ -1560,7 +1622,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Microelectrode studies, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-6": {
     "id": "4-6-6",
@@ -1569,7 +1633,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing EEG, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-6-7": {
     "id": "4-6-7",
@@ -1578,7 +1644,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Scanning methods, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-7-1": {
     "id": "4-7-1",
@@ -1587,7 +1655,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Muscular system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-7-2": {
     "id": "4-7-2",
@@ -1596,7 +1666,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Glandular system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-8-1": {
     "id": "4-8-1",
@@ -1605,7 +1677,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Limbic system, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-8-2": {
     "id": "4-8-2",
@@ -1614,7 +1688,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Hormonal regulation of behavior, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-9-1": {
     "id": "4-9-1",
@@ -1623,7 +1699,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Chromosomal anomalies, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-9-2": {
     "id": "4-9-2",
@@ -1632,7 +1710,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Nature-Nurture controversy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-9-3": {
     "id": "4-9-3",
@@ -1641,7 +1721,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Twin studies, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-9-4": {
     "id": "4-9-4",
@@ -1650,7 +1732,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Adoption studies, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-10-1": {
     "id": "4-10-1",
@@ -1659,7 +1743,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Hunger, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-10-2": {
     "id": "4-10-2",
@@ -1668,7 +1754,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Thirst, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-10-3": {
     "id": "4-10-3",
@@ -1677,7 +1765,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Sleep, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "4-10-4": {
     "id": "4-10-4",
@@ -1686,7 +1776,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Sex, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-1-1": {
     "id": "5-1-1",
@@ -1695,7 +1787,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Forms of attention, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-1-2": {
     "id": "5-1-2",
@@ -1704,7 +1798,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Models of attention, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-2-1": {
     "id": "5-2-1",
@@ -1713,7 +1809,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-3-1": {
     "id": "5-3-1",
@@ -1722,7 +1820,9 @@
     "self_check": "Identify the approach's defining mechanism before matching a technique.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Gestalt approach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-3-2": {
     "id": "5-3-2",
@@ -1731,7 +1831,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Physiological approach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-4-1": {
     "id": "5-4-1",
@@ -1740,7 +1842,9 @@
     "self_check": "Identify the approach's defining mechanism before matching a technique.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Gestalt organization, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-4-2": {
     "id": "5-4-2",
@@ -1749,7 +1853,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Figure and ground, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-4-3": {
     "id": "5-4-3",
@@ -1758,7 +1864,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Laws of organization, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-1": {
     "id": "5-5-1",
@@ -1767,7 +1875,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Size constancy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-2": {
     "id": "5-5-2",
@@ -1776,7 +1886,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Shape constancy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-3": {
     "id": "5-5-3",
@@ -1785,7 +1897,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Color constancy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-4": {
     "id": "5-5-4",
@@ -1794,7 +1908,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Illusions, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-5": {
     "id": "5-5-5",
@@ -1803,7 +1919,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Perception of form, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-6": {
     "id": "5-5-6",
@@ -1812,7 +1930,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Perception of depth, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-5-7": {
     "id": "5-5-7",
@@ -1821,7 +1941,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Perception of movement, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-6-1": {
     "id": "5-6-1",
@@ -1830,7 +1952,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Motivation in perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-6-2": {
     "id": "5-6-2",
@@ -1839,25 +1963,31 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Learning in perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-7-1": {
     "id": "5-7-1",
     "title": "Assumptions of signal detection theory",
     "recall_first": "Before reviewing Assumptions of signal detection theory, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise.",
+    "weak_point": "In Assumptions of signal detection theory, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Assumptions of signal detection theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-7-2": {
     "id": "5-7-2",
     "title": "Applications of signal detection theory",
     "recall_first": "Before reviewing Applications of signal detection theory, state its core idea and two key points from memory.",
-    "self_check": "Use source terminology and do not infer beyond the study material.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself.",
+    "weak_point": "In Applications of signal detection theory, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Applications of signal detection theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-1": {
     "id": "5-8-1",
@@ -1866,7 +1996,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Subliminal perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-2": {
     "id": "5-8-2",
@@ -1875,7 +2007,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Factors related to subliminal perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-3": {
     "id": "5-8-3",
@@ -1884,7 +2018,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Information processing approach to perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-4": {
     "id": "5-8-4",
@@ -1893,7 +2029,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Culture and perception, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-5": {
     "id": "5-8-5",
@@ -1902,7 +2040,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Perceptual styles, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-8-6": {
     "id": "5-8-6",
@@ -1935,7 +2075,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Thorndike's learning theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-9-3": {
     "id": "5-9-3",
@@ -1944,7 +2086,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Guthrie's learning theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-9-4": {
     "id": "5-9-4",
@@ -1953,7 +2097,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Hull's learning theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-10-1": {
     "id": "5-10-1",
@@ -1986,7 +2132,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Acquisition, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-10-5": {
     "id": "5-10-5",
@@ -1995,16 +2143,20 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Extinction and spontaneous recovery, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-10-6": {
     "id": "5-10-6",
     "title": "Generalization and discrimination",
     "recall_first": "Before reviewing Generalization and discrimination, state its core idea and two key points from memory.",
-    "self_check": "Distinguish discrimination from prejudice and stereotyping.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS).",
+    "weak_point": "In Generalization and discrimination, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Generalization and discrimination, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-10-7": {
     "id": "5-10-7",
@@ -2013,7 +2165,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Higher-order conditioning, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-10-8": {
     "id": "5-10-8",
@@ -2022,7 +2176,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Conditioning procedures, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-11-1": {
     "id": "5-11-1",
@@ -2055,7 +2211,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Law of Effect, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-11-5": {
     "id": "5-11-5",
@@ -2064,13 +2222,15 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Operant conditioning, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-12-1": {
     "id": "5-12-1",
     "title": "Basic reinforcement variables",
-    "recall_before_review": "IV → DV",
-    "self_check": "Recall Basic reinforcement variables first, then explain why this caution matters: Confounding is an uncontrolled alternative explanation.",
+    "recall_before_review": "Basic reinforcement variables → Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay • Larger magnitude and higher quality of reinforcement generally increase response vigor and preference • Deprivation increases a reinforcer's motivating value, whereas satiation temporarily reduces its effectiveness",
+    "self_check": "Recall the central definition of Basic reinforcement variables and explain: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "weak_point_prompt": "Before reopening Basic reinforcement variables, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -2121,7 +2281,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Stages of observational learning, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-15-1": {
     "id": "5-15-1",
@@ -2134,8 +2296,8 @@
   "5-15-2": {
     "id": "5-15-2",
     "title": "Discrimination learning",
-    "recall_before_review": "Belief → evaluation → action",
-    "self_check": "Recall Discrimination learning first, then explain why this caution matters: Keep the three concepts distinct.",
+    "recall_before_review": "Discrimination learning → Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta) • Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli • Discrimination training sharpens generalization gradients and supports complex perceptual and verbal learning",
+    "self_check": "Recall the central definition of Discrimination learning and explain: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology).",
     "weak_point_prompt": "Before reopening Discrimination learning, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -2242,7 +2404,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Atkinson-Shiffrin model, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-18-10": {
     "id": "5-18-10",
@@ -2251,7 +2415,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Baddeley's working-memory model, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "5-19-1": {
     "id": "5-19-1",
@@ -2392,17 +2558,17 @@
   "6-4-4": {
     "id": "6-4-4",
     "title": "Stages of problem solving",
-    "recall_before_review": "Types of decision-making → Decision making requires alternatives and a choice • Choices may be made under different levels of information and uncertainty • Cognitive biases can affect decisions",
-    "self_check": "Recall the central idea and two supporting points before checking the note.",
-    "weak_point_prompt": "Before reopening Types of decision-making, identify the part you are least certain you can explain or distinguish.",
+    "recall_before_review": "Stages of problem solving → Accurate problem representation defines the initial state, goal state, operators, and constraints • Strategy formulation selects between algorithmic and heuristic approaches before executing steps • Evaluation checks whether the outcome satisfies the goal state and feeds back into reformulation if needed",
+    "self_check": "Recall the central definition of Stages of problem solving and explain: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option.",
+    "weak_point_prompt": "Before reopening Stages of problem solving, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "6-4-5": {
     "id": "6-4-5",
     "title": "Algorithms",
-    "recall_before_review": "Decision-making models → Models specify how alternatives are represented and evaluated • Information availability affects choice • People may use simplifying strategies rather than exhaustive analysis",
-    "self_check": "Recall the central idea and two supporting points before checking the note.",
-    "weak_point_prompt": "Before reopening Decision-making models, identify the part you are least certain you can explain or distinguish.",
+    "recall_before_review": "Algorithms → An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable • Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators • Compared with heuristics, algorithms trade speed and cognitive economy for certainty and accuracy",
+    "self_check": "Recall the central definition of Algorithms and explain: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy.",
+    "weak_point_prompt": "Before reopening Algorithms, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
   "6-4-6": {
@@ -2412,7 +2578,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Heuristics, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-7": {
     "id": "6-4-7",
@@ -2421,7 +2589,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Means-end analysis, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-8": {
     "id": "6-4-8",
@@ -2430,7 +2600,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Working backward, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-9": {
     "id": "6-4-9",
@@ -2439,7 +2611,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Analogy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-10": {
     "id": "6-4-10",
@@ -2448,7 +2622,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Insight, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-11": {
     "id": "6-4-11",
@@ -2457,7 +2633,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Problem representation, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-4-12": {
     "id": "6-4-12",
@@ -2466,7 +2644,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Mental set and functional fixedness, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-5-1": {
     "id": "6-5-1",
@@ -2595,7 +2775,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Types of decision-making, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-9-2": {
     "id": "6-9-2",
@@ -2604,7 +2786,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Decision-making models, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "6-9-3": {
     "id": "6-9-3",
@@ -2613,7 +2797,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Heuristics and biases, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-1-1": {
     "id": "7-1-1",
@@ -2642,8 +2828,8 @@
   "7-2-2": {
     "id": "7-2-2",
     "title": "Neo-Freudian approach",
-    "recall_before_review": "Freud → unconscious",
-    "self_check": "Recall Neo-Freudian approach first, then explain why this caution matters: Freud is not the founder of behaviorism.",
+    "recall_before_review": "Neo-Freudian approach → Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants • Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes • Horney focused on basic anxiety and neurotic interpersonal trends; Erikson and Fromm highlighted lifespan psychosocial and cultural influences",
+    "self_check": "Recall the central definition of Neo-Freudian approach and explain: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context.",
     "weak_point_prompt": "Before reopening Neo-Freudian approach, identify the part you are least certain you can explain or distinguish.",
     "rating_instruction": "Again = could not retrieve; Hard = partial or effortful; Good = accurate; Easy = quick and confident."
   },
@@ -2702,7 +2888,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Allport's trait approach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-2-10": {
     "id": "7-2-10",
@@ -2711,7 +2899,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Cattell's trait approach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-2-11": {
     "id": "7-2-11",
@@ -2720,7 +2910,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Eysenck's trait approach, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-2-12": {
     "id": "7-2-12",
@@ -2729,7 +2921,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Big Five model, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-3-1": {
     "id": "7-3-1",
@@ -2794,7 +2988,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Primary and secondary motives, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-4-8": {
     "id": "7-4-8",
@@ -2803,7 +2999,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Maslow's hierarchy of needs, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-5-1": {
     "id": "7-5-1",
@@ -2964,7 +3162,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Facial feedback theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-14-1": {
     "id": "7-14-1",
@@ -3045,7 +3245,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Eustress and distress, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-16-8": {
     "id": "7-16-8",
@@ -3054,7 +3256,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Selye's General Adaptation Syndrome, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-16-9": {
     "id": "7-16-9",
@@ -3063,7 +3267,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Cognitive appraisal of stress, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-16-10": {
     "id": "7-16-10",
@@ -3072,7 +3278,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Problem-focused and emotion-focused coping, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-17-1": {
     "id": "7-17-1",
@@ -3153,7 +3361,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Seligman's Explanatory styles, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "7-19-1": {
     "id": "7-19-1",
@@ -3162,7 +3372,9 @@
     "self_check": "Gilligan's care perspective provides an important critique.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Kohlberg’s theory of Moral development, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-1-1": {
     "id": "8-1-1",
@@ -3291,7 +3503,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Fundamental attribution error, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-9": {
     "id": "8-3-9",
@@ -3300,7 +3514,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Actor-observer bias, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-10": {
     "id": "8-3-10",
@@ -3309,7 +3525,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Self-serving bias, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-11": {
     "id": "8-3-11",
@@ -3318,7 +3536,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Attitude components and formation, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-12": {
     "id": "8-3-12",
@@ -3327,7 +3547,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Cognitive dissonance and attitude change, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-13": {
     "id": "8-3-13",
@@ -3336,7 +3558,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Central and peripheral routes to persuasion, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-14": {
     "id": "8-3-14",
@@ -3345,7 +3569,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Helping and altruism, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-3-15": {
     "id": "8-3-15",
@@ -3354,7 +3580,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Bystander effect and diffusion of responsibility, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-4-1": {
     "id": "8-4-1",
@@ -3435,7 +3663,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Asch conformity experiment, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-4-11": {
     "id": "8-4-11",
@@ -3444,7 +3674,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Sherif's social influence research, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-4-12": {
     "id": "8-4-12",
@@ -3453,7 +3685,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Milgram obedience experiment, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-4-13": {
     "id": "8-4-13",
@@ -3462,7 +3696,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Zimbardo role research, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-5-1": {
     "id": "8-5-1",
@@ -3479,7 +3715,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Biological approaches to aggression, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-5-3": {
     "id": "8-5-3",
@@ -3488,7 +3726,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Frustration-aggression hypothesis, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-5-4": {
     "id": "8-5-4",
@@ -3497,7 +3737,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Social learning approach to aggression, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-5-5": {
     "id": "8-5-5",
@@ -3506,7 +3748,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Situational and media influences, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "8-6-1": {
     "id": "8-6-1",
@@ -3707,7 +3951,9 @@
     "self_check": "Later research has revised several claims about rigid stages and children's abilities.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Piaget's cognitive development, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-3-5": {
     "id": "9-3-5",
@@ -3716,7 +3962,9 @@
     "self_check": "Scaffolding is calibrated support, not permanent dependence.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Vygotsky's sociocultural theory, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-3-6": {
     "id": "9-3-6",
@@ -3725,7 +3973,9 @@
     "self_check": "Do not confuse psychosocial stages with Freud's psychosexual stages.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Erikson's psychosocial stages, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-3-7": {
     "id": "9-3-7",
@@ -3734,7 +3984,9 @@
     "self_check": "Gilligan's care perspective provides an important critique.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Kohlberg's moral development, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-4-1": {
     "id": "9-4-1",
@@ -3823,7 +4075,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neurodevelopmental disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-6": {
     "id": "9-5-6",
@@ -3832,7 +4086,9 @@
     "self_check": "Not every psychotic symptom establishes schizophrenia.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Schizophrenia spectrum and psychotic disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-7": {
     "id": "9-5-7",
@@ -3841,7 +4097,9 @@
     "self_check": "Ordinary sadness alone is not a depressive disorder.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Depressive disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-8": {
     "id": "9-5-8",
@@ -3850,7 +4108,9 @@
     "self_check": "Bipolar disorder is not ordinary mood fluctuation.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Bipolar disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-9": {
     "id": "9-5-9",
@@ -3859,7 +4119,9 @@
     "self_check": "Normal anxiety differs from clinical anxiety in intensity, persistence and impact.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Anxiety disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-10": {
     "id": "9-5-10",
@@ -3868,7 +4130,9 @@
     "self_check": "A repetitive habit is not automatically a compulsion.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Obsessive-compulsive and related disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-11": {
     "id": "9-5-11",
@@ -3877,7 +4141,9 @@
     "self_check": "Consider the stressor and symptom pattern together.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Trauma- and stressor-related disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-12": {
     "id": "9-5-12",
@@ -3886,7 +4152,9 @@
     "self_check": "Dissociation is not ordinary distraction.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Dissociative disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-13": {
     "id": "9-5-13",
@@ -3895,7 +4163,9 @@
     "self_check": "Do not define these conditions simply as imaginary symptoms.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Somatic symptom and related disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-14": {
     "id": "9-5-14",
@@ -3904,7 +4174,9 @@
     "self_check": "A single trait or temporary state is not a personality disorder.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Personality disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-15": {
     "id": "9-5-15",
@@ -3913,7 +4185,9 @@
     "self_check": "Do not reduce eating disorders to a desire to lose weight.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Eating disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-5-16": {
     "id": "9-5-16",
@@ -3922,7 +4196,9 @@
     "self_check": "Low ability without decline is not the defining idea.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Neurocognitive disorders, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-6-1": {
     "id": "9-6-1",
@@ -4059,7 +4335,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Therapeutic goals, techniques and applications, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "9-7-1": {
     "id": "9-7-1",
@@ -4148,7 +4426,9 @@
     "self_check": "Skills should facilitate client exploration.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Basic counselling skills: listening, questioning and empathy, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-1-1": {
     "id": "10-1-1",
@@ -4205,7 +4485,9 @@
     "self_check": "Gender should not be reduced to biological sex.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Gender inequality and cultural bias, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-1-8": {
     "id": "10-1-8",
@@ -4214,7 +4496,9 @@
     "self_check": "Do not individualize poverty as a personal deficit.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Poverty and discrimination, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-1-9": {
     "id": "10-1-9",
@@ -4223,7 +4507,9 @@
     "self_check": "Disability is not synonymous with inability.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Disability and discrimination, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-1-10": {
     "id": "10-1-10",
@@ -4232,7 +4518,9 @@
     "self_check": "Migration is heterogeneous.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Migration and psychological consequences, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-2-1": {
     "id": "10-2-1",
@@ -4281,7 +4569,9 @@
     "self_check": "Stigma is a social process.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Stigma and marginalisation, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-2-8": {
     "id": "10-2-8",
@@ -4290,7 +4580,9 @@
     "self_check": "Consequences vary with type, severity, duration, developmental stage and support.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Child abuse: psychological consequences, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-2-9": {
     "id": "10-2-9",
@@ -4299,7 +4591,9 @@
     "self_check": "It is not simply an interpersonal disagreement.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Domestic violence: psychological consequences, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-3-1": {
     "id": "10-3-1",
@@ -4340,25 +4634,31 @@
     "self_check": "Violence is broader than physical aggression alone.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Violence and non-violence, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-3-6": {
     "id": "10-3-6",
     "title": "Macro-level conflict resolution",
     "recall_first": "Before reviewing Macro-level conflict resolution, state its core idea and two key points from memory.",
-    "self_check": "Resolution is broader than ending overt violence.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling.",
+    "weak_point": "In Macro-level conflict resolution, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Macro-level conflict resolution, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-3-7": {
     "id": "10-3-7",
     "title": "Media and conflict resolution",
     "recall_first": "Before reviewing Media and conflict resolution, state its core idea and two key points from memory.",
-    "self_check": "Resolution is broader than ending overt violence.",
-    "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
+    "self_check": "While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding.",
+    "weak_point": "In Media and conflict resolution, which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Media and conflict resolution, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-4-1": {
     "id": "10-4-1",
@@ -4415,7 +4715,9 @@
     "self_check": "Do not equate wellbeing with momentary happiness.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Hedonic and eudemonic wellbeing, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-5-1": {
     "id": "10-5-1",
@@ -4496,7 +4798,9 @@
     "self_check": "Risk reduction is not a guarantee of prevention.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Health-promoting and health-compromising behaviours, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-5-11": {
     "id": "10-5-11",
@@ -4505,7 +4809,9 @@
     "self_check": "Use source terminology and do not infer beyond the study material.",
     "weak_point": "Which part was least certain: definition, mechanism, distinction or application?",
     "rating_instruction": "Again = not recalled; Hard = effortful; Good = correct; Easy = quick and accurate.",
-    "next_step": "If recall was weak, reread once and retrieve again without looking."
+    "next_step": "If recall was weak, reread once and retrieve again without looking.",
+    "recall_before_review": "Before reviewing Lifestyle and chronic disease, state its core idea and two key points from memory.",
+    "weak_point_prompt": "Which part was least certain: definition, mechanism, distinction or application?"
   },
   "10-6-1": {
     "id": "10-6-1",

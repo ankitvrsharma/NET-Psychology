@@ -9,10 +9,16 @@ const GITHUB_TIMEOUT_MS = 5000
 const ALLOWED_FILES = new Set([
   'data/verification-state.json',
   'data/content-enrichment-instructions.json',
-  'data/content-approval-queue.json'
+  'data/content-approval-queue.json',
+  'data/content-generation-request.json'
 ])
 const EDIT_BRANCH_PREFIX = 'admin-structure/'
 const SITE_EDIT_BRANCH_PREFIX = 'admin-site/'
+const CONTENT_EDIT_BRANCH_PREFIX = 'admin-content/'
+const CONTENT_EDIT_FILES = new Set([
+  'content/microtopics/micro_topics.json',
+  'content/questions/questions.json'
+])
 const SITE_CONFIG_FILE = 'data/site-studio.json'
 const ALLOWED_WORKFLOW = 'publish-approved-content.yml'
 const ALLOWED_ORIGINS = new Set([
@@ -98,8 +104,9 @@ function encodeBase64(value: string) {
 async function writeFile(path: string, content: string, message: string, branch = 'main') {
   const isStructureEdit = branch.startsWith(EDIT_BRANCH_PREFIX) && path === 'data/syllabus-index.json'
   const isSiteStudioEdit = branch.startsWith(SITE_EDIT_BRANCH_PREFIX) && path === SITE_CONFIG_FILE
+  const isContentEdit = branch.startsWith(CONTENT_EDIT_BRANCH_PREFIX) && CONTENT_EDIT_FILES.has(path)
   const isExistingAdminWrite = branch === 'main' && ALLOWED_FILES.has(path)
-  if (!isStructureEdit && !isSiteStudioEdit && !isExistingAdminWrite) throw new Error('This admin bridge cannot write that repository path or branch.')
+  if (!isStructureEdit && !isSiteStudioEdit && !isContentEdit && !isExistingAdminWrite) throw new Error('This admin bridge cannot write that repository path or branch.')
   const file = await github('/repos/' + REPO + '/contents/' + path + '?ref=' + encodeURIComponent(branch))
   return github('/repos/' + REPO + '/contents/' + path, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -191,8 +198,8 @@ const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (action === 'create_branch') {
       const branch = String(body.branch_name || '')
       const base = String(body.base_ref || 'main')
-      if (!/^(admin-structure|admin-site)\/[a-z0-9-]+$/.test(branch) || base !== 'main') {
-        throw new Error('Only admin-structure/* and admin-site/* review branches from main may be created.')
+      if (!/^(admin-structure|admin-site|admin-content)\/[a-z0-9-]+$/.test(branch) || base !== 'main') {
+        throw new Error('Only admin-structure/*, admin-site/*, and admin-content/* review branches from main may be created.')
       }
       const ref = await github('/repos/' + REPO + '/git/ref/heads/main')
       await github('/repos/' + REPO + '/git/refs', {
@@ -205,14 +212,14 @@ const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (action === 'create_pull_request') {
       const head = String(body.head || '')
       const base = String(body.base || 'main')
-      if (!(head.startsWith(EDIT_BRANCH_PREFIX) || head.startsWith(SITE_EDIT_BRANCH_PREFIX)) || base !== 'main') {
-        throw new Error('Only admin-structure/* and admin-site/* branches may open a PR against main.')
+      if (!(head.startsWith(EDIT_BRANCH_PREFIX) || head.startsWith(SITE_EDIT_BRANCH_PREFIX) || head.startsWith(CONTENT_EDIT_BRANCH_PREFIX)) || base !== 'main') {
+        throw new Error('Only admin-structure/*, admin-site/*, and admin-content/* branches may open a PR against main.')
       }
       const result = await github('/repos/' + REPO + '/pulls', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: String(body.title || 'Review syllabus structure edits').slice(0, 200),
-          body: String(body.body || 'Review syllabus structure edits before merging.').slice(0, 10000),
+          title: String(body.title || 'Review syllabus content edits').slice(0, 200),
+          body: String(body.body || 'Review syllabus content edits before merging.').slice(0, 10000),
           head, base, maintainer_can_modify: false
         })
       })

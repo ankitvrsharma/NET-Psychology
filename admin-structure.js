@@ -70,7 +70,7 @@ async function load(discard=false){
 function mount(){
  if(!root||!root.querySelector('.admin-hero')||root.querySelector('#syllabusStructureEditor'))return;
  const section=document.createElement('section');section.className='card admin-structure-editor';section.innerHTML='<div class="eyebrow">LIVE STRUCTURE EDITOR</div><h2>Edit syllabus hierarchy</h2><p>Make changes in the current browser session, validate IDs and mappings, then create a GitHub pull request. This does not publish directly to learners.</p><div id="structureStatus" class="admin-status-note" aria-live="polite"></div><div id="syllabusStructureEditor"><p>Loading…</p></div>';
- const target=root.querySelector('#contentTaskBox');if(target)target.insertAdjacentElement('afterend',section);else root.prepend(section);load();
+ root.appendChild(section);load();
 }
 const observer=new MutationObserver(mount);observer.observe(root,{childList:true,subtree:true});mount();
 })();

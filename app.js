@@ -6,26 +6,42 @@
 'use strict';
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
-const VERSION='1.2.3';
-const config=document.createElement('script');
-config.src='./supabase-config.js?v='+VERSION;
-config.async=false;
-config.onload=loadAuth;
-config.onerror=loadAuth;
-document.head.appendChild(config);
-function loadAuth(){
-  const auth=document.createElement('script');
-  auth.src='./app/supabase-auth.js?v='+VERSION;
-  auth.async=false;
-  auth.onload=()=>{loadRuntime();Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});const navScript=document.createElement('script');navScript.src='./app/admin-navigation.js?v=1.0.0';navScript.async=false;document.head.appendChild(navScript);};
-  auth.onerror=loadRuntime;
-  document.head.appendChild(auth);
+const VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
+const rawBase=document.body?.dataset?.base||window.NETPSY_BASE||'./';
+const BASE=rawBase.endsWith('/')?rawBase:rawBase+'/';
+window.NETPSY_BASE=BASE;
+function loadAnalytics(){
+  const aCfg=document.createElement('script');
+  aCfg.src=BASE+'analytics-config.js?v='+VERSION;
+  aCfg.async=true;
+  const loadHelper=()=>{
+    const helper=document.createElement('script');
+    helper.src=BASE+'app/analytics.js?v='+VERSION;
+    helper.async=true;
+    helper.onerror=()=>{};
+    document.head.appendChild(helper);
+  };
+  aCfg.onload=loadHelper;
+  aCfg.onerror=loadHelper;
+  document.head.appendChild(aCfg);
 }
-function loadRuntime(){
-  const runtime=document.createElement('script');
-  runtime.src='./app/runtime.js?v=1.2.4';
-  runtime.async=false;
-  runtime.onerror=()=>console.error('NET Psychology learner runtime could not be loaded.');
-  document.head.appendChild(runtime);
+loadAnalytics();
+function appendOrderedScript(src,{onload,onerror}={}){
+  const script=document.createElement('script');
+  script.src=src;
+  script.async=false;
+  if(onload)script.onload=onload;
+  if(onerror)script.onerror=onerror;
+  document.head.appendChild(script);
+  return script;
 }
+appendOrderedScript(BASE+'app/mobile-nav.js?v=1.0.0');
+appendOrderedScript(BASE+'supabase-config.js?v='+VERSION);
+appendOrderedScript(BASE+'app/supabase-auth.js?v='+VERSION,{
+  onload:()=>{Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});}
+});
+appendOrderedScript(BASE+'app/runtime.js?v='+VERSION,{
+  onerror:()=>console.error('NET Psychology learner runtime could not be loaded.')
+});
+appendOrderedScript(BASE+'app/admin-navigation.js?v='+VERSION);
 })();

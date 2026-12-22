@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
 """Top up Telegram's native scheduled queue with complete daily psychology quizzes."""
-import asyncio, json, os, random, re, sys
+import asyncio, html, json, os, random, re, sys
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlencode, urljoin
 from zoneinfo import ZoneInfo
-from openpyxl import load_workbook
 from telethon import TelegramClient, functions, types
 from telethon.sessions import StringSession
+from question_loader import (
+    cell,
+    load_questions as load_shared_questions,
+    read_posted_ids,
+    save_posted_ids,
+)
 
 ROOT=Path(__file__).resolve().parent
 BOOK=ROOT/"data"/"question_bank.xlsx"
+QUESTIONS_JSON=ROOT.parent/"content"/"questions"/"questions.json"
 STATE=ROOT/"posted_ids.json"
 IST=ZoneInfo("Asia/Kolkata")
 DEFAULT_DAILY_QUESTION_COUNT=5
 DEFAULT_TARGET_QUIZZES=7
 DEFAULT_QUEUE_LIMIT=80
 MESSAGE_GAP_MINUTES=1
-
-def cell(row,*names):
-    for name in names:
-        value=row.get(name)
-        if value is not None and str(value).strip(): return str(value).strip()
-    return ""
+DEFAULT_WEB_APP_BASE_URL="https://ankitvrsharma.github.io/NET-Psychology/"
+TELEGRAM_POLL_SOLUTION_LIMIT=200
+TELEGRAM_POLL_SOLUTION_MAX_NEWLINES=2
 
 def telegram_length(text):
     return len(text.encode("utf-16-le")) // 2
@@ -78,45 +82,127 @@ def split_telegram_text(text, limit=3500):
         raise RuntimeError("A question text part still exceeds the safe Telegram message size.")
     return chunks
 
-def load_questions():
-    wb=load_workbook(BOOK,read_only=True,data_only=True)
-    ws=wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows=ws.iter_rows(values_only=True)
-    headers=[str(v).strip() if v is not None else "" for v in next(rows)]
-    records=[]
-    for row in rows:
-        item=dict(zip(headers,row))
-        parts=[cell(item,"Shared Passage / Case Context","Passage / Case Context"),
-               cell(item,"Question / Instructions","Question"),
-               cell(item,"List I — Items","List I - Items","List I"),
-               cell(item,"List II — Items","List II - Items","List II")]
-        question="\n\n".join(x for x in parts if x)
-        options=[cell(item,f"Option {c}") for c in "ABCD"]
-        raw=cell(item,"Correct Option","Answer (as printed in PDF)","Answer").upper()
-        match=re.fullmatch(r"(?:OPTION\s*)?([ABCD])(?:[.)])?",raw)
-        session=cell(item,"Exam Session","Exam Cycle / Session")
-        paper=cell(item,"Paper")
-        qno=cell(item,"Q No.","Question No.","Question Number")
-        rid="|".join(x for x in (session,paper,qno) if x)
-        source=" · ".join(x for x in (session,paper) if x)
-        if not rid or not question or not match or any(not x for x in options):
+def get_web_app_base_url(base_url=None):
+    raw=(base_url if base_url is not None else os.getenv("WEB_APP_BASE_URL","")).strip()
+    resolved=raw or DEFAULT_WEB_APP_BASE_URL
+    return resolved.rstrip("/")+"/"
+
+def build_web_url(path="",params=None,*,utm_medium="quiz_post",utm_campaign="daily_quiz",base_url=None):
+    base=get_web_app_base_url(base_url)
+    target=urljoin(base,path.lstrip("/")) if path else base
+    query=[]
+    if params:
+        for key,value in params.items():
+            if value is not None and str(value).strip():
+                query.append((key,str(value).strip()))
+    query.extend([
+        ("utm_source","telegram"),
+        ("utm_medium",utm_medium),
+        ("utm_campaign",utm_campaign),
+    ])
+    return f"{target}?{urlencode(query)}"
+
+def normalize_stem(text):
+    return re.sub(r"[^a-z0-9]+"," ",str(text or "").lower()).strip()
+
+def normalize_session(text):
+    return re.sub(r"\s+"," ",str(text or "").lower()).strip()
+
+def normalize_question_number(value):
+    match=re.search(r"\d+",str(value or "").strip())
+    return int(match.group(0)) if match else None
+
+def has_microtopic_ids(record):
+    if not isinstance(record,dict):
+        return False
+    return all(record.get(field) is not None and str(record.get(field)).strip()!=""
+               for field in ("unit","topic","micro"))
+
+def build_question_url(record,base_url=None,utm_medium="quiz_poll"):
+    if has_microtopic_ids(record):
+        return build_web_url(
+            "microtopic.html",
+            {"unit":record["unit"],"topic":record["topic"],"micro":record["micro"]},
+            utm_medium=utm_medium,
+            base_url=base_url,
+        )
+    return build_web_url("daily-practice.html",utm_medium=utm_medium,base_url=base_url)
+
+def load_pyq_index(questions_path=QUESTIONS_JSON):
+    by_stem={}
+    by_session_qno={}
+    path=Path(questions_path) if questions_path is not None else None
+    if not path or not path.exists():
+        return by_stem,by_session_qno
+    try:
+        payload=json.loads(path.read_text(encoding="utf-8"))
+    except (OSError,ValueError):
+        return by_stem,by_session_qno
+    pyq_records=payload.get("pyq",[]) if isinstance(payload,dict) else []
+    if not isinstance(pyq_records,list):
+        return by_stem,by_session_qno
+    for rec in pyq_records:
+        if not isinstance(rec,dict):
             continue
-        records.append({"id":rid,"question":question,"options":options,
-                        "correct":"ABCD".index(match.group(1)),"source":source})
-    wb.close()
-    if not records:
-        raise RuntimeError(f"No eligible questions in {ws.title!r}; columns={headers!r}")
+        stem_key=normalize_stem(rec.get("question"))
+        if stem_key:
+            by_stem.setdefault(stem_key,[]).append(rec)
+        sess_key=normalize_session(rec.get("session"))
+        qno_key=normalize_question_number(rec.get("question_number"))
+        if sess_key and qno_key is not None:
+            by_session_qno.setdefault((sess_key,qno_key),[]).append(rec)
+    return by_stem,by_session_qno
+
+def match_pyq_record(question,session,qno,by_stem,by_session_qno):
+    stem_key=normalize_stem(question)
+    sess_key=normalize_session(session)
+    qno_key=normalize_question_number(qno)
+    if stem_key and stem_key in by_stem:
+        candidates=by_stem[stem_key]
+        if len(candidates)==1:
+            return candidates[0]
+        if sess_key and qno_key is not None:
+            narrowed=[c for c in candidates
+                      if normalize_session(c.get("session"))==sess_key
+                      and normalize_question_number(c.get("question_number"))==qno_key]
+            if len(narrowed)==1:
+                return narrowed[0]
+        return candidates[0]
+    if sess_key and qno_key is not None:
+        candidates=by_session_qno.get((sess_key,qno_key),[])
+        if len(candidates)==1:
+            return candidates[0]
+    return None
+
+def enrich_question_records(records, questions_path=QUESTIONS_JSON):
+    by_stem, by_session_qno = load_pyq_index(questions_path)
+    for record in records:
+        if "session" not in record or "qno" not in record:
+            parts = str(record.get("id") or "").split("|")
+            session = record.get("session") or (parts[0] if len(parts) >= 1 else "")
+            qno = record.get("qno") or (parts[2] if len(parts) >= 3 else "")
+        else:
+            session = record.get("session") or ""
+            qno = record.get("qno") or ""
+        matched = match_pyq_record(record.get("question", ""), session, qno, by_stem, by_session_qno)
+        record.setdefault("explanation", str(matched.get("explanation") or "").strip() if matched else "")
+        record.setdefault("unit", matched.get("unit") if matched else None)
+        record.setdefault("topic", matched.get("topic") if matched else None)
+        record.setdefault("micro", matched.get("micro") if matched else None)
+        record.setdefault("pyq_id", matched.get("id") if matched else None)
+        record.setdefault("pyq_answer", matched.get("answer") if matched else None)
+        record["web_url"] = build_question_url(record)
     return records
 
+def load_questions(book_path=BOOK, questions_path=QUESTIONS_JSON, **kwargs):
+    records = load_shared_questions(book_path, **kwargs)
+    return enrich_question_records(records, questions_path=questions_path)
+
 def read_state():
-    try:
-        data=json.loads(STATE.read_text(encoding="utf-8"))
-        return data if isinstance(data,list) else []
-    except (OSError,ValueError):
-        return []
+    return read_posted_ids(STATE)
 
 def save_state(ids):
-    STATE.write_text(json.dumps(ids,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    save_posted_ids(ids, STATE)
 
 TELEGRAM_POLL_QUESTION_LIMIT=255  # MTProto user-account limit; bots may use up to 300.
 TELEGRAM_POLL_OPTION_LIMIT=100
@@ -157,7 +243,68 @@ def choose_questions(all_questions,used_ids,count):
     used_ids.update(q["id"] for q in selected)
     return selected
 
-def build_intro(date_label,count):
+def truncate_utf16(text,max_units):
+    cleaned=re.sub(r"\s+"," ",str(text or "")).strip()
+    if max_units<=0 or not cleaned:
+        return ""
+    if telegram_length(cleaned)<=max_units:
+        return cleaned
+    ellipsis="…"
+    ellipsis_len=telegram_length(ellipsis)
+    if max_units<=ellipsis_len:
+        return ""
+    budget=max_units-ellipsis_len
+    acc=[]
+    used=0
+    for ch in cleaned:
+        ch_len=telegram_length(ch)
+        if used+ch_len>budget:
+            break
+        acc.append(ch)
+        used+=ch_len
+    prefix="".join(acc).rstrip()
+    if " " in prefix:
+        trimmed=prefix.rsplit(" ",1)[0].rstrip(" ,;:-")
+        if trimmed and telegram_length(trimmed)>=max(1,budget//2):
+            prefix=trimmed
+    return f"{prefix}{ellipsis}" if prefix else ""
+
+def build_poll_solution(q,base_url=None):
+    url=build_question_url(q,base_url=base_url,utm_medium="quiz_poll")
+    cta="📖 Study this concept →" if has_microtopic_ids(q) else "📝 Practice daily PYQs →"
+    correct_idx=q.get("correct",0)
+    correct_letter="ABCD"[correct_idx] if 0<=correct_idx<4 else "A"
+    options=q.get("options") or []
+    correct_option=options[correct_idx] if 0<=correct_idx<len(options) else ""
+    fallback_body=(f"Correct answer: {correct_letter}. {correct_option}".strip()
+                   if correct_option else f"Correct answer: {correct_letter}.")
+    raw_explanation=str(q.get("explanation") or "").strip()
+    pyq_answer=q.get("pyq_answer")
+    if raw_explanation and (pyq_answer is None or pyq_answer==correct_idx):
+        body_source=raw_explanation
+    else:
+        body_source=fallback_body
+    cta_len=telegram_length(cta)
+    newline_len=telegram_length("\n")
+    body_budget=TELEGRAM_POLL_SOLUTION_LIMIT-cta_len-newline_len
+    body=truncate_utf16(body_source,body_budget)
+    if body:
+        prefix=f"{body}\n"
+        solution=f"{prefix}{cta}"
+        offset=telegram_length(prefix)
+    else:
+        solution=truncate_utf16(cta,TELEGRAM_POLL_SOLUTION_LIMIT)
+        offset=0
+    length=telegram_length(solution)-offset
+    if telegram_length(solution)>TELEGRAM_POLL_SOLUTION_LIMIT:
+        raise RuntimeError("Poll solution exceeds Telegram's 200 UTF-16 code-unit limit.")
+    if solution.count("\n")>TELEGRAM_POLL_SOLUTION_MAX_NEWLINES:
+        raise RuntimeError("Poll solution exceeds Telegram's 2-newline limit.")
+    entity=types.MessageEntityTextUrl(offset=offset,length=length,url=url)
+    return solution,[entity]
+
+def build_intro(date_label,count,base_url=None):
+    site_url=html.escape(build_web_url("index.html",utm_medium="quiz_post",base_url=base_url),quote=True)
     return f"""🧠 <b>NET JRF PSYCHOLOGY</b>
 <i>Daily practice. Stronger concepts. Better scores.</i>
 ━━━━━━━━━━━━━━━━━━━━
@@ -169,15 +316,22 @@ Challenge yourself with <b>{count} exam-focused questions</b>.
 📝 <b>HOW TO PARTICIPATE</b>
 1. Read each question carefully.
 2. Select your answer in the poll.
-3. Check the correct answer after voting.
+3. Check the correct answer and explanation after voting.
 
+🌐 <a href="{site_url}">Study structured notes &amp; PYQs on NET-Psychology</a>
 💡 <i>Attempt every question before checking your score.</i>
 ━━━━━━━━━━━━━━━━━━━━
 👇 <b>Your quiz starts below. All the best!</b>"""
 
-def build_outro():
+def build_outro(base_url=None):
+    practice_url=html.escape(
+        build_web_url("daily-practice.html",utm_medium="quiz_post",base_url=base_url),quote=True)
+    home_url=html.escape(
+        build_web_url("index.html",utm_medium="quiz_post",base_url=base_url),quote=True)
     return ("🏁 <b>YOU'VE COMPLETED TODAY'S QUIZ!</b>\n"
             "How many answers did you get right?\n\n"
+            f"🎯 <a href=\"{practice_url}\">Continue with Daily PYQ Practice</a>\n"
+            f"📚 <a href=\"{home_url}\">Explore full syllabus notes on NET-Psychology</a>\n\n"
             "💬 Share your score in the comments.\n"
             "🔁 Challenge a friend preparing for NET/JRF.\n"
             "<i>Consistency turns preparation into progress.</i>")
@@ -204,7 +358,7 @@ async def schedule_quiz(client,peer,selected,quiz_date,posted_ids):
         return current
     date_label=quiz_date.strftime("%A, %d %B %Y")
     await client.send_message(peer,build_intro(date_label,count),parse_mode="html",
-                              schedule=take_slot())
+                              link_preview=False,schedule=take_slot())
     for i,q in enumerate(selected):
         chunks=question_material(q,i,count)
         for part_no,chunk in enumerate(chunks,1):
@@ -224,8 +378,9 @@ async def schedule_quiz(client,peer,selected,quiz_date,posted_ids):
                 text=types.TextWithEntities(text=option,entities=[]),media=None)
                 for option in poll_answers],
             quiz=True)
+        solution_text,solution_entities=build_poll_solution(q)
         media=types.InputMediaPoll(poll=poll,correct_answers=[q["correct"]],
-                                   solution=None,solution_entities=None)
+                                   solution=solution_text,solution_entities=solution_entities)
         await client(functions.messages.SendMediaRequest(
             peer=peer,media=media,message="",
             random_id=random.getrandbits(63),
@@ -265,8 +420,15 @@ async def main():
                     for label in ["Option A — incorrect","Option B — correct",
                                   "Option C — incorrect","Option D — incorrect"]],
                 quiz=True)
+            test_solution,test_solution_entities=build_poll_solution({
+                "correct":1,
+                "options":["Option A — incorrect","Option B — correct",
+                           "Option C — incorrect","Option D — incorrect"],
+                "explanation":"Correct answer: B. Option B is marked correct for this automated test poll.",
+            })
             test_media=types.InputMediaPoll(poll=test_poll,correct_answers=[1],
-                                            solution=None,solution_entities=None)
+                                            solution=test_solution,
+                                            solution_entities=test_solution_entities)
             test_time=datetime.now(IST)+timedelta(minutes=10)
             sent=await client(functions.messages.SendMediaRequest(
                 peer=peer,media=test_media,message="",
@@ -332,8 +494,11 @@ async def main():
         # Failed historical runs may have left question polls before an intro or after an outro.
         force_refresh=os.getenv("REFRESH_LEGACY_QUIZ_QUEUE","false").lower() in {"1","true","yes"}
         if force_refresh:
-            all_questions=load_questions()
-            known_question_texts={q["question"].strip() for q in all_questions}
+            # Load all historical rows (unfiltered by year/paper) so previously queued
+            # pre-2019 and Paper III polls are recognized and removed cleanly.
+            historical_questions=load_questions(
+                min_exam_year=None,allowed_papers=None,log_summary=False)
+            known_question_texts={q["question"].strip() for q in historical_questions}
             refresh_ids=[]
             ordered=sorted(queued,key=lambda m:getattr(m,"date",datetime.min.replace(tzinfo=IST)))
             for message in ordered:

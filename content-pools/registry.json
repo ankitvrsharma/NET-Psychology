@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.3.0",
+  "version": "1.11.21",
   "pools": {
     "microtopics": {
       "path": "content/microtopics/micro_topics.json",
@@ -83,7 +83,9 @@
       "path": "data/mcq_mapping.json",
       "format": "json-object",
       "enabled": true,
-      "role": "question-to-syllabus mapping and overrides"
+      "runtime": false,
+      "stage": "build-time",
+      "role": "build-time authoring asset for question-to-syllabus mapping and overrides"
     },
     "examSchedule": {
       "path": "data/exam_schedule.json",
@@ -100,7 +102,7 @@
   },
   "canonicalContract": {
     "source": "data/syllabus-index.json",
-    "expectedMicrotopics": 549,
+    "expectedMicrotopics": 547,
     "pools": [
       "microtopics",
       "deepDive",
