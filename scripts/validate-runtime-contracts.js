@@ -134,6 +134,14 @@ assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unu
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');
 assert.match(runtime, /s\.coverage>=s\.mastery\+25/, 'Progress interpretation must compare coverage and mastery using the same syllabus-wide denominator.');
+const learnPageMatch = runtime.match(/function learnPage\(\)\{([\s\S]*?)\n\}function learningAccountPrompt/);
+assert.ok(learnPageMatch, 'The shared runtime must define learnPage().');
+assert.match(learnPageMatch[1], /\.microtopics\b/, 'learnPage() must index microtopics when searching the Learn page.');
+assert.match(learnPageMatch[1], /microtopicHref\(/, 'learnPage() must render direct micro-topic links using microtopicHref().');
+assert.match(learnPageMatch[1], /topic\.html\?unit=/, 'learnPage() must render direct topic links for matching topics.');
+assert.match(learnPageMatch[1], /No matching concepts found/, 'learnPage() must display an empty-state message when no units, topics, or micro-topics match.');
+const learnHtml = fs.readFileSync(path.join(root, 'learn.html'), 'utf8');
+assert.match(learnHtml, /placeholder="Search units, topics, or micro-topics"/, 'learn.html search input must indicate that units, topics, and micro-topics are searchable.');
 const syllabus = JSON.parse(fs.readFileSync(path.join(root, 'data/syllabus-index.json'), 'utf8'));
 const microContent = JSON.parse(fs.readFileSync(path.join(root, 'content/microtopics/micro_topics.json'), 'utf8'));
 assert.ok(syllabus.units.length === 10, 'The syllabus must retain all ten navigational units.');
