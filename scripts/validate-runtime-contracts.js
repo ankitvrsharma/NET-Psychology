@@ -202,6 +202,10 @@ assert.ok(appLoaderSource.includes("auth.src='./app/supabase-auth.js?v='+VERSION
 assert.ok(appLoaderSource.includes("navScript.src='./app/admin-navigation.js?v='+VERSION;"), 'app.js must version admin-navigation.js with VERSION.');
 assert.ok(appLoaderSource.includes("runtime.src='./app/runtime.js?v='+VERSION;"), 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
+
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
+assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
 assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
 assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
@@ -269,6 +273,10 @@ assert.match(runtime, /content\/active-recall\/active_recall\.json/, 'Progressiv
 assert.match(runtime, /home:\[[^\]]*'content\/quick-learn\/quick_cards\.json'/, 'Homepage progressive prefetch must include the Quick Learn card pool.');
 assert.match(runtime, /if\(page==='home'\)[\s\S]*?loadPool\('quickLearn'\)/, 'The homepage must asynchronously load the Quick Learn card pool.');
 assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn must preserve the homeLearning.quick_learn fallback card.');
+
+assert.match(runtime, /async function loadUnitShard\(poolName,unitId\)/, 'The shared runtime must provide a unit shard loader with fallback.');
+assert.match(runtime, /overviewPages\.has\(page\)&&!syllabusHasAvailabilityFlags\(\)/, 'Overview pages must rely on syllabus availability flags and only fall back to micro_topics.json when flags are absent.');
+assert.match(runtime, /unitShardPath\('activeRecall',unitId\)/, 'Progressive prefetch must prefetch unit-scoped active-recall shards rather than monolithic pools.');
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
 const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
 assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
@@ -288,6 +296,9 @@ const deepDivePoolCalls = [...runtime.matchAll(/loadPool\('deepDive'\)/g)];
 assert.equal(deepDivePoolCalls.length, 1, 'Deep Dive content must only be requested from the guarded microtopic/deep-dive branch.');
 assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)(?:await\s+|tasks\.push\()loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
 assert.match(runtime, /loadPool\(['"]quickLearn['"]\)/, 'The homepage must hydrate the quickLearn pool asynchronously.');
+
+assert.match(runtime, /if\(page==='deep-dive'&&unitId!==null\)[\s\S]*?loadUnitShard\('deepDive',unitId\)/, 'Deep Dive unit shards must load eagerly only on deep-dive pages.');
+assert.match(runtime, /deepDetails\.addEventListener\('toggle'[\s\S]*?loadUnitShard\('deepDive',u\.id\)/, 'Micro-topic pages must defer loading the deep-dive unit shard until Detailed Explanation is expanded.');
 assert.doesNotMatch(runtime, /start-progress|start-step|start-profile/, 'The unused learner profiling questionnaire must not add a setup step.');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');

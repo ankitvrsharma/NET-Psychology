@@ -143,9 +143,25 @@ const CONTENT_POOL_PATHS=Object.freeze({
   questions:'content/questions/questions.json',
   homeLearning:'content/home/home-learning.json'
 });
+const UNIT_SHARD_DIRS=Object.freeze({
+  microtopics:'content/microtopics/units',
+  deepDive:'content/deep-dive/units',
+  activeRecall:'content/active-recall/units',
+  questions:'content/questions/units'
+});
+const LOADED_UNIT_SHARDS=new Set();
+const PENDING_UNIT_SHARDS=new Map();
+const FULL_POOLS_LOADED=new Set();
+const QUESTION_UNIT_SHARDS=Object.create(null);
+let QUESTIONS_INDEX_CACHE=null;
 let STATE_CACHE=null;
+function unitShardPath(poolName,unitId){
+  const dir=UNIT_SHARD_DIRS[poolName];
+  if(!dir||unitId==null||unitId==='')return '';
+  return dir+'/unit-'+encodeURIComponent(String(unitId))+'.json';
+}
 async function fetchJSON(path,label){
-  const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion');
+  const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion')||!!Q.get('previewData');
   const response=await fetch(urlFor(path)+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
   if(!response.ok)throw new Error(label+' request failed: '+response.status);
   return response.json();
@@ -167,6 +183,60 @@ async function loadPool(name){
   CONTENT_POOL_PROMISES[name]=pending;
   return pending;
 }
+async function loadUnitShard(poolName,unitId){
+  const normalizedUnit=unitId==null?'':String(unitId).trim();
+  if(!normalizedUnit)return null;
+  if(FULL_POOLS_LOADED.has(poolName)){
+    return CONTENT_POOLS[poolName];
+  }
+  const shardKey=poolName+':'+normalizedUnit;
+  if(LOADED_UNIT_SHARDS.has(shardKey)){
+    return poolName==='questions'?QUESTION_UNIT_SHARDS[normalizedUnit]:CONTENT_POOLS[poolName];
+  }
+  if(PENDING_UNIT_SHARDS.has(shardKey))return PENDING_UNIT_SHARDS.get(shardKey);
+  const path=unitShardPath(poolName,normalizedUnit);
+  if(!path)return loadPool(poolName);
+  const task=(async()=>{
+    try{
+      const shard=await fetchJSON(path,'Unit shard '+poolName+' '+normalizedUnit);
+      if(poolName==='questions'){
+        QUESTION_UNIT_SHARDS[normalizedUnit]=shard;
+      }else{
+        CONTENT_POOLS[poolName]=Object.assign(CONTENT_POOLS[poolName]||{},shard||{});
+      }
+      LOADED_UNIT_SHARDS.add(shardKey);
+      return shard;
+    }catch(err){
+      if(err&&err.status===404){
+        return loadPool(poolName);
+      }
+      throw err;
+    }finally{
+      PENDING_UNIT_SHARDS.delete(shardKey);
+    }
+  })();
+  PENDING_UNIT_SHARDS.set(shardKey,task);
+  return task;
+}
+function mergeNormalizedQuestions(pools){
+  const seen=new Set();
+  const out=[];
+  for(const pool of pools){
+    for(const q of normalizeQuestionPool(pool)){
+      const id=String(q?.id??q?.question??'');
+      if(id&&seen.has(id))continue;
+      if(id)seen.add(id);
+      out.push(q);
+    }
+  }
+  return out;
+}
+async function loadQuestionsForUnits(unitIds){
+  const unique=[...new Set((unitIds||[]).map(u=>String(u).trim()).filter(Boolean))];
+  if(!unique.length)return [];
+  const shards=await Promise.all(unique.map(u=>loadUnitShard('questions',u)));
+  return mergeNormalizedQuestions(shards.filter(Boolean));
+}
 function normalizeQuestionPool(pool){
   if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
   const tag=(items,category)=>(Array.isArray(items)?items:[]).map(q=>({...q,questionCategory:category}));
@@ -180,9 +250,20 @@ function questionCategory(q){
 }
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
+  if(QUESTIONS_INDEX_CACHE)return QUESTIONS_INDEX_CACHE;
+  try{
+    const idx=await fetchJSON('content/questions/questions-index.json','Questions index');
+    if(idx&&Array.isArray(idx.items)){
+      QUESTIONS_INDEX_CACHE=idx;
+      return idx;
+    }
+  }catch(err){
+    if(!(err&&err.status===404))throw err;
+  }
   const pool=await loadPool('questions');
-  const questions=Array.isArray(pool)?pool:[...(Array.isArray(pool?.pyq)?pool.pyq:[]),...(Array.isArray(pool?.practice)?pool.practice:[])];
-  return {items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id}))};
+  const questions=normalizeQuestionPool(pool);
+  QUESTIONS_INDEX_CACHE={items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id,unit:q.unit!=null&&q.unit!==''?String(q.unit):'unmapped',category:q.questionCategory}))};
+  return QUESTIONS_INDEX_CACHE;
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
@@ -631,6 +712,21 @@ async function preparePracticeSessionQuestions(){
   await loadPool('questions');
   const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
   PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
+
+  const wanted=new Set(ids.map(String));
+  const itemUnitById=new Map(items.map(x=>[String(x.id),x.unit!=null&&x.unit!==''?String(x.unit):'unmapped']));
+  const neededUnits=[...new Set(ids.map(id=>itemUnitById.get(String(id))||'unmapped'))];
+  const loadedQuestions=neededUnits.length?await loadQuestionsForUnits(neededUnits):normalizeQuestionPool(await loadPool('questions'));
+  PRACTICE_QUESTIONS=loadedQuestions.filter(q=>wanted.has(String(q.id)));
+}
+async function preparePracticeSessionQuestions(){
+  const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
+  if(!saved)return;
+  const unitEntries=Array.isArray(saved.units)?saved.units:[];
+  const wantsAll=!unitEntries.length||unitEntries.some(u=>u.scope==='all');
+  const allUnitIds=(D?.units?.length?D.units.map(u=>String(u.id)):['1','2','3','4','5','6','7','8','9','10']).concat(['unmapped']);
+  const unitIds=wantsAll?allUnitIds:[...new Set(unitEntries.map(u=>String(u.scope==='unit'?u.value:u.unit||'')).filter(Boolean))];
+  PRACTICE_QUESTIONS=await loadQuestionsForUnits(unitIds);
 }
 function progressivePrefetch(paths){
   if(!Array.isArray(paths)||!paths.length||!progressivePrefetchAllowed())return;
@@ -1811,37 +1907,17 @@ function micro(){
     :(next?microtopicHref(next.u,next.t,next.m):'learn.html');
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
+  const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive');
   const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
     ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
     : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
   const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
-  const deepContent=detailed
-    ? '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
-    : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
-  const recallQuery=inDailySession?'&from=daily3':(fromParam==='revision'?'&from=revision':'');
-  const recallHref=activeRecallHref(u,t,m,inDailySession?{from:'daily3'}:(fromParam==='revision'?{from:'revision'}:{}));
-  const dailyStep=dailyIndex+1,dailyTotal=dailyKeys.length;
-  const dailySegments=inDailySession&&dailyIndex>=0?dailyKeys.map((dk,i)=>{
-    const dp=getP(dk);
-    const filled=i<=dailyIndex||!!dp.recallCompletedAt||dp.status==='MASTERED';
-    return '<span class="micro-daily-segment'+(filled?' is-active':'')+'" aria-hidden="true"></span>';
-  }).join(''):'';
-  const dailyBanner=inDailySession&&dailyIndex>=0
-    ?'<section class="micro-daily-banner" aria-label="Daily loop progress"><div class="micro-daily-banner-main"><div class="micro-daily-banner-label"><span class="micro-daily-dot" aria-hidden="true"></span><span class="eyebrow">TODAY’S DAILY LOOP · Daily Concept '+dailyStep+' of '+dailyTotal+'</span></div><div class="micro-daily-progress" aria-label="Daily Concept '+dailyStep+' of '+dailyTotal+'">'+dailySegments+'</div></div><a class="micro-daily-all" href="daily3.html">All '+dailyTotal+' concepts</a></section>'
-    :'';
-  const breadcrumb=inDailySession
-    ?'<div class="micro-breadcrumb"><a href="daily3.html">Daily Learning</a><span>›</span><span>'+esc(t.title)+'</span></div>'
-    :'<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>';
-  const nextDailyPos=nextDaily?dailyKeys.indexOf(nextDaily.k)+1:0;
-  const nextLinksHtml=inDailySession
-    ?'<section class="micro-daily-handoff" aria-label="Micro-topic next steps">'+
-      '<a class="micro-handoff-card primary" href="'+recallHref+'"><span class="eyebrow">DAILY RECALL</span><strong>CHECK ACTIVE RECALL →</strong></a>'+
-      '<a class="micro-handoff-card" href="'+nextHref+'"><span class="eyebrow">'+(nextDaily?'NEXT MICRO-TOPIC · UP NEXT IN TODAY’S '+dailyTotal:'NEXT STEP')+'</span><strong>'+(nextDaily?'Concept '+(nextDailyPos||dailyStep+1)+': '+esc(nextDaily.m.title)+' →':'START DAILY PRACTICE →')+'</strong></a>'+
-    '</section>'
-    :'<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
-      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
-      '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
-    '</section>';
+  const deepContent=deepAlreadyLoaded
+    ? (detailed
+      ? '<details class="micro-support-details" data-deep-loaded="1"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
+      : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>')
+    : '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy" data-deep-dive-body><p>Loading detailed explanation...</p></div></details>';
+  const recallHref='active-recall.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(m.id);
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     dailyBanner+
@@ -1855,6 +1931,28 @@ function micro(){
     '</section>'+
     nextLinksHtml+
     '</section>';
+  const deepDetails=root.querySelector('.micro-support-details');
+  if(deepDetails&&deepDetails.dataset.deepLoaded!=='1'){
+    deepDetails.addEventListener('toggle',async()=>{
+      if(!deepDetails.open||deepDetails.dataset.deepLoaded==='1'||deepDetails.dataset.deepLoaded==='loading')return;
+      deepDetails.dataset.deepLoaded='loading';
+      const body=deepDetails.querySelector('[data-deep-dive-body]');
+      try{
+        await loadUnitShard('deepDive',u.id);
+        const loadedEntry=CONTENT_POOLS.deepDive?.[k]||{};
+        const loadedText=String(loadedEntry.detailed_explanation||loadedEntry.deep_learning||loadedEntry.deep||m.detailed_explanation||'').trim();
+        if(body){
+          body.innerHTML=loadedText
+            ? renderLearningRichText(loadedText)
+            : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
+        }
+        deepDetails.dataset.deepLoaded='1';
+      }catch(err){
+        deepDetails.dataset.deepLoaded='';
+        if(body)body.innerHTML='<p class="micro-support-empty">Could not load detailed explanation right now. Close and reopen to try again.</p>';
+      }
+    });
+  }
 }
 function practice(){
   const box=$('#practiceApp');
@@ -1957,6 +2055,37 @@ function practice(){
       return Boolean(selectedTopicsByUnit.get(uid)?.has(String(q.topic)));
     });
   };
+  let practiceLoading=false,practiceLoadSeq=0;
+  const unitIdsForScope=selected=>{
+    if(!selected.length)return [];
+    if(selected.some(x=>x.dataset.scope==='all'))return units().map(u=>String(u.id)).concat(['unmapped']);
+    return [...new Set(selected.map(x=>String(x.dataset.unit||x.dataset.value||'')).filter(Boolean))];
+  };
+  const ensurePracticeScopeLoaded=async selected=>{
+    const needed=unitIdsForScope(selected);
+    if(!needed.length)return;
+    const missing=FULL_POOLS_LOADED.has('questions')?[]:needed.filter(id=>!LOADED_UNIT_SHARDS.has('questions:'+id));
+    if(!missing.length){
+      if(!PRACTICE_QUESTIONS.length&&needed.length){
+        PRACTICE_QUESTIONS=await loadQuestionsForUnits(needed);
+      }
+      return;
+    }
+    const seq=++practiceLoadSeq;
+    practiceLoading=true;
+    syncPracticeSetup();
+    try{
+      const loaded=await loadQuestionsForUnits(needed);
+      if(seq!==practiceLoadSeq)return;
+      const existing=PRACTICE_QUESTIONS.length?PRACTICE_QUESTIONS:[];
+      PRACTICE_QUESTIONS=mergeNormalizedQuestions([existing,loaded]);
+    }finally{
+      if(seq===practiceLoadSeq){
+        practiceLoading=false;
+        syncPracticeSetup();
+      }
+    }
+  };
   const syncPracticeSetup=()=>{
     const mcqAvailable=hasMcqPool();
     const mcqBtn=document.querySelector('#practiceTypeChoices [data-value="mcq"]');
@@ -1983,7 +2112,7 @@ function practice(){
     if(hideSize)setPracticeChoices('size',['10']);
     const size=hideSize?'10':selectedPracticeChoice('size');
     const start=$('#startSet');
-    start.disabled=!Boolean(size&&selectedTypes.length&&mode&&selected.length&&pool.length>=Number(size));
+    start.disabled=practiceLoading||!Boolean(size&&selectedTypes.length&&mode&&selected.length&&pool.length>=Number(size));
     const scopeLabel=hasAll?'the selected units':selected.filter(x=>x.dataset.scope!=='all').map(x=>x.dataset.scope==='unit'?'the selected unit':'the selected part').join(' and ');
     const focus=selectedPracticeChoice('focus')||'adaptive';
     const focusNote=focus==='missed'
@@ -1995,7 +2124,8 @@ function practice(){
           : ' Questions adapt to your missed items, due revisions, and started concepts.';
     const expectation=$('#practiceExpectation');
     if(expectation){
-      if(!selectedTypes.length||!mode||!selected.length) expectation.textContent='Select your unit, question type, and practice mode to see what your session will be like.';
+      if(practiceLoading) expectation.textContent='Loading questions for selected units...';
+      else if(!selectedTypes.length||!mode||!selected.length) expectation.textContent='Select your unit, question type, and practice mode to see what your session will be like.';
       else if(pool.length===0&&selectedTypes.length===1&&selectedTypes[0]==='mcq') expectation.textContent='No standalone MCQs are available in the question bank yet. The currently populated bank contains PYQs; choose PYQs or return when original practice MCQs have been added.';
       else if(pool.length<Number(size)) expectation.textContent='There are not enough questions for this practice selection. Choose a different question type or add more units.';
       else if(hideSize) expectation.textContent='You’ll practice a focused 10-question set from '+scopeLabel+'. '+(mode==='timed'?'The session is timed, and explanations appear after you finish.':'The session is self-paced, with feedback as you work through each question.')+focusNote;
@@ -2031,6 +2161,7 @@ function practice(){
       }
       updateScopeSummary();
       syncPracticeSetup();
+      ensurePracticeScopeLoaded(selectedScope()).catch(()=>{});
       return;
     }
     if(group==='size'){

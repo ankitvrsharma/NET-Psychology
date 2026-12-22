@@ -3,3 +3,6 @@
 
 # Generated static site build output (built in CI for GitHub Pages).
 www/
+# Built static web output (minified JSON and unit-sharded pools).
+www/
+
