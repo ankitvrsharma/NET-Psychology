@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "canonical_microtopics": 549,
+  "pools": {
+    "microtopics": {
+      "placeholder_records": 0,
+      "scaffold_labels": 0,
+      "raw_source_id_footers": 0,
+      "generic_revision_checks": 0,
+      "generic_exam_takeaways": 0,
+      "empty_key_points": 0
+    },
+    "deepDive": {
+      "placeholder_records": 87,
+      "empty_detailed_explanation": 430,
+      "scaffold_labels": 0,
+      "raw_source_id_footers": 0
+    },
+    "activeRecall": {
+      "placeholder_records": 87,
+      "boilerplate_prompts": 1423,
+      "scaffold_labels": 0,
+      "raw_source_id_footers": 0
+    },
+    "revisionGuidance": {
+      "legacy_schema_records": 0,
+      "missing_canonical_fields": 0,
+      "placeholder_records": 131,
+      "generic_self_checks": 257,
+      "scaffold_labels": 0,
+      "raw_source_id_footers": 0
+    }
+  }
+}

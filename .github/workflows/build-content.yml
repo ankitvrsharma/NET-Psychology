@@ -10,6 +10,7 @@ on:
       - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js
       - scripts/validate_content.py
+      - scripts/audit-microtopic-content.py
       - scripts/supabase_sync.py
       - scripts/source_to_content.py
       - scripts/prepare_chatgpt_packet.py
@@ -28,6 +29,7 @@ on:
       - telegram-quiz/data/question_bank.xlsx
       - content-pools/pool-integrity.js
       - scripts/validate_content.py
+      - scripts/audit-microtopic-content.py
       - scripts/source_to_content.py
       - scripts/prepare_chatgpt_packet.py
       - scripts/import_chatgpt_response.py
@@ -153,7 +155,7 @@ jobs:
           PY
       - name: Check architecture documentation
         run: python scripts/sync_documentation.py
-      - name: Compile content automation script
+      - name: Compile content automation scripts
         run: |
           python -m py_compile scripts/source_to_content.py scripts/sync_documentation.py scripts/validate_content.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py
           python -m py_compile scripts/supabase_sync.py

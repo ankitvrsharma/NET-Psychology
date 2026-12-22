@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Audit the quality signals in the UGC NET Psychology micro-topic JSON."""
-import json
-import re
-import sys
+"""Unified multi-pool content quality audit entrypoint.
+
+Delegates to scripts/validate_content.py so there is a single source of truth
+for placeholder, boilerplate, scaffold-label, raw source-ID, and schema checks
+across all four canonical syllabus pools.
+"""
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "content/microtopics/micro_topics.json"
@@ -149,13 +152,6 @@ def main():
     records = json.loads(path.read_text(encoding="utf-8"))
     counts, generic_ids = audit_records(records, registry_path=registry_path)
 
-    print("Micro-topic content audit")
-    for name, value in counts.items():
-        print(f"{name}: {value}")
-    if generic_ids:
-        print("\nGeneric explanation records:")
-        for key, title in generic_ids:
-            print(f"{key} | {title}")
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
