@@ -3944,33 +3944,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Assumptions of factor analysis. What is the central idea?",
-        "answer": "identification of latent dimensions underlying correlations among observed variables"
+        "prompt": "Without looking at your notes, explain Assumptions of factor analysis in 2–3 sentences.",
+        "answer": "Assumptions of factor analysis specify the data and statistical conditions required for extracting stable latent factors: adequate sample size, continuous/interval-level variables, linear inter-variable relationships, sufficient inter-correlation (factorability verified by KMO and Bartlett's test of sphericity), and absence of extreme outliers or singular multicollinearity."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Assumptions of factor analysis.",
-        "answer": "factors"
+        "prompt": "What is the first high-value point to retrieve about Assumptions of factor analysis?",
+        "answer": "Factorability requires meaningful correlations among variables, checked via Kaiser-Meyer-Olkin (KMO) sampling adequacy and Bartlett's test of sphericity"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Assumptions of factor analysis.",
-        "answer": "loadings"
+        "prompt": "What second point helps explain or apply Assumptions of factor analysis?",
+        "answer": "Factor analysis assumes linear relationships among observed variables and adequate participant-to-variable ratios"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse or oversimplify about Assumptions of factor analysis?",
-        "answer": "A factor is not automatically causal."
+        "prompt": "What exam trap or distinction should you watch for in Assumptions of factor analysis?",
+        "answer": "Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Assumptions of factor analysis?",
-        "answer": "PowerWithin provides the NET-facing research-method framework. Ciccarelli & White and the Self-Teaching Guide reinforce the logic of operational definitions, design, measurement and interpretation, while Kaplan supplies an exam-oriented way to identify variables and design features."
+        "prompt": "Which key terms and mechanisms anchor Assumptions of factor analysis in the UGC NET syllabus?",
+        "answer": "Anchor Assumptions of factor analysis around sample size adequacy, KMO & Bartlett's test, linearity and factorability, absence of extreme multicollinearity."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Assumptions of factor analysis indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Assumptions of factor analysis indirectly, what should you match first?",
+        "answer": "Match the stem to KMO, Bartlett's sphericity, sample size, linearity, and factorability, then verify the distinguishing feature: Assumptions of factor analysis determine whether a correlation matrix is suitable for factoring before extraction, whereas methods of factor analysis specify the mathematical algorithm used to extract factors."
       }
     ]
   },
@@ -3980,33 +3980,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Methods of factor analysis. What is the central idea?",
-        "answer": "identification of latent dimensions underlying correlations among observed variables"
+        "prompt": "Without looking at your notes, explain Methods of factor analysis in 2–3 sentences.",
+        "answer": "Methods of factor analysis refer to the statistical extraction approaches used to derive underlying dimensions from observed variables, chiefly distinguishing Exploratory Factor Analysis (EFA) from Confirmatory Factor Analysis (CFA) and Principal Component Analysis (PCA) from common factor methods such as Principal Axis Factoring (PAF) and Maximum Likelihood."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Methods of factor analysis.",
-        "answer": "factors"
+        "prompt": "What is the first high-value point to retrieve about Methods of factor analysis?",
+        "answer": "PCA analyzes total variance (common + unique + error) to reduce variables into orthogonal linear components"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Methods of factor analysis.",
-        "answer": "loadings"
+        "prompt": "What second point helps explain or apply Methods of factor analysis?",
+        "answer": "Common factor methods (PAF, Maximum Likelihood) analyze only shared variance (communalities) to model latent constructs"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse or oversimplify about Methods of factor analysis?",
-        "answer": "A factor is not automatically causal."
+        "prompt": "What exam trap or distinction should you watch for in Methods of factor analysis?",
+        "answer": "Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Methods of factor analysis?",
-        "answer": "PowerWithin provides the NET-facing research-method framework. Ciccarelli & White and the Self-Teaching Guide reinforce the logic of operational definitions, design, measurement and interpretation, while Kaplan supplies an exam-oriented way to identify variables and design features."
+        "prompt": "Which key terms and mechanisms anchor Methods of factor analysis in the UGC NET syllabus?",
+        "answer": "Anchor Methods of factor analysis around Principal Component Analysis (PCA), Principal Axis Factoring (PAF), Maximum Likelihood (ML), EFA vs CFA."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Methods of factor analysis indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Methods of factor analysis indirectly, what should you match first?",
+        "answer": "Match the stem to PCA (total variance) vs PAF/ML common factor extraction and EFA vs CFA, then verify the distinguishing feature: Do not treat PCA and common factor analysis as identical: PCA maximizes total variance explained for data reduction, whereas common factor methods isolate shared variance to estimate latent psychological constructs."
       }
     ]
   },
@@ -4109,78 +4109,6 @@
       {
         "type": "APPLICATION",
         "prompt": "If a NET item describes Factor extraction indirectly, what should you match first?",
-        "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
-      }
-    ]
-  },
-  "2-14-6": {
-    "id": "2-14-6",
-    "title": "Main effects and interaction",
-    "prompts": [
-      {
-        "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Main effects and interaction in 2–3 sentences.",
-        "answer": "Main effects and interaction is a source-grounded UGC NET Psychology micro-topic. Identify its defining construct, mechanism or classification and distinguish it from the nearest related concept."
-      },
-      {
-        "type": "KEY IDEA",
-        "prompt": "What is the first high-value point to retrieve about Main effects and interaction?",
-        "answer": "definition/core construct"
-      },
-      {
-        "type": "KEY IDEA",
-        "prompt": "What second point helps distinguish Main effects and interaction?",
-        "answer": "mechanism or classification"
-      },
-      {
-        "type": "DISTINCTION",
-        "prompt": "What should you not confuse about Main effects and interaction?",
-        "answer": "Use source terminology and do not infer beyond the study material."
-      },
-      {
-        "type": "SOURCE CONNECTION",
-        "prompt": "How should the uploaded sources be used for Main effects and interaction?",
-        "answer": "Use the source-supported definition, mechanism and distinction; do not add unsupported claims."
-      },
-      {
-        "type": "APPLICATION",
-        "prompt": "If a NET item describes Main effects and interaction indirectly, what should you match first?",
-        "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
-      }
-    ]
-  },
-  "2-14-7": {
-    "id": "2-14-7",
-    "title": "Post-hoc comparisons",
-    "prompts": [
-      {
-        "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Post-hoc comparisons in 2–3 sentences.",
-        "answer": "Post-hoc comparisons is a source-grounded UGC NET Psychology micro-topic. Identify its defining construct, mechanism or classification and distinguish it from the nearest related concept."
-      },
-      {
-        "type": "KEY IDEA",
-        "prompt": "What is the first high-value point to retrieve about Post-hoc comparisons?",
-        "answer": "definition/core construct"
-      },
-      {
-        "type": "KEY IDEA",
-        "prompt": "What second point helps distinguish Post-hoc comparisons?",
-        "answer": "mechanism or classification"
-      },
-      {
-        "type": "DISTINCTION",
-        "prompt": "What should you not confuse about Post-hoc comparisons?",
-        "answer": "Use source terminology and do not infer beyond the study material."
-      },
-      {
-        "type": "SOURCE CONNECTION",
-        "prompt": "How should the uploaded sources be used for Post-hoc comparisons?",
-        "answer": "Use the source-supported definition, mechanism and distinction; do not add unsupported claims."
-      },
-      {
-        "type": "APPLICATION",
-        "prompt": "If a NET item describes Post-hoc comparisons indirectly, what should you match first?",
         "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
       }
     ]
@@ -7261,18 +7189,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, what is Assumptions of signal detection theory? State its meaning and central idea in your own words.",
-        "answer": "framework separating sensitivity to signals from decision criterion under uncertainty"
+        "prompt": "Without looking at your notes, explain Assumptions of signal detection theory in 2–3 sentences.",
+        "answer": "Assumptions of signal detection theory (SDT) hold that perception occurs against continuous background neural and environmental noise, so detection does not depend on a fixed absolute threshold; instead, performance reflects two independent components—sensory sensitivity (d-prime) and the observer's decision criterion (beta or c)."
+      },
+      {
+        "type": "KEY IDEA",
+        "prompt": "What is the first high-value point to retrieve about Assumptions of signal detection theory?",
+        "answer": "SDT assumes internal sensory evidence is continuous and probabilistic, modeled by overlapping noise and signal-plus-noise distributions"
+      },
+      {
+        "type": "KEY IDEA",
+        "prompt": "What second point helps explain or apply Assumptions of signal detection theory?",
+        "answer": "Sensitivity (d-prime) measures the separation between the noise and signal-plus-noise distributions independently of bias"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What distinction or caution must you keep clear for Assumptions of signal detection theory? State the difference and why it matters.",
-        "answer": "A liberal criterion can raise both hits and false alarms."
+        "prompt": "What exam trap or distinction should you watch for in Assumptions of signal detection theory?",
+        "answer": "Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise."
+      },
+      {
+        "type": "SOURCE CONNECTION",
+        "prompt": "Which key terms and mechanisms anchor Assumptions of signal detection theory in the UGC NET syllabus?",
+        "answer": "Anchor Assumptions of signal detection theory around noise vs signal-plus-noise distributions, sensitivity (d-prime), decision criterion (beta/c), no fixed absolute threshold."
       },
       {
         "type": "APPLICATION",
-        "prompt": "How would you use Assumptions of signal detection theory to explain the situation or problem described in your study material? State the psychological reasoning, not just the label.",
-        "answer": "Source-based check: Given a new question about “Assumptions of signal detection theory”, identify the exact concept, theorist/model or distinction being tested and justify the answer using only the terminology and relationships established in the study material."
+        "prompt": "If a UGC NET item describes Assumptions of signal detection theory indirectly, what should you match first?",
+        "answer": "Match the stem to overlapping noise/signal distributions separating sensitivity (d') from criterion, then verify the distinguishing feature: Unlike classical psychophysics—which assumes a fixed sensory threshold—SDT assumes continuous overlapping evidence distributions where misses and false alarms arise from criterion placement as well as sensory noise."
       }
     ]
   },
@@ -7282,18 +7225,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, what is Applications of signal detection theory? State its meaning and central idea in your own words.",
-        "answer": "framework separating sensitivity to signals from decision criterion under uncertainty"
+        "prompt": "Without looking at your notes, explain Applications of signal detection theory in 2–3 sentences.",
+        "answer": "Applications of signal detection theory (SDT) use sensitivity (d-prime), response bias, and Receiver Operating Characteristic (ROC) curves to evaluate decision performance under uncertainty in real-world domains such as medical radiology, radar vigilance, eyewitness identification, and recognition memory testing."
+      },
+      {
+        "type": "KEY IDEA",
+        "prompt": "What is the first high-value point to retrieve about Applications of signal detection theory?",
+        "answer": "In medical diagnosis and radiology, SDT distinguishes a clinician's true diagnostic accuracy from cautious or aggressive reporting thresholds"
+      },
+      {
+        "type": "KEY IDEA",
+        "prompt": "What second point helps explain or apply Applications of signal detection theory?",
+        "answer": "In vigilance and radar monitoring, SDT explains vigilance decrements as shifts toward a more conservative criterion or drops in sensitivity"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What distinction or caution must you keep clear for Applications of signal detection theory? State the difference and why it matters.",
-        "answer": "A liberal criterion can raise both hits and false alarms."
+        "prompt": "What exam trap or distinction should you watch for in Applications of signal detection theory?",
+        "answer": "Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself."
+      },
+      {
+        "type": "SOURCE CONNECTION",
+        "prompt": "Which key terms and mechanisms anchor Applications of signal detection theory in the UGC NET syllabus?",
+        "answer": "Anchor Applications of signal detection theory around ROC curve analysis, medical & radiological screening, vigilance and radar monitoring, recognition memory & eyewitness ID."
       },
       {
         "type": "APPLICATION",
-        "prompt": "How would you use Applications of signal detection theory to explain the situation or problem described in your study material? State the psychological reasoning, not just the label.",
-        "answer": "Source-based check: Given a new question about “Applications of signal detection theory”, identify the exact concept, theorist/model or distinction being tested and justify the answer using only the terminology and relationships established in the study material."
+        "prompt": "If a UGC NET item describes Applications of signal detection theory indirectly, what should you match first?",
+        "answer": "Match the stem to ROC curves and hit/false-alarm tradeoffs in radiology, vigilance, and memory, then verify the distinguishing feature: Applications of SDT focus on using d-prime, criterion shifts, and ROC curves to optimize payoff-sensitive decisions in applied settings, rather than deriving the mathematical distributional assumptions of the model itself."
       }
     ]
   },
@@ -7810,32 +7768,32 @@
       {
         "type": "FREE RECALL",
         "prompt": "Without looking at your notes, explain Generalization and discrimination in 2–3 sentences.",
-        "answer": "Discrimination involves differential treatment or outcomes based on social-category membership and can affect opportunity, stress, identity and wellbeing."
+        "answer": "In classical conditioning, stimulus generalization occurs when stimuli similar to the conditioned stimulus (CS) elicit the conditioned response (CR), whereas stimulus discrimination occurs when the organism responds selectively to the reinforced CS+ and inhibits responding to unreinforced similar stimuli (CS-)."
       },
       {
         "type": "KEY IDEA",
         "prompt": "What is the first high-value point to retrieve about Generalization and discrimination?",
-        "answer": "unequal treatment"
+        "answer": "Generalization follows a similarity gradient: the closer a novel stimulus is to the original CS, the stronger the CR"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "What second point helps distinguish Generalization and discrimination?",
-        "answer": "social categories"
+        "prompt": "What second point helps explain or apply Generalization and discrimination?",
+        "answer": "Discrimination is established through differential conditioning in which CS+ is paired with the UCS while CS- is presented alone"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse about Generalization and discrimination?",
-        "answer": "Distinguish discrimination from prejudice and stereotyping."
+        "prompt": "What exam trap or distinction should you watch for in Generalization and discrimination?",
+        "answer": "Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS)."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "How should the uploaded sources be used for Generalization and discrimination?",
-        "answer": "Use the source-supported definition, mechanism and distinction; do not add unsupported claims."
+        "prompt": "Which key terms and mechanisms anchor Generalization and discrimination in the UGC NET syllabus?",
+        "answer": "Anchor Generalization and discrimination around stimulus generalization gradient, stimulus discrimination (CS+ vs CS-), differential conditioning."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Generalization and discrimination indirectly, what should you match first?",
-        "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
+        "prompt": "If a UGC NET item describes Generalization and discrimination indirectly, what should you match first?",
+        "answer": "Match the stem to generalization gradient vs differential CS+/CS- discrimination, then verify the distinguishing feature: Generalization broadens conditioned responding across similar stimuli, whereas discrimination narrows responding to the specific cue that reliably predicts the unconditioned stimulus (UCS)."
       }
     ]
   },
@@ -8087,33 +8045,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Basic reinforcement variables. What is the central idea?",
-        "answer": "characteristics that can take different values and structure research designs"
+        "prompt": "Without looking at your notes, explain Basic reinforcement variables in 2–3 sentences.",
+        "answer": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Basic reinforcement variables.",
-        "answer": "independent"
+        "prompt": "What is the first high-value point to retrieve about Basic reinforcement variables?",
+        "answer": "Immediate reinforcement produces faster acquisition than delayed reinforcement because contiguity weakens with delay"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Basic reinforcement variables.",
-        "answer": "dependent"
+        "prompt": "What second point helps explain or apply Basic reinforcement variables?",
+        "answer": "Larger magnitude and higher quality of reinforcement generally increase response vigor and preference"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse or oversimplify about Basic reinforcement variables?",
-        "answer": "Confounding is an uncontrolled alternative explanation."
+        "prompt": "What exam trap or distinction should you watch for in Basic reinforcement variables?",
+        "answer": "Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables)."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Basic reinforcement variables?",
-        "answer": "Kaplan distinguishes reinforcement from punishment by their effect on behaviour: reinforcement increases behaviour and punishment decreases it. It also stresses the importance of clear and timely consequences. Simply Psychology provides a complementary explanation of consequence-based operant conditioning. Keep the NET distinction precise: reinforcement strengthens behaviour; punishment is intended to reduce it."
+        "prompt": "Which key terms and mechanisms anchor Basic reinforcement variables in the UGC NET syllabus?",
+        "answer": "Anchor Basic reinforcement variables around reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Basic reinforcement variables indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Basic reinforcement variables indirectly, what should you match first?",
+        "answer": "Match the stem to immediacy, magnitude, quality, deprivation, and contingency, then verify the distinguishing feature: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables)."
       }
     ]
   },
@@ -8375,33 +8333,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Discrimination learning. What is the central idea?",
-        "answer": "differential treatment based on group membership or perceived group membership"
+        "prompt": "Without looking at your notes, explain Discrimination learning in 2–3 sentences.",
+        "answer": "Discrimination learning is the process by which an organism learns to respond selectively to a specific discriminative stimulus (S+ or SD) that signals reinforcement while withholding the response in the presence of non-reinforced stimuli (S- or S-delta)."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Discrimination learning.",
-        "answer": "stereotype = belief"
+        "prompt": "What is the first high-value point to retrieve about Discrimination learning?",
+        "answer": "Differential reinforcement strengthens responding to S+ (SD) and extinguishes responding to S- (S-delta)"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Discrimination learning.",
-        "answer": "prejudice = evaluation"
+        "prompt": "What second point helps explain or apply Discrimination learning?",
+        "answer": "Stimulus control is demonstrated when response rates reliably differ across discriminative stimuli"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse or oversimplify about Discrimination learning?",
-        "answer": "Keep the three concepts distinct."
+        "prompt": "What exam trap or distinction should you watch for in Discrimination learning?",
+        "answer": "Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology)."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Discrimination learning?",
-        "answer": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology."
+        "prompt": "Which key terms and mechanisms anchor Discrimination learning in the UGC NET syllabus?",
+        "answer": "Anchor Discrimination learning around discriminative stimulus (S+/SD), differential reinforcement, stimulus control."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Discrimination learning indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Discrimination learning indirectly, what should you match first?",
+        "answer": "Match the stem to discriminative stimulus (S+/SD) and differential reinforcement, then verify the distinguishing feature: Do not confuse psychological discrimination learning (selective responding under differential reinforcement) with social discrimination (unfair group-based treatment in social psychology)."
       }
     ]
   },
@@ -9462,28 +9420,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Types of decision-making. What is the central idea?",
-        "answer": "Decision making involves selecting among alternatives. The uploaded material distinguishes decision making from problem solving and treats types and models of decision making as a core cognitive topic."
+        "prompt": "Without looking at your notes, explain Stages of problem solving in 2–3 sentences.",
+        "answer": "Stages of problem solving describe the structured cognitive progression from recognizing a goal-obstacle gap to reaching and verifying a solution: problem identification, mental representation, strategy formulation and planning, execution, and evaluation of the outcome."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Types of decision-making.",
-        "answer": "Decision making requires alternatives and a choice."
+        "prompt": "What is the first high-value point to retrieve about Stages of problem solving?",
+        "answer": "Accurate problem representation defines the initial state, goal state, operators, and constraints"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Types of decision-making.",
-        "answer": "Choices may be made under different levels of information and uncertainty."
+        "prompt": "What second point helps explain or apply Stages of problem solving?",
+        "answer": "Strategy formulation selects between algorithmic and heuristic approaches before executing steps"
+      },
+      {
+        "type": "DISTINCTION",
+        "prompt": "What exam trap or distinction should you watch for in Stages of problem solving?",
+        "answer": "Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Types of decision-making?",
-        "answer": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology."
+        "prompt": "Which key terms and mechanisms anchor Stages of problem solving in the UGC NET syllabus?",
+        "answer": "Anchor Stages of problem solving around problem identification, problem representation, strategy formulation, solution evaluation."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Types of decision-making indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Stages of problem solving indirectly, what should you match first?",
+        "answer": "Match the stem to identification, representation, strategy planning, execution, and evaluation, then verify the distinguishing feature: Problem solving seeks a sequence of steps to overcome an obstacle toward a goal, whereas decision making selects among pre-identified alternatives; stages of problem solving focus on transforming the problem space rather than merely choosing an option."
       }
     ]
   },
@@ -9493,28 +9456,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Decision-making models. What is the central idea?",
-        "answer": "Decision-making models describe how alternatives are evaluated and selected. The uploaded material treats models as a way of organizing the cognitive processes involved in choice, including the information considered and the way alternatives are compared."
+        "prompt": "Without looking at your notes, explain Algorithms in 2–3 sentences.",
+        "answer": "Algorithms are explicit, step-by-step, rule-governed problem-solving procedures that guarantee a correct solution for well-defined problems when followed accurately, though they can be time-consuming or computationally demanding."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Decision-making models.",
-        "answer": "Models specify how alternatives are represented and evaluated."
+        "prompt": "What is the first high-value point to retrieve about Algorithms?",
+        "answer": "An algorithm specifies a finite sequence of unambiguous operations that inevitably yields the correct answer when applicable"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Decision-making models.",
-        "answer": "Information availability affects choice."
+        "prompt": "What second point helps explain or apply Algorithms?",
+        "answer": "Algorithms are best suited to well-defined problems with clear initial states, goal states, and legal operators"
+      },
+      {
+        "type": "DISTINCTION",
+        "prompt": "What exam trap or distinction should you watch for in Algorithms?",
+        "answer": "Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Decision-making models?",
-        "answer": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology."
+        "prompt": "Which key terms and mechanisms anchor Algorithms in the UGC NET syllabus?",
+        "answer": "Anchor Algorithms around step-by-step procedure, guaranteed solution, well-defined problems, algorithm vs heuristic."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Decision-making models indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Algorithms indirectly, what should you match first?",
+        "answer": "Match the stem to step-by-step rules guaranteeing a solution in well-defined problems, then verify the distinguishing feature: Do not confuse algorithms with heuristics: algorithms guarantee a correct solution for well-defined problems at higher time and effort cost, whereas heuristics are mental shortcuts that save effort without guaranteeing accuracy."
       }
     ]
   },
@@ -10477,33 +10445,33 @@
     "prompts": [
       {
         "type": "FREE RECALL",
-        "prompt": "Without looking at your notes, explain Neo-Freudian approach. What is the central idea?",
-        "answer": "psychoanalysis and psychodynamic explanations centered on unconscious processes"
+        "prompt": "Without looking at your notes, explain Neo-Freudian approach in 2–3 sentences.",
+        "answer": "The Neo-Freudian approach encompasses post-Freudian psychodynamic theorists—such as Alfred Adler, Carl Jung, Karen Horney, Erich Fromm, and Erik Erikson—who retained a role for unconscious and developmental processes while shifting emphasis from Freud's biological and sexual instincts toward social, cultural, interpersonal, and ego-adaptive factors."
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Neo-Freudian approach.",
-        "answer": "id, ego, superego"
+        "prompt": "What is the first high-value point to retrieve about Neo-Freudian approach?",
+        "answer": "Neo-Freudians rejected Freud's exclusive focus on libido and biological determinism in favor of social and cultural determinants"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "Retrieve one high-value point about Neo-Freudian approach.",
-        "answer": "defense mechanisms"
+        "prompt": "What second point helps explain or apply Neo-Freudian approach?",
+        "answer": "Adler emphasized striving for superiority and social interest; Jung proposed the collective unconscious and archetypes"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse or oversimplify about Neo-Freudian approach?",
-        "answer": "Freud is not the founder of behaviorism."
+        "prompt": "What exam trap or distinction should you watch for in Neo-Freudian approach?",
+        "answer": "Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "What does the multi-source comparison add to your understanding of Neo-Freudian approach?",
-        "answer": "The NET source supplies the exam framework; the additional uploaded textbooks are used as complementary lenses to clarify definitions, distinctions and applications without replacing the source-grounded terminology."
+        "prompt": "Which key terms and mechanisms anchor Neo-Freudian approach in the UGC NET syllabus?",
+        "answer": "Anchor Neo-Freudian approach around Adler (inferiority & social interest), Jung (collective unconscious), Horney (basic anxiety), Erikson (psychosocial stages)."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Neo-Freudian approach indirectly, what should you match first?",
-        "answer": "Match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction."
+        "prompt": "If a UGC NET item describes Neo-Freudian approach indirectly, what should you match first?",
+        "answer": "Match the stem to social, cultural, and ego-centered revisions of Freudian theory, then verify the distinguishing feature: Unlike classical Freudian psychoanalysis—which centers on instinctual id drives and psychosexual stages—the Neo-Freudian approach emphasizes conscious ego functioning, interpersonal relationships, and sociocultural context."
       }
     ]
   },
@@ -17524,32 +17492,32 @@
       {
         "type": "FREE RECALL",
         "prompt": "Without looking at your notes, explain Macro-level conflict resolution in 2–3 sentences.",
-        "answer": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change."
+        "answer": "Macro-level conflict resolution addresses large-scale disputes between nations, ethnic groups, communities, or social institutions through diplomatic negotiation, third-party mediation, arbitration, Track II citizen diplomacy, reconciliation processes, and structural-institutional reform."
       },
       {
         "type": "KEY IDEA",
         "prompt": "What is the first high-value point to retrieve about Macro-level conflict resolution?",
-        "answer": "group conflict"
+        "answer": "Macro-level resolution operates at societal, intergroup, and international scales rather than purely interpersonal dyads"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "What second point helps distinguish Macro-level conflict resolution?",
-        "answer": "dialogue"
+        "prompt": "What second point helps explain or apply Macro-level conflict resolution?",
+        "answer": "Track I (official state diplomacy) and Track II (informal citizen, academic, and NGO dialogue) complement each other in de-escalation"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse about Macro-level conflict resolution?",
-        "answer": "Resolution is broader than ending overt violence."
+        "prompt": "What exam trap or distinction should you watch for in Macro-level conflict resolution?",
+        "answer": "Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "How should the uploaded sources be used for Macro-level conflict resolution?",
-        "answer": "Use the source-supported definition, mechanism and distinction; do not add unsupported claims."
+        "prompt": "Which key terms and mechanisms anchor Macro-level conflict resolution in the UGC NET syllabus?",
+        "answer": "Anchor Macro-level conflict resolution around intergroup & structural conflict, Track I and Track II diplomacy, mediation and reconciliation, structural peacebuilding."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Macro-level conflict resolution indirectly, what should you match first?",
-        "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
+        "prompt": "If a UGC NET item describes Macro-level conflict resolution indirectly, what should you match first?",
+        "answer": "Match the stem to Track I/II diplomacy, mediation, reconciliation, and structural reform, then verify the distinguishing feature: Macro-level conflict resolution targets collective, institutional, and structural roots of large-scale conflict (positive peace), which is broader than negative peace (mere absence of direct violence) and distinct from individual-level counseling."
       }
     ]
   },
@@ -17560,32 +17528,32 @@
       {
         "type": "FREE RECALL",
         "prompt": "Without looking at your notes, explain Media and conflict resolution in 2–3 sentences.",
-        "answer": "Macro-level conflict resolution addresses disputes between larger groups or social systems through negotiation, dialogue, mediation and institutional change."
+        "answer": "Media and conflict resolution examines how mass and digital media either escalate intergroup hostility through sensationalist framing, propaganda, and stereotyping or promote peacebuilding through peace journalism, balanced narratives, counter-stereotyping, and constructive public dialogue."
       },
       {
         "type": "KEY IDEA",
         "prompt": "What is the first high-value point to retrieve about Media and conflict resolution?",
-        "answer": "group conflict"
+        "answer": "War journalism polarizes groups into 'us versus them' and amplifies threat, whereas peace journalism highlights root causes, shared humanity, and non-violent solutions"
       },
       {
         "type": "KEY IDEA",
-        "prompt": "What second point helps distinguish Media and conflict resolution?",
-        "answer": "dialogue"
+        "prompt": "What second point helps explain or apply Media and conflict resolution?",
+        "answer": "Media framing, agenda-setting, and selective reporting shape public perceptions of conflict legitimacy and outgroup intentions"
       },
       {
         "type": "DISTINCTION",
-        "prompt": "What should you not confuse about Media and conflict resolution?",
-        "answer": "Resolution is broader than ending overt violence."
+        "prompt": "What exam trap or distinction should you watch for in Media and conflict resolution?",
+        "answer": "While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding."
       },
       {
         "type": "SOURCE CONNECTION",
-        "prompt": "How should the uploaded sources be used for Media and conflict resolution?",
-        "answer": "Use the source-supported definition, mechanism and distinction; do not add unsupported claims."
+        "prompt": "Which key terms and mechanisms anchor Media and conflict resolution in the UGC NET syllabus?",
+        "answer": "Anchor Media and conflict resolution around peace journalism vs war journalism, media framing and agenda-setting, counter-stereotyping, de-escalation communication."
       },
       {
         "type": "APPLICATION",
-        "prompt": "If a NET item describes Media and conflict resolution indirectly, what should you match first?",
-        "answer": "Match the stem to the defining construct or mechanism, then verify the distinguishing feature."
+        "prompt": "If a UGC NET item describes Media and conflict resolution indirectly, what should you match first?",
+        "answer": "Match the stem to peace journalism, media framing, counter-propaganda, and empathetic narratives, then verify the distinguishing feature: While macro-level conflict resolution focuses on diplomatic and institutional mechanisms between groups or states, media and conflict resolution focuses specifically on how information channels, journalism practices, and communication framing influence escalation and peacebuilding."
       }
     ]
   },
