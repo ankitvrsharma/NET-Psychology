@@ -102,6 +102,11 @@ assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank c
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
+assert.match(runtime, /function recordQuestionOutcome\(q,correct,source(?:=[^)]+)?\)[\s\S]*?mcqHistory[\s\S]*?setP\(mappedKey,/, 'recordQuestionOutcome must persist mapped practice outcomes to per-topic mcqHistory.');
+assert.match(runtime, /function dailyPractice\(\)[\s\S]*?recordQuestionOutcome\(q,Boolean\(answers\[i\]\?\.correct\),'daily'\)/, 'dailyPractice must record answered questions through recordQuestionOutcome.');
+assert.match(runtime, /function practice\(\)[\s\S]*?recordQuestionOutcome\(q,wasCorrect,'practice'\)/, 'practice must record answered questions through recordQuestionOutcome.');
+assert.doesNotMatch(runtime, /\bwireMCQ\b/, 'Dead wireMCQ helper must be removed once live practice flows write to mcqHistory.');
+assert.match(runtime, /function progressSummary\(\)[\s\S]*?p\.mcqHistory\|\|\[\]\)\.filter\([^)]*source!==['"]practice['"][^)]*source!==['"]daily['"]/, 'progressSummary must filter practice-sourced mcqHistory entries before combining with _practiceHistory.');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
