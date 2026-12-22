@@ -4,13 +4,13 @@ This automation maintains an advance queue of daily quizzes in Telegram's native
 
 ## Each daily quiz
 
-- A formatted introduction with the quiz date.
+- A formatted introduction with the quiz date and a link to the NET-Psychology web application (with link previews disabled to keep the header compact).
 - Five exam-focused questions by default.
 - Complete question stems, shared passages/case context, List I/List II content (when present), and all four full answer choices.
-- One native Telegram quiz poll per question, using compact A/B/C/D choices.
-- A closing message.
+- One native Telegram quiz poll per question, with a concise explanation popup and a clickable UTM-tagged deep link to the matching `microtopic.html` page (or `daily-practice.html` fallback when no micro-topic mapping exists).
+- A closing message with clickable links to `daily-practice.html` and `index.html` for continued web study.
 
-Long question material is split into readable, numbered text parts. The native quiz poll follows the final part. The correct option remains linked to the workbook answer key.
+Long question material is split into readable, numbered text parts. The native quiz poll follows the final part. The correct option remains linked to the workbook answer key, while explanations and micro-topic IDs are cross-mapped from `../content/questions/questions.json`. The base web application URL defaults to `https://ankitvrsharma.github.io/NET-Psychology/` and can be overridden via the optional `WEB_APP_BASE_URL` environment variable.
 
 ## Adaptive queue management
 
