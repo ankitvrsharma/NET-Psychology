@@ -1,6 +1,13 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { buildContentShards } from './build-content-shards.mjs';
+import {
+  hasLearningContent,
+  sanitizeActiveRecallRecord,
+  sanitizeDeepDiveRecord,
+  sanitizeMicroRecord,
+  sanitizeRevisionGuidanceRecord
+} from './content-sanitizer.mjs';
 import { generateStaticPages } from './generate-static-pages.mjs';
 
 const root = process.cwd();
@@ -11,26 +18,13 @@ await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
 const rootDirs = new Set(['assets', 'app', 'data', 'content']);
-const LESSON_FIELDS = [
-  'expert_explanation', 'detailed_explanation', 'deep_learning', 'deep',
-  'content_notes', 'study_notes', 'application_question', 'recall_cue',
-  'memory_hook', 'exam_takeaway'
-];
-const PLACEHOLDER_PATTERN = /(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
 
-function hasLearningContent(record) {
-  if (!record || typeof record !== 'object') return false;
-  if (record.has_learning_content === true) return true;
-  const text = LESSON_FIELDS.map(field => {
-    const value = record[field];
-    if (Array.isArray(value)) {
-      return value.map(item => (typeof item === 'object' && item ? JSON.stringify(item) : String(item || ''))).join(' ');
-    }
-    if (value && typeof value === 'object') return JSON.stringify(value);
-    return String(value || '');
-  }).join(' ').replace(/\s+/g, ' ').trim();
-  if (PLACEHOLDER_PATTERN.test(text)) return false;
-  return text.length >= 80;
+function sanitizePoolMap(pool, sanitizer) {
+  const cleaned = {};
+  for (const [key, value] of Object.entries(pool || {})) {
+    cleaned[key] = sanitizer(value);
+  }
+  return cleaned;
 }
 
 async function copyTree(from, to, isRoot = true) {
@@ -63,9 +57,22 @@ async function writeMinifiedJson(relativeOutPath, data) {
   await writeFile(dest, JSON.stringify(data), 'utf8');
 }
 
-async function buildUnitShards(syllabus, microTopics) {
+async function buildUnitShards(syllabus, rawMicroTopics) {
   const unitIds = (syllabus.units || []).map(u => String(u.id));
   const validUnits = new Set(unitIds);
+
+  const microTopics = sanitizePoolMap(rawMicroTopics, sanitizeMicroRecord);
+  const deepDive = sanitizePoolMap(await readJson('content/deep-dive/deep_dive.json'), sanitizeDeepDiveRecord);
+  const activeRecall = sanitizePoolMap(await readJson('content/active-recall/active_recall.json'), sanitizeActiveRecallRecord);
+  const revisionGuidance = sanitizePoolMap(await readJson('content/revision/revision_guidance.json'), sanitizeRevisionGuidanceRecord);
+
+  // Overwrite copied full pool JSONs in www/ with sanitized versions so full-pool fetches match shards.
+  await Promise.all([
+    writeMinifiedJson('content/microtopics/micro_topics.json', microTopics),
+    writeMinifiedJson('content/deep-dive/deep_dive.json', deepDive),
+    writeMinifiedJson('content/active-recall/active_recall.json', activeRecall),
+    writeMinifiedJson('content/revision/revision_guidance.json', revisionGuidance)
+  ]);
 
   // Enrich syllabus-index.json with has_learning_content flags and write minified.
   for (const unit of syllabus.units || []) {
@@ -81,8 +88,8 @@ async function buildUnitShards(syllabus, microTopics) {
   // Shard key-mapped content pools (microtopics, deep-dive, active-recall) by unit.
   const keyedPools = [
     { dir: 'content/microtopics', data: microTopics },
-    { dir: 'content/deep-dive', data: await readJson('content/deep-dive/deep_dive.json') },
-    { dir: 'content/active-recall', data: await readJson('content/active-recall/active_recall.json') }
+    { dir: 'content/deep-dive', data: deepDive },
+    { dir: 'content/active-recall', data: activeRecall }
   ];
 
   for (const pool of keyedPools) {

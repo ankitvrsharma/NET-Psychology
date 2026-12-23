@@ -699,6 +699,64 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertIn("'content/microtopics/micro_topics.json'", edge)
         self.assertIn("'content/questions/questions.json'", edge)
 
+    def test_package_response_rejects_boilerplate_across_all_pools(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        pkg = {
+            "microtopic_id": "2-2-6",
+            "core_explanation": (
+                "Types of variables is a source-grounded UGC NET Psychology micro-topic. "
+                "Identify its defining construct, mechanism or classification and distinguish it clearly."
+            ),
+            "detailed_explanation": (
+                "Variables are classified by experimental role. "
+                "Use source terminology and do not infer beyond the study material. "
+                "This extra sentence ensures the explanation exceeds the minimum length requirement."
+            ),
+            "recall_prompts": [
+                {
+                    "type": "MULTI-SOURCE",
+                    "prompt": "What does the multi-source comparison add to Types of variables?",
+                    "answer": "The NET source supplies the exam framework; additional uploaded textbooks provide complementary definitions.",
+                },
+                {
+                    "type": "FREE RECALL",
+                    "prompt": "How should the uploaded sources be used for Types of variables?",
+                    "answer": "definition/core construct",
+                },
+            ],
+            "cross_references": [],
+            "revision_guidance": {
+                "recall_before_review": "Recall Types of variables from memory.",
+                "self_check": "Use source terminology and do not infer beyond the study material.",
+                "weak_point_prompt": "Check weak points for Types of variables.",
+                "rating_instruction": "Again/Hard/Good/Easy",
+            },
+            "practice_mcqs": [
+                {
+                    "id": "2-2-6-Q1",
+                    "question": "Which variable is manipulated?",
+                    "options": ["Independent variable", "Dependent variable", "Control variable", "Attribute variable"],
+                    "correct_answer": "Independent variable",
+                    "explanation": "The independent variable is manipulated by the experimenter.",
+                }
+            ],
+            "sources": ["powerwithin"],
+            "citations": [{"source_id": "powerwithin", "pages": "10", "scope": "unit2"}],
+        }
+        _, errors = importer.validate_package_response(
+            {"target_microtopics": ["2-2-6"], "packages": [pkg]},
+            {"target_microtopics": ["2-2-6"]},
+            refs,
+            {"items": {}},
+        )
+        self.assertTrue(any("microtopics core_explanation" in e for e in errors), errors)
+        self.assertTrue(any("deepDive detailed_explanation" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[0].prompt" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[0].answer" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[1].prompt" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[1].answer" in e for e in errors), errors)
+        self.assertTrue(any("revisionGuidance self_check" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

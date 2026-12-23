@@ -383,23 +383,126 @@ assert.doesNotMatch(runtime, /['"]\\\\n['"]/, 'app/runtime.js must not contain d
 assert.doesNotMatch(runtime, /\/[^/\n]*\\\\s\+/, 'app/runtime.js must not contain double-escaped \\s+ regex literals.');
 assert.doesNotMatch(runtime, /\/[^/\n]*\\\\\.html/, 'app/runtime.js must not contain double-escaped \\.html regex literals.');
 assert.match(runtime, /^\s*renderNetCountdown\(summary\);/m, 'home() must call renderNetCountdown(summary) on an uncommented line.');
-const publishedLessons = Object.entries(microContent).filter(([, record]) => (record?.has_learning_content === true || lessonText(record).length >= 80) && !/source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material/i.test([record?.explanation, record?.expert_explanation, record?.content_notes].filter(Boolean).join(' ')));
+const boilerplateConfig = JSON.parse(fs.readFileSync(path.join(root, 'data/content-boilerplate-patterns.json'), 'utf8'));
+const runtimePatternsMatch = runtime.match(/const CONTENT_BOILERPLATE_PATTERNS=(\{[\s\S]*?\n\});/);
+assert.ok(runtimePatternsMatch, 'app/runtime.js must declare CONTENT_BOILERPLATE_PATTERNS synchronized with data/content-boilerplate-patterns.json.');
+const runtimeBoilerplatePatterns = vm.runInNewContext('(' + runtimePatternsMatch[1] + ')');
+for (const key of ['placeholder_patterns', 'meta_pipeline_patterns', 'editorial_rule_paragraph_patterns', 'boilerplate_recall_answers', 'boilerplate_recall_prefixes']) {
+  assert.deepEqual(
+    Array.from(runtimeBoilerplatePatterns[key]),
+    boilerplateConfig[key],
+    'app/runtime.js CONTENT_BOILERPLATE_PATTERNS.' + key + ' must match data/content-boilerplate-patterns.json.'
+  );
+}
+
+const placeholderRe = new RegExp('(?:' + boilerplateConfig.placeholder_patterns.join('|') + ')', 'i');
+const metaPipelineRe = new RegExp('(?:' + boilerplateConfig.meta_pipeline_patterns.join('|') + ')', 'i');
+const editorialRuleRe = new RegExp('(?:' + boilerplateConfig.editorial_rule_paragraph_patterns.join('|') + ')', 'i');
+const boilerplateRecallAnswerSet = new Set(boilerplateConfig.boilerplate_recall_answers.map(s => String(s).trim().toLowerCase()));
+const boilerplateRecallPrefixes = boilerplateConfig.boilerplate_recall_prefixes.map(s => String(s).trim().toLowerCase());
+const genericRevisionCheckSet = new Set(boilerplateConfig.generic_revision_checks.map(s => String(s).trim().toLowerCase()));
+const genericExamTakeawaySet = new Set(boilerplateConfig.generic_exam_takeaways.map(s => String(s).trim().toLowerCase()));
+const scaffoldLineRe = new RegExp('^\\s*(?:#+\\s*)?(?:' + boilerplateConfig.scaffold_labels.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*:?\\s*$', 'im');
+const srcToken = '(?:' + boilerplateConfig.raw_source_ids.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')';
+const rawSourceFooterRe = new RegExp('^\\s*(?:[-•]\\s*)?' + srcToken + '(?:\\s*[•|,;/]\\s*' + srcToken + ')*\\s*\\.?\\s*$', 'm');
+
+const deepDivePool = JSON.parse(fs.readFileSync(path.join(root, 'content/deep-dive/deep_dive.json'), 'utf8'));
+const activeRecallPool = JSON.parse(fs.readFileSync(path.join(root, 'content/active-recall/active_recall.json'), 'utf8'));
+
+const learnerFields = ['explanation', 'expert_explanation', 'content_notes', 'detailed_explanation', 'deep_learning', 'deep', 'study_notes', 'distinction', 'exam_takeaway'];
+const recordTexts = rec => {
+  const out = [];
+  for (const f of learnerFields) {
+    if (typeof rec?.[f] === 'string' && rec[f].trim()) out.push(rec[f]);
+  }
+  if (Array.isArray(rec?.key_points)) {
+    for (const kp of rec.key_points) {
+      if (typeof kp === 'string' && kp.trim()) out.push(kp);
+    }
+  }
+  return out;
+};
+const isBoilerplatePrompt = (p, title) => {
+  if (!p || typeof p !== 'object') return true;
+  const ptxt = String(p.prompt || '').replace(/\s+/g, ' ').trim();
+  const atxt = String(p.answer || '').replace(/\s+/g, ' ').trim();
+  if (!ptxt || !atxt) return true;
+  if (placeholderRe.test(ptxt) || metaPipelineRe.test(ptxt) || editorialRuleRe.test(ptxt)) return true;
+  if (placeholderRe.test(atxt) || metaPipelineRe.test(atxt) || editorialRuleRe.test(atxt)) return true;
+  const low = atxt.toLowerCase();
+  if (title && low === String(title).replace(/\s+/g, ' ').trim().toLowerCase()) return true;
+  if (boilerplateRecallAnswerSet.has(low)) return true;
+  return boilerplateRecallPrefixes.some(prefix => low.startsWith(prefix));
+};
+
+const publishedLessons = Object.entries(microContent).filter(([, record]) => (record?.has_learning_content === true || lessonText(record).length >= 80) && !placeholderRe.test([record?.explanation, record?.expert_explanation, record?.content_notes].filter(Boolean).join(' ')));
 const placeholderLessons = publishedLessons.filter(([, record]) => /(?:ACADEMIC CORE|MICRO-TOPIC MAP|SOURCE BASIS|EXAM USE)/i.test(lessonText(record)));
 const sourceMappedLessons = publishedLessons.filter(([, record]) => Array.isArray(record?.sources) && record.sources.length > 0);
-const genericExplanationPattern = /source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material/i;
 const genericExplanationLessons = Object.entries(microContent).filter(([, record]) =>
-  genericExplanationPattern.test([record?.explanation, record?.expert_explanation, record?.content_notes].filter(Boolean).join(' '))
+  placeholderRe.test([record?.explanation, record?.expert_explanation, record?.content_notes].filter(Boolean).join(' '))
 );
 const genericRevisionChecks = Object.values(microContent).filter(record =>
-  record?.revision_check === 'Recall the central idea and two supporting points before checking the note.'
+  genericRevisionCheckSet.has(String(record?.revision_check || '').replace(/\s+/g, ' ').trim().toLowerCase())
+).length;
+const genericExamTakeaways = Object.values(microContent).filter(record =>
+  genericExamTakeawaySet.has(String(record?.exam_takeaway || '').replace(/\s+/g, ' ').trim().toLowerCase())
 ).length;
 const emptyShortNotes = Object.values(microContent).filter(record => !Array.isArray(record?.key_points) || record.key_points.length === 0).length;
+
+const poolMetrics = {
+  microtopics: {
+    placeholder_records: genericExplanationLessons.length,
+    scaffold_labels: Object.values(microContent).filter(r => recordTexts(r).some(t => scaffoldLineRe.test(t))).length,
+    raw_source_id_footers: Object.values(microContent).filter(r => recordTexts(r).some(t => rawSourceFooterRe.test(t))).length,
+    generic_revision_checks: genericRevisionChecks,
+    generic_exam_takeaways: genericExamTakeaways,
+    empty_key_points: emptyShortNotes
+  },
+  deepDive: {
+    placeholder_records: Object.values(deepDivePool).filter(r => placeholderRe.test(recordTexts(r).join('\n'))).length,
+    empty_detailed_explanation: Object.values(deepDivePool).filter(r => !String(r?.detailed_explanation || '').trim()).length,
+    scaffold_labels: Object.values(deepDivePool).filter(r => recordTexts(r).some(t => scaffoldLineRe.test(t))).length,
+    raw_source_id_footers: Object.values(deepDivePool).filter(r => recordTexts(r).some(t => rawSourceFooterRe.test(t))).length
+  },
+  activeRecall: {
+    placeholder_records: Object.values(activeRecallPool).filter(r => {
+      const title = String(r?.title || '');
+      const prompts = Array.isArray(r?.prompts) ? r.prompts : [];
+      const hasPh = prompts.some(p => placeholderRe.test(String(p?.prompt || '')) || placeholderRe.test(String(p?.answer || '')));
+      return hasPh || (prompts.length > 0 && prompts.every(p => isBoilerplatePrompt(p, title)));
+    }).length,
+    boilerplate_prompts: Object.values(activeRecallPool).reduce((sum, r) => {
+      const title = String(r?.title || '');
+      return sum + (Array.isArray(r?.prompts) ? r.prompts.filter(p => isBoilerplatePrompt(p, title)).length : 0);
+    }, 0),
+    scaffold_labels: Object.values(activeRecallPool).filter(r => (r?.prompts || []).some(p => scaffoldLineRe.test(String(p?.prompt || '')) || scaffoldLineRe.test(String(p?.answer || '')))).length,
+    raw_source_id_footers: Object.values(activeRecallPool).filter(r => (r?.prompts || []).some(p => rawSourceFooterRe.test(String(p?.prompt || '')) || rawSourceFooterRe.test(String(p?.answer || '')))).length
+  },
+  revisionGuidance: {
+    legacy_schema_records: Object.values(revisionGuidancePool).filter(r => r && ('recall_first' in r || 'weak_point' in r || 'next_step' in r)).length,
+    missing_canonical_fields: Object.values(revisionGuidancePool).filter(r => !['recall_before_review', 'self_check', 'weak_point_prompt', 'rating_instruction'].every(k => String(r?.[k] || '').trim())).length,
+    placeholder_records: Object.values(revisionGuidancePool).filter(r => ['recall_before_review', 'self_check', 'weak_point_prompt', 'rating_instruction', 'recall_first', 'weak_point', 'next_step'].some(k => {
+      const v = String(r?.[k] || '');
+      return placeholderRe.test(v) || metaPipelineRe.test(v) || editorialRuleRe.test(v);
+    })).length,
+    generic_self_checks: Object.values(revisionGuidancePool).filter(r => genericRevisionCheckSet.has(String(r?.self_check || '').replace(/\s+/g, ' ').trim().toLowerCase())).length,
+    scaffold_labels: Object.values(revisionGuidancePool).filter(r => Object.values(r || {}).some(v => typeof v === 'string' && scaffoldLineRe.test(v))).length,
+    raw_source_id_footers: Object.values(revisionGuidancePool).filter(r => Object.values(r || {}).some(v => typeof v === 'string' && rawSourceFooterRe.test(v))).length
+  }
+};
+
 const qualityBaseline = JSON.parse(fs.readFileSync(path.join(root, 'data/content-quality-baseline.json'), 'utf8'));
-const microBaseline = qualityBaseline?.pools?.microtopics || {};
 assert.equal(placeholderLessons.length, 0, 'Published micro-topics must not contain internal syllabus-scaffold labels (ACADEMIC CORE, MICRO-TOPIC MAP, SOURCE BASIS, EXAM USE).');
-assert.ok(genericExplanationLessons.length <= Number(microBaseline.placeholder_records ?? 0), 'Generic placeholder explanations exceeded committed baseline ratchet (' + genericExplanationLessons.length + ' > ' + (microBaseline.placeholder_records ?? 0) + ').');
-assert.ok(genericRevisionChecks <= Number(microBaseline.generic_revision_checks ?? 0), 'Generic revision prompts exceeded committed baseline ratchet.');
-assert.ok(emptyShortNotes <= Number(microBaseline.empty_key_points ?? 0), 'Empty short-note key points exceeded committed baseline ratchet.');
+for (const [poolName, actualMetrics] of Object.entries(poolMetrics)) {
+  const baselinePool = qualityBaseline?.pools?.[poolName] || {};
+  for (const [metricName, actual] of Object.entries(actualMetrics)) {
+    const ceiling = Number(baselinePool[metricName] ?? 0);
+    assert.ok(
+      actual <= ceiling,
+      `Multi-pool quality ratchet regression: ${poolName}.${metricName} (${actual}) exceeded baseline ceiling (${ceiling}).`
+    );
+  }
+}
 assert.equal(sourceMappedLessons.length, publishedLessons.length, 'Every learner-ready micro-topic must retain at least one source ID.');
 
 const styleCss = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -888,6 +991,34 @@ for (const entry of expectedStaticPages) {
   assert.ok(html.includes(`data-unit="${entry.unit}"`), entry.rel + ' missing body data-unit.');
   if (entry.topic) assert.ok(html.includes(`data-topic="${entry.topic}"`), entry.rel + ' missing body data-topic.');
   if (entry.micro) assert.ok(html.includes(`data-micro="${entry.micro}"`), entry.rel + ' missing body data-micro.');
+  assert.ok(!placeholderRe.test(visibleMainText), entry.rel + ' contains leaked placeholder boilerplate in static HTML.');
+  assert.ok(!editorialRuleRe.test(visibleMainText), entry.rel + ' contains leaked editorial rule in static HTML.');
+}
+
+// Verify published shards and sanitized pools in www/ contain zero boilerplate or editorial-rule leaks.
+function collectJsonFiles(dirPath, out = []) {
+  if (!fs.existsSync(dirPath)) return out;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) collectJsonFiles(full, out);
+    else if (entry.name.endsWith('.json')) out.push(full);
+  }
+  return out;
+}
+for (const check of [
+  { dir: path.join(wwwDir, 'content/deep-dive'), checkMeta: true },
+  { dir: path.join(wwwDir, 'content/active-recall'), checkMeta: true },
+  { dir: path.join(wwwDir, 'content/revision'), checkMeta: true },
+  { dir: path.join(wwwDir, 'content/microtopics'), checkMeta: false }
+]) {
+  for (const jsonFile of collectJsonFiles(check.dir)) {
+    const raw = fs.readFileSync(jsonFile, 'utf8');
+    assert.ok(!placeholderRe.test(raw), 'Published shard contains placeholder boilerplate: ' + path.relative(root, jsonFile));
+    assert.ok(!editorialRuleRe.test(raw), 'Published shard contains leaked editorial rule: ' + path.relative(root, jsonFile));
+    if (check.checkMeta) {
+      assert.ok(!metaPipelineRe.test(raw), 'Published shard contains meta-pipeline prompt/text: ' + path.relative(root, jsonFile));
+    }
+  }
 }
 
 // Verify www/learn.html and www/index.html include static links for all 10 units.

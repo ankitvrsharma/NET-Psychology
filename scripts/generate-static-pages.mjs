@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { sanitizeDeepDiveRecord, sanitizeMicroRecord } from './content-sanitizer.mjs';
 
 export const SITE_BASE_URL = 'https://ankitvrsharma.github.io/NET-Psychology/';
 
@@ -399,8 +400,8 @@ function buildTopicPageHtml(u, t, topicIndex, microPool) {
 function buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool) {
   const base = '../../';
   const { u, t, m: ref, k } = item;
-  const record = microPool[k] || ref;
-  const deepEntry = deepPool[k] || {};
+  const record = sanitizeMicroRecord(microPool[k] || ref);
+  const deepEntry = sanitizeDeepDiveRecord(deepPool[k] || {});
   const rel = microRelPath(u, t, ref);
   const canonicalUrl = SITE_BASE_URL + rel;
   const headingTitle = record.title || ref.title;

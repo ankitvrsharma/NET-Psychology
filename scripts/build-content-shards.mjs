@@ -1,33 +1,14 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  hasLearningContent,
+  sanitizeActiveRecallRecord,
+  sanitizeDeepDiveRecord,
+  sanitizeMicroRecord
+} from './content-sanitizer.mjs';
 
-const PLACEHOLDER_PATTERN = /(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
-
-export function hasLearningContent(m) {
-  if (!m) return false;
-  if (m?.has_learning_content === true) return true;
-  if (m?.has_learning_content === false) return false;
-  const values = [
-    m.expert_explanation,
-    m.detailed_explanation,
-    m.deep_learning,
-    m.deep,
-    m.content_notes,
-    m.study_notes,
-    m.application_question,
-    m.recall_cue,
-    m.memory_hook,
-    m.exam_takeaway
-  ];
-  const text = values.map(v => {
-    if (Array.isArray(v)) return v.map(x => (typeof x === 'object' && x ? JSON.stringify(x) : String(x || ''))).join(' ');
-    if (v && typeof v === 'object') return JSON.stringify(v);
-    return String(v || '');
-  }).join(' ').replace(/\\s+/g, ' ').trim();
-  if (PLACEHOLDER_PATTERN.test(text)) return false;
-  return text.length >= 80;
-}
+export { hasLearningContent };
 
 async function readJson(filePath) {
   return JSON.parse(await readFile(filePath, 'utf8'));
@@ -97,9 +78,9 @@ export async function buildContentShards(root = process.cwd()) {
   for (const { topicKey, micros } of topicGroups) {
     const topicSummary = {};
     for (const { k, micro } of micros) {
-      const microRecord = microtopics[k];
-      const deepRecord = deepDive[k];
-      const recallRecord = activeRecall[k];
+      const microRecord = sanitizeMicroRecord(microtopics[k]);
+      const deepRecord = sanitizeDeepDiveRecord(deepDive[k]);
+      const recallRecord = sanitizeActiveRecallRecord(activeRecall[k]);
       const isAvailable = hasLearningContent(microRecord || micro);
       if (isAvailable) available.push(k);
 
