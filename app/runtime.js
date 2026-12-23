@@ -452,21 +452,6 @@ function compareByYield(a,b){
   if(ta!==tb)return ta-tb;
   return Number(ma?.id??0)-Number(mb?.id??0);
 }
-function selectDaily3Session(allItems,served,dueList){
-  const chosen=[];
-  const addInterleaved=candidates=>{
-    if(chosen.length>=3)return;
-    const remaining=candidates.filter(x=>!chosen.some(y=>y.k===x.k));
-    const picked=interleaveBy(remaining,x=>x.u.id,3-chosen.length);
-    for(const item of picked)chosen.push(item);
-  };
-  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW'&&!served.includes(x.k)).sort(compareByYield));
-  addInterleaved(allItems.filter(x=>getP(x.k).status==='NEW').sort(compareByYield));
-  addInterleaved(allItems.filter(x=>!served.includes(x.k)).sort(compareByYield));
-  addInterleaved(dueList||[]);
-  addInterleaved(allItems.slice().sort(compareByYield));
-  return chosen;
-}
 function todayKeyString(){
   const now=new Date();
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -580,7 +565,8 @@ function computeExamPace(examInfo=getExamTargetInfo(),summary=progressSummary(),
 }
 function unitAnalytics(){
   const profile=getAdaptiveProfile(),now=Date.now(),list=units();
-  const maxUnitSize=Math.max(1,...list.map(u=>countMicro(u)));
+  const UNIT_YIELD_BAND_BONUS={A:5,B:3,C:1,D:0,none:0};
+  const maxUnitPyq=Math.max(1,...list.map(u=>Math.max(yieldCount(u),(u.topics||[]).flatMap(t=>t.microtopics||[]).reduce((sum,m)=>sum+yieldCount(m),0))));
   return list.map(u=>{
     const items=(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(ref=>{
       const k=key(u.id,t.id,ref.id);
@@ -594,6 +580,9 @@ function unitAnalytics(){
     const dueList=items.filter(x=>x.p.next&&Date.parse(x.p.next)<=now).sort((a,b)=>Date.parse(a.p.next)-Date.parse(b.p.next));
     const due=dueList.length;
     const overdueDaysMax=dueList.length?Math.max(0,...dueList.map(x=>(now-Date.parse(x.p.next))/86400000)):0;
+    const overconfidentItems=items.filter(x=>x.p.calibrationFlag==='overconfident'&&x.p.status!=='MASTERED');
+    const overconfident=overconfidentItems.length;
+    const underconfident=items.filter(x=>x.p.calibrationFlag==='underconfident'&&x.p.status!=='MASTERED').length;
     const mcqAll=items.flatMap(x=>Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[]);
     const diag=profile.diagnosticScores?.[String(u.id)]||null;
     const fam=profile.unitFamiliarity?.[String(u.id)]||null;
@@ -608,28 +597,45 @@ function unitAnalytics(){
       weakness=weakness===null?famScore:(weakness*0.6+famScore*0.4);
     }
     const unmastered=Math.max(0,total-mastered);
+    const itemPyqSum=items.reduce((sum,x)=>sum+yieldCount(x.m),0);
+    const unitPyqCount=Math.max(yieldCount(u),itemPyqSum);
+    const unitYieldBand=yieldBand(u);
+    const unmasteredPyq=itemPyqSum>0
+      ? items.filter(x=>x.p.status!=='MASTERED').reduce((sum,x)=>sum+yieldCount(x.m),0)
+      : (total?unitPyqCount*(unmastered/total):0);
     const masteryPct=total?Math.round((mastered/total)*100):0;
     const coveragePct=total?Math.round((started/total)*100):0;
     const readinessPct=mastered>0?masteryPct:started>0?Math.min(65,Math.round((learned*0.8+started*0.4)/Math.max(1,total)*100)):weakness!==null?Math.round((1-weakness)*75):0;
     const errorComponent=(errorRate!==null?errorRate:0.35)*35;
     const weaknessComponent=(weakness!==null?weakness:0.45)*30;
     const dueComponent=Math.min(20,due*6+Math.min(8,overdueDaysMax*2));
-    const sizeComponent=(unmastered/maxUnitSize)*15;
-    const priorityScore=unmastered===0?-1:Number((errorComponent+weaknessComponent+dueComponent+sizeComponent).toFixed(2));
+    const yieldComponent=(unmasteredPyq/maxUnitPyq)*15+(unmastered>0?(UNIT_YIELD_BAND_BONUS[unitYieldBand]||0):0);
+    const calibrationComponent=Math.min(18,overconfident*8+Math.min(4,underconfident*2));
+    const priorityScore=unmastered===0?-1:Number((errorComponent+weaknessComponent+dueComponent+yieldComponent+calibrationComponent).toFixed(2));
     const missedItems=items.filter(x=>{
       const hist=Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[];
       return hist.length>0&&hist[hist.length-1].correct===false&&x.p.status!=='MASTERED';
     });
     const inProgressItems=items.filter(x=>isStartedProgress(x.p)&&x.p.status!=='MASTERED');
     const newItems=items.filter(x=>x.p.status==='NEW');
-    const recommendedItem=dueList[0]||missedItems[0]||inProgressItems[0]||newItems[0]||items[0]||null;
-    let reason='High syllabus weight';
+    const recommendedItem=dueList[0]
+      ||overconfidentItems.slice().sort(compareByYield)[0]
+      ||missedItems.slice().sort(compareByYield)[0]
+      ||inProgressItems.slice().sort(compareByYield)[0]
+      ||newItems.slice().sort(compareByYield)[0]
+      ||items.slice().sort(compareByYield)[0]
+      ||null;
+    let reason=unitYieldBand!=='none'&&unitPyqCount>0
+      ? 'Band '+unitYieldBand+' exam yield ('+unitPyqCount+' PYQs)'
+      : 'Exam syllabus priority';
     if(due>0)reason=due+' due revision'+(due===1?'':'s');
+    else if(overconfident>0)reason=overconfident+' blind spot'+(overconfident===1?'':'s');
     else if(errorRate!==null&&errorRate>=0.4)reason=Math.round(errorRate*100)+'% error rate';
     else if(weakness!==null&&weakness>=0.75)reason=diag?'Diagnostic focus area':'Marked weak';
     else if(accuracy!==null)reason=accuracy+'% unit accuracy';
     return {
       unit:u,id:u.id,title:u.title,total,available,started,learned,mastered,unmastered,due,overdueDaysMax,
+      pyqCount:unitPyqCount,yieldBand:unitYieldBand,unmasteredPyq,overconfident,underconfident,
       answers:totalAnswers,correct:totalCorrect,accuracy,errorRate,diagnostic:diag,familiarity:fam,weakness,
       masteryPct,coveragePct,readinessPct,priorityScore,recommendedItem,reason
     };
@@ -663,6 +669,7 @@ function buildAdaptiveDailyQueue(targetCount=getDailyTarget(),forceRebuild=false
   const analytics=unitAnalytics();
   const unitMap=new Map(analytics.map(a=>[Number(a.id),a]));
   const now=Date.now();
+  const ITEM_YIELD_BAND_BONUS={A:12,B:8,C:4,D:1,none:0};
   const scored=baseItems.map(x=>{
     const p=getP(x.k);
     const ua=unitMap.get(Number(x.u.id));
@@ -670,14 +677,21 @@ function buildAdaptiveDailyQueue(targetCount=getDailyTarget(),forceRebuild=false
     const isDue=!!(p.next&&Date.parse(p.next)<=now);
     const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
     const recentlyMissed=hist.length>0&&hist[hist.length-1].correct===false;
+    const isOverconfident=p.calibrationFlag==='overconfident'&&p.status!=='MASTERED';
+    const isUnderconfident=p.calibrationFlag==='underconfident'&&p.status!=='MASTERED';
+    const itemBand=yieldBand(x.m);
+    const itemPyq=yieldCount(x.m);
     if(isDue)score+=25;
+    if(isOverconfident)score+=36;
+    else if(isUnderconfident)score+=14;
     if(recentlyMissed)score+=20;
     if(p.status==='NEW')score+=12;
     else if(p.status==='MASTERED')score-=50;
     else score+=8;
     if(!servedSet.has(x.k))score+=10;
-    return {item:x,score,unitId:Number(x.u.id),isDue,recentlyMissed};
-  }).sort((a,b)=>b.score-a.score||a.unitId-b.unitId||a.item.k.localeCompare(b.item.k));
+    score+=(ITEM_YIELD_BAND_BONUS[itemBand]||0)+Math.min(8,itemPyq*0.4);
+    return {item:x,score,unitId:Number(x.u.id),isDue,recentlyMissed,isOverconfident,isUnderconfident};
+  }).sort((a,b)=>b.score-a.score||compareByYield(a.item,b.item)||a.item.k.localeCompare(b.item.k));
   const chosen=[];
   const chosenKeys=new Set();
   const unitCounts=new Map();
@@ -731,6 +745,10 @@ function selectAdaptiveDailyPracticeIds(allQuestions,today,seed){
       if(hist.length&&hist[hist.length-1].correct===false)weight*=2.4;
       else if(p.status==='LEARNING'||p.status==='RETENTION')weight*=1.3;
       else if(p.status==='MASTERED')weight*=0.5;
+      if(p.status!=='MASTERED'){
+        if(p.calibrationFlag==='overconfident')weight*=2.5;
+        else if(p.calibrationFlag==='underconfident')weight*=1.4;
+      }
     }
     const sortKey=Math.pow(rand(),1/Math.max(0.5,weight));
     return {id:q.id,sortKey};
@@ -961,10 +979,16 @@ function collectPracticeSignals(extraSeenIds=null){
   const now=Date.now();
   const dueKeys=new Set();
   const startedKeys=new Set();
+  const overconfidentKeys=new Set();
+  const underconfidentKeys=new Set();
   for(const item of syllabusItems()){
     const p=getP(item.k);
     if(isStartedProgress(p))startedKeys.add(item.k);
     if(p.next&&Number.isFinite(Date.parse(p.next))&&Date.parse(p.next)<=now)dueKeys.add(item.k);
+    if(p.status!=='MASTERED'){
+      if(p.calibrationFlag==='overconfident')overconfidentKeys.add(item.k);
+      else if(p.calibrationFlag==='underconfident')underconfidentKeys.add(item.k);
+    }
     for(const entry of (Array.isArray(p.mcqHistory)?p.mcqHistory:[])){
       if(!entry||typeof entry!=='object')continue;
       const correct=Boolean(entry.correct);
@@ -986,7 +1010,7 @@ function collectPracticeSignals(extraSeenIds=null){
   if(extraSeenIds){
     for(const id of extraSeenIds){if(id)seenIds.add(String(id));}
   }
-  return {questionStats,conceptStats,dueKeys,weakKeys,startedKeys,seenIds};
+  return {questionStats,conceptStats,dueKeys,weakKeys,startedKeys,overconfidentKeys,underconfidentKeys,seenIds};
 }
 function orderTierCandidates(list,{seed=null,groupingKey='random',tierOffset=0}={}){
   if(!list.length)return [];
@@ -1019,8 +1043,10 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
     const qStat=qid?signals.questionStats.get(qid):null;
     const isSeen=Boolean(qid&&signals.seenIds.has(qid));
     const k=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';
-    const isDueOrWeak=Boolean(k&&(signals.dueKeys.has(k)||signals.weakKeys.has(k)));
-    const isStarted=Boolean(k&&signals.startedKeys.has(k));
+    const isOverconfident=Boolean(k&&signals.overconfidentKeys.has(k));
+    const isUnderconfident=Boolean(k&&signals.underconfidentKeys.has(k));
+    const isDueOrWeak=Boolean(k&&(signals.dueKeys.has(k)||signals.weakKeys.has(k)||isOverconfident));
+    const isStarted=Boolean(k&&(signals.startedKeys.has(k)||isUnderconfident));
     if(qStat&&qStat.lastCorrect===false){
       tier1UnresolvedMissed.push(q);
     }else if(focus==='missed'&&qStat&&qStat.missCount>0){
@@ -1866,7 +1892,7 @@ function activeRecall(){
     : '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p></section>';
   const ratingCopy=fromRevision&&guidance?.ratingInstruction
     ? guidance.ratingInstruction
-    : 'Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.';
+    : 'Rate how well you brought the idea back from memory. Your rating and pre-reveal confidence determine when you will revisit it.';
   const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
   const initialProgress=getP(k);
   const priorNotes=initialProgress.recallNotes&&typeof initialProgress.recallNotes==='object'?{...initialProgress.recallNotes}:{};
@@ -1905,7 +1931,7 @@ function activeRecall(){
     heroHtml+
     guidanceCard+
     (promptCards||'<section class="panel empty"><h2>Recall this concept from memory.</h2><p>This concept needs a little more source material before a recall set can be built.</p><button class="btn primary" type="button" id="confirmRecall">I RECALLED THIS CONCEPT</button></section>')+
-    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p>Rate how well you brought the idea back from memory. Your rating and pre-reveal confidence determine when you will revisit it.</p><div class="revision-rating-actions" role="group" aria-label="Recall rating"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div></section>'+
+    '<section class="revision-rating panel" id="revisionRating" hidden><div class="eyebrow">HOW WELL DID YOU RECALL IT?</div><p>'+esc(ratingCopy)+'</p><div class="revision-rating-actions" role="group" aria-label="Recall rating"><button class="btn" type="button" data-revision-rating="again">AGAIN</button><button class="btn" type="button" data-revision-rating="hard">HARD</button><button class="btn" type="button" data-revision-rating="good">GOOD</button><button class="btn primary" type="button" data-revision-rating="easy">EASY</button></div></section>'+
     '<section class="active-recall-complete card" id="activeRecallComplete" hidden></section>';
   const recallCards=Array.from(root.querySelectorAll('[data-recall-card]'));
   const sessionConfidences={};
@@ -1920,11 +1946,19 @@ function activeRecall(){
     }catch(e){return null}
   };
   const savedDraft=readRecallDraft();
-  const revealed=new Set(Array.isArray(savedDraft?.revealed)?savedDraft.revealed.map(Number).filter(Number.isInteger):[]);
-  const checked=new Set(Array.isArray(savedDraft?.checked)?savedDraft.checked.map(Number).filter(Number.isInteger):[]);
+  const revealed=new Set(Array.isArray(savedDraft?.revealed)?savedDraft.revealed.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<recallCards.length):[]);
+  const checked=new Set(Array.isArray(savedDraft?.checked)?savedDraft.checked.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<recallCards.length):[]);
+  if(savedDraft?.sessionConfidences&&typeof savedDraft.sessionConfidences==='object'){
+    for(const [idx,val] of Object.entries(savedDraft.sessionConfidences)){
+      const numIdx=Number(idx);
+      if(Number.isInteger(numIdx)&&numIdx>=0&&numIdx<recallCards.length&&['low','medium','high'].includes(val)){
+        sessionConfidences[numIdx]=val;
+      }
+    }
+  }
   const hasUnsavedWork=()=>{
     if(ratingSubmitted)return false;
-    if(revealed.size>0||checked.size>0)return true;
+    if(revealed.size>0||checked.size>0||Object.keys(sessionConfidences).length>0)return true;
     return recallCards.some(card=>String(card.querySelector('[data-recall-input]')?.value||'').trim().length>0);
   };
   const saveRecallDraft=()=>{
@@ -1939,7 +1973,7 @@ function activeRecall(){
     setBeforeUnloadGuard(dirty);
     try{
       if(!dirty){localStorage.removeItem(draftKey);return;}
-      localStorage.setItem(draftKey,JSON.stringify({version:1,inputs,revealed:Array.from(revealed).sort((a,b)=>a-b),checked:Array.from(checked).sort((a,b)=>a-b),updatedAt:Date.now()}));
+      localStorage.setItem(draftKey,JSON.stringify({version:1,inputs,revealed:Array.from(revealed).sort((a,b)=>a-b),checked:Array.from(checked).sort((a,b)=>a-b),sessionConfidences:{...sessionConfidences},updatedAt:Date.now()}));
     }catch(e){}
   };
   const clearRecallDraft=()=>{
@@ -1956,7 +1990,32 @@ function activeRecall(){
   const maybeFinish=(silent=false)=>{if(recallCards.length&&checked.size===recallCards.length)finishRecall(silent)};
   recallCards.forEach(card=>{
     const index=Number(card.dataset.recallCard),check=card.querySelector('[data-recall-check]'),checkRow=card.querySelector('[data-recall-check-row]'),feedback=card.querySelector('[data-recall-feedback]'),done=card.querySelector('[data-recall-done]'),input=card.querySelector('[data-recall-input]'),hint=card.querySelector('[data-confidence-hint]'),confButtons=Array.from(card.querySelectorAll('[data-confidence]')),priorToggle=card.querySelector('[data-prior-toggle]');
-    let selectedConfidence='';
+    let selectedConfidence=sessionConfidences[index]||'';
+    if(input&&savedDraft?.inputs&&typeof savedDraft.inputs[index]==='string'){
+      input.value=savedDraft.inputs[index];
+    }
+    if(selectedConfidence){
+      confButtons.forEach(b=>{
+        const active=(b.dataset.confidence||'')===selectedConfidence;
+        b.setAttribute('aria-pressed',String(active));
+        b.classList.toggle('selected',active);
+      });
+      if(check)check.disabled=false;
+      if(hint)hint.hidden=true;
+    }
+    if(revealed.has(index)||checked.has(index)){
+      if(feedback)feedback.hidden=false;
+      if(check)check.hidden=true;
+      if(checkRow)checkRow.hidden=true;
+      if(hint)hint.hidden=true;
+      if(input){input.readOnly=true;input.setAttribute('readonly','true');}
+      confButtons.forEach(b=>{b.disabled=true;});
+    }
+    if(checked.has(index)&&done){
+      done.textContent='✓ CHECKED';
+      done.disabled=true;
+      done.classList.add('is-checked');
+    }
     confButtons.forEach(btn=>btn.addEventListener('click',()=>{
       if(btn.disabled)return;
       selectedConfidence=btn.dataset.confidence||'';
@@ -1979,6 +2038,7 @@ function activeRecall(){
       const nowIso=new Date().toISOString();
       const trimmed=String(input?.value||'').trim().slice(0,600);
       sessionConfidences[index]=selectedConfidence;
+      revealed.add(index);
       const pCurrent=getP(k);
       const nextNotes={...(pCurrent.recallNotes&&typeof pCurrent.recallNotes==='object'?pCurrent.recallNotes:{})};
       nextNotes[String(index)]={text:trimmed,confidence:selectedConfidence,at:nowIso};
@@ -1989,6 +2049,7 @@ function activeRecall(){
       if(hint)hint.hidden=true;
       if(input){input.readOnly=true;input.setAttribute('readonly','true');}
       confButtons.forEach(b=>{b.disabled=true;});
+      saveRecallDraft();
       feedback?.scrollIntoView({behavior:'smooth',block:'center'});
     });
     done?.addEventListener('click',()=>{
@@ -2026,7 +2087,8 @@ function activeRecall(){
     if(box)box.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h3>'+esc(ratingLabel)+(isMastered?' · Mastered':' · next revision in '+days+' day'+(days===1?'':'s'))+'</h3>'+callout;
     const complete=$('#activeRecallComplete');if(!complete)return;
     if(fromRevision){
-      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating and calibration.</p><div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
+      const nextStepHtml=guidance?.nextStep?'<p class="revision-next-step"><strong>Next step:</strong> '+esc(guidance.nextStep)+'</p>':'';
+      complete.innerHTML='<div class="eyebrow">REVISION COMPLETE</div><h2>You’ve finished this revision.</h2><p>This concept has been scheduled according to your rating and calibration.</p>'+nextStepHtml+'<div class="complete-actions"><a class="btn" href="learner.html">CONTINUE LEARNING →</a><a class="btn primary" href="revision.html">NEXT →</a></div>';
     }else if(nextItem){
       const nextDailyHref=microtopicHref(nextItem.u,nextItem.t,nextItem.m,{from:'daily3'});
       complete.innerHTML='<div class="eyebrow">RECALL COMPLETE</div><h2>Ready for the next concept?</h2><p>Move to the next concept in today’s daily set or pause here.</p><div class="complete-actions"><a class="btn primary" href="'+nextDailyHref+'">NEXT DAILY CONCEPT →</a><a class="btn" href="learner.html">FINISH</a></div>';
@@ -2103,8 +2165,10 @@ function quickLearnItem(){
   const now=Date.now(),progressByKey=new Map();
   const progressFor=k=>{if(!progressByKey.has(k))progressByKey.set(k,getP(k));return progressByKey.get(k)};
   const isDue=k=>{const p=progressFor(k);return Boolean(p.next&&Date.parse(p.next)<=now)};
+  const isOverconfident=k=>{const p=progressFor(k);return p.status!=='MASTERED'&&p.calibrationFlag==='overconfident'};
   const isWeak=k=>{
     const p=progressFor(k);
+    if(p.status!=='MASTERED'&&(p.calibrationFlag==='overconfident'||p.calibrationFlag==='underconfident'))return true;
     if(p.lastRating==='again'||p.lastRating==='hard'||p.rating==='again'||p.rating==='hard')return true;
     const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
     if(!hist.length)return false;
@@ -2112,10 +2176,10 @@ function quickLearnItem(){
   };
   const isStarted=k=>isStartedProgress(progressFor(k));
   const cardKey=x=>key(x.unit,x.topic,x.micro);
-  const dueCards=unseen.filter(x=>isDue(cardKey(x)));
-  const weakCards=dueCards.length?[]:unseen.filter(x=>isWeak(cardKey(x)));
-  const startedCards=(dueCards.length||weakCards.length)?[]:unseen.filter(x=>isStarted(cardKey(x)));
-  const candidates=dueCards.length?dueCards:weakCards.length?weakCards:startedCards.length?startedCards:unseen;
+  const priorityCards=unseen.filter(x=>{const ck=cardKey(x);return isDue(ck)||isOverconfident(ck)});
+  const weakCards=priorityCards.length?[]:unseen.filter(x=>isWeak(cardKey(x)));
+  const startedCards=(priorityCards.length||weakCards.length)?[]:unseen.filter(x=>isStarted(cardKey(x)));
+  const candidates=priorityCards.length?priorityCards:weakCards.length?weakCards:startedCards.length?startedCards:unseen;
   let poolItems=candidates.filter(x=>x.id!==prevLast);if(!poolItems.length)poolItems=candidates;
   const item=poolItems[Math.floor(Math.random()*poolItems.length)];seen=[...seen,item.id];
   try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
@@ -2190,7 +2254,7 @@ function daily3(){
     const unitMap=new Map(unitAnalytics().map(a=>[Number(a.id),a]));
     const wordMap={3:'three',5:'five',8:'eight'};
     const headingCount=wordMap[target]||String(target);
-    root.innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY ADAPTIVE LEARNING</div><h1>Learn '+headingCount+' concepts today.</h1><p>Weakness-prioritized from your diagnostic, unit accuracy, overdue revisions, and syllabus weight. Pace needed: <b>'+pace.requiredPerDay+' concepts/day</b> ('+pace.daysLeft+' days left).</p><div class="daily3-pace-bar"><span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span><div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(target===n?' active':'')+'" data-daily3-pace="'+n+'" aria-pressed="'+(target===n?'true':'false')+'">'+n+' / day</button>').join('')+'</div></div></section>'+
+    root.innerHTML='<section class="page-hero daily3-hero"><div class="eyebrow">DAILY ADAPTIVE LEARNING</div><h1>Learn '+headingCount+' concepts today.</h1><p>Prioritized from your diagnostic, unit accuracy, overdue revisions, recall calibration, and exam yield. Pace needed: <b>'+pace.requiredPerDay+' concepts/day</b> ('+pace.daysLeft+' days left).</p><div class="daily3-pace-bar"><span class="adaptive-pace-pill '+(pace.onTrack?'on-track':'behind')+'">'+esc(pace.statusLabel)+'</span><div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'+ADAPTIVE_TARGETS.map(n=>'<button type="button" class="adaptive-pace-btn'+(target===n?' active':'')+'" data-daily3-pace="'+n+'" aria-pressed="'+(target===n?'true':'false')+'">'+n+' / day</button>').join('')+'</div></div></section>'+
       '<section class="daily3-list">'+session.map((x,i)=>{
         const p=getP(x.k);
         const done=!!p.recallCompletedAt||p.status==='MASTERED';
@@ -3310,18 +3374,24 @@ function practice(){
   const dueRow=x=>{
     const p=getP(x.k),nextAt=Date.parse(p.next||''),late=Number.isFinite(nextAt)?(now-nextAt)/86400000:0;
     const isBlindSpot=p.calibrationFlag==='overconfident';
-    const dateText=late>0?'Overdue by '+Math.max(1,Math.floor(late))+' day'+(Math.floor(late)===1?'':'s'):'Due today',last=p.rating?' · Last: '+esc(p.rating):'',confNote=isBlindSpot?' · High-confidence miss':'';
-    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status due">DUE NOW</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div><a class="btn primary" href="'+activeRecallHref(x.u,x.t,x.m,{from:'revision'})+'">REVISE →</a></article>';
+    const isFragile=p.calibrationFlag==='underconfident';
+    const dateText=late>0?'Overdue by '+Math.max(1,Math.floor(late))+' day'+(Math.floor(late)===1?'':'s'):'Due today',last=p.rating?' · Last: '+esc(p.rating):'',confNote=isBlindSpot?' · High-confidence miss':isFragile?' · Low-confidence recall':'';
+    const badge=isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':isFragile?'<span class="calibration-badge underconfident">FRAGILE RECALL</span>':'';
+    const rowClass=isBlindSpot?' revision-item-blindspot':isFragile?' revision-item-fragile':'';
+    return '<article class="revision-item'+rowClass+'"><div><div class="revision-item-badges"><span class="status due">DUE NOW</span>'+badge+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div><a class="btn primary" href="'+activeRecallHref(x.u,x.t,x.m,{from:'revision'})+'">REVISE →</a></article>';
   };
   const upcomingRow=x=>{
-    const p=getP(x.k),nextAt=Date.parse(p.next||''),isBlindSpot=p.calibrationFlag==='overconfident',dateText='Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(nextAt)),last=p.rating?' · Last: '+esc(p.rating):'';
-    return '<article class="revision-item'+(isBlindSpot?' revision-item-blindspot':'')+'"><div><div class="revision-item-badges"><span class="status scheduled">SCHEDULED</span>'+(isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':'')+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+'</small></div></article>';
+    const p=getP(x.k),nextAt=Date.parse(p.next||''),isBlindSpot=p.calibrationFlag==='overconfident',isFragile=p.calibrationFlag==='underconfident',dateText='Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(nextAt)),last=p.rating?' · Last: '+esc(p.rating):'',confNote=isBlindSpot?' · High-confidence miss':isFragile?' · Low-confidence recall':'';
+    const badge=isBlindSpot?'<span class="calibration-badge overconfident">BLIND SPOT</span>':isFragile?'<span class="calibration-badge underconfident">FRAGILE RECALL</span>':'';
+    const rowClass=isBlindSpot?' revision-item-blindspot':isFragile?' revision-item-fragile':'';
+    return '<article class="revision-item'+rowClass+'"><div><div class="revision-item-badges"><span class="status scheduled">SCHEDULED</span>'+badge+'</div><h3>'+esc(x.m.title)+'</h3><p>'+esc(x.t.title)+' · Unit '+esc(x.u.id)+'</p><small>'+dateText+last+confNote+'</small></div></article>';
   };
   const dueRows=due.slice(0,5).map(dueRow).join(''),upcomingRows=upcoming.slice(0,5).map(upcomingRow).join('');
   const recAction=topRecommendedAction();
+  const emptyCtaHref=recAction?.itemHref||recAction?.unitHref||'learn.html';
   const stateBlock=allScheduled.length
     ? '<section class="panel empty"><h2>'+allScheduled.length+' concept'+(allScheduled.length===1?' is':'s are')+' in your revision cycle</h2><p>'+(due.length?due.length+' '+(due.length===1?'concept is':'concepts are')+' ready to revise now. '+upcoming.length+' '+(upcoming.length===1?'concept is':'concepts are')+' scheduled for later.':'Your completed concepts are scheduled. They will become ready to revise when their revision date arrives.')+'</p>'+(due[0]?'<a class="btn primary" href="'+activeRecallHref(due[0].u,due[0].t,due[0].m,{from:'revision'})+'">REVISE →</a>':'')+'</section>'
-    : '<section class="panel empty"><h2>You’re caught up.</h2><p>Complete a concept and its first spaced revision will appear here when it is scheduled.</p><a class="btn primary" href="unit.html?id=1">CONTINUE LEARNING →</a></section>';
+    : '<section class="panel empty"><h2>You’re caught up.</h2><p>Complete a concept and its first spaced revision will appear here when it is scheduled.</p><a class="btn primary" href="'+esc(emptyCtaHref)+'">CONTINUE LEARNING →</a></section>';
   const dueSection=dueRows?'<section class="revision-section"><div class="section-head"><div><div class="eyebrow">DUE NOW</div><h2>Strengthen these concepts.</h2><p>Bring each idea back from memory before looking at it again.</p></div></div><div class="revision-list">'+dueRows+'</div></section>':'';
   const upcomingSection=upcomingRows?'<section class="revision-section"><div class="section-head"><div><div class="eyebrow">UPCOMING</div><h2>These will be ready later.</h2><p>Nothing is required from you yet. Return when the scheduled date arrives.</p></div></div><div class="revision-list">'+upcomingRows+'</div></section>':'';
   root.innerHTML='<section class="page-hero revision-hero"><h1>Bring back what you’ve learned.</h1><p>Try to remember the idea before looking at it again. Strengthen what feels uncertain, notice what you’ve forgotten, and make important concepts easier to recall next time.</p></section>'+stateBlock+dueSection+upcomingSection+
