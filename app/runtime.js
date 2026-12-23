@@ -279,8 +279,8 @@ async function loadActiveRecallShard(k){
   return item;
 }
 function normalizeQuestionPool(pool){
-  if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
-  const tag=(items,category)=>(Array.isArray(items)?items:[]).map(q=>({...q,questionCategory:category}));
+  if(Array.isArray(pool))return pool.filter(q=>!q?.quarantined).map(q=>({...q,questionCategory:questionCategory(q)}));
+  const tag=(items,category)=>(Array.isArray(items)?items:[]).filter(q=>!q?.quarantined).map(q=>({...q,questionCategory:category}));
   return [...tag(pool?.pyq,'pyq'),...tag(pool?.practice,'mcq')];
 }
 function normalizePracticePool(pool){
@@ -2380,7 +2380,7 @@ function dailyPracticeScopeBannerHTML(scope,total){
 function dailyPractice(){
   const root=$('#dailyPracticeApp');if(!root)return;
   const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allQuestions=PRACTICE_QUESTIONS.slice();
+  const allQuestions=PRACTICE_QUESTIONS.filter(q=>!q?.quarantined);
   const currentSeed=dailyPracticeSeed(todayKey);
   let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch{stored=null}
   let questions=stored&&stored.date===todayKey&&Number(stored.seed)===currentSeed&&Array.isArray(stored.ids)?stored.ids.map(id=>allQuestions.find(q=>String(q.id)===String(id))).filter(Boolean):[];

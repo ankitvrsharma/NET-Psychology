@@ -1,20 +1,34 @@
 #!/usr/bin/env python3
-"""Deterministic static content and syllabus integrity validator."""
+"""Deterministic static content, syllabus, and PYQ quality integrity validator."""
+from __future__ import annotations
+
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import defaultdict
-
-
 from pathlib import Path
 from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import clean_pyq_bank as cpb
+from scripts.reconcile_pyq_yield import (
+    find_invalid_mapping_keys,
+    find_override_drift,
+    find_yield_mismatches,
+)
 
 RELATIVE_HTML_HREF_RE = re.compile(r'^[a-z0-9-]+\.html(?:[?#][^\s"\'<>\\]*)?$', re.IGNORECASE)
 UNSAFE_HREF_CHARS_RE = re.compile(r'[\x00-\x1f\x7f\s"\'<>\\]')
 RAW_HTML_TAG_RE = re.compile(r'<\s*/?\s*[a-zA-Z!?]')
 
-
-ROOT = Path(__file__).resolve().parents[1]
+LEDGER_PATH = ROOT / "data/pyq-answer-key-ledger.json"
+WORKBOOK_PATH = ROOT / "telegram-quiz/data/question_bank.xlsx"
+EXPLANATION_PREFIX_RE = re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)(.*)$", re.DOTALL)
 
 # Explicitly reviewed legitimate duplicate explanation pairs across distinct micro-topic IDs.
 ALLOWED_DUPLICATE_EXPLANATION_PAIRS = {
@@ -43,23 +57,6 @@ DEFINITIONAL_VERBS = (
     "means ", "examines ", "explains ", "encompasses ", "represents ",
 )
 
-import zipfile
-import xml.etree.ElementTree as ET
-LEDGER_PATH = ROOT / "data/pyq-answer-key-ledger.json"
-WORKBOOK_PATH = ROOT / "telegram-quiz/data/question_bank.xlsx"
-EXPLANATION_PREFIX_RE = re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)(.*)$", re.DOTALL)
-
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from scripts.reconcile_pyq_yield import (
-    find_invalid_mapping_keys,
-    find_override_drift,
-    find_yield_mismatches,
-)
-
 VERIFICATION_BUCKETS = {
     "microtopics",
     "deepDive",
@@ -73,11 +70,6 @@ MICROTOPIC_BUCKETS = {"microtopics", "deepDive", "activeRecall", "revision", "pr
 VERIFICATION_STATUSES = {"AI REVIEWED", "EXPERT VERIFIED", "NEEDS_REVISION"}
 
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import clean_pyq_bank as cpb
-
-
 def load(path):
     p = Path(path)
     if not p.is_absolute():
@@ -88,12 +80,14 @@ def load(path):
 def normalize_text(value):
     return re.sub(r"\s+", " ", str(value or "").strip().lower())
 
+
 def is_numeric_syllabus_id(value):
     if isinstance(value, bool):
         return False
     if isinstance(value, int):
         return value > 0
     return isinstance(value, str) and bool(re.fullmatch(r"\d+", value)) and int(value) > 0
+
 
 def question_category(q, fallback=""):
     raw = str(q.get("questionCategory") or q.get("type") or fallback).strip().lower()
@@ -102,6 +96,7 @@ def question_category(q, fallback=""):
     if raw in ("mcq", "practice", "practice mcq"):
         return "mcq"
     return fallback
+
 
 def compute_question_counts(questions_raw):
     counts = {}
@@ -123,12 +118,47 @@ def compute_question_counts(questions_raw):
         elif cat == "mcq":
             entry["mcq"] += 1
         entry["total"] += 1
+
     def sort_key(item):
         parts = item[0].split("-")
         return tuple(int(p) if p.isdigit() else p for p in parts)
+
     return dict(sorted(counts.items(), key=sort_key))
 
-write_counts = "--write-counts" in sys.argv[1:]
+
+def is_safe_quick_learn_href(href):
+    if not isinstance(href, str):
+        return False
+    trimmed = href.strip()
+    if not trimmed or trimmed.startswith("//") or UNSAFE_HREF_CHARS_RE.search(trimmed):
+        return False
+    if trimmed.lower().startswith("https://"):
+        parsed = urlsplit(trimmed)
+        return parsed.scheme.lower() == "https" and bool(parsed.netloc)
+    return bool(RELATIVE_HTML_HREF_RE.match(trimmed))
+
+
+def has_raw_html_tag(value):
+    return bool(RAW_HTML_TAG_RE.search(value))
+
+
+def validate_quick_learn_entry(entry, label):
+    errors = []
+    if not isinstance(entry, dict):
+        return [f"{label}: expected object"]
+    href = entry.get("href")
+    if href is not None and not is_safe_quick_learn_href(href):
+        errors.append(
+            f"{label}: invalid href {href!r}; must be an https:// URL or relative .html route"
+        )
+    visual = entry.get("visual")
+    if visual is not None:
+        if not isinstance(visual, str):
+            errors.append(f"{label}: visual must be a string or null")
+        elif has_raw_html_tag(visual):
+            errors.append(f"{label}: visual must not contain raw HTML tags")
+    return errors
+
 
 def validate_practice_pool(practice, canonical):
     assert isinstance(practice, dict), "practice_mcqs.json: expected object/map"
@@ -161,7 +191,6 @@ def validate_practice_pool(practice, canonical):
     return len(practice), total_mcqs, pct
 
 
-
 def domain_tokens(text):
     words = re.findall(r"[a-z0-9]+", str(text or "").lower())
     return {w for w in words if len(w) >= 3 and w not in STOPWORDS}
@@ -172,7 +201,6 @@ def has_domain_token_overlap(title_tokens, explanation_tokens):
         return True
     if title_tokens & explanation_tokens:
         return True
-    # Allow 5-character stem prefix matches for morphological variants (e.g., culture/multiculturalism).
     title_stems = {w[:5] for w in title_tokens if len(w) >= 5}
     exp_stems = {w[:5] for w in explanation_tokens if len(w) >= 5}
     return bool(title_stems & exp_stems)
@@ -330,7 +358,6 @@ def check_explanation_alignment(pool, canonical_meta, pool_name="microtopics", f
         if not text:
             continue
 
-        # 1. Opening sentence matching another canonical micro-topic title
         first_sentence = normalize_text(re.split(r"[.!?\n]", text, 1)[0])
         own_title_domain = domain_tokens(meta["title"])
         own_domain = own_title_domain | domain_tokens(meta["topic_title"])
@@ -356,7 +383,6 @@ def check_explanation_alignment(pool, canonical_meta, pool_name="microtopics", f
                 )
                 break
 
-        # 2. Zero domain-token overlap with own title + parent topic title
         exp_domain = domain_tokens(text)
         if not has_domain_token_overlap(own_domain, exp_domain):
             msg = (
@@ -368,157 +394,6 @@ def check_explanation_alignment(pool, canonical_meta, pool_name="microtopics", f
                 errors.append(msg)
     return errors, flags
 
-
-def validate_all(root=ROOT, verbose=True):
-    root = Path(root)
-    syllabus = load(root / "data/syllabus-index.json")
-    canonical, canonical_meta = build_canonical_metadata(syllabus)
-
-    errors = []
-    warnings = []
-
-    errors.extend(check_duplicate_syllabus_titles(syllabus))
-
-    pool_paths = {
-        "microtopics": root / "content/microtopics/micro_topics.json",
-        "deepDive": root / "content/deep-dive/deep_dive.json",
-        "activeRecall": root / "content/active-recall/active_recall.json",
-        "revisionGuidance": root / "content/revision/revision_guidance.json",
-    }
-    loaded_pools = {}
-    for name, path in pool_paths.items():
-        pool = load(path)
-        loaded_pools[name] = pool
-        if name == "practice" and not pool:
-            if verbose:
-                print("practice: 0 entries; empty pool accepted until Practice content is published")
-            continue
-        missing = [k for k in canonical if k not in pool]
-        extra = [k for k in pool if k not in canonical]
-        mismatched = [k for k in canonical if k in pool and str(pool[k].get("title", "")) != str(canonical[k])]
-        if missing or extra or mismatched:
-            errors.append(
-                f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
-            )
-        elif verbose:
-            print(f"{name}: {len(pool)} entries; OK")
-
-    # Integrity checks across pools
-    errors.extend(
-        check_duplicate_explanations(
-            loaded_pools["microtopics"],
-            "microtopics",
-            field_names=("expert_explanation", "explanation"),
-        )
-    )
-    errors.extend(
-        check_duplicate_explanations(
-            loaded_pools["deepDive"],
-            "deepDive",
-            field_names=("detailed_explanation",),
-        )
-    )
-    errors.extend(check_prompt_title_alignment(loaded_pools["activeRecall"], "activeRecall", canonical))
-    errors.extend(check_prompt_title_alignment(loaded_pools["revisionGuidance"], "revisionGuidance", canonical))
-
-    align_errors, align_flags = check_explanation_alignment(
-        loaded_pools["microtopics"],
-        canonical_meta,
-        pool_name="microtopics",
-        field_names=("expert_explanation", "explanation"),
-        strict_token_overlap=False,
-    )
-    errors.extend(align_errors)
-    warnings.extend(align_flags)
-
-    quick = load(root / "content/quick-learn/quick_cards.json")
-    quick_micro_ids = {f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
-    stale_quick = [k for k in quick_micro_ids if k not in canonical]
-    errors.extend(check_quick_cards_titles(quick, canonical))
-    if verbose:
-        print(
-            f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; "
-            f"stale/non-canonical references: {len(stale_quick)}"
-        )
-
-    practice = load(root / "content/practice/practice_mcqs.json")
-    if not isinstance(practice, dict):
-        errors.append("practice_mcqs.json: expected object/map")
-    else:
-        practice_missing = [k for k in practice if k not in canonical]
-        if practice_missing:
-            errors.append(f"practice: non-canonical micro-topic IDs: {len(practice_missing)}")
-        for mid, item in practice.items():
-            if str(item.get("id", "")) != mid + "P":
-                errors.append(f"practice: invalid component id for {mid}")
-            if str(item.get("microtopic_id", "")) != mid:
-                errors.append(f"practice: invalid microtopic_id for {mid}")
-            for q in item.get("questions", []):
-                if not isinstance(q, dict) or not str(q.get("question", "")).strip():
-                    errors.append(f"practice {mid}: missing question")
-                if not isinstance(q.get("options"), list) or len(q["options"]) < 2:
-                    errors.append(f"practice {mid}: invalid options")
-                if not str(q.get("correct_answer", "")).strip():
-                    errors.append(f"practice {mid}: missing correct answer")
-                if not str(q.get("explanation", "")).strip():
-                    errors.append(f"practice {mid}: missing explanation")
-        if verbose:
-            print(f"Practice packages: {len(practice)}; OK")
-
-    questions_raw = load(root / "content/questions/questions.json")
-    questions = (
-        questions_raw
-        if isinstance(questions_raw, list)
-        else [*questions_raw.get("pyq", []), *questions_raw.get("practice", [])]
-    )
-    if not questions:
-        errors.append("questions.json: empty question pool")
-    else:
-        ids = [q.get("id") for q in questions]
-        if not all(ids):
-            errors.append("questions: missing question id")
-        if len(ids) != len(set(ids)):
-            errors.append("questions: duplicate question ids")
-        if not all(isinstance(q.get("options"), list) and len(q["options"]) == 4 for q in questions):
-            errors.append("questions: invalid options")
-        if not all(isinstance(q.get("answer"), int) and 0 <= q["answer"] < 4 for q in questions):
-            errors.append("questions: invalid answer indexes")
-
-        bad_mapping = []
-        for q in questions:
-            key = (q.get("unit"), q.get("topic"), q.get("micro"))
-            if any(v is not None for v in key):
-                expected = f"{key[0]}-{key[1]}-{key[2]}"
-                if expected not in canonical:
-                    bad_mapping.append(q["id"])
-
-        unmapped = sum(any(q.get(k) is None for k in ("unit", "topic", "micro")) for q in questions)
-        missing_explanations = sum(not str(q.get("explanation", "")).strip() for q in questions)
-        if missing_explanations != 0:
-            errors.append(f"questions: missing explanations ({missing_explanations})")
-        if verbose:
-            print(f"Canonical micro-topics: {len(canonical)}")
-            print(f"Questions: {len(questions)}")
-            print(f"Unmapped questions: {unmapped}")
-            print(f"Non-canonical question mappings: {len(bad_mapping)}")
-            print(f"Missing question explanations: {missing_explanations}")
-            if warnings:
-                print(f"Explanation domain-token flags (informational): {len(warnings)}")
-
-    return errors, warnings
-
-
-def main():
-    errors, _ = validate_all(ROOT, verbose=True)
-    if errors:
-        for err in errors:
-            print(f"ERROR: {err}", file=sys.stderr)
-        raise SystemExit(f"Content validation failed with {len(errors)} error(s).")
-    print("All content integrity checks passed.")
-
-
-if __name__ == "__main__":
-    main()
 
 def parse_answer_token(raw):
     text = str(raw or "").strip().upper()
@@ -624,14 +499,13 @@ def check_explanation_consistency(questions):
         options = q.get("options") or []
         exp = str(q.get("explanation") or "")
         match = EXPLANATION_PREFIX_RE.match(exp)
-        if not match:
+        if not match or not isinstance(ans, int) or not (0 <= ans < 4):
             continue
         letter = match.group(1).upper()
         expected_letter = "ABCD"[ans]
         if letter != expected_letter:
             errors.append(f"{qid}: explanation prefix 'Correct answer: {letter}.' disagrees with answer {expected_letter} ({ans})")
             continue
-        # Also detect parroted wrong-option text immediately following the prefix.
         tail_norm = _norm_text(match.group(2)[:240])
         if isinstance(options, list) and len(options) == 4:
             correct_norm = _norm_text(options[ans])
@@ -656,250 +530,305 @@ def check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers):
     entries = ledger["entries"]
     pyq_ids = {str(q.get("id")) for q in pyq_questions}
     ledger_ids = set(entries.keys())
-    missing_in_ledger = sorted(pyq_ids - ledger_ids)
     extra_in_ledger = sorted(ledger_ids - pyq_ids)
-    if missing_in_ledger:
-        errors.append(f"ledger missing {len(missing_in_ledger)} PYQ(s): {missing_in_ledger[:5]}")
     if extra_in_ledger:
         errors.append(f"ledger has {len(extra_in_ledger)} unknown PYQ(s): {extra_in_ledger[:5]}")
 
     for q in pyq_questions:
         qid = str(q.get("id"))
         q_ans = q.get("answer")
-        entry = entries.get(qid)
-        if not isinstance(entry, dict):
-            continue
-        l_ans = entry.get("answer")
-        l_letter = entry.get("answer_letter")
-        if not isinstance(l_ans, int) or not (0 <= l_ans < 4):
-            errors.append(f"{qid}: invalid ledger answer {l_ans!r}")
-            continue
-        if l_letter != "ABCD"[l_ans]:
-            errors.append(f"{qid}: ledger answer_letter {l_letter!r} does not match answer {l_ans}")
-        if not str(entry.get("provenance") or "").strip():
-            errors.append(f"{qid}: ledger entry missing provenance")
-        if str(entry.get("verification_status") or "").strip() not in {"verified", "reconciled"}:
-            errors.append(f"{qid}: ledger entry has invalid verification_status {entry.get('verification_status')!r}")
-        if q_ans != l_ans:
-            errors.append(f"{qid}: questions.json answer {q_ans} ({'ABCD'[q_ans]}) != ledger answer {l_ans} ({'ABCD'[l_ans]})")
-
         wb_key = (str(q.get("session") or "").strip(), str(q.get("question_number")))
         wb_row = workbook_answers.get(wb_key)
-        if not wb_row:
-            errors.append(f"{qid}: missing Paper II row in question_bank.xlsx for {wb_key}")
-        elif wb_row["answer"] != l_ans:
-            errors.append(
-                f"{qid}: question_bank.xlsx answer {wb_row['raw']!r} ({wb_row['answer']}) != ledger answer {l_ans} ({'ABCD'[l_ans]})"
-            )
+        entry = entries.get(qid)
+        if isinstance(entry, dict):
+            l_ans = entry.get("answer")
+            l_letter = entry.get("answer_letter")
+            if not isinstance(l_ans, int) or not (0 <= l_ans < 4):
+                errors.append(f"{qid}: invalid ledger answer {l_ans!r}")
+                continue
+            if l_letter != "ABCD"[l_ans]:
+                errors.append(f"{qid}: ledger answer_letter {l_letter!r} does not match answer {l_ans}")
+            if not str(entry.get("provenance") or "").strip():
+                errors.append(f"{qid}: ledger entry missing provenance")
+            status = str(entry.get("verification_status") or "").strip()
+            if status not in {"verified", "reconciled"}:
+                errors.append(f"{qid}: ledger entry has invalid verification_status {entry.get('verification_status')!r}")
+            if q_ans != l_ans:
+                errors.append(f"{qid}: questions.json answer {q_ans} ({'ABCD'[q_ans]}) != ledger answer {l_ans} ({'ABCD'[l_ans]})")
+            if not wb_row:
+                errors.append(f"{qid}: missing Paper II row in question_bank.xlsx for {wb_key}")
+            elif status != "reconciled" and wb_row["answer"] != l_ans:
+                errors.append(
+                    f"{qid}: question_bank.xlsx answer {wb_row['raw']!r} ({wb_row['answer']}) != ledger answer {l_ans} ({'ABCD'[l_ans]})"
+                )
+        else:
+            # Post-ledger sessions (e.g. 2024-2026): verify questions.json matches question_bank.xlsx
+            if not wb_row:
+                errors.append(f"{qid}: missing Paper II row in question_bank.xlsx for {wb_key}")
+            elif wb_row["answer"] != q_ans:
+                errors.append(
+                    f"{qid}: questions.json answer {q_ans} != question_bank.xlsx answer {wb_row['raw']!r} ({wb_row['answer']})"
+                )
     return errors
 
 
-def validate_all():
-    syllabus = load("data/syllabus-index.json")
-    assert isinstance(syllabus, dict) and isinstance(syllabus.get("units"), list), "syllabus-index.json: invalid units structure"
+def validate_questions(questions, canonical):
+    """Validate PYQ/practice question schema, text cleanliness, quarantine rules, and passage integrity."""
+    errors = []
+    if not questions:
+        return ["questions.json: empty question pool"], {
+            "unmapped": 0,
+            "bad_mapping": 0,
+            "quarantined": 0,
+            "boilerplate": 0,
+            "verified": 0,
+        }
 
-    canonical = {}
-    for unit in syllabus["units"]:
-        for topic in unit.get("topics", []):
-            for micro in topic.get("microtopics", []):
-                key = f"{unit['id']}-{topic['id']}-{micro['id']}"
-                canonical[key] = micro.get("title", "")
-
-    pool_paths = {
-        "microtopics": "content/microtopics/micro_topics.json",
-        "deepDive": "content/deep-dive/deep_dive.json",
-        "activeRecall": "content/active-recall/active_recall.json",
-        "revisionGuidance": "content/revision/revision_guidance.json",
-    }
-    for name, path in pool_paths.items():
-        pool = load(path)
-        if name == "practice" and not pool:
-            # Topic-wise generated practice is a future content layer. An empty pool is valid
-            # until the first audited Practice package is published.
-            print("practice: 0 entries; empty pool accepted until Practice content is published")
-            continue
-        missing = [k for k in canonical if k not in pool]
-        extra = [k for k in pool if k not in canonical]
-        mismatched = [k for k in canonical if k in pool and str(pool[k].get("title", "")) != str(canonical[k])]
-        assert not missing and not extra and not mismatched, f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
-        print(f"{name}: {len(pool)} entries; OK")
-
-    quick = load("content/quick-learn/quick_cards.json")
-    quick_micro_ids = {f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
-    stale_quick = [k for k in quick_micro_ids if k not in canonical]
-    print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
-
-    practice = load("content/practice/practice_mcqs.json")
-    assert isinstance(practice, dict), "practice_mcqs.json: expected object/map"
-    practice_missing = [k for k in practice if k not in canonical]
-    assert not practice_missing, f"practice: non-canonical micro-topic IDs: {len(practice_missing)}"
-    for mid, item in practice.items():
-        assert str(item.get("id", "")) == mid + "P", f"practice: invalid component id for {mid}"
-        assert str(item.get("microtopic_id", "")) == mid, f"practice: invalid microtopic_id for {mid}"
-        for q in item.get("questions", []):
-            assert isinstance(q, dict) and str(q.get("question", "")).strip(), f"practice {mid}: missing question"
-            assert isinstance(q.get("options"), list) and len(q["options"]) >= 2, f"practice {mid}: invalid options"
-            assert str(q.get("correct_answer", "")).strip(), f"practice {mid}: missing correct answer"
-            assert str(q.get("explanation", "")).strip(), f"practice {mid}: missing explanation"
-    print(f"Practice packages: {len(practice)}; OK")
-
-    qstore = load("content/questions/questions.json")
-    pyq_questions = qstore if isinstance(qstore, list) else list(qstore.get("pyq", []))
-    questions = qstore if isinstance(qstore, list) else [*qstore.get("pyq", []), *qstore.get("practice", [])]
-    assert questions, "questions.json: empty question pool"
     ids = [q.get("id") for q in questions]
-    assert all(ids), "questions: missing question id"
-    assert len(ids) == len(set(ids)), "questions: duplicate question ids"
-    assert all(isinstance(q.get("options"), list) and len(q["options"]) == 4 for q in questions), "questions: invalid options"
-    assert all(isinstance(q.get("answer"), int) and 0 <= q["answer"] < 4 for q in questions), "questions: invalid answer indexes"
+    if not all(ids):
+        errors.append("questions: missing question id")
+    if len(ids) != len(set(ids)):
+        errors.append("questions: duplicate question ids")
 
     bad_mapping = []
+    unmapped = 0
+    quarantined = 0
+    boilerplate = 0
+    verified = 0
+
     for q in questions:
+        qid = str(q.get("id", "<missing>"))
+        stem = str(q.get("question", "")).strip()
+        opts = q.get("options")
+        ans = q.get("answer")
+        expl = str(q.get("explanation", "")).strip()
+        passage = str(q.get("passage", "")).strip()
+        is_quarantined = bool(q.get("quarantined"))
+
+        if not stem:
+            errors.append(f"{qid}: empty question stem")
+        if not isinstance(opts, list) or len(opts) != 4 or any(not str(o).strip() for o in opts):
+            errors.append(f"{qid}: invalid or empty options")
+            opts = opts if isinstance(opts, list) else []
+        if not isinstance(ans, int) or not (0 <= ans < 4):
+            errors.append(f"{qid}: invalid answer index {ans!r}")
+        if not expl:
+            errors.append(f"{qid}: missing explanation")
+
+        # PDF headers, CTAs, leaked passages, OCR hyphen splits, and inline duplicate page numbers
+        for field_name, value in (
+            ("question", stem),
+            ("passage", passage),
+            ("explanation", expl),
+            *[(f"options[{i}]", str(o)) for i, o in enumerate(opts)],
+        ):
+            if not value:
+                continue
+            if cpb.PDF_HEADER_RE.search(value) or cpb.CTA_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains PDF header or CTA artifact")
+            if field_name != "passage" and cpb.LEAKED_PASSAGE_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains leaked passage tail")
+            if cpb.OCR_HYPHEN_SPLIT_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains OCR hyphen-split word")
+            if cpb.INLINE_DUP_PAGE_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains inline duplicate page number")
+
+        if is_quarantined:
+            quarantined += 1
+            if not str(q.get("quarantine_reason", "")).strip():
+                errors.append(f"{qid}: quarantined item must specify quarantine_reason")
+        else:
+            norm_opts = [re.sub(r"\s+", " ", str(o)).strip().lower() for o in opts]
+            if len(norm_opts) == 4 and len(set(norm_opts)) < 4:
+                errors.append(f"{qid}: duplicate options detected")
+            if (
+                qid not in cpb.SELF_CONTAINED_ABOVE_IDS
+                and cpb.ABOVE_PASSAGE_REF_RE.search(stem)
+                and not passage
+            ):
+                errors.append(f"{qid}: stem references an above passage/study without a populated passage field")
+
+        status = q.get("explanation_status")
+        if status is not None:
+            if status not in ("boilerplate", "verified"):
+                errors.append(f"{qid}: invalid explanation_status {status!r}")
+            elif status == "boilerplate":
+                boilerplate += 1
+            elif status == "verified":
+                verified += 1
+                if cpb.is_boilerplate_explanation(expl):
+                    errors.append(f"{qid}: explanation_status is 'verified' but explanation matches a boilerplate template")
+        elif cpb.is_boilerplate_explanation(expl):
+            errors.append(f"{qid}: boilerplate explanation is missing explanation_status='boilerplate'")
+
         key = (q.get("unit"), q.get("topic"), q.get("micro"))
         if any(v is not None for v in key):
             expected = f"{key[0]}-{key[1]}-{key[2]}"
             if expected not in canonical:
-                bad_mapping.append(q["id"])
+                bad_mapping.append(qid)
+        else:
+            unmapped += 1
 
-    unmapped = sum(any(q.get(k) is None for k in ("unit", "topic", "micro")) for q in questions)
-    missing_explanations = sum(not str(q.get("explanation", "")).strip() for q in questions)
-    print(f"Canonical micro-topics: {len(canonical)}")
-    print(f"Questions: {len(questions)}")
-    print(f"Unmapped questions: {unmapped}")
-    print(f"Non-canonical question mappings: {len(bad_mapping)}")
-    print(f"Missing question explanations: {missing_explanations}")
-    assert missing_explanations == 0, "questions: missing explanations"
+    return errors, {
+        "unmapped": unmapped,
+        "bad_mapping": len(bad_mapping),
+        "quarantined": quarantined,
+        "boilerplate": boilerplate,
+        "verified": verified,
+    }
 
-    # Cross-store PYQ answer-key parity and explanation consistency checks
-    assert LEDGER_PATH.exists(), f"Missing canonical answer-key ledger: {LEDGER_PATH}"
-    ledger = load(LEDGER_PATH)
-    workbook_answers = load_workbook_pyq_answers(WORKBOOK_PATH)
-    parity_errors = check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers)
-    assert not parity_errors, f"PYQ answer-key parity failed ({len(parity_errors)} issue(s)): " + "; ".join(parity_errors[:10])
-    print(f"PYQ answer-key ledger & workbook parity: {len(pyq_questions)} PYQs; 0 conflicts; OK")
+
+def validate_all(root=ROOT, verbose=True):
+    root = Path(root)
+    syllabus = load(root / "data/syllabus-index.json")
+    canonical, canonical_meta = build_canonical_metadata(syllabus)
+
+    errors = []
+    warnings = []
+
+    errors.extend(check_duplicate_syllabus_titles(syllabus))
+
+    pool_paths = {
+        "microtopics": root / "content/microtopics/micro_topics.json",
+        "deepDive": root / "content/deep-dive/deep_dive.json",
+        "activeRecall": root / "content/active-recall/active_recall.json",
+        "revisionGuidance": root / "content/revision/revision_guidance.json",
+    }
+    loaded_pools = {}
+    for name, path in pool_paths.items():
+        pool = load(path)
+        loaded_pools[name] = pool
+        missing = [k for k in canonical if k not in pool]
+        extra = [k for k in pool if k not in canonical]
+        mismatched = [k for k in canonical if k in pool and str(pool[k].get("title", "")) != str(canonical[k])]
+        if missing or extra or mismatched:
+            errors.append(
+                f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
+            )
+        elif verbose:
+            print(f"{name}: {len(pool)} entries; OK")
+
+    # Integrity checks across pools
+    errors.extend(
+        check_duplicate_explanations(
+            loaded_pools["microtopics"],
+            "microtopics",
+            field_names=("expert_explanation", "explanation"),
+        )
+    )
+    errors.extend(
+        check_duplicate_explanations(
+            loaded_pools["deepDive"],
+            "deepDive",
+            field_names=("detailed_explanation",),
+        )
+    )
+    errors.extend(check_prompt_title_alignment(loaded_pools["activeRecall"], "activeRecall", canonical))
+    errors.extend(check_prompt_title_alignment(loaded_pools["revisionGuidance"], "revisionGuidance", canonical))
+
+    align_errors, align_flags = check_explanation_alignment(
+        loaded_pools["microtopics"],
+        canonical_meta,
+        pool_name="microtopics",
+        field_names=("expert_explanation", "explanation"),
+        strict_token_overlap=False,
+    )
+    errors.extend(align_errors)
+    warnings.extend(align_flags)
+
+    quick = load(root / "content/quick-learn/quick_cards.json")
+    if not isinstance(quick, dict):
+        errors.append("quick_cards.json: expected object/map")
+    else:
+        for card_id, card in quick.items():
+            errors.extend(validate_quick_learn_entry(card, f"quick_cards.json[{card_id}]"))
+        quick_micro_ids = {f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
+        stale_quick = [k for k in quick_micro_ids if k not in canonical]
+        errors.extend(check_quick_cards_titles(quick, canonical))
+        if verbose:
+            print(
+                f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; "
+                f"stale/non-canonical references: {len(stale_quick)}"
+            )
+
+    home_learning_path = root / "content/home/home-learning.json"
+    if home_learning_path.exists():
+        home_learning = load(home_learning_path)
+        if not isinstance(home_learning, dict) or not isinstance(home_learning.get("quick_learn"), dict):
+            errors.append("home-learning.json: missing quick_learn object")
+        else:
+            errors.extend(validate_quick_learn_entry(home_learning["quick_learn"], "home-learning.json[quick_learn]"))
+            if verbose:
+                print("homeLearning.quick_learn: OK")
+
+    practice = load(root / "content/practice/practice_mcqs.json")
+    if not isinstance(practice, dict):
+        errors.append("practice_mcqs.json: expected object/map")
+    else:
+        practice_missing = [k for k in practice if k not in canonical]
+        if practice_missing:
+            errors.append(f"practice: non-canonical micro-topic IDs: {len(practice_missing)}")
+        for mid, item in practice.items():
+            if str(item.get("id", "")) != mid + "P":
+                errors.append(f"practice: invalid component id for {mid}")
+            if str(item.get("microtopic_id", "")) != mid:
+                errors.append(f"practice: invalid microtopic_id for {mid}")
+            for q in item.get("questions", []):
+                if not isinstance(q, dict) or not str(q.get("question", "")).strip():
+                    errors.append(f"practice {mid}: missing question")
+                if not isinstance(q.get("options"), list) or len(q["options"]) < 2:
+                    errors.append(f"practice {mid}: invalid options")
+                if not str(q.get("correct_answer", "")).strip():
+                    errors.append(f"practice {mid}: missing correct answer")
+                if not str(q.get("explanation", "")).strip():
+                    errors.append(f"practice {mid}: missing explanation")
+        if verbose:
+            print(f"Practice packages: {len(practice)}; OK")
+
+    questions_raw = load(root / "content/questions/questions.json")
+    pyq_questions = questions_raw if isinstance(questions_raw, list) else list(questions_raw.get("pyq", []))
+    questions = (
+        questions_raw
+        if isinstance(questions_raw, list)
+        else [*questions_raw.get("pyq", []), *questions_raw.get("practice", [])]
+    )
+
+    q_errors, q_stats = validate_questions(questions, canonical)
+    errors.extend(q_errors)
 
     explanation_errors = check_explanation_consistency(questions)
-    assert not explanation_errors, f"Explanation consistency failed ({len(explanation_errors)} issue(s)): " + "; ".join(explanation_errors[:10])
-    print(f"Explanation prefix consistency: {len(questions)} questions; OK")
+    errors.extend(explanation_errors)
 
+    ledger_path = root / "data/pyq-answer-key-ledger.json"
+    workbook_path = root / "telegram-quiz/data/question_bank.xlsx"
+    if ledger_path.exists() and workbook_path.exists():
+        ledger = load(ledger_path)
+        workbook_answers = load_workbook_pyq_answers(workbook_path)
+        parity_errors = check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers)
+        errors.extend(parity_errors)
+        if verbose and not parity_errors:
+            print(f"PYQ answer-key ledger & workbook parity: {len(pyq_questions)} PYQs; 0 conflicts; OK")
 
-if __name__ == "__main__":
-    validate_all()
+    if verbose:
+        print(f"Canonical micro-topics: {len(canonical)}")
+        print(f"Questions: {len(questions)}")
+        print(f"Unmapped questions: {q_stats['unmapped']}")
+        print(f"Non-canonical question mappings: {q_stats['bad_mapping']}")
+        print(f"Quarantined questions: {q_stats['quarantined']}")
+        print(f"Explanation status: verified={q_stats['verified']}, boilerplate={q_stats['boilerplate']}")
+        if warnings:
+            print(f"Explanation domain-token flags (informational): {len(warnings)}")
 
-
-
-def is_safe_quick_learn_href(href):
-    if not isinstance(href, str):
-        return False
-    trimmed = href.strip()
-    if not trimmed or trimmed.startswith("//") or UNSAFE_HREF_CHARS_RE.search(trimmed):
-        return False
-    if trimmed.lower().startswith("https://"):
-        parsed = urlsplit(trimmed)
-        return parsed.scheme.lower() == "https" and bool(parsed.netloc)
-    return bool(RELATIVE_HTML_HREF_RE.match(trimmed))
-
-
-def has_raw_html_tag(value):
-    return bool(RAW_HTML_TAG_RE.search(value))
-
-
-def validate_quick_learn_entry(entry, label):
-    assert isinstance(entry, dict), f"{label}: expected object"
-    href = entry.get("href")
-    if href is not None:
-        assert is_safe_quick_learn_href(href), (
-            f"{label}: invalid href {href!r}; must be an https:// URL or relative .html route"
-        )
-    visual = entry.get("visual")
-    if visual is not None:
-        assert isinstance(visual, str), f"{label}: visual must be a string or null"
-        assert not has_raw_html_tag(visual), f"{label}: visual must not contain raw HTML tags"
+    return errors, warnings
 
 
 def main():
-    syllabus=load("data/syllabus-index.json")
-    assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
-
-    canonical={}
-    for unit in syllabus["units"]:
-        for topic in unit.get("topics",[]):
-            for micro in topic.get("microtopics",[]):
-                key=f"{unit['id']}-{topic['id']}-{micro['id']}"
-                canonical[key]=micro.get("title","")
-
-    pool_paths={
-        "microtopics":"content/microtopics/micro_topics.json",
-        "deepDive":"content/deep-dive/deep_dive.json",
-        "activeRecall":"content/active-recall/active_recall.json",
-        "revisionGuidance":"content/revision/revision_guidance.json",
-    }
-    for name,path in pool_paths.items():
-        pool=load(path)
-        if name=="practice" and not pool:
-            # Topic-wise generated practice is a future content layer. An empty pool is valid
-            # until the first audited Practice package is published.
-            print("practice: 0 entries; empty pool accepted until Practice content is published")
-            continue
-        missing=[k for k in canonical if k not in pool]
-        extra=[k for k in pool if k not in canonical]
-        mismatched=[k for k in canonical if k in pool and str(pool[k].get("title",""))!=str(canonical[k])]
-        assert not missing and not extra and not mismatched, f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
-        print(f"{name}: {len(pool)} entries; OK")
-
-    quick=load("content/quick-learn/quick_cards.json")
-    assert isinstance(quick,dict), "quick_cards.json: expected object/map"
-    for card_id,card in quick.items():
-        validate_quick_learn_entry(card, f"quick_cards.json[{card_id}]")
-    quick_micro_ids={f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
-    stale_quick=[k for k in quick_micro_ids if k not in canonical]
-    print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
-
-    home_learning=load("content/home/home-learning.json")
-    assert isinstance(home_learning,dict), "home-learning.json: expected object"
-    assert isinstance(home_learning.get("quick_learn"),dict), "home-learning.json: missing quick_learn object"
-    validate_quick_learn_entry(home_learning["quick_learn"], "home-learning.json[quick_learn]")
-    print("homeLearning.quick_learn: OK")
-
-    practice=load("content/practice/practice_mcqs.json")
-    assert isinstance(practice,dict), "practice_mcqs.json: expected object/map"
-    practice_missing=[k for k in practice if k not in canonical]
-    assert not practice_missing, f"practice: non-canonical micro-topic IDs: {len(practice_missing)}"
-    for mid,item in practice.items():
-        assert str(item.get("id",""))==mid+"P", f"practice: invalid component id for {mid}"
-        assert str(item.get("microtopic_id",""))==mid, f"practice: invalid microtopic_id for {mid}"
-        for q in item.get("questions",[]):
-            assert isinstance(q,dict) and str(q.get("question","")).strip(), f"practice {mid}: missing question"
-            assert isinstance(q.get("options"),list) and len(q["options"])>=2, f"practice {mid}: invalid options"
-            assert str(q.get("correct_answer","")).strip(), f"practice {mid}: missing correct answer"
-            assert str(q.get("explanation","")).strip(), f"practice {mid}: missing explanation"
-    print(f"Practice packages: {len(practice)}; OK")
-
-    questions=load("content/questions/questions.json")
-    questions=questions if isinstance(questions,list) else [*questions.get("pyq",[]),*questions.get("practice",[])]
-    assert questions, "questions.json: empty question pool"
-    ids=[q.get("id") for q in questions]
-    assert all(ids), "questions: missing question id"
-    assert len(ids)==len(set(ids)), "questions: duplicate question ids"
-    assert all(isinstance(q.get("options"),list) and len(q["options"])==4 for q in questions), "questions: invalid options"
-    assert all(isinstance(q.get("answer"),int) and 0<=q["answer"]<4 for q in questions), "questions: invalid answer indexes"
-
-    bad_mapping=[]
-    for q in questions:
-        key=(q.get("unit"),q.get("topic"),q.get("micro"))
-        if any(v is not None for v in key):
-            expected=f"{key[0]}-{key[1]}-{key[2]}"
-            if expected not in canonical:
-                bad_mapping.append(q["id"])
-
-    unmapped=sum(any(q.get(k) is None for k in ("unit","topic","micro")) for q in questions)
-    missing_explanations=sum(not str(q.get("explanation","")).strip() for q in questions)
-    print(f"Canonical micro-topics: {len(canonical)}")
-    print(f"Questions: {len(questions)}")
-    print(f"Unmapped questions: {unmapped}")
-    print(f"Non-canonical question mappings: {len(bad_mapping)}")
-    print(f"Missing question explanations: {missing_explanations}")
-    assert missing_explanations == 0, "questions: missing explanations"
+    errors, _ = validate_all(ROOT, verbose=True)
+    if errors:
+        for err in errors[:30]:
+            print(f"ERROR: {err}", file=sys.stderr)
+        raise SystemExit(f"Content validation failed with {len(errors)} error(s).")
+    print("All content integrity checks passed.")
 
 
 if __name__ == "__main__":

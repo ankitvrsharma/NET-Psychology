@@ -102,7 +102,7 @@ def row(content_type, item):
         "question_number": item.get("question_number"),
         "source_tags": item.get("source_tags") or [],
         "content": item,
-        "published": True,
+        "published": not bool(item.get("quarantined")),
     }
 
 

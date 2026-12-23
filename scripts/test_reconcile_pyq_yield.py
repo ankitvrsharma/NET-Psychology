@@ -158,6 +158,23 @@ class ReconcilePyqYieldTests(unittest.TestCase):
                 [],
             )
 
+    def test_excludes_quarantined_pyqs_from_yield_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_fixture_repo(root)
+            q_path = root / "content/questions/questions.json"
+            questions = json.loads(q_path.read_text(encoding="utf-8"))
+            questions["pyq"][1]["quarantined"] = True
+            questions["pyq"][1]["quarantine_reason"] = "Broken source options."
+            q_path.write_text(json.dumps(questions), encoding="utf-8")
+
+            self.assertEqual(reconcile(root=root, check_only=False), 0)
+            syllabus = json.loads((root / "data/syllabus-index.json").read_text(encoding="utf-8"))
+            u1 = syllabus["units"][0]
+            self.assertEqual((u1["pyq_count"], u1["pyq_frequency_band"]), (1, "D"))
+            m1 = u1["topics"][0]["microtopics"][0]
+            self.assertEqual((m1["pyq_count"], m1["pyq_frequency_band"]), (1, "D"))
+
 
 if __name__ == "__main__":
     unittest.main()
