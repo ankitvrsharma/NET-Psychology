@@ -103,7 +103,7 @@ def question_category(q, fallback=""):
         return "mcq"
     return fallback
 
-def compute_question_counts(questions_raw):
+def compute_question_counts(questions_raw, practice_raw=None):
     counts = {}
     if isinstance(questions_raw, list):
         tagged = [(q, question_category(q)) for q in questions_raw]
@@ -123,12 +123,75 @@ def compute_question_counts(questions_raw):
         elif cat == "mcq":
             entry["mcq"] += 1
         entry["total"] += 1
+    if isinstance(practice_raw, dict):
+        for mid, pkg in practice_raw.items():
+            if not isinstance(pkg, dict):
+                continue
+            key = str(pkg.get("microtopic_id") or mid or "").strip()
+            if not re.fullmatch(r"\d+-\d+-\d+", key):
+                continue
+            qs = pkg.get("questions")
+            if not isinstance(qs, list) or not qs:
+                continue
+            valid_qs = sum(1 for q in qs if isinstance(q, dict) and str(q.get("question", "")).strip())
+            if valid_qs:
+                entry = counts.setdefault(key, {"pyq": 0, "mcq": 0, "total": 0})
+                entry["mcq"] += valid_qs
+                entry["total"] += valid_qs
     def sort_key(item):
         parts = item[0].split("-")
         return tuple(int(p) if p.isdigit() else p for p in parts)
     return dict(sorted(counts.items(), key=sort_key))
 
 write_counts = "--write-counts" in sys.argv[1:]
+
+def check_practice_answer_balance(practice, min_batch_size=10, max_share=0.40):
+    """Return errors if any unit batch of >= min_batch_size practice MCQs exceeds max_share on one option index."""
+    unit_index_counts = defaultdict(lambda: [0, 0, 0, 0])
+    unit_totals = defaultdict(int)
+    if isinstance(practice, dict):
+        items = practice.items()
+    else:
+        items = []
+    for mid, item in items:
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get("microtopic_id") or mid or "").strip()
+        unit_id = key.split("-", 1)[0] if "-" in key else ""
+        if not unit_id:
+            continue
+        qs = item.get("questions") if "questions" in item else item.get("practice_mcqs")
+        if not isinstance(qs, list):
+            continue
+        for q in qs:
+            if not isinstance(q, dict):
+                continue
+            opts = q.get("options")
+            correct_answer = q.get("correct_answer")
+            if not isinstance(opts, list) or len(opts) != 4 or not isinstance(correct_answer, str):
+                continue
+            if correct_answer in opts:
+                idx = opts.index(correct_answer)
+            else:
+                stripped = [str(o).strip() for o in opts]
+                if correct_answer.strip() not in stripped:
+                    continue
+                idx = stripped.index(correct_answer.strip())
+            unit_index_counts[unit_id][idx] += 1
+            unit_totals[unit_id] += 1
+    errors = []
+    for unit_id, total in sorted(unit_totals.items(), key=lambda x: int(x[0]) if x[0].isdigit() else x[0]):
+        if total < min_batch_size:
+            continue
+        counts = unit_index_counts[unit_id]
+        for idx, count in enumerate(counts):
+            share = count / total
+            if share > max_share + 1e-9:
+                errors.append(
+                    f"practice answer balance failed for unit {unit_id}: option index {idx} holds "
+                    f"{count}/{total} ({share * 100:.1f}%) of correct answers, exceeding {int(max_share * 100)}% limit"
+                )
+    return errors
 
 def validate_practice_pool(practice, canonical):
     assert isinstance(practice, dict), "practice_mcqs.json: expected object/map"
@@ -157,6 +220,8 @@ def validate_practice_pool(practice, canonical):
                 f"practice {mid}: missing explanation"
             )
             total_mcqs += 1
+    balance_errors = check_practice_answer_balance(practice)
+    assert not balance_errors, "; ".join(balance_errors)
     pct = (len(practice) / len(canonical) * 100.0) if canonical else 0.0
     return len(practice), total_mcqs, pct
 
@@ -445,23 +510,10 @@ def validate_all(root=ROOT, verbose=True):
     if not isinstance(practice, dict):
         errors.append("practice_mcqs.json: expected object/map")
     else:
-        practice_missing = [k for k in practice if k not in canonical]
-        if practice_missing:
-            errors.append(f"practice: non-canonical micro-topic IDs: {len(practice_missing)}")
-        for mid, item in practice.items():
-            if str(item.get("id", "")) != mid + "P":
-                errors.append(f"practice: invalid component id for {mid}")
-            if str(item.get("microtopic_id", "")) != mid:
-                errors.append(f"practice: invalid microtopic_id for {mid}")
-            for q in item.get("questions", []):
-                if not isinstance(q, dict) or not str(q.get("question", "")).strip():
-                    errors.append(f"practice {mid}: missing question")
-                if not isinstance(q.get("options"), list) or len(q["options"]) < 2:
-                    errors.append(f"practice {mid}: invalid options")
-                if not str(q.get("correct_answer", "")).strip():
-                    errors.append(f"practice {mid}: missing correct answer")
-                if not str(q.get("explanation", "")).strip():
-                    errors.append(f"practice {mid}: missing explanation")
+        try:
+            validate_practice_pool(practice, canonical)
+        except AssertionError as exc:
+            errors.append(str(exc))
         if verbose:
             print(f"Practice packages: {len(practice)}; OK")
 
@@ -496,6 +548,16 @@ def validate_all(root=ROOT, verbose=True):
         missing_explanations = sum(not str(q.get("explanation", "")).strip() for q in questions)
         if missing_explanations != 0:
             errors.append(f"questions: missing explanations ({missing_explanations})")
+        expected_counts = compute_question_counts(questions_raw, practice if isinstance(practice, dict) else None)
+        counts_path = root / "data/question-counts.json"
+        if write_counts:
+            counts_path.write_text(json.dumps(expected_counts, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        elif counts_path.exists():
+            actual_counts = load(counts_path)
+            if actual_counts != expected_counts:
+                errors.append("data/question-counts.json is out of sync with questions.json and practice_mcqs.json (run with --write-counts)")
+        else:
+            errors.append("data/question-counts.json is missing")
         if verbose:
             print(f"Canonical micro-topics: {len(canonical)}")
             print(f"Questions: {len(questions)}")
