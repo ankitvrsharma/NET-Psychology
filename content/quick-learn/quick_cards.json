@@ -4106,7 +4106,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Variables",
-    "explanation": "characteristics that can take different values and structure research designs independent dependent",
+    "explanation": "Grounded in C. R. Kothari, Research Methodology: Methods and Techniques (pp. 50-52): distinguishes independent, dependent, and extraneous variables as core building blocks of research design.",
     "quick_card": null
   },
   "2-2-2|RECALL CUE": {
@@ -4316,7 +4316,7 @@
     "micro": 5,
     "angle": "SOURCE DETAIL",
     "title": "Sampling",
-    "explanation": "selecting a subset of a population for study probability sampling non-probability sampling",
+    "explanation": "Grounded in C. R. Kothari, Research Methodology: Methods and Techniques (pp. 33, 56, 75): contrasts probability vs. non-probability sampling, stratified sampling, and sampling error.",
     "quick_card": null
   },
   "2-2-5|RECALL CUE": {
@@ -5366,7 +5366,7 @@
     "micro": 5,
     "angle": "SOURCE DETAIL",
     "title": "Experimental method",
-    "explanation": "manipulation of an independent variable under controlled conditions to observe effects IV manipulation control",
+    "explanation": "Grounded in C. R. Kothari, Research Methodology: Methods and Techniques (pp. 56-59): details experimental design principles including replication, randomization, and control of extraneous variables.",
     "quick_card": null
   },
   "2-5-5|RECALL CUE": {
@@ -7256,7 +7256,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Correlation",
-    "explanation": "direction and strength of association between variables positive/negative/zero Pearson r −1 to +1",
+    "explanation": "Grounded in Henry E. Garrett, Statistics in Psychology and Education (pp. 134-137) and C. R. Kothari, Research Methodology (p. 148): product-moment correlation measures strength and direction of linear association without implying causation.",
     "quick_card": null
   },
   "2-11-1|RECALL CUE": {
@@ -9566,7 +9566,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Reliability",
-    "explanation": "consistency or dependability of measurement test-retest internal consistency",
+    "explanation": "Grounded in Henry E. Garrett, Statistics in Psychology and Education (pp. 349-351) and Miller & Lovler, Foundations of Psychological Testing (pp. 154-155): covers test-retest, split-half, and internal consistency reliability.",
     "quick_card": null
   },
   "3-3-2|RECALL CUE": {
@@ -9636,7 +9636,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Validity",
-    "explanation": "evidence supporting the intended interpretation and use of test scores content criterion-related",
+    "explanation": "Grounded in Henry E. Garrett, Statistics in Psychology and Education (pp. 367, 374) and Miller & Lovler, Foundations of Psychological Testing (pp. 200-201): defines content, criterion, and construct validity evidence.",
     "quick_card": null
   },
   "3-3-3|RECALL CUE": {
@@ -10266,7 +10266,7 @@
     "micro": 5,
     "angle": "SOURCE DETAIL",
     "title": "Personality assessment",
-    "explanation": "Personality assessment uses multiple methods to understand relatively stable patterns of behavior, thoughts and feelings. Ciccarelli & White distinguish interviews, behavioral assessments, projective tests and personality inventories; the appropriate method depends partly on the theoretical perspective and the kind of information required. Interviews can provide self-report information. Behavioral assessment uses direct observation, rating scales or frequency counts.",
+    "explanation": "Grounded in Miller & Lovler, Foundations of Psychological Testing (p. 30) and Millon, Handbook of Personality and Social Psychology (pp. 248, 402): compares objective self-report inventories (e.g., MMPI) and projective assessment methods.",
     "quick_card": null
   },
   "3-4-5|RECALL CUE": {
@@ -16286,7 +16286,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Classical conditioning procedure",
-    "explanation": "learning by pairing a neutral/conditioned stimulus with an unconditioned stimulus UCS/UCR CS/CR",
+    "explanation": "Grounded in Morgan & King, Introduction to Psychology (pp. 158-160) and Power Within NET-JRF Psychology (p. 402): defines CS-US pairing and acquisition of the conditioned response.",
     "quick_card": null
   },
   "5-10-1|RECALL CUE": {
@@ -16356,7 +16356,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Classical conditioning phenomena",
-    "explanation": "acquisition, extinction, spontaneous recovery, generalization and discrimination acquisition extinction",
+    "explanation": "Grounded in Morgan & King, Introduction to Psychology (pp. 163-164) and Power Within NET-JRF Psychology (p. 402): explains extinction, spontaneous recovery, generalization, and discrimination.",
     "quick_card": null
   },
   "5-10-2|RECALL CUE": {
@@ -16426,7 +16426,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Related issues in classical conditioning",
-    "explanation": "Related issues in classical conditioning include processes such as acquisition, extinction, stimulus generalization and discrimination, and spontaneous recovery. These phenomena concern how conditioned responses are established, weakened, generalized or recovered over time. Acquisition is the development of a conditioned response. Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus.",
+    "explanation": "Grounded in Morgan & King, Introduction to Psychology (pp. 161-162, 165) and Trueman's UGC NET Psychology (pp. 722-723): covers CS-US predictability, blocking, conditioned taste aversion, and therapeutic applications.",
     "quick_card": null
   },
   "5-10-3|RECALL CUE": {
@@ -17196,7 +17196,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Basic reinforcement variables",
-    "explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Operant conditioning efficacy depends not merely on delivering a reinforcer but on how it is parameterized. High contingency (reliable dependence of reinforcement on the target response), minimal delay, sufficient magnitude, and appropriate motivating operations (deprivation rather than satiation) maximize acquisition and behavioral maintenance.",
+    "explanation": "Grounded in Morgan & King, Introduction to Psychology (pp. 166-167) and Power Within NET-JRF Psychology (p. 602): distinguishes positive reinforcement, negative reinforcement, and punishment contingencies.",
     "quick_card": null
   },
   "5-12-1|RECALL CUE": {
@@ -17266,7 +17266,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Reinforcement schedules",
-    "explanation": "fixed/variable and ratio/interval schedules that determine when reinforcement occurs FR FI",
+    "explanation": "Grounded in Morgan & King, Introduction to Psychology (pp. 175, 193) and Trueman's UGC NET Psychology (pp. 313-314): contrasts continuous vs. intermittent (FR, VR, FI, VI) schedules of reinforcement.",
     "quick_card": null
   },
   "5-12-2|RECALL CUE": {
@@ -17546,7 +17546,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Observational learning",
-    "explanation": "learning through models involving attention, retention, reproduction and motivation Bandura modeling",
+    "explanation": "Grounded in Power Within NET-JRF Psychology (pp. 408, 508-509) and Morgan & King, Introduction to Psychology (pp. 631-632): covers Bandura's observational learning, modeling, and vicarious reinforcement.",
     "quick_card": null
   },
   "5-14-2|RECALL CUE": {
@@ -17896,7 +17896,7 @@
     "micro": 1,
     "angle": "SOURCE DETAIL",
     "title": "Encoding",
-    "explanation": "Encoding converts information into a form that can enter memory. Baron & Misra place it alongside storage and retrieval; Ciccarelli & White emphasize attention and meaningful processing. core definition and mechanism closest distinction or comparison",
+    "explanation": "Grounded in Margaret W. Matlin, Cognition (pp. 149, 152): details long-term memory encoding, levels of processing, and elaborative semantic encoding.",
     "quick_card": null
   },
   "5-17-1|RECALL CUE": {
@@ -18036,7 +18036,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Retrieval",
-    "explanation": "Retrieval is locating and accessing stored information when needed. Retrieval cues and interference can influence successful access. core definition and mechanism closest distinction or comparison",
+    "explanation": "Grounded in Margaret W. Matlin, Cognition (pp. 149-150): covers long-term memory retrieval, encoding specificity, and recall cues.",
     "quick_card": null
   },
   "5-17-3|RECALL CUE": {
@@ -18246,7 +18246,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Working memory",
-    "explanation": "limited system for temporarily holding and manipulating information central executive phonological loop",
+    "explanation": "Grounded in Margaret W. Matlin, Cognition (p. 123): defines Baddeley's active working memory architecture (central executive, phonological loop, visuospatial sketchpad, episodic buffer).",
     "quick_card": null
   },
   "5-18-3|RECALL CUE": {
@@ -18876,7 +18876,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Retrieval failure",
-    "explanation": "Retrieval failure occurs when stored information cannot be accessed when needed. Cues and interference can affect access. core definition and mechanism closest distinction or comparison",
+    "explanation": "Grounded in Margaret W. Matlin, Cognition (pp. 169, 182): explains retrieval failure via proactive and retroactive interference and missing retrieval cues.",
     "quick_card": null
   },
   "5-19-2|RECALL CUE": {
@@ -22166,7 +22166,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Social learning approach",
-    "explanation": "The social learning approach explains personality through learned behavior and the influence of social models, reinforcement and expectations. The uploaded sources connect personality with behavioral and social-cognitive learning processes rather than treating traits as completely independent of experience. Behavior can be learned through observation and consequences. Social context influences behavior.",
+    "explanation": "Grounded in Power Within NET-JRF Psychology (pp. 507, 528) and Millon, Handbook of Personality and Social Psychology (pp. 158, 177): explains Bandura's social learning/social-cognitive approach and reciprocal determinism.",
     "quick_card": null
   },
   "7-2-3|RECALL CUE": {
@@ -22236,7 +22236,7 @@
     "micro": 4,
     "angle": "SOURCE DETAIL",
     "title": "Trait and Type approach",
-    "explanation": "Trait and type approaches describe relatively stable patterns of characteristics that distinguish individuals. Baron & Misra define personality as unique and relatively stable patterns of behavior, thoughts and emotions, while trait theories measure dimensions such as characteristic tendencies. Traits are relatively stable characteristics. Type approaches classify people into broader categories.",
+    "explanation": "Grounded in Millon, Handbook of Personality and Social Psychology (pp. 50, 81) and Power Within NET-JRF Psychology (pp. 456, 474, 482): contrasts trait dimensions (Allport, Cattell, Eysenck, Big Five) with type classifications.",
     "quick_card": null
   },
   "7-2-4|RECALL CUE": {
@@ -28326,7 +28326,7 @@
     "micro": 3,
     "angle": "SOURCE DETAIL",
     "title": "Conformity",
-    "explanation": "adjustment of behavior or judgment toward group norms Asch normative influence",
+    "explanation": "Grounded in Robert A. Baron, Social Psychology (pp. 280-283) and David G. Myers, Social Psychology (pp. 211, 213): covers Asch's conformity paradigm, Sherif's norms, and normative vs. informational influence.",
     "quick_card": null
   },
   "8-4-3|RECALL CUE": {
@@ -28606,7 +28606,7 @@
     "micro": 7,
     "angle": "SOURCE DETAIL",
     "title": "Obedience",
-    "explanation": "behavior change in response to an authority's command Milgram authority",
+    "explanation": "Grounded in David G. Myers, Social Psychology (pp. 215-216) and Robert A. Baron, Social Psychology (pp. 276-277): covers Milgram's obedience studies and situational authority factors.",
     "quick_card": null
   },
   "8-4-7|RECALL CUE": {
@@ -31476,7 +31476,7 @@
     "micro": 2,
     "angle": "SOURCE DETAIL",
     "title": "Cognitive development",
-    "explanation": "Cognitive development concerns changes in thinking, reasoning, memory, problem solving and representation. Piaget describes movement from sensorimotor activity toward abstract reasoning. definition and central mechanism major named construct/stage/process where supported",
+    "explanation": "Grounded in Power Within NET-JRF Psychology (pp. 654-656): details Piaget's stages of cognitive development from sensorimotor thought to formal operational reasoning.",
     "quick_card": null
   },
   "9-4-2|RECALL CUE": {

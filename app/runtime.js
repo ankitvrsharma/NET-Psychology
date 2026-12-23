@@ -419,10 +419,17 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
+const MICROTOPIC_ITEM_CACHE=new WeakMap();
 const microtopicItem=(u,t,m)=>{
   const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
   if(!entry)return m;
-  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+  const pyqCount=m?.pyq_count??entry.pyq_count??0;
+  const pyqBand=m?.pyq_frequency_band??entry.pyq_frequency_band??'none';
+  const cached=MICROTOPIC_ITEM_CACHE.get(entry);
+  if(cached&&cached.pyq_count===pyqCount&&cached.pyq_frequency_band===pyqBand)return cached;
+  const merged={...entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand};
+  MICROTOPIC_ITEM_CACHE.set(entry,merged);
+  return merged;
 };
 const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
 function yieldBand(item){
@@ -1315,7 +1322,6 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -2723,9 +2729,17 @@ function micro(){
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
   const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive');
-  const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
-    ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
-    : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
+  const PROHIBITED_SOURCE_RE=/\bsimply[\s-]+psychology\b/i;
+  const isQuarantinedRecord=String(m.provenance_status||'').trim()==='prohibited_source_flagged'||(Array.isArray(m.quarantined_sources)&&m.quarantined_sources.length>0);
+  const safeKeyPoints=isQuarantinedRecord
+    ? []
+    : (Array.isArray(m.key_points)?m.key_points.filter(item=>!PROHIBITED_SOURCE_RE.test(String(item||''))):[]);
+  const safeFallbackNotes=isQuarantinedRecord
+    ? 'Short notes are temporarily unavailable while this micro-topic undergoes textbook source verification.'
+    : ([m.content_notes,m.exam_takeaway,m.memory_hook].map(v=>String(v||'').trim()).find(v=>v&&!PROHIBITED_SOURCE_RE.test(v))||'Short notes are not available for this micro-topic yet.');
+  const shortNotes=safeKeyPoints.length
+    ? '<ul>'+safeKeyPoints.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
+    : renderLearningRichText(safeFallbackNotes);
   const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
   const deepContent=deepAlreadyLoaded
     ? (detailed

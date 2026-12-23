@@ -1,13 +1,59 @@
 {
   "schema_version": 3,
   "items": {
-    "microtopics": {},
+    "microtopics": {
+      "2-2-2": "AI REVIEWED",
+      "2-2-5": "AI REVIEWED",
+      "2-5-5": "AI REVIEWED",
+      "2-11-1": "AI REVIEWED",
+      "3-3-2": "AI REVIEWED",
+      "3-3-3": "AI REVIEWED",
+      "3-4-5": "AI REVIEWED",
+      "5-10-1": "AI REVIEWED",
+      "5-10-2": "AI REVIEWED",
+      "5-10-3": "AI REVIEWED",
+      "5-12-1": "AI REVIEWED",
+      "5-12-2": "AI REVIEWED",
+      "5-14-2": "AI REVIEWED",
+      "5-17-1": "AI REVIEWED",
+      "5-17-3": "AI REVIEWED",
+      "5-18-3": "AI REVIEWED",
+      "5-19-2": "AI REVIEWED",
+      "7-2-3": "AI REVIEWED",
+      "7-2-4": "AI REVIEWED",
+      "8-4-3": "AI REVIEWED",
+      "8-4-7": "AI REVIEWED",
+      "9-4-2": "AI REVIEWED"
+    },
     "deepDive": {},
     "activeRecall": {},
     "revision": {},
     "practice": {},
     "questions": {},
-    "quickCards": {}
+    "quickCards": {
+      "2-2-2|SOURCE DETAIL": "AI REVIEWED",
+      "2-2-5|SOURCE DETAIL": "AI REVIEWED",
+      "2-5-5|SOURCE DETAIL": "AI REVIEWED",
+      "2-11-1|SOURCE DETAIL": "AI REVIEWED",
+      "3-3-2|SOURCE DETAIL": "AI REVIEWED",
+      "3-3-3|SOURCE DETAIL": "AI REVIEWED",
+      "3-4-5|SOURCE DETAIL": "AI REVIEWED",
+      "5-10-1|SOURCE DETAIL": "AI REVIEWED",
+      "5-10-2|SOURCE DETAIL": "AI REVIEWED",
+      "5-10-3|SOURCE DETAIL": "AI REVIEWED",
+      "5-12-1|SOURCE DETAIL": "AI REVIEWED",
+      "5-12-2|SOURCE DETAIL": "AI REVIEWED",
+      "5-14-2|SOURCE DETAIL": "AI REVIEWED",
+      "5-17-1|SOURCE DETAIL": "AI REVIEWED",
+      "5-17-3|SOURCE DETAIL": "AI REVIEWED",
+      "5-18-3|SOURCE DETAIL": "AI REVIEWED",
+      "5-19-2|SOURCE DETAIL": "AI REVIEWED",
+      "7-2-3|SOURCE DETAIL": "AI REVIEWED",
+      "7-2-4|SOURCE DETAIL": "AI REVIEWED",
+      "8-4-3|SOURCE DETAIL": "AI REVIEWED",
+      "8-4-7|SOURCE DETAIL": "AI REVIEWED",
+      "9-4-2|SOURCE DETAIL": "AI REVIEWED"
+    }
   },
-  "updated_at": ""
+  "updated_at": "2026-12-23T15:24:50.295399+00:00"
 }
