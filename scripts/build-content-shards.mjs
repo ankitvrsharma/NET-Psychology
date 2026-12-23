@@ -1,33 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import contentQuality from '../app/content-quality.js';
 
-const PLACEHOLDER_PATTERN = /(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
-
-export function hasLearningContent(m) {
-  if (!m) return false;
-  if (m?.has_learning_content === true) return true;
-  if (m?.has_learning_content === false) return false;
-  const values = [
-    m.expert_explanation,
-    m.detailed_explanation,
-    m.deep_learning,
-    m.deep,
-    m.content_notes,
-    m.study_notes,
-    m.application_question,
-    m.recall_cue,
-    m.memory_hook,
-    m.exam_takeaway
-  ];
-  const text = values.map(v => {
-    if (Array.isArray(v)) return v.map(x => (typeof x === 'object' && x ? JSON.stringify(x) : String(x || ''))).join(' ');
-    if (v && typeof v === 'object') return JSON.stringify(v);
-    return String(v || '');
-  }).join(' ').replace(/\\s+/g, ' ').trim();
-  if (PLACEHOLDER_PATTERN.test(text)) return false;
-  return text.length >= 80;
-}
+export const { hasLearningContent, assessLearningContent, isSyntheticStub } = contentQuality;
 
 async function readJson(filePath) {
   return JSON.parse(await readFile(filePath, 'utf8'));
@@ -92,6 +68,8 @@ export async function buildContentShards(root = process.cwd()) {
   ]);
 
   const available = [];
+  const syntheticStubs = [];
+  const lowercaseStubs = [];
   const writes = [];
 
   for (const { topicKey, micros } of topicGroups) {
@@ -100,8 +78,11 @@ export async function buildContentShards(root = process.cwd()) {
       const microRecord = microtopics[k];
       const deepRecord = deepDive[k];
       const recallRecord = activeRecall[k];
-      const isAvailable = hasLearningContent(microRecord || micro);
+      const assessment = assessLearningContent(microRecord || micro);
+      const isAvailable = assessment.hasLearningContent;
       if (isAvailable) available.push(k);
+      if (assessment.isSyntheticStub) syntheticStubs.push(k);
+      if (assessment.flags.includes('lowercase_stub')) lowercaseStubs.push(k);
 
       topicSummary[k] = {
         id: microRecord?.id ?? micro.id,
@@ -131,6 +112,8 @@ export async function buildContentShards(root = process.cwd()) {
   return {
     totalMicrotopics: canonicalKeys.length,
     availableCount: available.length,
+    syntheticStubCount: syntheticStubs.length,
+    lowercaseStubCount: lowercaseStubs.length,
     topicCount: topicGroups.length
   };
 }
@@ -140,7 +123,8 @@ if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const summary = await buildContentShards(root);
   console.log(
-    `Built content shards: ${summary.availableCount}/${summary.totalMicrotopics} available; ` +
+    `Built content shards: ${summary.availableCount}/${summary.totalMicrotopics} available ` +
+    `(flagged synthetic stubs: ${summary.syntheticStubCount}, lowercase stubs: ${summary.lowercaseStubCount}); ` +
     `${summary.totalMicrotopics} micro-topic, deep-dive, and active-recall item shards; ` +
     `${summary.topicCount} topic summary shards.`
   );

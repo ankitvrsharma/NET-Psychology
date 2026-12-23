@@ -1,7 +1,10 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import contentQuality from '../app/content-quality.js';
 import { buildContentShards } from './build-content-shards.mjs';
 import { generateStaticPages } from './generate-static-pages.mjs';
+
+const { assessLearningContent } = contentQuality;
 
 const root = process.cwd();
 const out = join(root, 'www');
@@ -11,27 +14,6 @@ await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
 const rootDirs = new Set(['assets', 'app', 'data', 'content']);
-const LESSON_FIELDS = [
-  'expert_explanation', 'detailed_explanation', 'deep_learning', 'deep',
-  'content_notes', 'study_notes', 'application_question', 'recall_cue',
-  'memory_hook', 'exam_takeaway'
-];
-const PLACEHOLDER_PATTERN = /(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
-
-function hasLearningContent(record) {
-  if (!record || typeof record !== 'object') return false;
-  if (record.has_learning_content === true) return true;
-  const text = LESSON_FIELDS.map(field => {
-    const value = record[field];
-    if (Array.isArray(value)) {
-      return value.map(item => (typeof item === 'object' && item ? JSON.stringify(item) : String(item || ''))).join(' ');
-    }
-    if (value && typeof value === 'object') return JSON.stringify(value);
-    return String(value || '');
-  }).join(' ').replace(/\s+/g, ' ').trim();
-  if (PLACEHOLDER_PATTERN.test(text)) return false;
-  return text.length >= 80;
-}
 
 async function copyTree(from, to, isRoot = true) {
   await mkdir(to, { recursive: true });
@@ -67,12 +49,17 @@ async function buildUnitShards(syllabus, microTopics) {
   const unitIds = (syllabus.units || []).map(u => String(u.id));
   const validUnits = new Set(unitIds);
 
-  // Enrich syllabus-index.json with has_learning_content flags and write minified.
+  // Enrich syllabus-index.json with has_learning_content flags and audit synthetic stubs.
+  let syntheticStubCount = 0;
+  let lowercaseStubCount = 0;
   for (const unit of syllabus.units || []) {
     for (const topic of unit.topics || []) {
       for (const micro of topic.microtopics || []) {
         const key = `${unit.id}-${topic.id}-${micro.id}`;
-        micro.has_learning_content = hasLearningContent(microTopics[key]);
+        const assessment = assessLearningContent(microTopics[key]);
+        micro.has_learning_content = assessment.hasLearningContent;
+        if (assessment.isSyntheticStub) syntheticStubCount += 1;
+        if (assessment.flags.includes('lowercase_stub')) lowercaseStubCount += 1;
       }
     }
   }
@@ -122,14 +109,18 @@ async function buildUnitShards(syllabus, microTopics) {
     await writeMinifiedJson(`content/questions/units/unit-${bucketId}.json`, payload);
   }
   await writeMinifiedJson('content/questions/questions-index.json', { items: indexItems });
+  return { syntheticStubCount, lowercaseStubCount };
 }
 
 await rm(out, { recursive: true, force: true });
 await copyTree(root, out, true);
 const syllabus = await readJson('data/syllabus-index.json');
 const microTopics = await readJson('content/microtopics/micro_topics.json');
-await buildUnitShards(syllabus, microTopics);
-console.log('Prepared minified static web assets and unit shards in www/');
+const auditSummary = await buildUnitShards(syllabus, microTopics);
+console.log(
+  `Prepared minified static web assets and unit shards in www/ ` +
+  `(build audit: ${auditSummary.syntheticStubCount} synthetic stubs flagged, ${auditSummary.lowercaseStubCount} lowercase stubs)`
+);
 
 const summary = await generateStaticPages({ root, out });
 console.log(

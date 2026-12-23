@@ -40,6 +40,7 @@ appendOrderedScript(BASE+'supabase-config.js?v='+VERSION);
 appendOrderedScript(BASE+'app/supabase-auth.js?v='+VERSION,{
   onload:()=>{Promise.resolve(window.NETPSY_AUTH?.ready).catch(()=>{});}
 });
+appendOrderedScript(BASE+'app/content-quality.js?v='+VERSION);
 appendOrderedScript(BASE+'app/runtime.js?v='+VERSION,{
   onerror:()=>console.error('NET Psychology learner runtime could not be loaded.')
 });
