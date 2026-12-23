@@ -47,6 +47,7 @@ function createAuthSandbox({
   const scheduledTimers = [];
   const postPayloads = [];
   let currentRemote = remoteState;
+  let currentUpdatedAt = remoteState === null ? null : '2026-06-01T00:00:00.000Z';
 
   const windowObj = {
     NETPSY_SUPABASE_CONFIG: { publishableKey: 'pk-test' },
@@ -78,14 +79,29 @@ function createAuthSandbox({
       return { ok: true, status: 200, text: async () => JSON.stringify([{ id: 'user-1', email: 'learner@example.com', display_name: 'Learner', role: 'learner' }]) };
     }
     if (u.includes('/rest/v1/learning_state') && (!options.method || options.method === 'GET')) {
-      const rows = currentRemote === null ? [] : [{ state: currentRemote, updated_at: '2026-06-01T00:00:00.000Z' }];
+      const rows = currentRemote === null ? [] : [{ state: currentRemote, updated_at: currentUpdatedAt }];
       return { ok: true, status: 200, text: async () => JSON.stringify(rows) };
     }
+    if (u.includes('/rest/v1/learning_state') && options.method === 'PATCH') {
+      const parsed = JSON.parse(options.body);
+      const expectedTs = new URL(u).searchParams.get('updated_at');
+      if (expectedTs && expectedTs !== 'eq.' + currentUpdatedAt) {
+        return { ok: true, status: 200, text: async () => JSON.stringify([]) };
+      }
+      postPayloads.push(parsed);
+      currentRemote = parsed.state;
+      currentUpdatedAt = parsed.updated_at || new Date().toISOString();
+      return { ok: true, status: 200, text: async () => JSON.stringify([{ state: currentRemote, updated_at: currentUpdatedAt }]) };
+    }
     if (u.includes('/rest/v1/learning_state') && options.method === 'POST') {
+      if (currentRemote !== null) {
+        return { ok: false, status: 409, text: async () => JSON.stringify({ message: 'Conflict' }) };
+      }
       const parsed = JSON.parse(options.body);
       postPayloads.push(parsed);
       currentRemote = parsed.state;
-      return { ok: true, status: 201, text: async () => '' };
+      currentUpdatedAt = parsed.updated_at || new Date().toISOString();
+      return { ok: true, status: 201, text: async () => JSON.stringify([{ state: currentRemote, updated_at: currentUpdatedAt }]) };
     }
     return { ok: false, status: 404, text: async () => JSON.stringify({ message: 'Not found: ' + u }) };
   }
@@ -251,7 +267,7 @@ async function testMonotonicProgressMerge() {
     '2026-01-05T00:00:00.000Z'
   ]);
 
-  // History caps: mcqHistory 50, revisionHistory 20, _practiceHistory 200
+  // History caps: mcqHistory 50, revisionHistory 20, _practiceHistory 500
   const makeEntries = (n, baseMs) => Array.from({ length: n }, (_, i) => ({
     correct: i % 2 === 0,
     rating: 'good',
@@ -264,7 +280,7 @@ async function testMonotonicProgressMerge() {
         mcqHistory: makeEntries(40, Date.parse('2026-01-01T00:00:00.000Z')),
         revisionHistory: makeEntries(15, Date.parse('2026-01-01T00:00:00.000Z'))
       },
-      _practiceHistory: makeEntries(150, Date.parse('2026-01-01T00:00:00.000Z'))
+      _practiceHistory: makeEntries(350, Date.parse('2026-01-01T00:00:00.000Z'))
     },
     {
       '2-1-1': {
@@ -272,17 +288,170 @@ async function testMonotonicProgressMerge() {
         mcqHistory: makeEntries(30, Date.parse('2026-02-01T00:00:00.000Z')),
         revisionHistory: makeEntries(15, Date.parse('2026-02-01T00:00:00.000Z'))
       },
-      _practiceHistory: makeEntries(100, Date.parse('2026-02-01T00:00:00.000Z'))
+      _practiceHistory: makeEntries(250, Date.parse('2026-02-01T00:00:00.000Z'))
     }
   );
   assert.equal(capMerged['2-1-1'].mcqHistory.length, 50);
   assert.equal(capMerged['2-1-1'].revisionHistory.length, 20);
-  assert.equal(capMerged._practiceHistory.length, 200);
+  assert.equal(capMerged._practiceHistory.length, 500);
+  // All 500 local entries are preserved without truncation to 200
+  const local500Merged = auth.mergeProgressState(
+    {},
+    { _practiceHistory: makeEntries(500, Date.parse('2026-03-01T00:00:00.000Z')) }
+  );
+  assert.equal(local500Merged._practiceHistory.length, 500);
   // Latest items are retained
   assert.equal(
     capMerged['2-1-1'].mcqHistory[49].at,
     new Date(Date.parse('2026-02-01T00:00:00.000Z') + 29 * 1000).toISOString()
   );
+}
+
+async function testFieldLevelMonotonicMerges() {
+  const { auth } = createAuthSandbox({ signedIn: false });
+  await auth.ready;
+
+  // 1. _adaptiveProfile preserves non-empty diagnosticScores & unitFamiliarity while applying newer dailyTarget
+  const adaptiveMerged = auth.mergeProgressState(
+    {
+      _adaptiveProfile: {
+        version: 1,
+        dailyTarget: 3,
+        targetExamDate: '2026-12-01',
+        diagnosticCompletedAt: '2026-05-01T10:00:00.000Z',
+        diagnosticScores: {
+          '1': { correct: 1, total: 1, score: 100, questionId: 'q1' },
+          '2': { correct: 0, total: 1, score: 0, questionId: 'q2' }
+        },
+        unitFamiliarity: { '1': 'strong', '2': 'weak' },
+        placementMode: 'diagnostic',
+        updatedAt: '2026-05-01T10:00:00.000Z'
+      }
+    },
+    {
+      _adaptiveProfile: {
+        version: 1,
+        dailyTarget: 8,
+        targetExamDate: '',
+        diagnosticCompletedAt: null,
+        diagnosticScores: {},
+        unitFamiliarity: {},
+        placementMode: null,
+        updatedAt: '2026-05-02T12:00:00.000Z'
+      }
+    }
+  );
+  assert.equal(adaptiveMerged._adaptiveProfile.dailyTarget, 8);
+  assert.equal(adaptiveMerged._adaptiveProfile.targetExamDate, '');
+  assert.equal(adaptiveMerged._adaptiveProfile.placementMode, 'diagnostic');
+  assert.equal(adaptiveMerged._adaptiveProfile.diagnosticCompletedAt, '2026-05-01T10:00:00.000Z');
+  assert.equal(adaptiveMerged._adaptiveProfile.updatedAt, '2026-05-02T12:00:00.000Z');
+  assert.deepEqual(plain(adaptiveMerged._adaptiveProfile.diagnosticScores), {
+    '1': { correct: 1, total: 1, score: 100, questionId: 'q1' },
+    '2': { correct: 0, total: 1, score: 0, questionId: 'q2' }
+  });
+  assert.deepEqual(plain(adaptiveMerged._adaptiveProfile.unitFamiliarity), {
+    '1': 'strong',
+    '2': 'weak'
+  });
+
+  // 2. recallNotes merges per prompt key by newer `at` timestamp even when losing revisionCount
+  const notesMerged = auth.mergeProgressState(
+    {
+      '1-1-1': {
+        status: 'RETENTION',
+        revisionCount: 3,
+        lastRevision: '2026-05-05T10:00:00.000Z',
+        last: '2026-05-05T10:00:00.000Z',
+        recallNotes: {
+          '0': { text: 'remote older note 0', confidence: 'low', at: '2026-05-04T09:00:00.000Z' },
+          '2': { text: 'remote only note 2', confidence: 'high', at: '2026-05-04T09:05:00.000Z' }
+        }
+      }
+    },
+    {
+      '1-1-1': {
+        status: 'RETENTION',
+        revisionCount: 2,
+        lastRevision: '2026-05-03T10:00:00.000Z',
+        last: '2026-05-06T12:00:00.000Z',
+        recallNotes: {
+          '0': { text: 'local newer note 0', confidence: 'high', at: '2026-05-06T11:55:00.000Z' },
+          '1': { text: 'local new note 1', confidence: 'medium', at: '2026-05-06T12:00:00.000Z' }
+        }
+      }
+    }
+  );
+  assert.equal(notesMerged['1-1-1'].revisionCount, 3);
+  assert.deepEqual(plain(notesMerged['1-1-1'].recallNotes), {
+    '0': { text: 'local newer note 0', confidence: 'high', at: '2026-05-06T11:55:00.000Z' },
+    '1': { text: 'local new note 1', confidence: 'medium', at: '2026-05-06T12:00:00.000Z' },
+    '2': { text: 'remote only note 2', confidence: 'high', at: '2026-05-04T09:05:00.000Z' }
+  });
+
+  // 3. calibrationFlag & lastConfidence are winner-only and never leak from losing record
+  const calMerged = auth.mergeProgressState(
+    {
+      '1-2-1': {
+        status: 'RETENTION',
+        revisionCount: 1,
+        lastRevision: '2026-05-01T10:00:00.000Z',
+        rating: 'again',
+        lastRating: 'again',
+        calibrationFlag: 'overconfident',
+        lastConfidence: 'high'
+      }
+    },
+    {
+      '1-2-1': {
+        status: 'RETENTION',
+        revisionCount: 2,
+        lastRevision: '2026-05-02T10:00:00.000Z',
+        rating: 'good',
+        lastRating: 'good'
+      }
+    }
+  );
+  assert.equal(calMerged['1-2-1'].revisionCount, 2);
+  assert.equal('calibrationFlag' in calMerged['1-2-1'], false, 'calibrationFlag must not leak from losing revision');
+  assert.equal('lastConfidence' in calMerged['1-2-1'], false, 'lastConfidence must not leak from losing revision');
+
+  // 4. New pathway keys: netPsychDailyPracticeStarted (plain string) & netPsychActivePracticeSession (24h TTL)
+  const nowMs = Date.now();
+  const freshRemoteSession = { version: 1, questionIds: ['q1', 'q2'], setup: { mode: 'unit' }, updatedAt: nowMs - 60000 };
+  const freshLocalSession = { version: 1, questionIds: ['q1', 'q2', 'q3'], setup: { mode: 'unit' }, updatedAt: nowMs - 10000 };
+  const expiredSession = { version: 1, questionIds: ['old'], setup: { mode: 'unit' }, updatedAt: nowMs - 25 * 60 * 60 * 1000 };
+
+  const pathwayFresh = auth.mergePathwayState(
+    { netPsychDailyPracticeStarted: '2026-06-01', netPsychActivePracticeSession: freshRemoteSession },
+    { netPsychDailyPracticeStarted: '2026-06-02', netPsychActivePracticeSession: freshLocalSession },
+    nowMs
+  );
+  assert.equal(pathwayFresh.netPsychDailyPracticeStarted, '2026-06-02');
+  assert.deepEqual(plain(pathwayFresh.netPsychActivePracticeSession), freshLocalSession);
+
+  const pathwayExpired = auth.mergePathwayState(
+    { netPsychActivePracticeSession: expiredSession },
+    {},
+    nowMs
+  );
+  assert.equal('netPsychActivePracticeSession' in pathwayExpired, false, 'expired practice session must be dropped');
+
+  // 5. ensureState restores plain string key without JSON quotes and active practice session cleanly
+  const envRestore = createAuthSandbox({
+    initialLocal: {
+      netPsychDailyPracticeStarted: '2026-06-01'
+    },
+    remoteState: {
+      _pathway: {
+        netPsychDailyPracticeStarted: '2026-06-03',
+        netPsychActivePracticeSession: freshRemoteSession
+      }
+    }
+  });
+  await envRestore.auth.ready;
+  assert.equal(envRestore.localStorage.getItem('netPsychDailyPracticeStarted'), '2026-06-03');
+  assert.deepEqual(JSON.parse(envRestore.localStorage.getItem('netPsychActivePracticeSession')), freshRemoteSession);
 }
 
 async function testPathwaySyncAndGuards() {
@@ -658,6 +827,7 @@ async function testRuntimeCacheInvalidationAndRerender() {
 
 async function main() {
   await testMonotonicProgressMerge();
+  await testFieldLevelMonotonicMerges();
   await testPathwaySyncAndGuards();
   await testCanonicalEqualityAndEdgeCases();
   await testRuntimeCacheInvalidationAndRerender();
