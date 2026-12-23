@@ -56,7 +56,8 @@ const isUnitShard=pathname=>UNIT_SHARD_PATTERN.test(pathname);
 const RUNTIME_SHARD_PATTERN=/\/content\/(?:availability\.json|(?:microtopics\/(?:items|topics)|deep-dive\/items|active-recall\/items)\/[0-9]+-[0-9]+(?:-[0-9]+)?\.json)$/;
 const isRuntimeShard=pathname=>RUNTIME_SHARD_PATTERN.test(pathname);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
-const isRuntimeDataUrl=url=>RUNTIME_DATA.has(url.pathname.split('/').pop())||isUnitShard(url.pathname);
+const isRuntimeDataUrl=url=>RUNTIME_DATA.has(url.pathname.split('/').pop())||isUnitShard(url.pathname)||isRuntimeShard(url.pathname);
+const pathKeyForUrl=url=>url.origin+url.pathname;
 const cacheKeyForUrl=url=>{
   const version=url.searchParams.get('v');
   if(isRuntimeDataUrl(url)&&version){
@@ -66,17 +67,68 @@ const cacheKeyForUrl=url=>{
   }
   return canonicalRequest(url);
 };
+let runtimeKeyIndex=null;
+let runtimeKeyIndexPromise=null;
+function recordRuntimeKey(url,href){
+  if(!runtimeKeyIndex)return;
+  const pathKey=pathKeyForUrl(url);
+  let set=runtimeKeyIndex.get(pathKey);
+  if(!set){set=new Set();runtimeKeyIndex.set(pathKey,set);}
+  set.add(href);
+}
+async function ensureRuntimeKeyIndex(cache){
+  if(runtimeKeyIndex)return runtimeKeyIndex;
+  if(!runtimeKeyIndexPromise){
+    runtimeKeyIndexPromise=cache.keys().then(keys=>{
+      const index=new Map();
+      for(const key of keys){
+        try{
+          const keyUrl=new URL(key.url);
+          const pathKey=pathKeyForUrl(keyUrl);
+          let set=index.get(pathKey);
+          if(!set){set=new Set();index.set(pathKey,set);}
+          set.add(key.url);
+        }catch(e){}
+      }
+      runtimeKeyIndex=index;
+      return index;
+    }).catch(err=>{
+      runtimeKeyIndexPromise=null;
+      throw err;
+    });
+  }
+  return runtimeKeyIndexPromise;
+}
+async function pruneRuntimeVersionsBatch(cache,keepByPath){
+  if(!keepByPath||!keepByPath.size)return;
+  const index=await ensureRuntimeKeyIndex(cache);
+  const deletions=[];
+  for(const [pathKey,keepHref] of keepByPath.entries()){
+    const existing=index.get(pathKey);
+    if(existing){
+      for(const href of existing){
+        if(href!==keepHref)deletions.push(cache.delete(href));
+      }
+    }
+    index.set(pathKey,new Set([keepHref]));
+  }
+  if(deletions.length)await Promise.all(deletions);
+}
 async function pruneOldRuntimeVersions(cache,url,keepHref){
-  const keys=await cache.keys();
-  await Promise.all(keys.filter(key=>{
-    try{
-      const keyUrl=new URL(key.url);
-      return keyUrl.origin===url.origin&&keyUrl.pathname===url.pathname&&key.url!==keepHref;
-    }catch(e){return false;}
-  }).map(key=>cache.delete(key)));
+  recordRuntimeKey(url,keepHref);
+  await pruneRuntimeVersionsBatch(cache,new Map([[pathKeyForUrl(url),keepHref]]));
 }
 async function findRuntimeFallback(url){
   const cache=await caches.open(CACHE);
+  const index=await ensureRuntimeKeyIndex(cache);
+  const indexed=index.get(pathKeyForUrl(url));
+  if(indexed&&indexed.size){
+    const candidates=Array.from(indexed);
+    for(let i=candidates.length-1;i>=0;i--){
+      const match=await cache.match(candidates[i]);
+      if(match)return match;
+    }
+  }
   const keys=await cache.keys();
   for(let i=keys.length-1;i>=0;i--){
     try{
@@ -93,6 +145,8 @@ self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
+  runtimeKeyIndex=null;
+  runtimeKeyIndexPromise=null;
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('message',event=>{
@@ -100,21 +154,26 @@ self.addEventListener('message',event=>{
   if(!data||data.type!=='NETPSY_PREFETCH'||!Array.isArray(data.urls)||!data.urls.length)return;
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
-    for(const raw of data.urls.slice(0,4)){
+    const writtenRuntime=new Map();
+    await Promise.all(data.urls.slice(0,4).map(async raw=>{
       try{
         const url=new URL(raw,self.location.href);
-        if(url.origin!==self.location.origin)continue;
-        if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData'))continue;
+        if(url.origin!==self.location.origin)return;
+        if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData'))return;
         const cacheKey=cacheKeyForUrl(url);
-        if(await cache.match(cacheKey))continue;
+        if(await cache.match(cacheKey))return;
         const request=new Request(url.href);
         const response=await fetch(request);
         if(response.ok){
           await cache.put(cacheKey,response.clone());
-          if(isRuntimeDataUrl(url))await pruneOldRuntimeVersions(cache,url,cacheKey.url);
+          if(isRuntimeDataUrl(url)){
+            recordRuntimeKey(url,cacheKey.url);
+            writtenRuntime.set(pathKeyForUrl(url),cacheKey.url);
+          }
         }
       }catch(e){}
-    }
+    }));
+    if(writtenRuntime.size)await pruneRuntimeVersionsBatch(cache,writtenRuntime);
   })());
 });
 self.addEventListener('fetch',event=>{

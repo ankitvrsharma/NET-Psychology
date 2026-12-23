@@ -585,6 +585,7 @@ function createServiceWorkerHarness(fetchImpl) {
       return JSON.parse(String(this.body));
     }
   }
+  let cacheKeysCalls = 0;
   function makeCache(name) {
     if (!stores.has(name)) stores.set(name, new Map());
     const map = stores.get(name);
@@ -603,6 +604,7 @@ function createServiceWorkerHarness(fetchImpl) {
         return map.delete(url);
       },
       async keys() {
+        cacheKeysCalls += 1;
         return Array.from(map.keys()).map(url => new MockRequest(url));
       },
       async addAll(urls) {
@@ -654,6 +656,12 @@ function createServiceWorkerHarness(fetchImpl) {
     MockResponse,
     stores,
     cacheName,
+    getCacheKeysCalls() {
+      return cacheKeysCalls;
+    },
+    resetCacheKeysCalls() {
+      cacheKeysCalls = 0;
+    },
     async dispatchFetch(url) {
       const waitPromises = [];
       let responsePromise = null;
@@ -764,6 +772,117 @@ async function runServiceWorkerContractTests() {
   }
   assert.equal(fetchCalls.length, previewUrls.length, 'Every preview request must go directly to the network.');
   assert.ok(fetchCalls.every(call => call.cacheMode === 'no-store'), 'Preview requests must use cache: no-store.');
+
+  // 6. Runtime shards (microtopics items/topics, deep-dive items, active-recall items, availability) are intercepted, cached with ?v=, pruned, and served offline
+  const shardPaths = [
+    'content/microtopics/items/1-1-1.json',
+    'content/microtopics/topics/1-1.json',
+    'content/deep-dive/items/1-1-1.json',
+    'content/active-recall/items/1-1-1.json',
+    'content/availability.json'
+  ];
+  for (const relPath of shardPaths) {
+    const v1Url = 'https://example.test/NET-Psychology/' + relPath + '?v=1.11.20';
+    const v2Url = 'https://example.test/NET-Psychology/' + relPath + '?v=1.11.21';
+    const v3Url = 'https://example.test/NET-Psychology/' + relPath + '?v=1.11.22';
+
+    fetchCalls.length = 0;
+    const shardResV1 = await harness.dispatchFetch(v1Url);
+    assert.ok(shardResV1 && shardResV1.ok, 'Service worker must intercept runtime shard: ' + relPath);
+    assert.ok(cacheMap.has(v1Url), 'Runtime shard must be cached under its versioned ?v= key: ' + v1Url);
+    assert.equal(fetchCalls.length, 1, 'Initial runtime shard fetch must hit network once: ' + relPath);
+
+    // Repeat visit must be a cache hit without hitting network
+    fetchCalls.length = 0;
+    const repeatRes = await harness.dispatchFetch(v1Url);
+    assert.ok(repeatRes && repeatRes.ok, 'Repeat runtime shard visit must return cached response: ' + relPath);
+    assert.equal(fetchCalls.length, 0, 'Repeat versioned runtime shard visit must be served from cache without network fetch: ' + relPath);
+
+    // Newer version refresh must prune older version immediately without extra cache.keys() scans
+    harness.resetCacheKeysCalls();
+    const shardResV2 = await harness.dispatchFetch(v2Url);
+    assert.ok(shardResV2 && shardResV2.ok, 'Newer runtime shard version must return fresh response: ' + v2Url);
+    assert.ok(cacheMap.has(v2Url), 'Newer runtime shard version must be stored under its ?v= key: ' + v2Url);
+    assert.ok(!cacheMap.has(v1Url), 'Older runtime shard version must be pruned immediately: ' + v1Url);
+    assert.equal(harness.getCacheKeysCalls(), 0, 'Warm runtime shard refresh must not trigger a cache.keys() scan: ' + relPath);
+
+    // Offline fallback for an uncached newer version must return the cached version for the same pathname
+    offline = true;
+    const offlineShardRes = await harness.dispatchFetch(v3Url);
+    assert.ok(offlineShardRes && offlineShardRes.ok, 'Offline runtime shard fetch must fall back to cached entry: ' + relPath);
+    assert.equal(await offlineShardRes.text(), 'ok:' + v2Url, 'Offline runtime shard fallback must serve the latest cached entry for the same pathname: ' + relPath);
+    offline = false;
+
+    // Preview request on a runtime shard must bypass cache completely
+    fetchCalls.length = 0;
+    const cacheSizeBefore = cacheMap.size;
+    const previewShardUrl = v2Url + '&preview=1';
+    const previewShardRes = await harness.dispatchFetch(previewShardUrl);
+    assert.ok(previewShardRes && previewShardRes.ok, 'Preview request for runtime shard must succeed: ' + previewShardUrl);
+    assert.equal(cacheMap.size, cacheSizeBefore, 'Preview request for runtime shard must not write to cache: ' + previewShardUrl);
+    assert.equal(fetchCalls[0]?.cacheMode, 'no-store', 'Preview request for runtime shard must use cache: no-store.');
+  }
+
+  // 7. NETPSY_PREFETCH runs bounded parallel fetches (>1 and <=4 concurrent) with at most one cache.keys() scan per cold batch and zero per warm batch
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const prefetchFetchUrls = [];
+  const parallelHarness = createServiceWorkerHarness(async (req, init, MockResponse) => {
+    const url = typeof req === 'string' ? req : req.url;
+    prefetchFetchUrls.push(url);
+    inFlight += 1;
+    if (inFlight > maxInFlight) maxInFlight = inFlight;
+    await new Promise(resolve => setTimeout(resolve, 15));
+    inFlight -= 1;
+    return new MockResponse(JSON.stringify({ url }), { status: 200 });
+  });
+
+  const prefetchBatchV1 = [
+    'https://example.test/NET-Psychology/content/microtopics/items/1-1-1.json?v=1.11.20',
+    'https://example.test/NET-Psychology/content/microtopics/topics/1-1.json?v=1.11.20',
+    'https://example.test/NET-Psychology/content/deep-dive/items/1-1-1.json?v=1.11.20',
+    'https://example.test/NET-Psychology/content/active-recall/items/1-1-1.json?v=1.11.20',
+    'https://example.test/NET-Psychology/content/microtopics/items/1-1-2.json?v=1.11.20'
+  ];
+  await parallelHarness.dispatchMessage({ type: 'NETPSY_PREFETCH', urls: prefetchBatchV1 });
+  const parallelCacheMap = parallelHarness.stores.get(parallelHarness.cacheName);
+
+  assert.ok(maxInFlight > 1, 'NETPSY_PREFETCH must fetch queued URLs in parallel (maxInFlight=' + maxInFlight + ').');
+  assert.ok(maxInFlight <= 4, 'NETPSY_PREFETCH concurrency must stay bounded to at most 4 requests (maxInFlight=' + maxInFlight + ').');
+  assert.equal(prefetchFetchUrls.length, 4, 'NETPSY_PREFETCH must remain capped to 4 URLs per batch.');
+  assert.ok(!parallelCacheMap.has(prefetchBatchV1[4]), 'Fifth URL beyond the 4-URL prefetch cap must not be cached.');
+  for (const cachedUrl of prefetchBatchV1.slice(0, 4)) {
+    assert.ok(parallelCacheMap.has(cachedUrl), 'Prefetched runtime shard must be cached under its ?v= key: ' + cachedUrl);
+  }
+  assert.ok(parallelHarness.getCacheKeysCalls() <= 1, 'Cold 4-URL NETPSY_PREFETCH batch must trigger at most one cache.keys() scan, got ' + parallelHarness.getCacheKeysCalls());
+
+  // Already-cached, cross-origin, and preview URLs must still be skipped
+  prefetchFetchUrls.length = 0;
+  parallelHarness.resetCacheKeysCalls();
+  await parallelHarness.dispatchMessage({
+    type: 'NETPSY_PREFETCH',
+    urls: [
+      prefetchBatchV1[0],
+      'https://other.example/NET-Psychology/content/microtopics/items/1-1-1.json?v=1.11.20',
+      'https://example.test/NET-Psychology/content/microtopics/items/1-1-2.json?v=1.11.20&preview=1',
+      'https://example.test/NET-Psychology/content/microtopics/items/1-1-3.json?v=1.11.20&previewData=1'
+    ]
+  });
+  assert.equal(prefetchFetchUrls.length, 0, 'NETPSY_PREFETCH must skip already-cached, cross-origin, and preview URLs.');
+  assert.equal(parallelHarness.getCacheKeysCalls(), 0, 'Skipped NETPSY_PREFETCH batch must not trigger any cache.keys() scan.');
+
+  // Warm 4-URL prefetch with newer ?v= versions must prune older entries immediately with zero additional cache.keys() scans
+  const prefetchBatchV2 = prefetchBatchV1.slice(0, 4).map(u => u.replace('v=1.11.20', 'v=1.11.21'));
+  inFlight = 0;
+  maxInFlight = 0;
+  parallelHarness.resetCacheKeysCalls();
+  await parallelHarness.dispatchMessage({ type: 'NETPSY_PREFETCH', urls: prefetchBatchV2 });
+  assert.ok(maxInFlight > 1 && maxInFlight <= 4, 'Warm 4-URL NETPSY_PREFETCH batch must remain bounded parallel.');
+  assert.equal(parallelHarness.getCacheKeysCalls(), 0, 'Warm 4-URL NETPSY_PREFETCH batch must reuse the in-memory index with zero cache.keys() scans.');
+  for (let i = 0; i < 4; i++) {
+    assert.ok(parallelCacheMap.has(prefetchBatchV2[i]), 'Newer prefetched shard must be stored: ' + prefetchBatchV2[i]);
+    assert.ok(!parallelCacheMap.has(prefetchBatchV1[i]), 'Superseded prefetched shard must be pruned immediately: ' + prefetchBatchV1[i]);
+  }
 }
 
 runServiceWorkerContractTests()
