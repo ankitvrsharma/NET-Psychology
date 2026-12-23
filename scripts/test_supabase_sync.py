@@ -291,6 +291,10 @@ class BatchingAndRowMappingTests(unittest.TestCase):
             "title": "Classical Conditioning",
             "item_type": "concept",
             "source_tags": ["ncert"],
+            "expert_explanation": (
+                "Classical conditioning is an associative learning process discovered by Ivan Pavlov in which "
+                "a neutral stimulus becomes paired with an unconditioned stimulus to elicit a conditioned response."
+            ),
         }
         mapped = supabase_sync.row("microtopics", item)
         self.assertEqual(mapped["id"], "2-3-4")

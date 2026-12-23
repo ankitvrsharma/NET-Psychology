@@ -13,9 +13,15 @@ on:
       - "scripts/**"
       - "content/**"
       - "data/content-quality-baseline.json"
+      - "data/verification-state.json"
+      - "data/syllabus-index.json"
+      - "data/pyq-answer-key-ledger.json"
+      - "telegram-quiz/data/question_bank.xlsx"
+      - "exam_schedule.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
       - ".github/workflows/validate-frontend.yml"
+      - ".github/workflows/validate-shared.yml"
   push:
     branches: [main]
     paths:
@@ -28,49 +34,19 @@ on:
       - "scripts/**"
       - "content/**"
       - "data/content-quality-baseline.json"
+      - "data/verification-state.json"
+      - "data/syllabus-index.json"
+      - "data/pyq-answer-key-ledger.json"
+      - "telegram-quiz/data/question_bank.xlsx"
+      - "exam_schedule.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
       - ".github/workflows/validate-frontend.yml"
+      - ".github/workflows/validate-shared.yml"
 
 permissions:
   contents: read
 
 jobs:
-  validate-browser-javascript:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-      - name: Check browser JavaScript syntax
-        run: |
-          set -euo pipefail
-          find . -type f \( -name "*.js" -o -name "*.mjs" \) -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./www/*" -print0 |
-            xargs -0 -n1 node --check
-      - name: Check content automation Python syntax
-        run: |
-          python -m py_compile scripts/source_to_content.py scripts/validate_content.py scripts/reconcile_pyq_yield.py scripts/test_reconcile_pyq_yield.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py
-          python -m unittest scripts.test_reconcile_pyq_yield -v
-          python -m unittest scripts.test_chatgpt_pipeline -v
-          python -m unittest scripts.test_source_extraction_cache -v
-      - name: Build static syllabus pages
-        run: node scripts/build-web.mjs
-
-      - name: Build content shards
-        run: node scripts/build-content-shards.mjs
-      - name: Validate published content
-        run: python scripts/validate_content.py
-
-          python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py scripts/test_pyq_remediation.py
-          python -m unittest scripts.test_chatgpt_pipeline -v
-          python -m unittest scripts.test_source_extraction_cache -v
-          python -m unittest scripts.test_pyq_remediation -v
-      - name: Check runtime loading and page route contracts
-        run: |
-          node scripts/validate-runtime-contracts.js
-          node scripts/test-runtime-memoization.js
-      - name: Run auth startup unit tests
-        run: node scripts/test-supabase-auth.js
-      - name: Check architecture documentation
-        run: python scripts/sync_documentation.py
+  validate:
+    uses: ./.github/workflows/validate-shared.yml

@@ -88,7 +88,7 @@
       "role": "build-time authoring asset for question-to-syllabus mapping and overrides"
     },
     "examSchedule": {
-      "path": "data/exam_schedule.json",
+      "path": "exam_schedule.json",
       "format": "json-object",
       "enabled": true,
       "role": "exam-date and countdown configuration"

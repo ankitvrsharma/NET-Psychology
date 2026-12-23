@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PATHS=[
- 'data/syllabus-index.json','data/mcq_mapping.json','data/exam_schedule.json','data/nta_pyq_registry.json','data/verification-state.json',
+ 'data/syllabus-index.json','data/mcq_mapping.json','exam_schedule.json','data/nta_pyq_registry.json','data/verification-state.json',
  'content/microtopics/micro_topics.json','content/quick-learn/quick_cards.json','content/deep-dive/deep_dive.json',
  'content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/practice/practice_mcqs.json',
  'content/questions/questions.json','content/home/home-learning.json','content-pools/registry.json'
