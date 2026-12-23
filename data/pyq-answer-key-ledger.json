@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "description": "Canonical audited answer-key ledger for all UGC NET Psychology PYQs.",
-  "total_pyqs": 1583,
+  "total_pyqs": 2183,
   "reconciled_count": 112,
   "entries": {
     "June-2012-1": {
@@ -12779,6 +12779,4807 @@
       "question_number": 100,
       "provenance": "cross-store-parity:questions.json+question_bank.xlsx",
       "verification_status": "verified"
+    },
+    "June-2024-1": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-2": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-3": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-4": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-5": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-6": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-7": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-8": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-9": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-10": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-11": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-12": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-13": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-14": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-15": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-16": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-17": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-18": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-19": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-20": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-21": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-22": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-23": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-24": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-25": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-26": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-27": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-28": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-29": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-30": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-31": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-32": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-33": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-34": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-35": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-36": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-37": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-38": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-39": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-40": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-41": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-42": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-43": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-44": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-45": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-46": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-47": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-48": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-49": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-50": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-51": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-52": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-53": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-54": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-55": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-56": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-57": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-58": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-59": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-60": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-61": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-62": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-63": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-64": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-65": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-66": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-67": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-68": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-69": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-70": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-71": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-72": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-73": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-74": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-75": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-76": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-77": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-78": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-79": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-80": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-81": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-82": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-83": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-84": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-85": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-86": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-87": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-88": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-89": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-90": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-91": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-92": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-93": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-94": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2024",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-95": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-96": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-97": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-98": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2024",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-99": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2024",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2024-100": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2024",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-1": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-2": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-3": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-4": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-5": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-6": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-7": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-8": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-9": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-10": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-11": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-12": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-13": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-14": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-15": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-16": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-17": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-18": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-19": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-20": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-21": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-22": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-23": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-24": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-25": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-26": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-27": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-28": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-29": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-30": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-31": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-32": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-33": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-34": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-35": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-36": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-37": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-38": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-39": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-40": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-41": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-42": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-43": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-44": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-45": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-46": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-47": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-48": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-49": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-50": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-51": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-52": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-53": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-54": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-55": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-56": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-57": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-58": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-59": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-60": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-61": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-62": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-63": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-64": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-65": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-66": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-67": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-68": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-69": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-70": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-71": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-72": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-73": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-74": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-75": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-76": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-77": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-78": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-79": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-80": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-81": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-82": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-83": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-84": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-85": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-86": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-87": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-88": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-89": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-90": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-91": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-92": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-93": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-94": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-95": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-96": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-97": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "August 2024",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-98": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "August 2024",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-99": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "August 2024",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "August-2024-100": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "August 2024",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-1": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-2": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-3": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-4": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-5": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-6": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-7": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-8": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-9": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-10": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-11": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-12": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-13": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-14": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-15": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-16": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-17": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-18": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-19": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-20": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-21": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-22": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-23": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-24": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-25": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-26": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-27": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-28": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-29": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-30": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-31": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-32": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-33": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-34": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-35": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-36": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-37": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-38": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-39": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-40": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-41": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-42": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-43": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-44": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-45": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-46": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-47": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-48": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-49": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-50": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-51": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-52": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-53": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-54": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-55": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-56": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-57": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-58": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-59": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-60": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-61": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-62": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-63": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-64": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-65": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-66": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-67": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-68": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-69": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-70": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-71": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-72": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-73": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-74": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-75": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-76": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-77": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-78": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-79": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-80": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-81": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-82": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-83": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-84": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-85": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-86": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-87": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-88": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-89": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-90": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-91": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-92": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2024",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-93": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-94": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-95": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-96": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2024",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-97": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-98": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-99": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2024",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2024-100": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2024",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-1": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-2": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-3": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-4": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-5": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-6": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-7": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-8": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-9": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-10": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-11": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-12": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-13": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-14": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-15": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-16": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-17": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-18": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-19": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-20": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-21": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-22": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-23": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-24": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-25": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-26": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-27": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-28": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-29": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-30": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-31": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-32": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-33": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-34": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-35": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-36": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-37": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-38": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-39": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-40": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-41": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-42": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-43": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-44": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-45": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-46": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-47": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-48": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-49": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-50": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-51": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-52": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-53": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-54": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-55": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-56": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-57": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-58": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-59": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-60": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-61": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-62": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-63": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-64": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-65": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-66": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-67": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-68": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-69": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-70": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-71": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-72": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-73": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-74": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-75": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-76": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-77": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-78": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-79": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-80": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-81": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-82": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-83": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-84": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-85": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-86": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-87": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-88": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-89": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-90": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-91": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-92": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-93": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-94": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-95": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-96": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2025",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-97": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-98": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2025",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-99": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2025",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2025-100": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2025",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-1": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-2": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-3": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-4": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-5": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-6": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-7": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-8": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-9": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-10": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-11": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-12": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-13": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-14": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-15": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-16": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-17": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-18": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-19": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-20": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-21": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-22": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-23": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-24": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-25": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-26": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-27": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-28": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-29": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-30": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-31": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-32": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-33": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-34": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-35": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-36": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-37": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-38": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-39": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-40": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-41": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-42": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-43": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-44": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-45": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-46": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-47": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-48": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-49": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-50": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-51": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-52": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-53": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-54": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-55": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-56": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-57": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-58": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-59": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-60": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-61": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-62": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-63": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-64": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-65": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-66": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-67": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-68": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-69": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-70": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-71": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-72": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-73": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-74": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-75": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-76": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-77": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-78": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-79": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-80": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-81": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-82": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-83": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-84": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-85": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-86": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-87": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-88": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-89": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-90": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-91": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-92": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-93": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-94": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-95": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "December 2025",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-96": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-97": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "December 2025",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-98": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-99": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "December 2025",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "December-2025-100": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "December 2025",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-1": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 1,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-2": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 2,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-3": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 3,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-4": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 4,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-5": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 5,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-6": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 6,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-7": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 7,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-8": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 8,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-9": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 9,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-10": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 10,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-11": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 11,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-12": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 12,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-13": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 13,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-14": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 14,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-15": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 15,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-16": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 16,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-17": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 17,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-18": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 18,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-19": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 19,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-20": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 20,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-21": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 21,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-22": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 22,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-23": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 23,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-24": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 24,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-25": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 25,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-26": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 26,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-27": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 27,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-28": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 28,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-29": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 29,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-30": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 30,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-31": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 31,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-32": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 32,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-33": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 33,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-34": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 34,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-35": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 35,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-36": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 36,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-37": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 37,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-38": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 38,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-39": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 39,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-40": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 40,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-41": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 41,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-42": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 42,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-43": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 43,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-44": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 44,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-45": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 45,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-46": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 46,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-47": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 47,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-48": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 48,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-49": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 49,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-50": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 50,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-51": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 51,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-52": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 52,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-53": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 53,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-54": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 54,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-55": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 55,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-56": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 56,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-57": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 57,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-58": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 58,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-59": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 59,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-60": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 60,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-61": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 61,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-62": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 62,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-63": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 63,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-64": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 64,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-65": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 65,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-66": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 66,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-67": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 67,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-68": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 68,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-69": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 69,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-70": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 70,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-71": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 71,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-72": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 72,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-73": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 73,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-74": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 74,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-75": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 75,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-76": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 76,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-77": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 77,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-78": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 78,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-79": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 79,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-80": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 80,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-81": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 81,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-82": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 82,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-83": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 83,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-84": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 84,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-85": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 85,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-86": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 86,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-87": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 87,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-88": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 88,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-89": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 89,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-90": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 90,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-91": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 91,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-92": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 92,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-93": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 93,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-94": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 94,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-95": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 95,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-96": {
+      "answer": 0,
+      "answer_letter": "A",
+      "session": "June 2026",
+      "question_number": 96,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-97": {
+      "answer": 3,
+      "answer_letter": "D",
+      "session": "June 2026",
+      "question_number": 97,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-98": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 98,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-99": {
+      "answer": 1,
+      "answer_letter": "B",
+      "session": "June 2026",
+      "question_number": 99,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
+    },
+    "June-2026-100": {
+      "answer": 2,
+      "answer_letter": "C",
+      "session": "June 2026",
+      "question_number": 100,
+      "provenance": "workbook_import:question_bank.xlsx",
+      "verification_status": "workbook_imported"
     }
-  }
+  },
+  "workbook_imported_count": 600
 }

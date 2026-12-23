@@ -8,8 +8,13 @@ from zoneinfo import ZoneInfo
 from telethon import TelegramClient, functions, types
 from telethon.sessions import StringSession
 from question_loader import (
+    DEFAULT_LEDGER,
     cell,
+    load_ledger_index,
     load_questions as load_shared_questions,
+    normalize_paper,
+    normalize_session_key,
+    parse_question_number,
     read_posted_ids,
     save_posted_ids,
 )
@@ -17,6 +22,7 @@ from question_loader import (
 ROOT=Path(__file__).resolve().parent
 BOOK=ROOT/"data"/"question_bank.xlsx"
 QUESTIONS_JSON=ROOT.parent/"content"/"questions"/"questions.json"
+LEDGER_JSON=DEFAULT_LEDGER
 STATE=ROOT/"posted_ids.json"
 IST=ZoneInfo("Asia/Kolkata")
 DEFAULT_DAILY_QUESTION_COUNT=5
@@ -174,17 +180,33 @@ def match_pyq_record(question,session,qno,by_stem,by_session_qno):
             return candidates[0]
     return None
 
-def enrich_question_records(records, questions_path=QUESTIONS_JSON):
+def enrich_question_records(records, questions_path=QUESTIONS_JSON, ledger_path=None):
     by_stem, by_session_qno = load_pyq_index(questions_path)
+    ledger_index = load_ledger_index(ledger_path) if ledger_path is not None else {}
+    enriched = []
     for record in records:
         if "session" not in record or "qno" not in record:
             parts = str(record.get("id") or "").split("|")
             session = record.get("session") or (parts[0] if len(parts) >= 1 else "")
+            paper = record.get("paper") or (parts[1] if len(parts) >= 2 else "")
             qno = record.get("qno") or (parts[2] if len(parts) >= 3 else "")
         else:
             session = record.get("session") or ""
+            paper = record.get("paper") or ""
             qno = record.get("qno") or ""
         matched = match_pyq_record(record.get("question", ""), session, qno, by_stem, by_session_qno)
+        if matched and matched.get("quarantined"):
+            continue
+        if ledger_index and (not paper or normalize_paper(paper) == "paper ii"):
+            qno_int = parse_question_number(qno)
+            sq_key = (normalize_session_key(session), qno_int)
+            ledger_entry = ledger_index.get(sq_key) if sq_key[0] and qno_int is not None else None
+            if ledger_entry is not None and ledger_entry["answer"] != record.get("correct"):
+                raise ValueError(
+                    f"{record.get('id')}: workbook answer {record.get('correct')!r} disagrees with "
+                    f"canonical ledger {ledger_entry['answer_letter']!r} ({ledger_entry['answer']}) "
+                    f"for {ledger_entry['id']}."
+                )
         record.setdefault("explanation", str(matched.get("explanation") or "").strip() if matched else "")
         record.setdefault("unit", matched.get("unit") if matched else None)
         record.setdefault("topic", matched.get("topic") if matched else None)
@@ -192,11 +214,17 @@ def enrich_question_records(records, questions_path=QUESTIONS_JSON):
         record.setdefault("pyq_id", matched.get("id") if matched else None)
         record.setdefault("pyq_answer", matched.get("answer") if matched else None)
         record["web_url"] = build_question_url(record)
-    return records
+        enriched.append(record)
+    return enriched
 
-def load_questions(book_path=BOOK, questions_path=QUESTIONS_JSON, **kwargs):
-    records = load_shared_questions(book_path, **kwargs)
-    return enrich_question_records(records, questions_path=questions_path)
+def load_questions(book_path=BOOK, questions_path=QUESTIONS_JSON, ledger_path=LEDGER_JSON, **kwargs):
+    records = load_shared_questions(
+        book_path,
+        ledger_path=ledger_path,
+        questions_path=questions_path,
+        **kwargs,
+    )
+    return enrich_question_records(records, questions_path=questions_path, ledger_path=ledger_path)
 
 def read_state():
     return read_posted_ids(STATE)

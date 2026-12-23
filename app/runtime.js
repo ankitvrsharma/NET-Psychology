@@ -419,10 +419,20 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
+let MICROTOPIC_ITEM_CACHE=new Map(),MICROTOPIC_ITEM_CACHE_POOL=null;
 const microtopicItem=(u,t,m)=>{
-  const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
+  const pool=CONTENT_POOLS.microtopics??null;
+  const k=key(u.id,t.id,m.id);
+  const entry=pool?.[k];
   if(!entry)return m;
-  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+  if(MICROTOPIC_ITEM_CACHE_POOL!==pool){MICROTOPIC_ITEM_CACHE=new Map();MICROTOPIC_ITEM_CACHE_POOL=pool;}
+  const pyqCount=m?.pyq_count??entry.pyq_count??0;
+  const pyqBand=m?.pyq_frequency_band??entry.pyq_frequency_band??'none';
+  const cached=MICROTOPIC_ITEM_CACHE.get(k);
+  if(cached&&cached._src===entry&&cached.pyq_count===pyqCount&&cached.pyq_frequency_band===pyqBand)return cached.item;
+  const item={...entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand};
+  MICROTOPIC_ITEM_CACHE.set(k,{_src:entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand,item});
+  return item;
 };
 const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
 function yieldBand(item){
@@ -1315,7 +1325,6 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -1327,7 +1336,7 @@ const hasLearningContent=m=>{
   return result;
 };
 let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
-function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;}
+function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;MICROTOPIC_ITEM_CACHE.clear();MICROTOPIC_ITEM_CACHE_POOL=null;}
 function ensureAllCache(){
   const pool=CONTENT_POOLS.microtopics??null;
   if(ALL_CACHE&&ALL_CACHE_D===D&&ALL_CACHE_POOL===pool)return;
