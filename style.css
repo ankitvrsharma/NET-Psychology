@@ -709,6 +709,9 @@ body[data-page="login"] .auth-resend{display:block;width:100%;min-width:0;min-he
 .practice-brief{display:grid;gap:18px;padding:24px;max-width:820px;margin:22px auto}
 .practice-brief h2{margin:4px 0 8px;color:var(--navy)}
 .practice-brief p{margin:0;color:var(--muted)}
+.daily-scope-callout{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #d8e1fb;border-radius:12px;background:#f5f7ff}
+.daily-scope-callout p{margin:0;color:var(--navy);font-size:14px;line-height:1.45}
+.daily-scope-icon{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
 .learning-action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
 .learning-action-card{padding:20px}
 .learning-action-card h2{margin:5px 0;color:var(--navy)}
