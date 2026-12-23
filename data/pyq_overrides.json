@@ -17,6 +17,70 @@
     "June-2021-93": {
       "quarantined": true,
       "quarantine_reason": "Stem references 'the above test' (June 2021 Q91–95 comprehension cluster), but the shared passage for Q91–95 is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2024-96": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks to compute 't' based on an ANOVA table (June 2024 Q96–100 comprehension cluster), but the shared ANOVA table is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2024-100": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks to compute R² based on an ANOVA table (June 2024 Q96–100 comprehension cluster), but the shared ANOVA table is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "August-2024-93": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks for the df of 'the t test used here' (August 2024 Q91–95 comprehension cluster), but the shared study passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-91": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Rahul's public-speaking case study (June 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-92": {
+      "quarantined": true,
+      "quarantine_reason": "Item belongs to Rahul's public-speaking case study (June 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-93": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Rahul's fear of public speaking (June 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-94": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Rahul's experience as he began to enjoy speaking (June 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-95": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Rahul speaking in front of a mirror (June 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-96": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Aisha's changes in work behavior (June 2025 Q96–100 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-97": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Aisha practicing mindfulness meditation (June 2025 Q96–100 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-98": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Aisha skipping meals and lacking exercise (June 2025 Q96–100 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-99": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references Aisha's difficulty in concentrating (June 2025 Q96–100 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "June-2025-100": {
+      "quarantined": true,
+      "quarantine_reason": "Stem references the chunking strategy advised by the Psychologist in Aisha's case study (June 2025 Q96–100 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "December-2025-93": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks which reliability method was used in Ishita's scale-development case study (December 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "December-2025-94": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks which validity was established by Ishita in March 2022 (December 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
+    },
+    "December-2025-95": {
+      "quarantined": true,
+      "quarantine_reason": "Stem asks which type of scale was developed by Ishita (December 2025 Q91–95 comprehension cluster), but the shared passage is absent from telegram-quiz/data/question_bank.xlsx."
     }
   }
 }

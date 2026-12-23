@@ -16,6 +16,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parent
 DEFAULT_BOOK = ROOT / "data" / "question_bank.xlsx"
 DEFAULT_STATE = ROOT / "posted_ids.json"
+DEFAULT_OVERRIDES = ROOT.parent / "data" / "pyq_overrides.json"
 
 DEFAULT_MIN_EXAM_YEAR = 2019
 DEFAULT_ALLOWED_PAPERS = ("Paper II",)
@@ -150,11 +151,39 @@ def get_filter_config_from_env() -> tuple[int | None, tuple[str, ...] | None]:
     return min_exam_year, allowed_papers
 
 
+def canonical_pyq_id(session: str, qno: str) -> str:
+    """Build canonical PYQ ID (e.g. 'June-2021-26') matching data/pyq_overrides.json."""
+    slug = re.sub(r"\s+", "-", (session or "").strip())
+    return f"{slug}-{(qno or '').strip()}" if slug and (qno or "").strip() else ""
+
+
+def load_quarantined_pyq_ids(overrides_path: Path | str | None = DEFAULT_OVERRIDES) -> set[str]:
+    """Load canonical PYQ IDs marked quarantined=true in data/pyq_overrides.json."""
+    if overrides_path is None:
+        return set()
+    path = Path(overrides_path)
+    if not path.exists():
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    overrides = data.get("overrides", {}) if isinstance(data, dict) else {}
+    if not isinstance(overrides, dict):
+        return set()
+    return {
+        str(qid).strip()
+        for qid, entry in overrides.items()
+        if isinstance(entry, dict) and entry.get("quarantined")
+    }
+
+
 def load_questions_with_stats(
     book_path: Path | str = DEFAULT_BOOK,
     *,
     min_exam_year: int | None | object = _UNSET,
     allowed_papers: tuple[str, ...] | list[str] | set[str] | None | object = _UNSET,
+    overrides_path: Path | str | None = DEFAULT_OVERRIDES,
     strict_passage: bool = False,
     max_poll_question_len: int | None = None,
     max_poll_option_len: int | None = None,
@@ -168,6 +197,7 @@ def load_questions_with_stats(
             f"Missing {path}. Upload your workbook to telegram-quiz/data/question_bank.xlsx."
         )
 
+    quarantined_ids = load_quarantined_pyq_ids(overrides_path)
     env_year, env_papers = get_filter_config_from_env()
     effective_min_year: int | None = env_year if min_exam_year is _UNSET else min_exam_year  # type: ignore[assignment]
     effective_papers = env_papers if allowed_papers is _UNSET else allowed_papers
@@ -212,6 +242,14 @@ def load_questions_with_stats(
 
             if allowed_paper_set is not None and normalize_paper(paper) not in allowed_paper_set:
                 skipped_reasons["filtered_paper"] += 1
+                continue
+
+            if (
+                quarantined_ids
+                and normalize_paper(paper) == "paper ii"
+                and canonical_pyq_id(session, qno) in quarantined_ids
+            ):
+                skipped_reasons["quarantined"] += 1
                 continue
 
             passage = cell(item, "Shared Passage / Case Context", "Passage / Case Context")
@@ -326,6 +364,7 @@ def load_questions(
     *,
     min_exam_year: int | None | object = _UNSET,
     allowed_papers: tuple[str, ...] | list[str] | set[str] | None | object = _UNSET,
+    overrides_path: Path | str | None = DEFAULT_OVERRIDES,
     strict_passage: bool = False,
     max_poll_question_len: int | None = None,
     max_poll_option_len: int | None = None,
@@ -337,6 +376,7 @@ def load_questions(
         book_path,
         min_exam_year=min_exam_year,
         allowed_papers=allowed_papers,
+        overrides_path=overrides_path,
         strict_passage=strict_passage,
         max_poll_question_len=max_poll_question_len,
         max_poll_option_len=max_poll_option_len,

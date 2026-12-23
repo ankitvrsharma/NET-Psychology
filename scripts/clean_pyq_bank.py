@@ -12,6 +12,8 @@ import argparse
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,33 @@ LEAKED_PASSAGE_PATTERNS = [
 LEAKED_PASSAGE_RE = re.compile("|".join(LEAKED_PASSAGE_PATTERNS), re.IGNORECASE)
 
 OCR_HYPHEN_SPLIT_RE = re.compile(r"[a-zA-Z]+-\s+[a-z][a-zA-Z]*")
+# Inline duplicate 2- or 3-digit PDF page numbers (e.g., "\n79\n79\n" or " 148 148").
+# Restricted to 2-3 digits so legitimate single-digit pairs like "d. 4 4. Spinal" or "0 0" are preserved.
+INLINE_DUP_PAGE_RE = re.compile(r"(?:^|(?<=\s))(\d{2,3})\s+\1(?=\s|$)")
+
+# Raw PDF mid-sentence line wraps: a single newline NOT preceded by a newline or colon,
+# and NOT followed by a structural list/statement/option marker.
+RAW_PDF_NEWLINE_RE = re.compile(
+    r"(?<!\n)(?<!:)\n(?!\n)"
+    r"(?!\s*(?:"
+    r"List\s*(?:I|II|1|2)\b"
+    r"|\([A-Ea-e]\)\.?"
+    r"|[a-e]\.\s"
+    r"|[ivxIVX]+\)\s"
+    r"|\d+[.)]\s"
+    r"|Statement\s*(?:I|II|1|2)\b"
+    r"|Assertion\s*\(A\)"
+    r"|Reason\s*\(R\)"
+    r"|Codes?\s*:"
+    r"|Note\s*:"
+    r"))",
+    re.IGNORECASE,
+)
+
+# Inline 4-option tail pattern used to repair June-2021-95 where a leaked passage displaced options.
+_INLINE_FOUR_OPTIONS_RE = re.compile(
+    r"\s*1\)\.\s*(.+?)\s+2\)\.\s*(.+?)\s+3\)\.\s*(.+?)\s+4\)\.\s*(.+?)\s*$"
+)
 
 BOILERPLATE_TEMPLATES = (
     r"Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements\.",
@@ -55,8 +84,10 @@ ABOVE_PASSAGE_REF_RE = re.compile(
     r"\b(?:"
     r"above\s+(?:study|passage|paragraph|experiment|data|case|research|text|table|context|test|work|results)"
     r"|in\s+the\s+(?:given\s+)?passage"
-    r"|the\s+passage"
+    r"|the\s+passage(?!\s+of\s+time)"
     r"|this\s+passage"
+    r"|based\s+on\s+(?:the\s+)?anova\s+table"
+    r"|test\s+used\s+here"
     r")\b",
     re.IGNORECASE,
 )
@@ -66,8 +97,10 @@ SELF_CONTAINED_ABOVE_IDS = {"June-2019-71"}
 
 # True compound words where "<left>- <right>" should preserve the hyphen ("<left>-<right>").
 COMPOUND_HYPHEN_ALLOWLIST = {
+    "anchoring-and",
     "approach-avoidance",
     "avoidance-avoidance",
+    "broaden-and",
     "chi-square",
     "common-factor",
     "context-dependent",
@@ -75,26 +108,37 @@ COMPOUND_HYPHEN_ALLOWLIST = {
     "cross-dressing",
     "cross-loading",
     "cue-dependent",
+    "dukha-nirodha",
     "eighty-item",
+    "endorphin-induced",
     "figure-ground",
     "fixed-interval",
     "forced-choice",
+    "gamma-aminobutyric",
     "goal-directed",
     "hands-on",
     "heredity-environment",
     "hypothetico-deductive",
     "in-group",
+    "inductive-reasoning",
     "inter-item",
     "inter-scorer",
     "item-remainder",
+    "kruskal-wallis",
     "long-term",
+    "multi-layered",
+    "multitrait-multimethod",
+    "neuroticism-psychoticism",
+    "non-consciously",
     "non-consenting",
     "non-corresponding",
     "non-declarative",
     "non-human",
     "non-living",
+    "non-parametric",
     "non-traditional",
     "non-verbal",
+    "non-violence",
     "not-admitted",
     "odd-even",
     "opponent-process",
@@ -102,6 +146,7 @@ COMPOUND_HYPHEN_ALLOWLIST = {
     "point-biserial",
     "post-modern",
     "post-traumatic",
+    "pre-processing",
     "pro-social",
     "problem-solving",
     "psycho-analytic",
@@ -109,13 +154,16 @@ COMPOUND_HYPHEN_ALLOWLIST = {
     "psycho-social",
     "radio-frequency",
     "reversed-image",
+    "right-behaviour",
     "scree-plot",
     "self-actualization",
     "self-awareness",
     "self-deception",
     "self-discipline",
     "self-efficacy",
+    "self-esteem",
     "self-instruction",
+    "self-realization",
     "self-report",
     "self-sentiment",
     "semi-permanent",
@@ -124,8 +172,10 @@ COMPOUND_HYPHEN_ALLOWLIST = {
     "state-dependent",
     "sub-cortical",
     "sub-samples",
+    "tension-relax",
     "time-interval",
     "to-day",
+    "trait-anxiety",
 }
 
 # Exact contextual replacements applied before generic hyphen-split repair.
@@ -153,6 +203,21 @@ def normalize_whitespace(text: str) -> str:
 def strip_pdf_artifacts(text: str) -> str:
     cleaned = PDF_HEADER_RE.sub(" ", str(text or ""))
     cleaned = CTA_RE.sub(" ", cleaned)
+    return normalize_whitespace(cleaned)
+
+
+def strip_inline_duplicate_page_numbers(text: str) -> str:
+    cleaned = str(text or "")
+    # Collapse newline-bracketed duplicate page numbers (e.g. "\n79\n79\n") to a single "\n"
+    # so normalize_pdf_newlines unwraps mid-sentence breaks while keeping structural breaks.
+    cleaned = re.sub(r"[ \t]*\n[ \t]*(\d{2,3})\s+\1[ \t]*\n[ \t]*", "\n", cleaned)
+    cleaned = INLINE_DUP_PAGE_RE.sub(" ", cleaned)
+    return normalize_whitespace(cleaned)
+
+
+def normalize_pdf_newlines(text: str) -> str:
+    cleaned = normalize_whitespace(str(text or ""))
+    cleaned = RAW_PDF_NEWLINE_RE.sub(" ", cleaned)
     return normalize_whitespace(cleaned)
 
 
@@ -191,8 +256,34 @@ def clean_field(text: str, strip_leak: bool = True) -> str:
     cleaned = strip_pdf_artifacts(text)
     if strip_leak:
         cleaned = strip_leaked_passage(cleaned)
+    cleaned = strip_inline_duplicate_page_numbers(cleaned)
     cleaned = repair_ocr_hyphen_splits(cleaned)
+    cleaned = normalize_pdf_newlines(cleaned)
     return cleaned
+
+
+def repair_stem_displaced_options(qid: str, question: str, options: list[str], answer: Any, explanation: str) -> tuple[str, list[str], str, bool]:
+    """Repair items (such as June-2021-95) where a leaked passage in the stem displaced
+    the real inline options ('1). ... 2). ... 3). ... 4). ...') into the stem while
+    the leaked passage's numbered findings landed in options[0..3].
+    """
+    if qid != "June-2021-95":
+        return question, options, explanation, False
+    match = _INLINE_FOUR_OPTIONS_RE.search(question)
+    if not match:
+        return question, options, explanation, False
+    repaired_stem = normalize_whitespace(question[: match.start()])
+    repaired_opts = [normalize_whitespace(match.group(i)) for i in range(1, 5)]
+    repaired_expl = explanation
+    if isinstance(answer, int) and 0 <= answer < 4:
+        letter = "ABCD"[answer]
+        opt_text = repaired_opts[answer]
+        repaired_expl = (
+            f"Correct answer: {letter}. {opt_text}. "
+            f"The stem describes the concept or relationship represented by {opt_text}; "
+            "the alternatives refer to different concepts or conditions."
+        )
+    return repaired_stem, repaired_opts, repaired_expl, True
 
 
 def clean_passage_text(raw_passage: str) -> str:
@@ -213,25 +304,91 @@ def clean_passage_text(raw_passage: str) -> str:
     return text.strip()
 
 
+def _col_index(cell_ref: str) -> int:
+    match = re.match(r"([A-Z]+)", cell_ref or "")
+    if not match:
+        return 0
+    idx = 0
+    for ch in match.group(1):
+        idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return idx - 1
+
+
+def _iter_workbook_rows_stdlib(workbook_path: Path) -> list[list[Any]]:
+    ns = {"main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(workbook_path, "r") as zf:
+        names = set(zf.namelist())
+        wb_xml = ET.fromstring(zf.read("xl/workbook.xml"))
+        rels_xml = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
+        rel_map = {el.attrib["Id"]: el.attrib["Target"] for el in rels_xml}
+        sheets = []
+        for sheet in wb_xml.findall(".//main:sheet", ns):
+            rid = sheet.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
+            sheets.append((sheet.attrib["name"], rel_map[rid]))
+        if not sheets:
+            return []
+        target = dict(sheets).get("Question Bank", sheets[0][1]).lstrip("/")
+        if not target.startswith("xl/"):
+            target = "xl/" + target
+
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in names:
+            sst_xml = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in sst_xml.findall("main:si", ns):
+                shared_strings.append(
+                    "".join(t.text or "" for t in si.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t"))
+                )
+
+        sheet_xml = ET.fromstring(zf.read(target))
+        rows: list[list[Any]] = []
+        for row_el in sheet_xml.findall(".//main:sheetData/main:row", ns):
+            row_cells: dict[int, str] = {}
+            for cell in row_el.findall("main:c", ns):
+                idx = _col_index(cell.attrib.get("r", ""))
+                cell_type = cell.attrib.get("t")
+                v_el = cell.find("main:v", ns)
+                is_el = cell.find("main:is", ns)
+                if cell_type == "s" and v_el is not None and v_el.text is not None:
+                    val = shared_strings[int(v_el.text)]
+                elif cell_type == "inlineStr" and is_el is not None:
+                    val = "".join(
+                        t.text or "" for t in is_el.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t")
+                    )
+                elif v_el is not None and v_el.text is not None:
+                    val = v_el.text
+                else:
+                    val = ""
+                row_cells[idx] = val
+            if row_cells:
+                max_idx = max(row_cells)
+                rows.append([row_cells.get(i, "") for i in range(max_idx + 1)])
+        return rows
+
+
 def load_workbook_passages(workbook_path: Path, valid_sessions: set[str]) -> dict[tuple[str, int], tuple[str, str]]:
     """Return mapping of (session, question_number) -> (passage_group_id, clean_passage)."""
     if not workbook_path.exists():
         raise FileNotFoundError(f"Workbook not found: {workbook_path}")
+
+    raw_rows: list[list[Any]]
     try:
         from openpyxl import load_workbook
-    except ImportError as exc:
-        raise RuntimeError(
-            "openpyxl is required to backfill passages from question_bank.xlsx. "
-            "Install it (e.g. pip install openpyxl) and re-run."
-        ) from exc
 
-    wb = load_workbook(workbook_path, read_only=True, data_only=True)
-    ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows = ws.iter_rows(values_only=True)
-    headers = [str(v).strip() if v is not None else "" for v in next(rows)]
+        wb = load_workbook(workbook_path, read_only=True, data_only=True)
+        try:
+            ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
+            raw_rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        finally:
+            wb.close()
+    except ImportError:
+        raw_rows = _iter_workbook_rows_stdlib(workbook_path)
+
+    if not raw_rows:
+        return {}
+    headers = [str(v).strip() if v is not None else "" for v in raw_rows[0]]
 
     mapping: dict[tuple[str, int], tuple[str, str]] = {}
-    for row in rows:
+    for row in raw_rows[1:]:
         item = dict(zip(headers, row))
         sess = str(item.get("Exam Session") or item.get("Exam Cycle / Session") or "").strip()
         paper = str(item.get("Paper") or "").strip()
@@ -240,7 +397,7 @@ def load_workbook_passages(workbook_path: Path, valid_sessions: set[str]) -> dic
         if paper != "Paper II" or sess not in valid_sessions or len(raw_passage) <= 40:
             continue
         try:
-            qno = int(qno_raw)
+            qno = int(float(qno_raw))
         except ValueError:
             continue
 
@@ -260,7 +417,6 @@ def load_workbook_passages(workbook_path: Path, valid_sessions: set[str]) -> dic
         for target_qno in range(start_q, end_q + 1):
             mapping[(sess, target_qno)] = (group_id, passage_text)
 
-    wb.close()
     return mapping
 
 
@@ -289,6 +445,9 @@ def clean_pyq_bank(
         "leaked_options_cleaned": 0,
         "leaked_stems_cleaned": 0,
         "ocr_splits_cleaned": 0,
+        "inline_page_numbers_cleaned": 0,
+        "pdf_newlines_normalized": 0,
+        "displaced_options_repaired": 0,
         "passages_backfilled": 0,
         "overrides_applied": 0,
         "quarantined": 0,
@@ -323,11 +482,31 @@ def clean_pyq_bank(
         if had_split:
             stats["ocr_splits_cleaned"] += 1
 
+        had_dup_page = bool(
+            INLINE_DUP_PAGE_RE.search(orig_q)
+            or any(INLINE_DUP_PAGE_RE.search(o) for o in orig_opts)
+        )
+        if had_dup_page:
+            stats["inline_page_numbers_cleaned"] += 1
+
+        had_raw_nl = bool(
+            RAW_PDF_NEWLINE_RE.search(orig_q)
+            or any(RAW_PDF_NEWLINE_RE.search(o) for o in orig_opts)
+        )
+        if had_raw_nl:
+            stats["pdf_newlines_normalized"] += 1
+
         q["question"] = clean_field(orig_q, strip_leak=True)
         q["options"] = [clean_field(o, strip_leak=True) for o in orig_opts]
 
         expl_text = orig_expl
         ans = q.get("answer")
+        q["question"], q["options"], expl_text, repaired_displaced = repair_stem_displaced_options(
+            qid, q["question"], q["options"], ans, expl_text
+        )
+        if repaired_displaced:
+            stats["displaced_options_repaired"] += 1
+
         if isinstance(ans, int) and 0 <= ans < len(orig_opts) and orig_opts[ans] != q["options"][ans]:
             clean_opt = q["options"][ans]
             for dirty_variant in (orig_opts[ans], strip_pdf_artifacts(orig_opts[ans])):

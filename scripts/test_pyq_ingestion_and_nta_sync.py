@@ -194,15 +194,62 @@ class TestWorkbookIngestion(unittest.TestCase):
             self.assertFalse(second["wrote"])
             self.assertEqual(q_path.read_text(encoding="utf-8"), saved_before_rerun)
 
+    def test_ingestion_runs_clean_pyq_bank_and_applies_overrides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            wb_path = tmp_path / "question_bank.xlsx"
+            q_path = tmp_path / "questions.json"
+            reg_path = tmp_path / "nta_pyq_registry.json"
+            ov_path = tmp_path / "pyq_overrides.json"
+
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "Question Bank"
+            ws.append([
+                "Exam Session", "Paper", "Q No.", "Question / Instructions",
+                "List I — Items", "List II — Items",
+                "Option A", "Option B", "Option C", "Option D",
+                "Correct Option", "Shared Passage / Case Context", "Source PDF Page",
+            ])
+            ws.append([
+                "June 2026", "Paper II", 96,
+                "The release of which of the following\n147\n147\nreduces Phenom-\nenology?",
+                None, None,
+                "Opt A", "Opt B", "Opt C", "Opt D 148 148",
+                "1", "147", "A",
+            ])
+            wb.save(wb_path)
+            q_path.write_text(json.dumps({"schema_version": 1, "pyq": [], "practice": []}), encoding="utf-8")
+            reg_path.write_text(json.dumps({"schema_version": 2, "items": []}), encoding="utf-8")
+            ov_path.write_text(json.dumps({
+                "schema_version": 1,
+                "overrides": {
+                    "June-2026-96": {"quarantined": True, "quarantine_reason": "Test quarantine."}
+                },
+            }), encoding="utf-8")
+
+            summary = self.ingest.ingest_missing_paper2_pyqs(
+                wb_path, q_path, reg_path, overrides_path=ov_path
+            )
+            self.assertTrue(summary["wrote"])
+            self.assertIsNotNone(summary["clean_stats"])
+            parsed = json.loads(q_path.read_text(encoding="utf-8"))
+            q = parsed["pyq"][0]
+            self.assertEqual(q["question"], "The release of which of the following reduces Phenomenology?")
+            self.assertEqual(q["options"][3], "Opt D")
+            self.assertTrue(q["quarantined"])
+            self.assertEqual(q["quarantine_reason"], "Test quarantine.")
+
 
 class TestTelegramQuizBackwardCompatibility(unittest.TestCase):
     def test_quiz_poster_reads_shifted_2024_2026_rows_cleanly(self):
         with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "dummy", "TELEGRAM_CHAT_ID": "dummy"}):
             import sys
-        tq = str(Path("telegram-quiz").resolve())
-        if tq not in sys.path: sys.path.insert(0, tq)
-        poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
-            records = poster.load_questions()
+            tq = str(Path("telegram-quiz").resolve())
+            if tq not in sys.path:
+                sys.path.insert(0, tq)
+            poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
+            records = poster.load_questions(log_summary=False)
         recent = [r for r in records if any(y in r["session"] for y in ("2024", "2025", "2026"))]
         self.assertGreater(len(recent), 0, "Expected eligible 2024-2026 rows to be loaded by quiz_poster.py")
         for rec in recent:

@@ -916,3 +916,46 @@ for (const canonical of seenCanonicals) {
 
 console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+
+{
+  const normFnMatch = runtime.match(/function normalizeQuestionPool\(pool\)\{[\s\S]*?\n\}/);
+  const diagFnMatch = runtime.match(/function selectDiagnosticQuestions\(\)\{[\s\S]*?\n\}/);
+  const practiceForMatch = runtime.match(/function practiceFor\(u,t,m\)\{[\s\S]*?\n\}/);
+  assert.ok(normFnMatch && diagFnMatch && practiceForMatch, 'Expected normalizeQuestionPool, selectDiagnosticQuestions, and practiceFor in app/runtime.js.');
+  assert.match(runtime, /function dailyPractice\(\)\{[\s\S]*?const allQuestions=PRACTICE_QUESTIONS\.filter\(q=>!q\?\.quarantined\);/, 'dailyPractice must exclude quarantined questions.');
+  assert.match(runtime, /const getPracticePool=\(types,selected\)=>\{\s*let qs=PRACTICE_QUESTIONS\.filter\(q=>!q\?\.quarantined\);/, 'getPracticePool must exclude quarantined questions.');
+
+  const samplePool = {
+    pyq: [
+      { id: 'June-2021-26', unit: 1, topic: 1, micro: 1, type: 'PYQ', kind: 'direct', options: ['A', 'A', 'C', 'D'], answer: 0, quarantined: true, quarantine_reason: 'Duplicate options' },
+      { id: 'June-2021-27', unit: 1, topic: 1, micro: 1, type: 'PYQ', kind: 'direct', options: ['A', 'B', 'C', 'D'], answer: 1 },
+      { id: 'June-2025-91', unit: null, topic: null, micro: null, type: 'PYQ', kind: 'direct', options: ['A', 'B', 'C', 'D'], answer: 0, quarantined: true, quarantine_reason: 'Missing passage' }
+    ],
+    practice: [
+      { id: 'P-1', unit: 1, topic: 1, micro: 1, type: 'MCQ', kind: 'direct', options: ['A', 'B', 'C', 'D'], answer: 0, quarantined: true },
+      { id: 'P-2', unit: 1, topic: 1, micro: 1, type: 'MCQ', kind: 'direct', options: ['A', 'B', 'C', 'D'], answer: 2 }
+    ]
+  };
+  const qCtx = {
+    questionCategory: q => (String(q?.type || '').toLowerCase() === 'pyq' ? 'pyq' : 'mcq'),
+    CONTENT_POOLS: { questions: samplePool },
+    PRACTICE_QUESTIONS: [],
+    units: () => [{ id: 1, title: 'Unit 1' }],
+    stableSeed: () => 0,
+    Array,
+    Number,
+    String
+  };
+  vm.runInNewContext(normFnMatch[0] + '\n' + diagFnMatch[0] + '\n' + practiceForMatch[0], qCtx);
+  const normalized = vm.runInNewContext('normalizeQuestionPool(CONTENT_POOLS.questions)', qCtx);
+  assert.deepEqual(Array.from(normalized, q => q.id), ['June-2021-27', 'P-2'], 'normalizeQuestionPool must exclude all quarantined items.');
+  const normalizedArray = vm.runInNewContext('normalizeQuestionPool([...CONTENT_POOLS.questions.pyq, ...CONTENT_POOLS.questions.practice])', qCtx);
+  assert.deepEqual(Array.from(normalizedArray, q => q.id), ['June-2021-27', 'P-2'], 'normalizeQuestionPool(array) must exclude all quarantined items.');
+  const diag = vm.runInNewContext('selectDiagnosticQuestions()', qCtx);
+  assert.equal(diag.length, 1);
+  assert.equal(diag[0].question.id, 'June-2021-27', 'selectDiagnosticQuestions must never return quarantined items.');
+  qCtx.PRACTICE_QUESTIONS = [...samplePool.pyq, ...samplePool.practice];
+  const mapped = vm.runInNewContext('practiceFor(1, 1, 1)', qCtx);
+  assert.deepEqual(Array.from(mapped, q => q.id), ['June-2021-27', 'P-2'], 'practiceFor must exclude quarantined items.');
+  console.log('Quarantine filter runtime contract checks passed: normalizeQuestionPool, selectDiagnosticQuestions, dailyPractice, practiceFor, and getPracticePool exclude quarantined PYQs.');
+}

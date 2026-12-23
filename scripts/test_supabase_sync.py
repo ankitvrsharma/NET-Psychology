@@ -302,6 +302,21 @@ class BatchingAndRowMappingTests(unittest.TestCase):
         self.assertEqual(mapped["source_tags"], ["ncert"])
         self.assertTrue(mapped["published"])
 
+    def test_quarantined_question_row_sets_published_false(self):
+        quarantined_item = {
+            "id": "June-2021-26",
+            "question": "Sample broken PYQ",
+            "unit": 1,
+            "topic": 1,
+            "micro": 1,
+            "quarantined": True,
+            "quarantine_reason": "Duplicate options.",
+        }
+        mapped = supabase_sync.row("questions", quarantined_item)
+        self.assertFalse(mapped["published"])
+        active_item = {**quarantined_item, "id": "June-2021-27", "quarantined": False}
+        self.assertTrue(supabase_sync.row("questions", active_item)["published"])
+
 
 class PruneAndMissingFileTests(unittest.TestCase):
     def test_delete_pruning_special_characters_and_200_id_batch_limit(self):

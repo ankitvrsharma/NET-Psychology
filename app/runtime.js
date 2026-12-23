@@ -279,8 +279,8 @@ async function loadActiveRecallShard(k){
   return item;
 }
 function normalizeQuestionPool(pool){
-  if(Array.isArray(pool))return pool.map(q=>({...q,questionCategory:questionCategory(q)}));
-  const tag=(items,category)=>(Array.isArray(items)?items:[]).map(q=>({...q,questionCategory:category}));
+  if(Array.isArray(pool))return pool.filter(q=>!q?.quarantined).map(q=>({...q,questionCategory:questionCategory(q)}));
+  const tag=(items,category)=>(Array.isArray(items)?items:[]).filter(q=>!q?.quarantined).map(q=>({...q,questionCategory:category}));
   return [...tag(pool?.pyq,'pyq'),...tag(pool?.practice,'mcq')];
 }
 function normalizePracticePool(pool){
@@ -419,10 +419,17 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
+const MICROTOPIC_ITEM_CACHE=new WeakMap();
 const microtopicItem=(u,t,m)=>{
   const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
   if(!entry)return m;
-  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+  const pyqCount=m?.pyq_count??entry.pyq_count??0;
+  const pyqBand=m?.pyq_frequency_band??entry.pyq_frequency_band??'none';
+  const cached=MICROTOPIC_ITEM_CACHE.get(entry);
+  if(cached&&cached.pyq_count===pyqCount&&cached.pyq_frequency_band===pyqBand)return cached;
+  const merged={...entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand};
+  MICROTOPIC_ITEM_CACHE.set(entry,merged);
+  return merged;
 };
 const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
 function yieldBand(item){
@@ -1315,7 +1322,6 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -2380,7 +2386,7 @@ function dailyPracticeScopeBannerHTML(scope,total){
 function dailyPractice(){
   const root=$('#dailyPracticeApp');if(!root)return;
   const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allQuestions=PRACTICE_QUESTIONS.slice();
+  const allQuestions=PRACTICE_QUESTIONS.filter(q=>!q?.quarantined);
   const currentSeed=dailyPracticeSeed(todayKey);
   let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch{stored=null}
   let questions=stored&&stored.date===todayKey&&Number(stored.seed)===currentSeed&&Array.isArray(stored.ids)?stored.ids.map(id=>allQuestions.find(q=>String(q.id)===String(id))).filter(Boolean):[];
