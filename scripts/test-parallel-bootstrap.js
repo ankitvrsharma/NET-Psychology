@@ -80,7 +80,7 @@ function testAppBootstrap() {
     assert.ok(guardMatch, file + ' must include the inline non-localhost HTTPS redirect guard.');
     httpsGuardCode = guardMatch[1];
 
-    const scriptTags = [...html.matchAll(/<script\b([^>]*)><\/script>/gi)]
+    const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)]
       .map(m => ({
         src: m[1].match(/\bsrc=["']([^"']+)["']/i)?.[1] || '',
         defer: /\bdefer\b/i.test(m[1])

@@ -144,7 +144,7 @@ for (const file of htmlFiles) {
     /<script>if\(location\.protocol==='http:'&&!\['localhost','127\.0\.0\.1'\]\.includes\(location\.hostname\)\)location\.replace\('https:\/\/'\+location\.host\+location\.pathname\+location\.search\+location\.hash\);<\/script>/,
     file + ' must include the non-localhost HTTPS redirect guard in <head>.'
   );
-  const deferScripts = [...html.matchAll(/<script\b([^>]*)><\/script>/gi)].map(m => {
+  const deferScripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map(m => {
     const attrs = m[1];
     const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1] || '';
     const isDefer = /\bdefer\b/i.test(attrs);
