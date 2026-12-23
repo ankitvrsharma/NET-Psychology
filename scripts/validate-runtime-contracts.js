@@ -544,9 +544,128 @@ for (const part of allUnitParts) {
 }
 assert.match(
   runtime,
-  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
-  'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
+  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=await\s*\(allQuestionsPromise\|\|loadAllQuestions\(\)\);/,
+  'loadStudyData() must load and normalize unified questions via loadAllQuestions() for both practice and topic pages.'
 );
+assert.doesNotMatch(runtime, /practiceMcqs\s*:/, 'CONTENT_POOL_PATHS must not define duplicate practiceMcqs pool key.');
+assert.doesNotMatch(runtime, /function\s+normalizePracticeMcqPool\s*\(/, 'Dead normalizePracticeMcqPool merger must remain removed.');
+assert.doesNotMatch(runtime, /async\s+function\s+loadMergedQuestions\s*\(/, 'Dead loadMergedQuestions merger must remain removed.');
+assert.equal(
+  [...runtime.matchAll(/async\s+function\s+preparePracticeSessionQuestions\s*\(/g)].length,
+  1,
+  'app/runtime.js must declare preparePracticeSessionQuestions exactly once.'
+);
+assert.match(
+  fetchJsonBlock,
+  /err\.status=response\.status;/,
+  'fetchJSON must attach err.status = response.status before throwing so 404 shard fallbacks work.'
+);
+assert.match(
+  runtime,
+  /if\(poolName==='questions'\)return loadAllQuestions\(\);/,
+  'loadUnitShard must fall back to loadAllQuestions() when a questions unit shard returns 404.'
+);
+assert.match(
+  runtime,
+  /async function loadIndex\(name\)[\s\S]*?const questions=await loadAllQuestions\(\);/,
+  'loadIndex must fall back to loadAllQuestions() when questions-index.json returns 404.'
+);
+assert.match(
+  runtime,
+  /async function prepareDailyPracticeQuestions\(\)[\s\S]*?const allQuestions=await loadAllQuestions\(\);/,
+  'prepareDailyPracticeQuestions must load unified questions via loadAllQuestions().'
+);
+{
+  const practiceMcqData = JSON.parse(fs.readFileSync(path.join(root, 'content/practice/practice_mcqs.json'), 'utf8'));
+  const expectedPracticeIds = Object.values(practiceMcqData).flatMap(pkg => (pkg.questions || []).map(q => String(q.id)));
+  assert.equal(expectedPracticeIds.length, 15, 'Expected 15 Unit 9 practice MCQs in content/practice/practice_mcqs.json.');
+
+  const fnSlice = [
+    runtime.match(/function mergeNormalizedQuestions\(pools\)\{[\s\S]*?\n\}/)?.[0],
+    runtime.match(/function normalizeQuestionPool\(pool\)\{[\s\S]*?\n\}/)?.[0],
+    runtime.match(/function normalizePracticePool\(pool\)\{[\s\S]*?\n\}/)?.[0],
+    runtime.match(/function combineQuestionPools\(questionsPool,practicePool\)\{[\s\S]*?\n\}/)?.[0],
+    runtime.match(/async function loadAllQuestions\(\)\{[\s\S]*?\n\}/)?.[0],
+    runtime.match(/function questionCategory\(q\)\{[\s\S]*?\n\}/)?.[0]
+  ];
+  assert.ok(fnSlice.every(Boolean), 'Expected unified question normalization helpers in app/runtime.js.');
+
+  const runRuntimeMerger = (qPool, pPool, rejectPractice = false) => {
+    const ctx = {
+      loadPool: async name => {
+        if (name === 'questions') return structuredClone(qPool);
+        if (name === 'practice') {
+          if (rejectPractice) {
+            const err = new Error('Not found');
+            err.status = 404;
+            throw err;
+          }
+          return structuredClone(pPool);
+        }
+        throw new Error('Unexpected pool: ' + name);
+      }
+    };
+    vm.runInNewContext(fnSlice.join('\n'), ctx);
+    return ctx;
+  };
+
+  const samplePyqPool = {
+    schema_version: 1,
+    pyq: [{ id: 'PYQ-1', unit: 9, topic: 1, micro: 1, question: 'PYQ sample?', options: ['A', 'B'], answer: 0, type: 'PYQ', session: 'June 2024' }],
+    practice: []
+  };
+
+  // Normal path: 15 Unit 9 practice MCQs merged cleanly and kept separate from PYQs
+  const ctxNormal = runRuntimeMerger(samplePyqPool, practiceMcqData, false);
+  const normalizedPractice = vm.runInNewContext('normalizePracticePool(p)', Object.assign(ctxNormal, { p: practiceMcqData }));
+  assert.equal(normalizedPractice.length, 15, 'normalizePracticePool must normalize all 15 Unit 9 practice MCQs.');
+  for (const item of normalizedPractice) {
+    assert.equal(item.questionCategory, 'mcq', 'Practice MCQ must have questionCategory === "mcq": ' + item.id);
+    assert.equal(item.type, 'Practice MCQ', 'Practice MCQ must have type === "Practice MCQ": ' + item.id);
+    assert.equal(item.unit, 9, 'Unit 9 practice MCQ must resolve unit === 9: ' + item.id);
+    assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < item.options.length, 'Practice MCQ must resolve a valid answer index: ' + item.id);
+    assert.equal('session' in item, false, 'Practice MCQ must not carry a PYQ session field: ' + item.id);
+    assert.ok(!(item.source_tags || []).some(t => /pyq/i.test(String(t))), 'Practice MCQ must not carry PYQ source_tags: ' + item.id);
+  }
+
+  // Edge cases: malformed micro-topic key, invalid correct_answer, duplicate ID, and missing practice pool
+  const edgePracticePool = {
+    'bad-key': { microtopic_id: 'bad-key', questions: [{ id: 'BAD-KEY-1', question: 'Skip me?', options: ['A', 'B'], correct_answer: 'A' }] },
+    '9-1-2': {
+      microtopic_id: '9-1-2',
+      questions: [
+        { id: 'BAD-ANS-1', question: 'Invalid answer?', options: ['A', 'B'], correct_answer: 'Nonexistent' },
+        { id: 'PYQ-1', question: 'Duplicate ID with PYQ?', options: ['A', 'B'], correct_answer: 'A' },
+        { id: 'VALID-EDGE-1', question: 'Valid edge MCQ?', options: ['Alpha', 'Beta'], correct_answer: 'Beta', session: 'Should strip', source_tags: ['PYQ 2023', 'Original'] }
+      ]
+    }
+  };
+  const combinedEdge = vm.runInNewContext('combineQuestionPools(q, p)', Object.assign(ctxNormal, { q: samplePyqPool, p: edgePracticePool }));
+  assert.deepEqual(Array.from(combinedEdge, x => x.id), ['PYQ-1', 'VALID-EDGE-1'], 'combineQuestionPools must skip malformed keys/answers and deduplicate by ID.');
+  assert.equal(combinedEdge[0].questionCategory, 'pyq', 'Existing PYQ must keep questionCategory === "pyq".');
+  assert.equal(combinedEdge[1].questionCategory, 'mcq', 'Valid practice MCQ must have questionCategory === "mcq".');
+  assert.equal(combinedEdge[1].answer, 1, 'Valid practice MCQ must resolve answer index from correct_answer.');
+  assert.equal('session' in combinedEdge[1], false, 'Practice MCQ must strip session.');
+  assert.deepEqual(Array.from(combinedEdge[1].source_tags), ['Original'], 'Practice MCQ must strip PYQ tags from source_tags.');
+
+  const combinedMissing = vm.runInNewContext('combineQuestionPools(q, {})', Object.assign(ctxNormal, { q: samplePyqPool }));
+  assert.equal(combinedMissing.filter(x => x.questionCategory === 'mcq').length, 0, 'Empty practice pool must degrade cleanly to PYQs only.');
+  assert.equal(combinedMissing.filter(x => x.questionCategory === 'pyq').length, 1, 'Empty practice pool must preserve PYQs.');
+
+  const ctxReject = runRuntimeMerger(samplePyqPool, practiceMcqData, true);
+  Promise.all([
+    vm.runInNewContext('loadAllQuestions()', ctxNormal),
+    vm.runInNewContext('loadAllQuestions()', ctxReject)
+  ]).then(([mergedNormal, mergedFallback]) => {
+    assert.equal(mergedNormal.filter(x => x.questionCategory === 'mcq').length, 15, 'loadAllQuestions must include all 15 practice MCQs.');
+    assert.equal(mergedNormal.filter(x => x.questionCategory === 'pyq').length, 1, 'loadAllQuestions must preserve PYQs separately.');
+    assert.equal(mergedFallback.filter(x => x.questionCategory === 'mcq').length, 0, 'loadAllQuestions must degrade cleanly to PYQs only when practice pool is missing.');
+    assert.equal(mergedFallback.filter(x => x.questionCategory === 'pyq').length, 1, 'loadAllQuestions fallback must preserve PYQs.');
+  }).catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
 assert.match(
   runtime.slice(dailyPracticeStart, unitPageStart),
   /let answered=Boolean\(answers\[current\]\)/,
@@ -797,10 +916,37 @@ for (const requiredAsset of [
   'content/deep-dive/deep_dive.json',
   'content/active-recall/active_recall.json',
   'content/questions/questions.json',
+  'content/questions/questions-index.json',
+  'content/questions/units/unit-9.json',
   'app/runtime.js',
   'sw.js'
 ]) {
   assert.ok(fs.existsSync(path.join(wwwDir, requiredAsset)), 'Built www/ is missing required runtime asset: ' + requiredAsset);
+}
+{
+  const practiceMcqData = JSON.parse(fs.readFileSync(path.join(root, 'content/practice/practice_mcqs.json'), 'utf8'));
+  const expectedPracticeIds = new Set(Object.values(practiceMcqData).flatMap(pkg => (pkg.questions || []).map(q => String(q.id))));
+  const unit9Shard = JSON.parse(fs.readFileSync(path.join(wwwDir, 'content/questions/units/unit-9.json'), 'utf8'));
+  const questionsIndex = JSON.parse(fs.readFileSync(path.join(wwwDir, 'content/questions/questions-index.json'), 'utf8'));
+
+  assert.ok(Array.isArray(unit9Shard.practice), 'www/content/questions/units/unit-9.json must include a practice array.');
+  assert.equal(unit9Shard.practice.length, 15, 'www/content/questions/units/unit-9.json must contain all 15 Unit 9 practice MCQs under practice.');
+  const shardPracticeIds = new Set(unit9Shard.practice.map(q => String(q.id)));
+  assert.deepEqual([...shardPracticeIds].sort(), [...expectedPracticeIds].sort(), 'unit-9.json practice IDs must match content/practice/practice_mcqs.json.');
+  assert.ok(!(unit9Shard.pyq || []).some(q => expectedPracticeIds.has(String(q.id))), 'Practice MCQs must never be written into unit-9.json pyq array.');
+  for (const q of unit9Shard.practice) {
+    assert.equal(q.questionCategory, 'mcq', 'Sharded practice MCQ must have questionCategory === "mcq": ' + q.id);
+    assert.equal(q.type, 'Practice MCQ', 'Sharded practice MCQ must have type === "Practice MCQ": ' + q.id);
+    assert.equal(q.unit, 9, 'Sharded Unit 9 practice MCQ must have unit === 9: ' + q.id);
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, 'Sharded practice MCQ must have valid answer index: ' + q.id);
+    assert.equal('session' in q, false, 'Sharded practice MCQ must not include a session field: ' + q.id);
+    assert.ok(!(q.source_tags || []).some(t => /pyq/i.test(String(t))), 'Sharded practice MCQ must not include PYQ source_tags: ' + q.id);
+  }
+
+  const indexMcqItems = (questionsIndex.items || []).filter(item => item.category === 'mcq');
+  const unit9IndexMcqIds = new Set(indexMcqItems.filter(item => String(item.unit) === '9').map(item => String(item.id)));
+  assert.equal(unit9IndexMcqIds.size, 15, 'questions-index.json must contain all 15 Unit 9 practice MCQs with unit "9" and category "mcq".');
+  assert.deepEqual([...unit9IndexMcqIds].sort(), [...expectedPracticeIds].sort(), 'questions-index.json Unit 9 MCQ IDs must match content/practice/practice_mcqs.json.');
 }
 const SITE_BASE = 'https://ankitvrsharma.github.io/NET-Psychology/';
 const slugify = value =>
