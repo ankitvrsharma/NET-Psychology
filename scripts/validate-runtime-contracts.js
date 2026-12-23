@@ -283,6 +283,7 @@ const questionCountsPath = path.join(root, 'data/question-counts.json');
 assert.ok(fs.existsSync(questionCountsPath), 'data/question-counts.json must exist.');
 const questionCounts = JSON.parse(fs.readFileSync(questionCountsPath, 'utf8'));
 const rawQuestions = JSON.parse(fs.readFileSync(path.join(root, 'content/questions/questions.json'), 'utf8'));
+const rawPracticeMcqs = JSON.parse(fs.readFileSync(path.join(root, 'content/practice/practice_mcqs.json'), 'utf8'));
 const expectedCounts = {};
 const taggedQuestions = Array.isArray(rawQuestions)
   ? rawQuestions.map(q => [q, String(q.questionCategory || q.type || '').toLowerCase().includes('pyq') ? 'pyq' : 'mcq'])
@@ -295,7 +296,17 @@ for (const [q, cat] of taggedQuestions) {
   else if (cat === 'mcq') expectedCounts[k].mcq += 1;
   expectedCounts[k].total += 1;
 }
-assert.deepEqual(questionCounts, expectedCounts, 'data/question-counts.json must match content/questions/questions.json.');
+for (const [mid, pkg] of Object.entries(rawPracticeMcqs || {})) {
+  if (!pkg || typeof pkg !== 'object' || !Array.isArray(pkg.questions)) continue;
+  const k = String(pkg.microtopic_id || mid || '').trim();
+  if (!/^\d+-\d+-\d+$/.test(k)) continue;
+  const validQs = pkg.questions.filter(q => q && typeof q === 'object' && String(q.question || '').trim()).length;
+  if (!validQs) continue;
+  if (!expectedCounts[k]) expectedCounts[k] = { pyq: 0, mcq: 0, total: 0 };
+  expectedCounts[k].mcq += validQs;
+  expectedCounts[k].total += validQs;
+}
+assert.deepEqual(questionCounts, expectedCounts, 'data/question-counts.json must match combined content/questions/questions.json and content/practice/practice_mcqs.json.');
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /function dueItems\(\)\{[^}]*CONTENT_POOLS\.microtopics\?all\(\):syllabusItems\(\)/, 'dueItems() must fall back to syllabusItems() when the micro-topic pool is not loaded.');
 assert.match(runtime, /const activeRecallHref=\(u,t,m,extra=\{\}\)=>/, 'The runtime must expose an activeRecallHref helper for consistent recall routing.');
@@ -542,10 +553,22 @@ for (const part of allUnitParts) {
     && String(savedUnit.value) === String(optionDataset.value);
   assert.ok(restored, 'Unit part ' + part.id + ' (unit ' + part.unit + ') must restore cleanly.');
 }
+assert.doesNotMatch(runtime, /\bfunction\s+loadAllQuestions\s*\(/, 'Dead loadAllQuestions loader must remain removed.');
+assert.doesNotMatch(runtime, /\bfunction\s+loadMergedQuestions\s*\(/, 'Dead loadMergedQuestions loader must remain removed.');
+assert.equal(
+  [...runtime.matchAll(/\basync\s+function\s+preparePracticeSessionQuestions\s*\(/g)].length,
+  1,
+  'preparePracticeSessionQuestions() must be declared exactly once without shadowing.'
+);
 assert.match(
   runtime,
-  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
-  'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
+  /if\(page==='practice'\)tasks\.push\(loadIndex\('questions'\)/,
+  'loadStudyData() must load the questions index on the practice page.'
+);
+assert.match(
+  runtime,
+  /if\(page==='topic'\)[\s\S]*?loadQuestionsForUnits\(/,
+  'loadStudyData() must load unit question shards on the topic page.'
 );
 assert.match(
   runtime.slice(dailyPracticeStart, unitPageStart),
@@ -797,11 +820,18 @@ for (const requiredAsset of [
   'content/deep-dive/deep_dive.json',
   'content/active-recall/active_recall.json',
   'content/questions/questions.json',
+  'content/questions/questions-index.json',
+  'content/questions/units/unit-9.json',
   'app/runtime.js',
   'sw.js'
 ]) {
   assert.ok(fs.existsSync(path.join(wwwDir, requiredAsset)), 'Built www/ is missing required runtime asset: ' + requiredAsset);
 }
+const builtUnit9Shard = JSON.parse(fs.readFileSync(path.join(wwwDir, 'content/questions/units/unit-9.json'), 'utf8'));
+assert.ok(Array.isArray(builtUnit9Shard.practice) && builtUnit9Shard.practice.length >= 15, 'Built www/content/questions/units/unit-9.json must include normalized practice MCQs.');
+assert.ok(builtUnit9Shard.practice.every(q => q.questionCategory === 'mcq' && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4), 'Normalized practice MCQs in unit-9.json must set questionCategory="mcq" and a valid answer index.');
+const builtQuestionsIndex = JSON.parse(fs.readFileSync(path.join(wwwDir, 'content/questions/questions-index.json'), 'utf8'));
+assert.ok(Array.isArray(builtQuestionsIndex.items) && builtQuestionsIndex.items.filter(item => item.category === 'mcq').length >= 15, 'Built www/content/questions/questions-index.json must include category="mcq" rows for practice MCQs.');
 const SITE_BASE = 'https://ankitvrsharma.github.io/NET-Psychology/';
 const slugify = value =>
   String(value ?? '')

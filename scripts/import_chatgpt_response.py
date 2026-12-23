@@ -415,6 +415,9 @@ def validate_practice_mcq_response(raw,request,refs,verification):
             if qs!=current: errors.append(f"{mid}: practice is EXPERT VERIFIED and must be preserved exactly")
         cleaned.append({"microtopic_id":mid,"practice_mcqs":qs})
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested practice packages: "+", ".join(sorted(requested-seen)))
+    if cleaned:
+        batch_map={pkg["microtopic_id"]:{"microtopic_id":pkg["microtopic_id"],"questions":pkg["practice_mcqs"]} for pkg in cleaned if isinstance(pkg.get("practice_mcqs"),list)}
+        errors.extend(vc.check_practice_answer_balance(batch_map))
     return cleaned,errors
 
 def main():

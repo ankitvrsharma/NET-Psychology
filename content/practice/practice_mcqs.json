@@ -46,9 +46,9 @@
         "id": "9-3-1-MCQ-1",
         "question": "How do Freud's and Erikson's psychoanalytical developmental frameworks primarily differ in their organizing constructs?",
         "options": [
-          "Freud organizes stages around psychosexual drives ending in adolescence, whereas Erikson organizes lifespan stages around psychosocial crises",
-          "Freud emphasizes lifelong social crises, whereas Erikson restricts development to early childhood erogenous zones",
           "Both frameworks reject stage-based progression in favor of continuous stimulus-response conditioning",
+          "Freud emphasizes lifelong social crises, whereas Erikson restricts development to early childhood erogenous zones",
+          "Freud organizes stages around psychosexual drives ending in adolescence, whereas Erikson organizes lifespan stages around psychosocial crises",
           "Freud focuses exclusively on moral reasoning, whereas Erikson focuses exclusively on cognitive conservation"
         ],
         "correct_answer": "Freud organizes stages around psychosexual drives ending in adolescence, whereas Erikson organizes lifespan stages around psychosocial crises",
@@ -65,10 +65,10 @@
         "id": "9-3-2-MCQ-1",
         "question": "What distinguishes a behavioristic account of human development from stage-based developmental theories?",
         "options": [
-          "It explains developmental change through learning mechanisms rather than qualitative developmental stages as the primary explanatory unit",
+          "It assumes developmental outcomes cannot be altered once infancy ends",
           "It attributes all behavioral milestones solely to invariant genetic maturation",
           "It requires resolving unconscious psychosexual conflicts before advancing to the next stage",
-          "It assumes developmental outcomes cannot be altered once infancy ends"
+          "It explains developmental change through learning mechanisms rather than qualitative developmental stages as the primary explanatory unit"
         ],
         "correct_answer": "It explains developmental change through learning mechanisms rather than qualitative developmental stages as the primary explanatory unit",
         "explanation": "Behavioristic theories treat continuous learning processes (conditioning and reinforcement) rather than discrete developmental stages as the primary explanatory unit of change."
@@ -103,8 +103,8 @@
         "id": "9-4-6-MCQ-1",
         "question": "When evaluating a learner's moral development using Kohlberg's stage framework, what critical distinction must be kept in mind?",
         "options": [
-          "Kohlberg's stages measure the structure of moral reasoning rather than providing a complete measure of actual moral behavior",
           "Kohlberg's stages directly predict prosocial action regardless of situational pressures",
+          "Kohlberg's stages measure the structure of moral reasoning rather than providing a complete measure of actual moral behavior",
           "Kohlberg's framework classifies people strictly by whether they agree or disagree with a dilemma's outcome",
           "Moral development ends once conventional reasoning is achieved in childhood"
         ],
@@ -122,9 +122,9 @@
         "id": "9-5-1-MCQ-1",
         "question": "An individual holds an unconventional hobby that is statistically rare in their community, yet experiences no distress and functions effectively in work and relationships. How should this be evaluated under the concept of psychopathology?",
         "options": [
-          "It does not establish psychopathology because statistical rarity or unusual behavior alone is insufficient without distress, dysfunction, or impairment",
-          "It qualifies as psychopathology solely because it deviates from the statistical norm",
           "It indicates a latent neurodevelopmental disorder requiring clinical diagnosis",
+          "It qualifies as psychopathology solely because it deviates from the statistical norm",
+          "It does not establish psychopathology because statistical rarity or unusual behavior alone is insufficient without distress, dysfunction, or impairment",
           "It meets criteria for a personality disorder due to social nonconformity"
         ],
         "correct_answer": "It does not establish psychopathology because statistical rarity or unusual behavior alone is insufficient without distress, dysfunction, or impairment",
@@ -141,10 +141,10 @@
         "id": "9-5-3-MCQ-1",
         "question": "Why should diagnostic classification in psychopathology be distinguished from etiology?",
         "options": [
-          "Classification organizes observable symptom patterns into diagnostic categories, whereas etiology investigates the underlying causes of those conditions",
+          "Classification and etiology are synonymous terms in clinical nosology",
           "Classification identifies the single biological cause of every disorder, whereas etiology lists symptoms",
           "Classification is used only in research, whereas etiology is used only for billing",
-          "Classification and etiology are synonymous terms in clinical nosology"
+          "Classification organizes observable symptom patterns into diagnostic categories, whereas etiology investigates the underlying causes of those conditions"
         ],
         "correct_answer": "Classification organizes observable symptom patterns into diagnostic categories, whereas etiology investigates the underlying causes of those conditions",
         "explanation": "Classification and etiology address different questions: nosological classification groups symptom presentations, while etiology examines causal factors and mechanisms."
@@ -179,8 +179,8 @@
         "id": "9-5-5-MCQ-1",
         "question": "Which feature is essential when diagnosing a neurodevelopmental disorder such as ADHD, autism spectrum disorder, or specific learning disorder?",
         "options": [
-          "Onset during the developmental period accompanied by developmental impairments affecting personal, social, academic, or occupational functioning",
           "Sudden onset in late adulthood following a traumatic stressor",
+          "Onset during the developmental period accompanied by developmental impairments affecting personal, social, academic, or occupational functioning",
           "Presence of episodic mania alternating with major depressive episodes",
           "Exclusive reliance on a single cross-sectional symptom checklist without developmental history"
         ],
@@ -198,9 +198,9 @@
         "id": "9-5-6-MCQ-1",
         "question": "A patient experiences a brief hallucinatory episode during acute medical delirium. Which diagnostic caution applies to schizophrenia-spectrum and psychotic disorders?",
         "options": [
-          "Not every psychotic symptom establishes a diagnosis of schizophrenia",
-          "Any single hallucination automatically confirms schizophrenia regardless of duration or cause",
           "Psychotic symptoms occur exclusively in schizophrenia and never in other conditions",
+          "Any single hallucination automatically confirms schizophrenia regardless of duration or cause",
+          "Not every psychotic symptom establishes a diagnosis of schizophrenia",
           "Disturbances in perception are irrelevant to schizophrenia-spectrum classification"
         ],
         "correct_answer": "Not every psychotic symptom establishes a diagnosis of schizophrenia",
@@ -217,10 +217,10 @@
         "id": "9-5-7-MCQ-1",
         "question": "What distinguishes a depressive disorder from ordinary transient sadness?",
         "options": [
-          "Persistent disturbance in mood or loss of interest accompanied by cognitive, behavioral, and physical symptoms causing significant distress or functional impairment",
+          "Absence of any cognitive or somatic symptoms",
           "Any temporary feeling of disappointment following an academic or personal setback",
           "Brief mood elevation followed by normal baseline energy",
-          "Absence of any cognitive or somatic symptoms"
+          "Persistent disturbance in mood or loss of interest accompanied by cognitive, behavioral, and physical symptoms causing significant distress or functional impairment"
         ],
         "correct_answer": "Persistent disturbance in mood or loss of interest accompanied by cognitive, behavioral, and physical symptoms causing significant distress or functional impairment",
         "explanation": "Ordinary sadness alone is not a depressive disorder; depressive disorders involve persistent mood disturbance or loss of interest paired with associated cognitive, behavioral, and physical symptoms that impair functioning."
@@ -255,8 +255,8 @@
         "id": "9-5-10-MCQ-1",
         "question": "A student likes to keep notebooks neatly aligned on a desk and feels no distress if they are moved. Why does this fail to meet criteria for obsessive-compulsive and related disorders?",
         "options": [
-          "A repetitive habit or preference is not automatically a compulsion unless it involves intrusive experiences or repetitive behaviors that are difficult to control and impair functioning",
           "Compulsions only involve mental rituals and never observable behaviors",
+          "A repetitive habit or preference is not automatically a compulsion unless it involves intrusive experiences or repetitive behaviors that are difficult to control and impair functioning",
           "Obsessive-compulsive disorders cannot occur in academic contexts",
           "Any orderly routine qualifies as a mild compulsion"
         ],
@@ -274,9 +274,9 @@
         "id": "9-5-11-MCQ-1",
         "question": "Which diagnostic consideration is central to trauma- and stressor-related disorders?",
         "options": [
-          "Evaluating exposure to a stressful or traumatic event together with resulting symptom patterns such as intrusion, avoidance, mood/cognition changes, and arousal",
-          "Diagnosing a disorder automatically whenever a person experiences any stressful life event, regardless of symptoms",
           "Ignoring stressor history and focusing solely on childhood neurodevelopmental milestones",
+          "Diagnosing a disorder automatically whenever a person experiences any stressful life event, regardless of symptoms",
+          "Evaluating exposure to a stressful or traumatic event together with resulting symptom patterns such as intrusion, avoidance, mood/cognition changes, and arousal",
           "Requiring manic episodes before considering trauma-related symptoms"
         ],
         "correct_answer": "Evaluating exposure to a stressful or traumatic event together with resulting symptom patterns such as intrusion, avoidance, mood/cognition changes, and arousal",
