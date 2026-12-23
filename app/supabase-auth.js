@@ -77,6 +77,17 @@ function compareRevisionRecency(r,l){
   if(vLastR!==vLastL)return vLastR?1:-1;
   return 0;
 }
+function isActiveRemediationRetention(rec){
+  if(!rec||rec.status!=='RETENTION')return false;
+  return Number.isFinite(parseTimestamp(rec.statusChangedAt))&&Number.isFinite(parseTimestamp(rec.next));
+}
+function statusTimestampFor(rec){
+  if(!rec)return NaN;
+  const changed=parseTimestamp(rec.statusChangedAt);
+  if(Number.isFinite(changed))return changed;
+  const latest=pickLatestTimestamp(rec.lastRevision,rec.last);
+  return parseTimestamp(latest);
+}
 function mergeMicrotopicRecord(remoteRec,localRec){
   const r=isPlainObject(remoteRec)?remoteRec:null;
   const l=isPlainObject(localRec)?localRec:null;
@@ -89,7 +100,21 @@ function mergeMicrotopicRecord(remoteRec,localRec){
   const statusL=typeof l?.status==='string'&&Object.prototype.hasOwnProperty.call(STATUS_RANK,l.status)?l.status:null;
   const rankR=statusR?STATUS_RANK[statusR]:-1;
   const rankL=statusL?STATUS_RANK[statusL]:-1;
-  if(rankR>=0||rankL>=0)merged.status=rankR>=rankL?statusR:statusL;
+  let remediationWinner=null;
+  if(statusR==='MASTERED'&&isActiveRemediationRetention(l)){
+    const demTs=parseTimestamp(l.statusChangedAt);
+    const mastTs=statusTimestampFor(r);
+    if(!Number.isFinite(mastTs)||demTs>mastTs)remediationWinner=l;
+  }else if(statusL==='MASTERED'&&isActiveRemediationRetention(r)){
+    const demTs=parseTimestamp(r.statusChangedAt);
+    const mastTs=statusTimestampFor(l);
+    if(!Number.isFinite(mastTs)||demTs>mastTs)remediationWinner=r;
+  }
+  if(remediationWinner){
+    merged.status='RETENTION';
+  }else if(rankR>=0||rankL>=0){
+    merged.status=rankR>=rankL?statusR:statusL;
+  }
   if(r?.started!==undefined||l?.started!==undefined)merged.started=Boolean(r?.started||l?.started);
   if(typeof r?.stage==='number'||typeof l?.stage==='number')merged.stage=Math.max(Number(r?.stage)||0,Number(l?.stage)||0);
   if(typeof r?.lastCompletedStage==='number'||typeof l?.lastCompletedStage==='number')merged.lastCompletedStage=Math.max(Number(r?.lastCompletedStage??-1),Number(l?.lastCompletedStage??-1));
@@ -98,7 +123,7 @@ function mergeMicrotopicRecord(remoteRec,localRec){
     if(earliest!==undefined)merged[field]=earliest;
     else delete merged[field];
   }
-  for(const field of ['last','lastRevision']){
+  for(const field of ['last','lastRevision','statusChangedAt']){
     const latest=pickLatestTimestamp(r?.[field],l?.[field]);
     if(latest!==undefined)merged[field]=latest;
     else delete merged[field];
@@ -108,9 +133,18 @@ function mergeMicrotopicRecord(remoteRec,localRec){
     else if(other&&other[field]!==undefined)merged[field]=other[field];
     else delete merged[field];
   }
-  if(merged.status==='MASTERED'){
+  if(remediationWinner){
+    merged.status='RETENTION';
+    merged.statusChangedAt=remediationWinner.statusChangedAt;
+    merged.next=remediationWinner.next;
+    if(remediationWinner.nextInterval!==undefined)merged.nextInterval=remediationWinner.nextInterval;
+    else delete merged.nextInterval;
+    delete merged.masteryBasis;
+  }else if(merged.status==='MASTERED'){
     merged.next=null;
     merged.nextInterval=null;
+    if(r?.masteryBasis==='mcq_verified'||l?.masteryBasis==='mcq_verified')merged.masteryBasis='mcq_verified';
+    else if(r?.masteryBasis||l?.masteryBasis)merged.masteryBasis=r?.masteryBasis||l?.masteryBasis;
   }
   if(Array.isArray(r?.mcqHistory)||Array.isArray(l?.mcqHistory))merged.mcqHistory=mergeHistory(r?.mcqHistory,l?.mcqHistory,50);
   if(Array.isArray(r?.revisionHistory)||Array.isArray(l?.revisionHistory))merged.revisionHistory=mergeHistory(r?.revisionHistory,l?.revisionHistory,20);
