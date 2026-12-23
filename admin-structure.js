@@ -61,16 +61,39 @@ async function save(){
  }catch(e){status('Could not create review PR: '+String(e.message||e)+'. No changes were intentionally written to main.')}
  finally{busy=false;draw()}
 }
+const cloneSyllabus=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
+const dataVersion=()=>String(window.NETPSY_DATA_VERSION||'1.11.21');
+function initFromShared(shared){
+ if(!shared||typeof shared!=='object')return false;
+ syllabus=cloneSyllabus(shared);
+ dirty=false;
+ draw();
+ status('Loaded canonical syllabus. Edits remain local until you create a review PR.');
+ return true;
+}
 async function load(discard=false){
  if(dirty&&!discard&&!confirm('Discard unsaved structure edits?'))return;
  status('Loading canonical syllabus…');
- try{const r=await fetch('./data/syllabus-index.json?structure-editor='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Syllabus file returned HTTP '+r.status);syllabus=await r.json();dirty=false;draw();status('Loaded canonical syllabus. Edits remain local until you create a review PR.')}
- catch(e){status('Could not load syllabus: '+e.message)}
+ try{
+  const r=await fetch('./data/syllabus-index.json?v='+encodeURIComponent(dataVersion()),{cache:'no-cache'});
+  if(!r.ok)throw new Error('Syllabus file returned HTTP '+r.status);
+  const fresh=await r.json();
+  if(window.NETPSY_ADMIN_SHARED)window.NETPSY_ADMIN_SHARED.syllabus=fresh;
+  syllabus=cloneSyllabus(fresh);
+  dirty=false;
+  draw();
+  status('Loaded canonical syllabus. Edits remain local until you create a review PR.');
+ }catch(e){status('Could not load syllabus: '+e.message)}
 }
-function mount(){
- if(!root||!root.querySelector('.admin-hero')||root.querySelector('#syllabusStructureEditor'))return;
- const section=document.createElement('section');section.className='card admin-structure-editor';section.innerHTML='<div class="eyebrow">LIVE STRUCTURE EDITOR</div><h2>Edit syllabus hierarchy</h2><p>Make changes in the current browser session, validate IDs and mappings, then create a GitHub pull request. This does not publish directly to learners.</p><div id="structureStatus" class="admin-status-note" aria-live="polite"></div><div id="syllabusStructureEditor"><p>Loading…</p></div>';
- root.appendChild(section);load();
+function mount(sharedSyllabus){
+ if(!root||!root.querySelector('.admin-hero'))return;
+ if(!root.querySelector('#syllabusStructureEditor')){
+  const section=document.createElement('section');section.className='card admin-structure-editor';section.innerHTML='<div class="eyebrow">LIVE STRUCTURE EDITOR</div><h2>Edit syllabus hierarchy</h2><p>Make changes in the current browser session, validate IDs and mappings, then create a GitHub pull request. This does not publish directly to learners.</p><div id="structureStatus" class="admin-status-note" aria-live="polite"></div><div id="syllabusStructureEditor"><p>Loading…</p></div>';
+  root.appendChild(section);
+ }
+ const candidate=sharedSyllabus||window.NETPSY_ADMIN_SHARED?.syllabus;
+ if(candidate&&(!syllabus||!dirty))initFromShared(candidate);
 }
-const observer=new MutationObserver(mount);observer.observe(root,{childList:true,subtree:true});mount();
+window.addEventListener('netpsy-admin-syllabus-ready',e=>mount(e?.detail?.syllabus||window.NETPSY_ADMIN_SHARED?.syllabus));
+if(window.NETPSY_ADMIN_SHARED?.syllabus)mount(window.NETPSY_ADMIN_SHARED.syllabus);
 })();

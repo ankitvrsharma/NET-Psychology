@@ -5,20 +5,119 @@ const VERIFICATION_BUCKETS=['microtopics','deepDive','activeRecall','revision','
 const root=document.querySelector('#adminApp'),esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let verificationState={schema_version:3,items:{microtopics:{},deepDive:{},activeRecall:{},revision:{},practice:{},questions:{},quickCards:{}},updated_at:''};
 let instructions={schema_version:1,enabled:true,default_instruction:'',user_instruction:'',target_microtopics:[],updated_at:'',updated_by:''};
-let data=null,microPool={},deepPool={},recallPool={},revisionPool={},practicePool={},questionStore=null,questions=[];
-let filterUnit='ALL',filterTopic='ALL',searchText='',filterType='ALL',filterReview='ALL',filterHealth='ALL',filterVisibility='VISIBLE';
+let data=null,rawSyllabus=null,microPool={},deepPool={},recallPool={},revisionPool={},practicePool={},questionStore=null,questions=[];
+let filterUnit='ALL',filterTopic='ALL',searchText='',filterType='MICRO-TOPICS',filterReview='ALL',filterHealth='ALL',filterVisibility='VISIBLE';
 const PAGE_SIZE=50,SEARCH_DEBOUNCE_MS=150;
-let currentPage=1,searchDebounceTimer=null,previewObserver=null;
+let currentPage=1,searchDebounceTimer=null,previewObserver=null,lastOpenedPr=null;
 let questionById=new Map(),titleByKey=new Map(),indexedRows=[];
+let microCoreLoaded=false,companionMicroPoolsLoaded=false,questionsPoolLoaded=false,queueRenderSeq=0;
 const ADMIN_HIDDEN_KEY='netPsychAdminHiddenContent:v1';
 let hiddenForMe=new Set();
 try{hiddenForMe=new Set(JSON.parse(localStorage.getItem(ADMIN_HIDDEN_KEY)||'[]'))}catch(e){}
 const adminHiddenKey=(type,id)=>type+'::'+String(id);
 const isHiddenForMe=(type,id)=>hiddenForMe.has(adminHiddenKey(type,id));
 const saveHiddenForMe=()=>localStorage.setItem(ADMIN_HIDDEN_KEY,JSON.stringify(Array.from(hiddenForMe)));
-const loadJSON=async(path)=>{const r=await fetch('./'+path+'?v=20261006-audit-static-pools',{cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()};
-const ADMIN_POOL_PATHS=['data/syllabus-index.json','content/microtopics/micro_topics.json','content/deep-dive/deep_dive.json','content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/practice/practice_mcqs.json','content/questions/questions.json'];
+const DATA_VERSION=()=>String(window.NETPSY_DATA_VERSION||'1.11.21');
+const poolPromiseCache=new Map();
+const loadJSON=(path,opts={})=>{
+  const force=Boolean(opts?.force);
+  const key=String(path)+'::'+DATA_VERSION();
+  if(!force&&poolPromiseCache.has(key))return poolPromiseCache.get(key);
+  const url='./'+path+'?v='+encodeURIComponent(DATA_VERSION());
+  const promise=fetch(url,{cache:'no-cache'}).then(r=>{
+    if(!r.ok)throw new Error(path+' '+r.status);
+    return r.json();
+  }).catch(err=>{
+    poolPromiseCache.delete(key);
+    throw err;
+  });
+  poolPromiseCache.set(key,promise);
+  return promise;
+};
+const SYLLABUS_PATH='data/syllabus-index.json';
+const MICRO_CORE_PATH='content/microtopics/micro_topics.json';
+const MICRO_COMPANION_PATHS=['content/deep-dive/deep_dive.json','content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/practice/practice_mcqs.json'];
+const QUESTIONS_PATH='content/questions/questions.json';
+const ADMIN_POOL_PATHS=[SYLLABUS_PATH,MICRO_CORE_PATH,...MICRO_COMPANION_PATHS,QUESTIONS_PATH];
 const SITE_SHELL_PATHS=['./index.html','./app/runtime.js','./style.css'];
+function normalizeVerificationState(raw){
+  const items={};
+  for(const bucket of VERIFICATION_BUCKETS){
+    items[bucket]=(raw?.items&&typeof raw.items[bucket]==='object'&&raw.items[bucket])?{...raw.items[bucket]}:{};
+  }
+  return {schema_version:3,items,updated_at:String(raw?.updated_at||'')};
+}
+function statusBadgeHTML(status){
+  if(status==='EXPERT VERIFIED')return '<span class="admin-pill is-verified">EXPERT VERIFIED</span>';
+  if(status==='NEEDS_REVISION')return '<span class="admin-pill is-revision">NEEDS REVISION</span>';
+  if(status==='AI REVIEWED')return '<span class="admin-pill is-ai">AI REVIEWED</span>';
+  return '<span class="admin-pill is-unverified">UNVERIFIED</span>';
+}
+function publishSharedSyllabus(syllabus){
+  if(!syllabus||typeof syllabus!=='object')return;
+  rawSyllabus=syllabus;
+  window.NETPSY_ADMIN_SHARED=window.NETPSY_ADMIN_SHARED||{};
+  window.NETPSY_ADMIN_SHARED.syllabus=syllabus;
+  if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function'){
+    window.dispatchEvent(new CustomEvent('netpsy-admin-syllabus-ready',{detail:{syllabus}}));
+  }
+}
+function filterNeedsQuestions(type){return type==='QUESTIONS'||type==='PYQ'||type==='MCQ'||type==='ALL';}
+function filterNeedsMicros(type){return type==='MICRO-TOPICS'||type==='ALL';}
+async function ensureMicroCorePool(opts={}){
+  if(microCoreLoaded&&!opts.force)return microPool;
+  const micro=await loadJSON(MICRO_CORE_PATH,opts);
+  microPool=micro||{};
+  microCoreLoaded=true;
+  if(rawSyllabus){data=buildAdminData(rawSyllabus,microPool);rebuildIndexes();}
+  return microPool;
+}
+async function ensureCompanionMicroPools(opts={}){
+  if(companionMicroPoolsLoaded&&!opts.force)return;
+  const [deep,recall,revision,practice]=await Promise.all(MICRO_COMPANION_PATHS.map(p=>loadJSON(p,opts)));
+  deepPool=deep||{};
+  recallPool=recall||{};
+  revisionPool=revision||{};
+  practicePool=practice||{};
+  companionMicroPoolsLoaded=true;
+  if(data)rebuildIndexes();
+}
+async function ensureQuestionsPool(opts={}){
+  if(questionsPoolLoaded&&!opts.force)return questionStore;
+  const qpool=await loadJSON(QUESTIONS_PATH,opts);
+  questionStore=qpool;
+  questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+  questionsPoolLoaded=true;
+  if(data)rebuildIndexes();
+  return questionStore;
+}
+async function handleFilterChange(nextFilterType){
+  const seq=++queueRenderSeq;
+  const needsQ=filterNeedsQuestions(nextFilterType)&&!questionsPoolLoaded;
+  const needsM=filterNeedsMicros(nextFilterType)&&!microCoreLoaded;
+  if(!needsQ&&!needsM){
+    renderQueue();
+    return;
+  }
+  const shell=ensureQueueShell();
+  if(shell?.results){
+    shell.results.innerHTML='<section class="card admin-loading" aria-live="polite"><h2>Loading content pool…</h2><p>Fetching requested records from static JSON.</p></section>';
+  }
+  try{
+    const tasks=[];
+    if(needsM)tasks.push(ensureMicroCorePool());
+    if(needsQ)tasks.push(ensureQuestionsPool());
+    await Promise.all(tasks);
+    if(seq!==queueRenderSeq)return;
+    rebuildIndexes();
+    renderQueue();
+  }catch(e){
+    if(seq!==queueRenderSeq)return;
+    if(shell?.results){
+      shell.results.innerHTML='<section class="card admin-empty"><h2>Could not load content pool</h2><p>'+esc(e?.message||e)+'</p></section>';
+    }
+  }
+}
 const review=(type,id)=>String(verificationState?.items?.[type]?.[String(id)]||'');
 const ownerReview=(type,id)=>review(type,id)==='EXPERT VERIFIED'?'EXPERT VERIFIED':'';
 const aiReview=(type,id)=>['AI REVIEWED','EXPERT VERIFIED'].includes(review(type,id));
@@ -95,9 +194,9 @@ function questionHealth(q){
   return {status:ok?'PASS':'FAIL',score:ok?100:0,issues:ok?[]:['Question fields are incomplete or invalid.']};
 }
 
-async function loadAuditState(){const r=await fetch('./data/verification-state.json?v=20261006-verification',{cache:'no-store'});if(r.ok)verificationState=normalizeVerificationState(await r.json());else verificationState=normalizeVerificationState(verificationState);}
+async function loadAuditState(){const r=await fetch('./data/verification-state.json?v='+encodeURIComponent(DATA_VERSION()),{cache:'no-cache'});if(r.ok)verificationState=normalizeVerificationState(await r.json());else verificationState=normalizeVerificationState(verificationState);}
 function packageText(value){if(Array.isArray(value))return value.map(packageText).join('\n');if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+packageText(v)).join('\n');return String(value??'');}
-async function loadInstructions(){const r=await fetch('./data/content-enrichment-instructions.json?v=20261006-enrichment',{cache:'no-store'});if(r.ok)instructions=await r.json();if(!Array.isArray(instructions.target_microtopics))instructions.target_microtopics=[]}
+async function loadInstructions(){const r=await fetch('./data/content-enrichment-instructions.json?v='+encodeURIComponent(DATA_VERSION()),{cache:'no-cache'});if(r.ok)instructions=await r.json();if(!Array.isArray(instructions.target_microtopics))instructions.target_microtopics=[]}
 function instructionCard(){return `<section class="card admin-instructions"><div class="eyebrow">CONTENT GENERATION</div><h2>Prepare a source-grounded ChatGPT task</h2><p>Choose the content operation. Every packet applies the full standing instructions and uses only source files already present in this repository. ChatGPT runs manually in any conversation; no model API key is needed.</p><div class="admin-learning-contract"><b>Learning contract:</b> Micro-topic → Deep Dive → Active Recall → Revision → Practice. Authentic PYQs remain distinct and are never rewritten as practice questions.</div><label class="admin-field"><span>What should be improved in this run?</span><select id="generationMode"><option value="package_rewrite">Rewrite a connected micro-topic learning package</option><option value="unit_rewrite">First-time enrichment / rewrite a whole unit</option><option value="practice_mcq_generation">Generate Practice MCQs for uncovered micro-topics</option><option value="quick_cards_rewrite">Rewrite Quick Learn cards</option><option value="mcq_improvement">Improve MCQ formatting and explanations</option><option value="pyq_improvement">Improve PYQ formatting and explanations</option></select></label><label class="admin-field" id="unitTargetField"><span>Unit for whole-unit enrichment</span><select id="targetUnit"><option value="">Choose a unit</option></select></label><label class="admin-field"><span id="targetIdsLabel">Optional micro-topic IDs</span><input id="enrichmentTargets" type="text" value="" placeholder="Example: 5-3-2, 5-3-3"></label><label class="admin-field"><span>Task-specific guidance (optional but recommended)</span><textarea id="enrichmentInstruction" rows="5" placeholder="Example: Improve conceptual distinctions and explanation quality using only the repository sources. Preserve expert-verified content and authentic PYQ wording."></textarea></label><div class="admin-generation-actions"><button class="btn primary" id="saveEnrichment">PREPARE CHATGPT PACKET</button></div><p class="admin-help">Whole-unit mode includes every canonical micro-topic in the selected unit. Quick Learn mode rewrites card content while preserving IDs and syllabus mapping. MCQ mode may improve stem/options formatting and explanation; PYQ mode preserves the authentic question, options, answer and year and improves only its explanation/presentation. Returned JSON is validated and proposed for review; nothing publishes directly to main.</p><div id="enrichmentStatus" class="admin-status-note" aria-live="polite"></div></section>`;}
 function populateGenerationTargets(){const select=document.querySelector('#targetUnit');if(!select||!data?.units)return;const previous=select.value;select.innerHTML='<option value="">Choose a unit</option>'+(data.units||[]).map(u=>'<option value="'+esc(u.id)+'">'+esc('Unit '+u.id+' · '+u.title)+'</option>').join('');if(previous)select.value=previous;const mode=document.querySelector('#generationMode')?.value||'package_rewrite';const field=document.querySelector('#unitTargetField');if(field)field.hidden=false;const unitLabel=field?.querySelector('span');if(unitLabel)unitLabel.textContent=mode==='unit_rewrite'?'Unit for whole-unit enrichment':'Optional unit scope';const label=document.querySelector('#targetIdsLabel');const input=document.querySelector('#enrichmentTargets');if(label&&input){const cfg={package_rewrite:['Optional micro-topic IDs','Example: 5-3-2, 5-3-3'],unit_rewrite:['Micro-topic IDs (optional; leave blank for entire unit)','Blank means all micro-topics in the selected unit'],practice_mcq_generation:['Optional micro-topic IDs','Blank means uncovered micro-topics in the selected unit or repository'],quick_cards_rewrite:['Optional Quick Learn card IDs','Blank means all eligible cards in the selected unit or repository'],mcq_improvement:['Optional MCQ IDs','Blank means eligible MCQs from repository question pool'],pyq_improvement:['Optional PYQ IDs','Blank means eligible authentic PYQs from repository question pool']};const v=cfg[mode]||cfg.package_rewrite;label.textContent=v[0];input.placeholder=v[1];}}
 async function saveInstructions(){
@@ -200,41 +299,90 @@ function slugForBranch(value){
 async function saveContent(type,id,editor){
   if(!window.NETPSY_AUTH?.githubWrite)throw new Error('Secure GitHub bridge is unavailable. Sign in again.');
   const branch=CONTENT_BRANCH_PREFIX+slugForBranch(type+'-'+id)+'-'+Date.now();
-  let path='',payloadText='',commitMessage='',prTitle='',prBody='';
+  const itemId=String(id);
+  let path='',fields={},commitMessage='',prTitle='',prBody='',applyLocalUpdate=null;
   if(type==='microtopics'){
-    const clonedPool=JSON.parse(JSON.stringify(microPool));
-    const item=clonedPool?.[String(id)];if(!item)throw new Error('Micro-topic not found.');
-    editor.querySelectorAll('[data-edit-field]').forEach(field=>{item[field.dataset.editField]=field.value.trim()});
-    if(!String(item.expert_explanation||item.content_notes||'').trim())throw new Error('Core explanation cannot be empty.');
-    path='content/microtopics/micro_topics.json';
-    payloadText=JSON.stringify(clonedPool,null,2)+'\n';
-    commitMessage='Admin: edit micro-topic '+id;
-    prTitle='Content review: edit micro-topic '+id;
-    prBody='## PR-gated Admin Workbench content edit\n\n- Target: micro-topic `'+id+'` ('+titleFor(type,id)+')\n- File: `'+path+'`\n- Validation: `scripts/validate_content.py` runs automatically on this pull request before merge.\n\nCreated from the owner-only Content Audit workbench.';
-  }else{
-    const clonedStore=JSON.parse(JSON.stringify(questionStore));
-    const findInStore=store=>{
-      if(Array.isArray(store))return store.find(q=>String(q?.id)===String(id))||null;
-      for(const value of Object.values(store||{})){if(Array.isArray(value)){const q=value.find(x=>String(x?.id)===String(id));if(q)return q;}}
-      return null;
+    const existing=microInStore(itemId);if(!existing)throw new Error('Micro-topic not found.');
+    const nextItem={...existing};
+    editor.querySelectorAll('[data-edit-field]').forEach(field=>{
+      const key=field.dataset.editField;
+      const val=field.value.trim();
+      fields[key]=val;
+      nextItem[key]=val;
+    });
+    if(!String(nextItem.expert_explanation||nextItem.content_notes||'').trim())throw new Error('Core explanation cannot be empty.');
+    path=MICRO_CORE_PATH;
+    commitMessage='Admin: edit micro-topic '+itemId;
+    prTitle='Content review: edit micro-topic '+itemId;
+    prBody='## PR-gated Admin Workbench content edit\n\n- Target: micro-topic `'+itemId+'` ('+titleFor(type,itemId)+')\n- File: `'+path+'`\n- Validation: `scripts/validate_content.py` runs automatically on this pull request before merge.\n\nCreated from the owner-only Content Audit workbench.';
+    applyLocalUpdate=()=>{
+      microPool={...microPool,[itemId]:nextItem};
+      const row=indexedRows.find(r=>r.x.type==='microtopics'&&r.x.id===itemId);
+      if(row){
+        row.a=packageHealth(itemId);
+        row.microHasContent=hasContent(nextItem);
+      }
     };
-    const q=findInStore(clonedStore);if(!q)throw new Error('Question not found.');
-    const stem=editor.querySelector('[data-edit-field="question"]');if(stem){if(Object.prototype.hasOwnProperty.call(q,'question'))q.question=stem.value.trim();else q.q=stem.value.trim();}
-    editor.querySelectorAll('[data-edit-field^="option-"]').forEach(field=>{const i=Number(field.dataset.editField.split('-')[1]);if(Array.isArray(q.options))q.options[i]=field.value.trim();else if(Array.isArray(q.o))q.o[i]=field.value.trim()});
-    q.answer=Number(editor.querySelector('[data-edit-field="answer"]').value);
-    q.explanation=editor.querySelector('[data-edit-field="explanation"]').value.trim();
-    if(!String(q.question||q.q||'').trim())throw new Error('Question cannot be empty.');
-    if(!String(q.explanation||'').trim())throw new Error('Explanation cannot be empty.');
-    path='content/questions/questions.json';
-    payloadText=JSON.stringify(clonedStore,null,2)+'\n';
-    commitMessage='Admin: edit question '+id;
-    prTitle='Content review: edit question '+id;
-    prBody='## PR-gated Admin Workbench content edit\n\n- Target: question `'+id+'`\n- File: `'+path+'`\n- Validation: `scripts/validate_content.py` runs automatically on this pull request before merge.\n\nCreated from the owner-only Content Audit workbench.';
+  }else{
+    const existing=questionInStore(itemId);if(!existing)throw new Error('Question not found.');
+    const nextQuestion={...existing};
+    const stemEl=editor.querySelector('[data-edit-field="question"]');
+    const stemVal=stemEl?stemEl.value.trim():String(existing.question||existing.q||'').trim();
+    if(Object.prototype.hasOwnProperty.call(existing,'question')||!Object.prototype.hasOwnProperty.call(existing,'q'))nextQuestion.question=stemVal;
+    else nextQuestion.q=stemVal;
+    const baseOpts=Array.isArray(existing.options)?[...existing.options]:Array.isArray(existing.o)?[...existing.o]:[];
+    editor.querySelectorAll('[data-edit-field^="option-"]').forEach(field=>{
+      const i=Number(field.dataset.editField.split('-')[1]);
+      if(Number.isInteger(i)&&i>=0)baseOpts[i]=field.value.trim();
+    });
+    if(Array.isArray(existing.options)||!Array.isArray(existing.o))nextQuestion.options=baseOpts;
+    else nextQuestion.o=baseOpts;
+    const answerEl=editor.querySelector('[data-edit-field="answer"]');
+    const answerVal=answerEl?Number(answerEl.value):Number(existing.answer);
+    const explanationEl=editor.querySelector('[data-edit-field="explanation"]');
+    const explanationVal=explanationEl?explanationEl.value.trim():String(existing.explanation||'').trim();
+    nextQuestion.answer=answerVal;
+    nextQuestion.explanation=explanationVal;
+    if(!stemVal)throw new Error('Question cannot be empty.');
+    if(!explanationVal)throw new Error('Explanation cannot be empty.');
+    fields={question:stemVal,options:baseOpts,answer:answerVal,explanation:explanationVal};
+    path=QUESTIONS_PATH;
+    commitMessage='Admin: edit question '+itemId;
+    prTitle='Content review: edit question '+itemId;
+    prBody='## PR-gated Admin Workbench content edit\n\n- Target: question `'+itemId+'`\n- File: `'+path+'`\n- Validation: `scripts/validate_content.py` runs automatically on this pull request before merge.\n\nCreated from the owner-only Content Audit workbench.';
+    applyLocalUpdate=()=>{
+      if(Array.isArray(questionStore)){
+        questionStore=questionStore.map(q=>String(q?.id)===itemId?nextQuestion:q);
+      }else if(questionStore&&typeof questionStore==='object'){
+        const nextStore={...questionStore};
+        for(const [bucket,list] of Object.entries(questionStore)){
+          if(!Array.isArray(list))continue;
+          const idx=list.findIndex(q=>String(q?.id)===itemId);
+          if(idx>=0){
+            const copy=[...list];
+            copy[idx]=nextQuestion;
+            nextStore[bucket]=copy;
+            break;
+          }
+        }
+        questionStore=nextStore;
+      }
+      const qIdx=questions.findIndex(q=>String(q?.id)===itemId);
+      if(qIdx>=0){questions=[...questions];questions[qIdx]=nextQuestion;}
+      questionById.set(itemId,nextQuestion);
+      if(nextQuestion.question||nextQuestion.q)titleByKey.set('questions::'+itemId,nextQuestion.question||nextQuestion.q);
+      const row=indexedRows.find(r=>r.x.type==='questions'&&r.x.id===itemId);
+      if(row){
+        row.a=questionHealth(nextQuestion);
+        row.haystack=[itemId,titleFor('questions',itemId),nextQuestion.question,nextQuestion.q].join(' ').toLowerCase();
+      }
+    };
   }
   await window.NETPSY_AUTH.githubWrite('create_branch',{branch_name:branch,base_ref:BRANCH});
-  await window.NETPSY_AUTH.githubWrite('write_file',{path,content:payloadText,message:commitMessage,branch});
+  await window.NETPSY_AUTH.githubWrite('patch_content_item',{path,branch,item_id:itemId,fields,message:commitMessage});
   const pr=await window.NETPSY_AUTH.githubWrite('create_pull_request',{head:branch,base:BRANCH,title:prTitle,body:prBody});
-  lastOpenedPr={branch,url:pr?.url||pr?.html_url||('https://github.com/'+REPO+'/pulls'),number:pr?.number||null,target:type+':'+id};
+  if(applyLocalUpdate)applyLocalUpdate();
+  lastOpenedPr={branch,url:pr?.url||pr?.html_url||('https://github.com/'+REPO+'/pulls'),number:pr?.number||null,target:type+':'+itemId};
   return lastOpenedPr;
 }
 function toggleVisibility(type,id){
@@ -245,10 +393,6 @@ function toggleVisibility(type,id){
 }
 function titleFor(type,id){return titleByKey.get(type+'::'+String(id))||id}
 function learnerHref(type,id){const parts=String(id).split('-');return type==='microtopics'?'microtopic.html?unit='+encodeURIComponent(parts[0])+'&topic='+encodeURIComponent(parts[1])+'&micro='+encodeURIComponent(parts[2])+'&preview=1':'practice-session.html?previewQuestion='+encodeURIComponent(id)}
-function componentReview(component,id){
-  const key=component==='microtopics'?'microtopics':component==='deepDive'?'deepDive':component==='activeRecall'?'activeRecall':component==='revision'?'revision':'practice';
-  return String(verificationState?.items?.[key]?.[String(id)]||'');
-}
 function componentReview(component,id){
   return String(verificationState?.items?.[component]?.[String(id)]||'');
 }
@@ -407,7 +551,8 @@ function ensureQueueShell(){
       });
     }
     const bind=(id,fn)=>{const el=controls.querySelector('#'+id);if(el)el.onchange=()=>{fn(el.value);currentPage=1;renderQueue();}};
-    bind('adminTypeFilter',v=>{filterType=v;});
+    const typeEl=controls.querySelector('#adminTypeFilter');
+    if(typeEl)typeEl.onchange=()=>{filterType=typeEl.value;currentPage=1;handleFilterChange(filterType);};
     bind('adminReviewFilter',v=>{filterReview=v;});
     bind('adminHealthFilter',v=>{filterHealth=v;});
     bind('adminVisibilityFilter',v=>{filterVisibility=v;});
@@ -418,9 +563,9 @@ function ensureQueueShell(){
       reset.onclick=()=>{
         clearTimeout(searchDebounceTimer);
         searchDebounceTimer=null;
-        filter='ALL';filterType='ALL';filterReview='ALL';filterHealth='ALL';filterVisibility='VISIBLE';filterUnit='ALL';filterTopic='ALL';searchText='';currentPage=1;
+        filterType='MICRO-TOPICS';filterReview='ALL';filterHealth='ALL';filterVisibility='VISIBLE';filterUnit='ALL';filterTopic='ALL';searchText='';currentPage=1;
         syncFilterControlValues();
-        renderQueue();
+        handleFilterChange(filterType);
       };
     }
   }
@@ -436,7 +581,8 @@ function renderQueue(){
   const {toolbar,results}=shell;
   const visible=rowsFor('ALL'),need=visible.filter(r=>r.a.status!=='PASS'&&!r.reviewStatus).length,sat=visible.filter(r=>r.reviewStatus==='EXPERT VERIFIED').length,hiddenCount=hiddenForMe.size;
   const microCount=visible.filter(r=>r.x.type==='microtopics').length;
-  toolbar.innerHTML='<div class="admin-metric"><strong>'+questions.length.toLocaleString('en-IN')+'</strong><span>Questions</span></div><div class="admin-metric"><strong>'+microCount.toLocaleString('en-IN')+'</strong><span>Micro-topics in view</span></div><div class="admin-metric"><strong>'+need.toLocaleString('en-IN')+'</strong><span>Awaiting review</span></div><div class="admin-metric"><strong>'+sat.toLocaleString('en-IN')+'</strong><span>Expert verified</span></div><div class="admin-metric"><strong>'+hiddenCount.toLocaleString('en-IN')+'</strong><span>Hidden from my list</span></div>';
+  const questionMetric=questionsPoolLoaded?questions.length.toLocaleString('en-IN'):'—';
+  toolbar.innerHTML='<div class="admin-metric"><strong>'+questionMetric+'</strong><span>Questions</span></div><div class="admin-metric"><strong>'+microCount.toLocaleString('en-IN')+'</strong><span>Micro-topics in view</span></div><div class="admin-metric"><strong>'+need.toLocaleString('en-IN')+'</strong><span>Awaiting review</span></div><div class="admin-metric"><strong>'+sat.toLocaleString('en-IN')+'</strong><span>Expert verified</span></div><div class="admin-metric"><strong>'+hiddenCount.toLocaleString('en-IN')+'</strong><span>Hidden from my list</span></div>';
   const totalPages=Math.ceil(visible.length/PAGE_SIZE);
   if(totalPages===0)currentPage=1;
   else if(currentPage>totalPages)currentPage=totalPages;
@@ -457,8 +603,16 @@ function renderQueue(){
   results.querySelectorAll('.admin-hide,.admin-show').forEach(b=>b.onclick=()=>toggleVisibility(b.dataset.type,b.dataset.id));
   results.querySelectorAll('.admin-edit').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(editor){editor.hidden=!editor.hidden;if(!editor.hidden)editor.scrollIntoView({behavior:'smooth',block:'start'})}});
   results.querySelectorAll('.admin-edit-close').forEach(b=>b.onclick=()=>{const editor=b.closest('.admin-editor');if(editor)editor.hidden=true});
-  results.querySelectorAll('.admin-save-content').forEach(b=>b.onclick=async()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(!editor)return;b.disabled=true;b.textContent='SAVING…';try{await saveContent(editor.dataset.editorType,editor.dataset.editorId,editor)}catch(e){alert('Could not save content: '+e.message);b.disabled=false;b.textContent='SAVE CONTENT'}});
+  results.querySelectorAll('.admin-save-content').forEach(b=>b.onclick=async()=>{const editor=b.closest('.admin-item')?.querySelector('.admin-editor');if(!editor)return;const statusEl=editor.querySelector('.admin-editor-status');b.disabled=true;b.textContent='SAVING…';if(statusEl)statusEl.textContent='Creating review PR…';try{const pr=await saveContent(editor.dataset.editorType,editor.dataset.editorId,editor);if(statusEl)statusEl.textContent='Review PR opened: '+(pr?.url||'open Pull Requests tab');b.disabled=false;b.textContent='OPEN REVIEW PR';}catch(e){if(statusEl)statusEl.textContent='Could not save content: '+e.message;alert('Could not save content: '+e.message);b.disabled=false;b.textContent='OPEN REVIEW PR'}});
   mountLearnerPreviews();
+  if(!companionMicroPoolsLoaded&&pageItems.some(r=>r.x.type==='microtopics')){
+    const seq=queueRenderSeq;
+    ensureCompanionMicroPools().then(()=>{
+      if(seq!==queueRenderSeq)return;
+      rebuildIndexes();
+      renderQueue();
+    }).catch(()=>{});
+  }
 }
 async function changeReview(type,id,value){
   verificationState=normalizeVerificationState(verificationState);
@@ -488,7 +642,18 @@ async function checkSite(poolsHealthy=true){
   const checks=await Promise.all(SITE_SHELL_PATHS.map(probeShellAsset));
   return checks.every(Boolean);
 }
-async function reloadAdminContent(){const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all(ADMIN_POOL_PATHS.map(loadJSON));microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];rebuildIndexes();renderQueue();}
+async function reloadAdminContent(){
+  poolPromiseCache.clear();
+  microCoreLoaded=false;companionMicroPoolsLoaded=false;questionsPoolLoaded=false;
+  const tasks=[loadJSON(SYLLABUS_PATH,{force:true})];
+  if(filterNeedsMicros(filterType))tasks.push(ensureMicroCorePool({force:true}),ensureCompanionMicroPools({force:true}));
+  if(filterNeedsQuestions(filterType))tasks.push(ensureQuestionsPool({force:true}));
+  const [syllabus]=await Promise.all(tasks);
+  publishSharedSyllabus(syllabus);
+  data=buildAdminData(syllabus,microPool);
+  rebuildIndexes();
+  renderQueue();
+}
 
 let bridgeHealth={ok:false,error:'Checking connection…',checked:false};
 function bridgeMessage(error){
@@ -541,17 +706,19 @@ async function dashboard(){
   if(previewObserver){previewObserver.disconnect();previewObserver=null;}
   root.innerHTML='<section class="admin-hero"><div class="eyebrow">CONTENT MANAGEMENT</div><h1>Content Audit</h1><p>Each item opens in its real learner-facing view. Edit the canonical content, prepare a ChatGPT content packet, hide it temporarily, or record your expert review without leaving this page.</p></section><div id="contentTaskBox">'+instructionCard()+'</div><div id="adminQueue" class="admin-queue"><div class="card">Loading content…</div></div>';
   try{
-    const [syllabus,micro,deep,recall,revision,practice,qpool]=await Promise.all([...ADMIN_POOL_PATHS.map(loadJSON),loadAuditState(),loadInstructions()]);
-    microPool=micro||{};deepPool=deep||{};recallPool=recall||{};revisionPool=revision||{};practicePool=practice||{};questionStore=qpool;data=buildAdminData(syllabus,microPool);
-    questions=Array.isArray(qpool)?qpool:[...(Array.isArray(qpool?.pyq)?qpool.pyq:[]),...(Array.isArray(qpool?.practice)?qpool.practice:[])];
+    const bootstrapTasks=[loadJSON(SYLLABUS_PATH),loadAuditState(),loadInstructions()];
+    if(filterNeedsMicros(filterType))bootstrapTasks.push(ensureMicroCorePool());
+    if(filterNeedsQuestions(filterType))bootstrapTasks.push(ensureQuestionsPool());
+    const [syllabus]=await Promise.all(bootstrapTasks);
+    data=buildAdminData(syllabus,microPool);
+    publishSharedSyllabus(syllabus);
     rebuildIndexes();
     root.querySelector('#adminQueue').insertAdjacentHTML('afterbegin','<section class="card admin-health"><div><div class="eyebrow">STATIC CONTENT SOURCE</div><strong>CANONICAL STATIC POOLS</strong><p>Owner audit reads the published static content pools directly. Supabase is not an audit source.</p></div></section>'+bridgeStatusCard()+websiteStatusCard(null));
     const saveEnrichment=root.querySelector('#saveEnrichment');
     if(saveEnrichment)saveEnrichment.onclick=saveInstructions;
     const generationMode=root.querySelector('#generationMode');if(generationMode)generationMode.onchange=populateGenerationTargets;
     populateGenerationTargets();
-    const retry=root.querySelector('#retryBridge');
-    if(retry)retry.onclick=async()=>{retry.disabled=true;retry.textContent='CHECKING…';await checkBridge();await dashboard()};
+    bindRetryBridge();
     renderQueue();
     checkSite(true).then(running=>{
       if(runId!==dashboardRunId)return;
