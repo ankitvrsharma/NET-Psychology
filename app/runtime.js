@@ -149,13 +149,15 @@ const UNIT_SHARD_DIRS=Object.freeze({
   microtopics:'content/microtopics/units',
   deepDive:'content/deep-dive/units',
   activeRecall:'content/active-recall/units',
-  questions:'content/questions/units'
+  questions:'content/questions/units',
+  quickLearn:'content/quick-learn/units'
 });
 const LOADED_UNIT_SHARDS=new Set();
 const PENDING_UNIT_SHARDS=new Map();
 const FULL_POOLS_LOADED=new Set();
 const QUESTION_UNIT_SHARDS=Object.create(null);
 let QUESTIONS_INDEX_CACHE=null;
+let QUICK_LEARN_MANIFEST_CACHE=null;
 let STATE_CACHE=null;
 let AVAILABLE_KEYS=null;
 function unitShardPath(poolName,unitId){
@@ -210,7 +212,7 @@ async function loadUnitShard(poolName,unitId){
       LOADED_UNIT_SHARDS.add(shardKey);
       return shard;
     }catch(err){
-      if(err&&err.status===404){
+      if(err&&err.status===404&&poolName!=='quickLearn'){
         return loadPool(poolName);
       }
       throw err;
@@ -239,6 +241,12 @@ async function loadQuestionsForUnits(unitIds){
   if(!unique.length)return [];
   const shards=await Promise.all(unique.map(u=>loadUnitShard('questions',u)));
   return mergeNormalizedQuestions(shards.filter(Boolean));
+}
+async function loadQuickLearnManifest(){
+  if(QUICK_LEARN_MANIFEST_CACHE)return QUICK_LEARN_MANIFEST_CACHE;
+  const manifest=await fetchJSON('content/quick-learn/units/manifest.json','Quick Learn unit manifest');
+  QUICK_LEARN_MANIFEST_CACHE=manifest;
+  return manifest;
 }
 async function loadAvailability(){
   if(AVAILABLE_KEYS)return AVAILABLE_KEYS;
@@ -1185,7 +1193,7 @@ function progressivePrefetch(paths){
 }
 function scheduleProgressivePrefetch(page){
   const next={
-    home:['data/syllabus-index.json','content/questions/questions.json','content/quick-learn/quick_cards.json'],
+    home:['data/syllabus-index.json','content/questions/questions.json'],
     daily3:['content/active-recall/active_recall.json','content/questions/questions.json'],
     'active-recall':['content/microtopics/micro_topics.json'],
     revision:['content/active-recall/active_recall.json','content/revision/revision_guidance.json','content/microtopics/micro_topics.json','content/questions/questions.json'],
@@ -1227,7 +1235,7 @@ const loadStudyData=async()=>{
   if(page==='home'||page==='start')prepareHomeDecision();
   safeRender();
   if(page==='home'){
-    loadPool('quickLearn').then(()=>{renderQuickLearn();}).catch(()=>{});
+    loadHomeQuickLearn().then(()=>{renderQuickLearn();}).catch(()=>{});
   }
   scheduleProgressivePrefetch(page);
   return true;
@@ -2082,24 +2090,18 @@ function safeQuickLearnHref(rawHref,fallbackHref='learn.html'){
   if(/^[a-z0-9-]+\.html(?:[?#][^\s"'<>\\]*)?$/i.test(trimmed))return trimmed;
   return fallbackHref;
 }
-function quickLearnItem(){
-  const pool=CONTENT_POOLS.quickLearn;
-  const canonicalKeys=new Set(syllabusItems().map(x=>x.k));
-  const bank=pool&&typeof pool==='object'
-    ? Object.values(pool).filter(x=>x&&x.id&&x.unit!=null&&x.topic!=null&&x.micro!=null&&canonicalKeys.has(key(x.unit,x.topic,x.micro)))
-    : [];
-  const fallback=CONTENT_POOLS.homeLearning?.quick_learn;
-  if(!bank.length&&fallback?.id){
-    return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:safeQuickLearnHref(fallback.href,quickLearnFallbackHref(fallback))};
-  }
-  if(!bank.length)return null;
-  const keyName='netPsychQuickLearnCycle';let cycle={seen:[],cycle:0};
-  try{const stored=JSON.parse(localStorage.getItem(keyName)||'null');if(stored&&Array.isArray(stored.seen))cycle={seen:stored.seen,cycle:Number(stored.cycle)||0}}catch(e){}
-  const validIds=new Set(bank.map(x=>x.id));
-  const prevLast=cycle.seen[cycle.seen.length-1];
-  let seen=cycle.seen.filter(id=>validIds.has(id));
-  let unseen=bank.filter(x=>!seen.includes(x.id));
-  if(!unseen.length){cycle={seen:[],cycle:cycle.cycle+1};seen=[];unseen=bank.slice()}
+const QUICK_LEARN_CYCLE_KEY='netPsychQuickLearnCycle';
+function readQuickLearnCycle(){
+  let cycle={seen:[],cycle:0};
+  try{
+    const stored=JSON.parse(localStorage.getItem(QUICK_LEARN_CYCLE_KEY)||'null');
+    if(stored&&Array.isArray(stored.seen)){
+      cycle={seen:[...new Set(stored.seen.filter(id=>typeof id==='string'&&id))],cycle:Number(stored.cycle)||0};
+    }
+  }catch(e){}
+  return cycle;
+}
+function quickLearnProgressPredicates(){
   const now=Date.now(),progressByKey=new Map();
   const progressFor=k=>{if(!progressByKey.has(k))progressByKey.set(k,getP(k));return progressByKey.get(k)};
   const isDue=k=>{const p=progressFor(k);return Boolean(p.next&&Date.parse(p.next)<=now)};
@@ -2111,14 +2113,127 @@ function quickLearnItem(){
     return hist.filter(x=>x&&x.correct===true).length/hist.length<0.6;
   };
   const isStarted=k=>isStartedProgress(progressFor(k));
+  return {isDue,isWeak,isStarted};
+}
+function quickLearnManifestUnits(manifest){
+  const list=Array.isArray(manifest?.units)?manifest.units.filter(u=>u&&u.id!=null&&(Number(u.count)||0)>0).map(u=>({id:String(u.id),count:Number(u.count)||0})):[];
+  if(list.length)return list;
+  return units().map(u=>({id:String(u.id),count:0}));
+}
+function quickLearnSeenCountsByUnit(seen){
+  const counts=new Map();
+  for(const id of seen){
+    const unitId=String(id).split('-')[0];
+    if(unitId)counts.set(unitId,(counts.get(unitId)||0)+1);
+  }
+  return counts;
+}
+function selectQuickLearnUnitId(manifest,excludeUnits=new Set()){
+  const availableUnits=quickLearnManifestUnits(manifest).filter(u=>!excludeUnits.has(u.id));
+  if(!availableUnits.length)return null;
+  const unitMeta=new Map(availableUnits.map(u=>[u.id,u]));
+  const cycle=readQuickLearnCycle();
+  const seenCounts=quickLearnSeenCountsByUnit(cycle.seen);
+  const hasUnseen=unitId=>{
+    const meta=unitMeta.get(String(unitId));
+    if(!meta)return false;
+    return meta.count>0?(seenCounts.get(meta.id)||0)<meta.count:true;
+  };
+  const {isDue,isWeak,isStarted}=quickLearnProgressPredicates();
+  const dueScores=new Map(),weakScores=new Map(),startedScores=new Map();
+  for(const item of syllabusItems()){
+    const unitId=String(item.u.id);
+    if(!hasUnseen(unitId))continue;
+    if(isDue(item.k))dueScores.set(unitId,(dueScores.get(unitId)||0)+1);
+    else if(isWeak(item.k))weakScores.set(unitId,(weakScores.get(unitId)||0)+1);
+    else if(isStarted(item.k))startedScores.set(unitId,(startedScores.get(unitId)||0)+1);
+  }
+  const pickTop=scores=>{
+    let bestId=null,bestCount=0;
+    for(const u of availableUnits){
+      const count=scores.get(u.id)||0;
+      if(count>bestCount){bestCount=count;bestId=u.id;}
+    }
+    return bestId;
+  };
+  const priorityUnit=pickTop(dueScores)||pickTop(weakScores)||pickTop(startedScores);
+  if(priorityUnit)return priorityUnit;
+  const unexhausted=availableUnits.filter(u=>hasUnseen(u.id));
+  if(unexhausted.length){
+    const prevLast=cycle.seen[cycle.seen.length-1];
+    const lastUnit=prevLast?String(prevLast).split('-')[0]:'';
+    if(lastUnit&&unexhausted.some(u=>u.id===lastUnit))return lastUnit;
+    return unexhausted[0].id;
+  }
+  return availableUnits[0].id;
+}
+async function loadHomeQuickLearn(){
+  const manifest=await loadQuickLearnManifest().catch(()=>null);
+  const unitId=selectQuickLearnUnitId(manifest);
+  if(!unitId)return null;
+  const shard=await loadUnitShard('quickLearn',unitId);
+  const cycle=readQuickLearnCycle();
+  const seenSet=new Set(cycle.seen);
+  const shardValues=shard&&typeof shard==='object'?Object.values(shard):[];
+  const hasUnseenInShard=shardValues.some(x=>x&&x.id&&!seenSet.has(x.id));
+  if(!hasUnseenInShard){
+    const nextUnitId=selectQuickLearnUnitId(manifest,new Set([String(unitId)]));
+    if(nextUnitId&&nextUnitId!==unitId){
+      const nextMeta=quickLearnManifestUnits(manifest).find(u=>u.id===nextUnitId);
+      const seenCounts=quickLearnSeenCountsByUnit(cycle.seen);
+      const nextHasUnseen=!nextMeta||nextMeta.count<=0||(seenCounts.get(nextUnitId)||0)<nextMeta.count;
+      if(nextHasUnseen){
+        return loadUnitShard('quickLearn',nextUnitId);
+      }
+    }
+  }
+  return shard;
+}
+function quickLearnItem(){
+  const pool=CONTENT_POOLS.quickLearn;
+  const canonicalKeys=new Set(syllabusItems().map(x=>x.k));
+  const bank=pool&&typeof pool==='object'
+    ? Object.values(pool).filter(x=>x&&x.id&&x.unit!=null&&x.topic!=null&&x.micro!=null&&canonicalKeys.has(key(x.unit,x.topic,x.micro)))
+    : [];
+  const fallback=CONTENT_POOLS.homeLearning?.quick_learn;
+  if(!bank.length&&fallback?.id){
+    return {...fallback,category:fallback.category||fallback.angle||'CONCEPT',href:safeQuickLearnHref(fallback.href,quickLearnFallbackHref(fallback))};
+  }
+  if(!bank.length)return null;
+  let cycle=readQuickLearnCycle();
+  const validIds=new Set(bank.map(x=>x.id));
+  const loadedUnitIds=new Set(bank.map(x=>String(x.unit)));
+  const prevLast=cycle.seen[cycle.seen.length-1];
+  let seen=FULL_POOLS_LOADED.has('quickLearn')
+    ? cycle.seen.filter(id=>validIds.has(id))
+    : cycle.seen.filter(id=>{const uid=String(id).split('-')[0];return !loadedUnitIds.has(uid)||validIds.has(id);});
+  let seenSet=new Set(seen);
+  let unseen=bank.filter(x=>!seenSet.has(x.id));
+  if(!unseen.length){
+    const manifestUnits=Array.isArray(QUICK_LEARN_MANIFEST_CACHE?.units)
+      ? QUICK_LEARN_MANIFEST_CACHE.units.filter(u=>u&&u.id!=null&&(Number(u.count)||0)>0)
+      : [];
+    const seenCounts=quickLearnSeenCountsByUnit(seen);
+    const hasOtherUnexhaustedUnit=manifestUnits.some(u=>!loadedUnitIds.has(String(u.id))&&(seenCounts.get(String(u.id))||0)<(Number(u.count)||0));
+    if(hasOtherUnexhaustedUnit){
+      unseen=bank.slice();
+    }else{
+      cycle={seen:[],cycle:cycle.cycle+1};
+      seen=[];
+      seenSet=new Set();
+      unseen=bank.slice();
+    }
+  }
+  const {isDue,isWeak,isStarted}=quickLearnProgressPredicates();
   const cardKey=x=>key(x.unit,x.topic,x.micro);
   const dueCards=unseen.filter(x=>isDue(cardKey(x)));
   const weakCards=dueCards.length?[]:unseen.filter(x=>isWeak(cardKey(x)));
   const startedCards=(dueCards.length||weakCards.length)?[]:unseen.filter(x=>isStarted(cardKey(x)));
   const candidates=dueCards.length?dueCards:weakCards.length?weakCards:startedCards.length?startedCards:unseen;
   let poolItems=candidates.filter(x=>x.id!==prevLast);if(!poolItems.length)poolItems=candidates;
-  const item=poolItems[Math.floor(Math.random()*poolItems.length)];seen=[...seen,item.id];
-  try{localStorage.setItem(keyName,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
+  const item=poolItems[Math.floor(Math.random()*poolItems.length)];
+  if(!seenSet.has(item.id)){seen=[...seen,item.id];}
+  try{localStorage.setItem(QUICK_LEARN_CYCLE_KEY,JSON.stringify({cycle:cycle.cycle,seen}))}catch(e){}
   return {...item,category:item.category||item.angle||'CONCEPT',href:safeQuickLearnHref(item.href,quickLearnFallbackHref(item))};
 }
 function renderQuickLearn(){
