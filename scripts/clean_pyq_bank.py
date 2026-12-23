@@ -61,8 +61,8 @@ ABOVE_PASSAGE_REF_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Self-contained stems whose wording uses "above example" to refer to an inline sentence in the same stem.
-SELF_CONTAINED_ABOVE_IDS = {"June-2019-71"}
+# Self-contained stems whose wording uses "above example" or "the passage of time" inline.
+SELF_CONTAINED_ABOVE_IDS = {"June-2019-71", "June-2024-67"}
 
 # True compound words where "<left>- <right>" should preserve the hyphen ("<left>-<right>").
 COMPOUND_HYPHEN_ALLOWLIST = {
@@ -213,21 +213,78 @@ def clean_passage_text(raw_passage: str) -> str:
     return text.strip()
 
 
+def _iter_xlsx_rows_stdlib(workbook_path: Path):
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    ns = {
+        "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+        "rel": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    }
+    with zipfile.ZipFile(workbook_path, "r") as zf:
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in root.findall("main:si", ns):
+                shared_strings.append("".join(t.text or "" for t in si.findall(".//main:t", ns)))
+
+        wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
+        rels_root = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
+        rel_targets = {
+            rel.attrib.get("Id"): rel.attrib.get("Target", "")
+            for rel in rels_root
+            if rel.attrib.get("Id")
+        }
+        sheets = wb_root.findall(".//main:sheet", ns)
+        chosen = next((s for s in sheets if s.attrib.get("name") == "Question Bank"), sheets[0])
+        rid = chosen.attrib.get(f"{{{ns['rel']}}}id")
+        target = rel_targets[rid].lstrip("/")
+        if not target.startswith("xl/"):
+            target = "xl/" + target
+
+        ws_root = ET.fromstring(zf.read(target))
+        for row_el in ws_root.findall(".//main:sheetData/main:row", ns):
+            cells: dict[int, str] = {}
+            max_col = -1
+            for c in row_el.findall("main:c", ns):
+                ref = c.attrib.get("r", "")
+                letters = "".join(ch for ch in ref if ch.isalpha())
+                col = 0
+                for ch in letters:
+                    col = col * 26 + (ord(ch.upper()) - ord("A") + 1)
+                col_idx = col - 1
+                if col_idx < 0:
+                    continue
+                ctype = c.attrib.get("t", "")
+                if ctype == "inlineStr":
+                    val = "".join(t.text or "" for t in c.findall(".//main:t", ns))
+                else:
+                    v_el = c.find("main:v", ns)
+                    raw = v_el.text if v_el is not None and v_el.text is not None else ""
+                    if ctype == "s" and raw.isdigit() and int(raw) < len(shared_strings):
+                        val = shared_strings[int(raw)]
+                    else:
+                        val = raw
+                cells[col_idx] = val
+                if col_idx > max_col:
+                    max_col = col_idx
+            if max_col >= 0:
+                yield [cells.get(i, "") for i in range(max_col + 1)]
+
+
 def load_workbook_passages(workbook_path: Path, valid_sessions: set[str]) -> dict[tuple[str, int], tuple[str, str]]:
     """Return mapping of (session, question_number) -> (passage_group_id, clean_passage)."""
     if not workbook_path.exists():
         raise FileNotFoundError(f"Workbook not found: {workbook_path}")
+    wb = None
     try:
         from openpyxl import load_workbook
-    except ImportError as exc:
-        raise RuntimeError(
-            "openpyxl is required to backfill passages from question_bank.xlsx. "
-            "Install it (e.g. pip install openpyxl) and re-run."
-        ) from exc
-
-    wb = load_workbook(workbook_path, read_only=True, data_only=True)
-    ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
-    rows = ws.iter_rows(values_only=True)
+    except ImportError:
+        rows = iter(_iter_xlsx_rows_stdlib(workbook_path))
+    else:
+        wb = load_workbook(workbook_path, read_only=True, data_only=True)
+        ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
+        rows = ws.iter_rows(values_only=True)
     headers = [str(v).strip() if v is not None else "" for v in next(rows)]
 
     mapping: dict[tuple[str, int], tuple[str, str]] = {}
@@ -260,7 +317,8 @@ def load_workbook_passages(workbook_path: Path, valid_sessions: set[str]) -> dic
         for target_qno in range(start_q, end_q + 1):
             mapping[(sess, target_qno)] = (group_id, passage_text)
 
-    wb.close()
+    if wb is not None:
+        wb.close()
     return mapping
 
 
