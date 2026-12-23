@@ -12,6 +12,8 @@ on:
       - "supabase/**"
       - "scripts/**"
       - "content/**"
+      - "data/syllabus-index.json"
+      - "data/mcq_mapping.json"
       - "data/content-quality-baseline.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
@@ -27,6 +29,8 @@ on:
       - "supabase/**"
       - "scripts/**"
       - "content/**"
+      - "data/syllabus-index.json"
+      - "data/mcq_mapping.json"
       - "data/content-quality-baseline.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
@@ -52,6 +56,7 @@ jobs:
         run: |
           python -m py_compile scripts/source_to_content.py scripts/validate_content.py scripts/reconcile_pyq_yield.py scripts/test_reconcile_pyq_yield.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py
           python -m unittest scripts.test_reconcile_pyq_yield -v
+          python scripts/reconcile_pyq_yield.py --check
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
       - name: Build static syllabus pages
@@ -61,11 +66,6 @@ jobs:
         run: node scripts/build-content-shards.mjs
       - name: Validate published content
         run: python scripts/validate_content.py
-
-          python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py scripts/test_pyq_remediation.py
-          python -m unittest scripts.test_chatgpt_pipeline -v
-          python -m unittest scripts.test_source_extraction_cache -v
-          python -m unittest scripts.test_pyq_remediation -v
       - name: Check runtime loading and page route contracts
         run: |
           node scripts/validate-runtime-contracts.js

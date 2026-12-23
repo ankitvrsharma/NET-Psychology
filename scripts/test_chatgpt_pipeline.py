@@ -96,7 +96,7 @@ class ChatGPTPacketTests(unittest.TestCase):
         for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 
-    def _sample_package(self, mid, core, detailed, prompt_text):
+    def _sample_rewrite_package(self, mid, core, detailed, prompt_text):
         return {
             "microtopic_id": mid,
             "core_explanation": core,
@@ -120,6 +120,8 @@ class ChatGPTPacketTests(unittest.TestCase):
                     "explanation": "Option A accurately reflects the canonical concept.",
                 }
             ],
+            "sources": ["aron-statistics-6e"],
+            "citations": [{"source_id": "aron-statistics-6e", "pages": "10-12", "scope": "core_explanation"}],
         }
 
     def test_package_response_rejects_duplicate_explanation(self):
@@ -128,13 +130,13 @@ class ChatGPTPacketTests(unittest.TestCase):
             "Signal detection theory separates sensory sensitivity from response bias under uncertainty "
             "using noise and signal-plus-noise distributions across detection trials."
         )
-        pkg1 = self._sample_package(
+        pkg1 = self._sample_rewrite_package(
             "5-7-1",
             shared_core,
             "Detailed explanation of assumptions of signal detection theory including Gaussian noise distributions and criterion placement.",
             "Explain Assumptions of signal detection theory.",
         )
-        pkg2 = self._sample_package(
+        pkg2 = self._sample_rewrite_package(
             "5-7-2",
             shared_core,
             "Detailed explanation of applications of signal detection theory in medical radiology, vigilance monitoring, and memory tasks.",
@@ -150,7 +152,7 @@ class ChatGPTPacketTests(unittest.TestCase):
 
     def test_package_response_rejects_prompt_and_opening_title_mismatch(self):
         refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
-        bad_pkg = self._sample_package(
+        bad_pkg = self._sample_rewrite_package(
             "6-4-5",
             "Decision-making models describe how alternatives are evaluated and selected under varying levels of risk, uncertainty, and bounded rationality.",
             "Decision-making models contrast normative expected-utility rules with heuristic and satisficing strategies in choice behavior.",
@@ -698,6 +700,171 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertIn("admin-content/", edge)
         self.assertIn("'content/microtopics/micro_topics.json'", edge)
         self.assertIn("'content/questions/questions.json'", edge)
+
+    def test_pyq_syllabus_mapping_packet_scopes_unmapped_by_session_and_batch_with_candidates(self):
+        refs = packet.stc.canonical(packet.stc.load(packet.stc.SYLLABUS))
+        qstore = {
+            "pyq": [
+                {"id": "June-2024-1", "session": "June 2024", "question_number": 1, "question": "Which research design examines phenomenology and ethnography?", "options": ["A", "B", "C", "D"], "answer": 0, "explanation": "Qualitative methods.", "unit": None, "topic": None, "micro": None},
+                {"id": "June-2024-2", "session": "June 2024", "question_number": 2, "question": "ANOVA partitions variance between and within groups.", "options": ["A", "B", "C", "D"], "answer": 1, "explanation": "Analysis of variance.", "unit": None, "topic": None, "micro": None},
+                {"id": "August-2024-1", "session": "August 2024", "question_number": 1, "question": "Classical conditioning involves conditioned stimulus.", "options": ["A", "B", "C", "D"], "answer": 2, "explanation": "Pavlovian learning.", "unit": None, "topic": None, "micro": None},
+                {"id": "June-2023-1", "session": "June 2023", "question_number": 1, "question": "Already mapped question.", "options": ["A", "B", "C", "D"], "answer": 0, "explanation": "Mapped.", "unit": 1, "topic": 1, "micro": 1},
+            ],
+            "practice": [],
+        }
+        records, meta = packet.build_pyq_syllabus_mapping_records(
+            qstore, refs, target_session="June 2024", batch_size=1, batch_index=0
+        )
+        self.assertEqual(meta["total_eligible"], 2)
+        self.assertEqual(meta["total_batches"], 2)
+        self.assertEqual(meta["returned"], 1)
+        self.assertEqual(records[0]["id"], "June-2024-1")
+        self.assertEqual(len(records[0]["candidate_refs"]), 8)
+        self.assertTrue(all(c["id"] in refs for c in records[0]["candidate_refs"]))
+
+        records_b1, meta_b1 = packet.build_pyq_syllabus_mapping_records(
+            qstore, refs, target_session="June 2024", batch_size=1, batch_index=1
+        )
+        self.assertEqual(meta_b1["returned"], 1)
+        self.assertEqual(records_b1[0]["id"], "June-2024-2")
+
+    def test_pyq_syllabus_mapping_importer_accepts_valid_and_rejects_invalid_payloads(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        qstore = {
+            "pyq": [
+                {"id": "June-2024-1", "session": "June 2024", "question": "Phenomenology question?", "options": ["A", "B", "C", "D"], "answer": 2, "explanation": "Explanation.", "unit": None, "topic": None, "micro": None},
+                {"id": "June-2024-2", "session": "June 2024", "question": "ANOVA question?", "options": ["A", "B", "C", "D"], "answer": 1, "explanation": "Explanation.", "unit": None, "topic": None, "micro": None},
+            ],
+            "practice": [],
+        }
+        with patch.object(importer.stc, "load", return_value=qstore), patch.object(importer, "load_ledger_entries", return_value={}):
+            # Valid mapping
+            cleaned, errors = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [{"id": "June-2024-1", "microtopic_id": "2-16-1", "rationale": "Question directly tests ANOVA variance partitioning."}]},
+                {"target_session": "June 2024"},
+                refs,
+                {"items": {}},
+            )
+            self.assertEqual(errors, [])
+            self.assertEqual(len(cleaned), 1)
+            self.assertEqual((cleaned[0]["unit"], cleaned[0]["topic"], cleaned[0]["micro"]), (2, 16, 1))
+
+            # Non-canonical microtopic_id
+            _, err_noncanon = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [{"id": "June-2024-1", "microtopic_id": "99-99-99", "rationale": "Invalid canonical key test."}]},
+                {},
+                refs,
+                {"items": {}},
+            )
+            self.assertTrue(any("non-canonical microtopic_id" in e for e in err_noncanon), err_noncanon)
+
+            # Unknown PYQ ID
+            _, err_unknown = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [{"id": "Does-Not-Exist-999", "microtopic_id": "2-16-1", "rationale": "Unknown question ID test."}]},
+                {},
+                refs,
+                {"items": {}},
+            )
+            self.assertTrue(any("unknown PYQ ID" in e for e in err_unknown), err_unknown)
+
+            # Duplicate PYQ ID
+            _, err_dup = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [
+                    {"id": "June-2024-1", "microtopic_id": "2-16-1", "rationale": "First mapping entry for June-2024-1."},
+                    {"id": "June-2024-1", "microtopic_id": "2-16-1", "rationale": "Duplicate mapping entry for June-2024-1."},
+                ]},
+                {},
+                refs,
+                {"items": {}},
+            )
+            self.assertTrue(any("duplicate PYQ mapping ID" in e for e in err_dup), err_dup)
+
+            # Edits to protected PYQ fields
+            _, err_protected = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [{
+                    "id": "June-2024-1",
+                    "microtopic_id": "2-16-1",
+                    "rationale": "Attempting to alter protected fields.",
+                    "question": "Rewritten question stem",
+                    "answer": 0,
+                }]},
+                {},
+                refs,
+                {"items": {}},
+            )
+            self.assertTrue(any("protected PYQ fields" in e for e in err_protected), err_protected)
+
+            # EXPERT VERIFIED lock respected
+            _, err_locked = importer.validate_pyq_syllabus_mapping_response(
+                {"pyq_mappings": [{"id": "June-2024-1", "microtopic_id": "2-16-1", "rationale": "Attempting to modify locked PYQ."}]},
+                {},
+                refs,
+                {"items": {"questions": {"June-2024-1": "EXPERT VERIFIED"}}},
+            )
+            self.assertTrue(any("EXPERT VERIFIED" in e for e in err_locked), err_locked)
+
+    def test_apply_staged_pyq_mappings_preserves_authentic_fields_and_optionally_records_overrides(self):
+        import tempfile
+        from scripts import source_to_content as stc
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            staging = tmp / "staging"
+            staging.mkdir()
+            approved = {
+                "schema_version": 2,
+                "operation": "pyq_syllabus_mapping",
+                "record_overrides": True,
+                "pyq_mappings": [
+                    {"id": "June-2024-1", "microtopic_id": "2-16-1", "unit": 2, "topic": 16, "micro": 1, "rationale": "Tests one-way ANOVA F-ratio."}
+                ],
+            }
+            (staging / "canonical-content-approved.json").write_text(json.dumps(approved), encoding="utf-8")
+            original_pyq = {
+                "id": "June-2024-1",
+                "session": "June 2024",
+                "question_number": 1,
+                "question": "Authentic PYQ stem.",
+                "options": ["Opt A", "Opt B", "Opt C", "Opt D"],
+                "answer": 2,
+                "type": "PYQ",
+                "explanation": "Authentic explanation.",
+                "unit": None,
+                "topic": None,
+                "micro": None,
+                "provenance": {"source": "telegram-quiz/data/question_bank.xlsx"},
+            }
+            q_path = tmp / "questions.json"
+            q_path.write_text(json.dumps({"schema_version": 1, "pyq": [original_pyq], "practice": []}), encoding="utf-8")
+            mapping_path = tmp / "mcq_mapping.json"
+            mapping_path.write_text(json.dumps({"schema_version": 2, "topic_map": {}, "question_overrides": {}}), encoding="utf-8")
+            ver_path = tmp / "verification-state.json"
+            ver_path.write_text(json.dumps({"schema_version": 3, "items": {}, "updated_at": ""}), encoding="utf-8")
+            empty_json = tmp / "empty.json"
+            empty_json.write_text("{}", encoding="utf-8")
+            (tmp / "content/deep-dive").mkdir(parents=True)
+            (tmp / "content/deep-dive/deep_dive.json").write_text("{}", encoding="utf-8")
+            (tmp / "content/active-recall").mkdir(parents=True)
+            (tmp / "content/active-recall/active_recall.json").write_text("{}", encoding="utf-8")
+            (tmp / "content/practice").mkdir(parents=True)
+            (tmp / "content/practice/practice_mcqs.json").write_text("{}", encoding="utf-8")
+
+            with patch.object(stc, "STAGING", staging), \
+                 patch.object(stc, "QUESTIONS", q_path), \
+                 patch.object(stc, "MCQ_MAPPING", mapping_path), \
+                 patch.object(stc, "VERIFICATION", ver_path), \
+                 patch.object(stc, "MICRO", empty_json), \
+                 patch.object(stc, "REVISION", empty_json), \
+                 patch.object(stc, "ROOT", tmp), \
+                 patch("sys.argv", ["source_to_content.py", "--apply-staged"]):
+                self.assertEqual(stc.main(), 0)
+
+            q_after = json.loads(q_path.read_text(encoding="utf-8"))["pyq"][0]
+            self.assertEqual((q_after["unit"], q_after["topic"], q_after["micro"]), (2, 16, 1))
+            for protected in ("question", "options", "answer", "session", "question_number", "explanation", "provenance", "type"):
+                self.assertEqual(q_after[protected], original_pyq[protected])
+            mapping_after = json.loads(mapping_path.read_text(encoding="utf-8"))
+            self.assertEqual(mapping_after["question_overrides"]["June-2024-1"]["target"], "2-16-1")
 
 
 if __name__ == "__main__":

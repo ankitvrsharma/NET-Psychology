@@ -53,6 +53,7 @@ ACRONYM_EXPANSIONS={
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 PRACTICE_GEN_OP="practice_mcq_generation"
+PYQ_SYLLABUS_MAPPING_OP="pyq_syllabus_mapping"
 
 def uncovered_microtopic_ids(refs,qstore,practice_store):
     covered=set()
@@ -222,23 +223,100 @@ def covered_microtopic_ids():
 
 def make_markdown(packet):
     prompt=packet["chatgpt_prompt"]
-    return "# ChatGPT Content Generation Packet\n\n"+prompt+"\n\n---\n\n## Packet metadata\n\n- Request ID: "+str(packet["request"].get("request_id",""))+"\n- Operation: "+packet["operation"]+"\n- Approved repository source files: "+str(len(packet["source_manifest"]))+"\n- Topic packages: "+str(len(packet["topics"]))+"\n- Additional records: "+str(len(packet.get("records",[])))+"\n\nThe source manifest and excerpts below are the only factual sources permitted for this task. Do not use external resources or general model knowledge.\n\n## Source manifest\n\n"+json.dumps(packet["source_manifest"],ensure_ascii=False,indent=2)+"\n\n## Packet JSON\n\n"+json.dumps({k:v for k,v in packet.items() if k!="chatgpt_prompt"},ensure_ascii=False,indent=2)+"\n"
+    catalog_section=""
+    if packet.get("canonical_catalog"):
+        catalog_section="\n\n## Canonical micro-topic catalog\n\n"+json.dumps(packet["canonical_catalog"],ensure_ascii=False,indent=2)
+    return "# ChatGPT Content Generation Packet\n\n"+prompt+"\n\n---\n\n## Packet metadata\n\n- Request ID: "+str(packet["request"].get("request_id",""))+"\n- Operation: "+packet["operation"]+"\n- Approved repository source files: "+str(len(packet["source_manifest"]))+"\n- Topic packages: "+str(len(packet["topics"]))+"\n- Additional records: "+str(len(packet.get("records",[])))+"\n\nThe source manifest and excerpts below are the only factual sources permitted for this task. Do not use external resources or general model knowledge.\n\n## Source manifest\n\n"+json.dumps(packet["source_manifest"],ensure_ascii=False,indent=2)+catalog_section+"\n\n## Packet JSON\n\n"+json.dumps({k:v for k,v in packet.items() if k!="chatgpt_prompt"},ensure_ascii=False,indent=2)+"\n"
+
+def build_pyq_syllabus_mapping_records(qstore,refs,requested_ids=None,target_session="",batch_size=MAX_RECORDS,batch_index=0,candidate_limit=8):
+    requested_set={str(x).strip() for x in (requested_ids or []) if str(x).strip()}
+    session_filter=str(target_session or "").strip()
+    eligible=[]
+    for item in records_for(qstore,"pyq"):
+        if not isinstance(item,dict): continue
+        rid=str(item.get("id","")).strip()
+        if not rid: continue
+        if requested_set:
+            if rid not in requested_set: continue
+        else:
+            if canonical_id(item): continue
+            if item.get("quarantined"): continue
+        if session_filter and str(item.get("session","")).strip().lower()!=session_filter.lower():
+            continue
+        eligible.append(item)
+    total_eligible=len(eligible)
+    size=max(1,int(batch_size or MAX_RECORDS))
+    index=max(0,int(batch_index or 0))
+    start=index*size
+    batch=eligible[start:start+size]
+    records=[]
+    for item in batch:
+        rid=str(item.get("id","")).strip()
+        options_text=" ".join(str(o) for o in (item.get("options") or []))
+        q_text=" ".join(part for part in (str(item.get("question","")),options_text,str(item.get("explanation",""))) if part).strip()
+        candidates=[
+            {
+                "id":c["id"],
+                "unit":c["unit"],
+                "topic":c["topic"],
+                "micro":c["micro"],
+                "title":c["title"],
+                "topic_title":c["topic_title"],
+                "unit_title":c["unit_title"],
+            }
+            for c in stc.candidate_refs(q_text,refs,n=candidate_limit)
+        ]
+        records.append({
+            "record_type":"pyq",
+            "id":rid,
+            "session":str(item.get("session","")),
+            "question_number":item.get("question_number"),
+            "current":item,
+            "candidate_refs":candidates,
+        })
+    batch_meta={
+        "total_eligible":total_eligible,
+        "batch_size":size,
+        "batch_index":index,
+        "total_batches":math.ceil(total_eligible/size) if total_eligible else 0,
+        "returned":len(records),
+        "session_filter":session_filter,
+    }
+    return records,batch_meta
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source-triggered",action="store_true")
+    parser.add_argument("--operation",default="",help="Override operation from data/content-generation-request.json")
+    parser.add_argument("--session",default="",help="Filter pyq_syllabus_mapping to a specific exam session (e.g. 'June 2024')")
+    parser.add_argument("--batch-size",type=int,default=0,help="Override batch size for pyq_syllabus_mapping (default: 50)")
+    parser.add_argument("--batch-index",type=int,default=None,help="Zero-based batch index for pyq_syllabus_mapping (default: 0)")
+    parser.add_argument("--out-json",type=Path,default=None,help="Optional output path for packet JSON")
+    parser.add_argument("--out-md",type=Path,default=None,help="Optional output path for packet Markdown")
     args=parser.parse_args()
     request=stc.load(REQUEST) if REQUEST.exists() else {}
-    operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
+    operation="package_rewrite" if args.source_triggered else str(args.operation or request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
-    if operation not in PACKAGE_OPS|{PRACTICE_GEN_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
+    elif args.operation:
+        request={**request,"operation":operation}
+    if args.session:
+        request={**request,"target_session":args.session}
+    if args.batch_size:
+        request={**request,"batch_size":args.batch_size}
+    if args.batch_index is not None:
+        request={**request,"batch_index":args.batch_index}
+    if operation not in PACKAGE_OPS|{PRACTICE_GEN_OP,PYQ_SYLLABUS_MAPPING_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
-    source_chunks,source_meta,stats=stc.load_source_library()
+    if operation==PYQ_SYLLABUS_MAPPING_OP:
+        source_chunks,source_meta,stats=[],[],{"files":0,"chunks":0,"characters":0,"cache_hits":0,"cache_misses":0}
+    else:
+        source_chunks,source_meta,stats=stc.load_source_library()
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
-    requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
+    statuses=verification.get("items") or {}
+    requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {PYQ_SYLLABUS_MAPPING_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
     unit_id=str(request.get("target_unit_id") or "").strip()
     if operation=="unit_rewrite":
         if not unit_id: raise SystemExit("Whole-unit enrichment requires target_unit_id.")
@@ -311,10 +389,33 @@ def main():
         raise SystemExit("No target micro-topics have matching source evidence in repository files.")
 
     records=[]
+    batch_meta=None
+    canonical_catalog=[]
     quick=stc.load(stc.QUICK) if operation=="quick_cards_rewrite" else {}
-    qstore=stc.load(stc.QUESTIONS) if operation in {"mcq_improvement","pyq_improvement","pyq_key_correction"} else {}
+    qstore=stc.load(stc.QUESTIONS) if operation in {PYQ_SYLLABUS_MAPPING_OP,"mcq_improvement","pyq_improvement","pyq_key_correction"} else {}
     ledger_entries=(stc.load(LEDGER).get("entries") or {}) if operation=="pyq_key_correction" and LEDGER.exists() else {}
-    if operation=="quick_cards_rewrite":
+    if operation==PYQ_SYLLABUS_MAPPING_OP:
+        target_session=str(request.get("target_session") or request.get("session") or "").strip()
+        batch_size=int(request.get("batch_size") or MAX_RECORDS)
+        batch_index=int(request.get("batch_index") or 0)
+        records,batch_meta=build_pyq_syllabus_mapping_records(
+            qstore,refs,requested_ids=requested_ids,target_session=target_session,batch_size=batch_size,batch_index=batch_index
+        )
+        canonical_catalog=[
+            {
+                "id":ref["id"],
+                "unit":ref["unit"],
+                "topic":ref["topic"],
+                "micro":ref["micro"],
+                "title":ref["title"],
+                "topic_title":ref["topic_title"],
+                "unit_title":ref["unit_title"],
+            }
+            for ref in refs.values()
+        ]
+        if not records:
+            raise SystemExit("No unmapped PYQ records found for "+PYQ_SYLLABUS_MAPPING_OP+(" in session "+target_session if target_session else "")+".")
+    elif operation=="quick_cards_rewrite":
         source_records=quick.items() if isinstance(quick,dict) else []
         for rid,item in source_records:
             if not isinstance(item,dict): continue
@@ -366,6 +467,13 @@ def main():
         "target_microtopics":"every included micro-topic ID in selected unit",
         "packages":"one complete connected package for every topic; do not skip any; every package MUST include sources (array of registered paper2_psychology source_id strings from source_manifest) and citations (array of {source_id, pages, scope} objects citing page numbers from source_excerpts)"
       },
+      PRACTICE_GEN_OP:{
+        "target_microtopics":"exact list of included uncovered micro-topic IDs",
+        "practice_packages":"array of {microtopic_id, practice_mcqs}; original practice MCQs only"
+      },
+      PYQ_SYLLABUS_MAPPING_OP:{
+        "pyq_mappings":"array of {id, microtopic_id, rationale}; map each existing PYQ id to a canonical unit-topic-micro key from canonical_catalog without modifying any PYQ text, options, answer, session, explanation, or provenance fields"
+      },
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},
       "pyq_improvement":{"question_updates":"array of {id, updates}; preserve authentic stem, options, answer, year and source; only improve explanation and whitespace formatting"},
@@ -385,16 +493,28 @@ For quick_cards_rewrite: preserve each card ID and syllabus mapping. Rewrite onl
 For mcq_improvement: improve clarity and formatting without changing what the question tests or the correct answer. Keep all options plausible and parallel where possible. Provide a step-by-step, conceptually useful explanation grounded in repository evidence; do not add unsupported facts.
 For pyq_improvement: this is authentic exam material. Preserve the question wording, option wording/order, correct answer, year, source and identity. You may normalize whitespace/line breaks in question/options only, not rephrase them. Improve only explanation and presentation. Never convert PYQs into generated practice or invent missing year/source.
 For pyq_key_correction: preserve authentic question wording, option wording/order, year, source and identity. You may update answer ONLY to the exact integer index recorded in ledger_entry (from data/pyq-answer-key-ledger.json), MUST include ledger_citation matching ledger_entry.provenance, and MUST rewrite explanation so its 'Correct answer: <LETTER>.' prefix and reasoning match the verified option.
-For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings.
-Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[{"microtopic_id":"...","core_explanation":"...","detailed_explanation":"...","recall_prompts":[...],"cross_references":[...],"revision_guidance":{...},"practice_mcqs":[...],"sources":["<source_id>"],"citations":[{"source_id":"<source_id>","pages":"<page_range>","scope":"core_explanation"}]}]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. Before finalizing, self-check source support, exact IDs, locks, page citations and operation-specific preservation rules.
+For pyq_syllabus_mapping: assign each PYQ record in records to its single best-fit canonical micro-topic key from canonical_catalog (using candidate_refs as starting hints, but verifying against the full canonical_catalog). Return ONLY {"request_id":"exact packet request ID","operation":"pyq_syllabus_mapping","pyq_mappings":[{"id":"existing-pyq-id","microtopic_id":"unit-topic-micro","rationale":"brief mapping rationale for human review"}]}. Never alter question text, options, answer index, session, explanation, or provenance fields.
+For every returned record use its existing ID exactly. Only return the keys permitted by the output contract. Do not create new cards/questions or change mappings (except pyq_syllabus_mapping which assigns canonical syllabus keys to unmapped PYQs).
+Return valid JSON only, no Markdown fences. For package operations return {"request_id":"exact packet request ID","operation":"exact operation","target_microtopics":[...],"packages":[{"microtopic_id":"...","core_explanation":"...","detailed_explanation":"...","recall_prompts":[...],"cross_references":[...],"revision_guidance":{...},"practice_mcqs":[...],"sources":["<source_id>"],"citations":[{"source_id":"<source_id>","pages":"<page_range>","scope":"core_explanation"}]}]}. For Quick Learn return {"request_id":"exact packet request ID","operation":"exact operation","quick_cards":[{"id":"existing-id","updates":{...}}]}. For question operations return {"request_id":"exact packet request ID","operation":"exact operation","question_updates":[{"id":"existing-id","updates":{...}}]}. For PYQ syllabus mapping return {"request_id":"exact packet request ID","operation":"pyq_syllabus_mapping","pyq_mappings":[{"id":"existing-id","microtopic_id":"unit-topic-micro","rationale":"..."}]}. Before finalizing, self-check source support, exact IDs, locks, page citations and operation-specific preservation rules.
 """
+    packet_payload={"request":request,"standing_instructions":instructions,"source_policy":policy,"source_manifest":source_meta,"topics":topics,"records":records}
+    if operation==PYQ_SYLLABUS_MAPPING_OP:
+        packet_payload["batch"]=batch_meta
+        packet_payload["canonical_catalog"]=canonical_catalog
     packet={"schema_version":2,"provider":"ChatGPT conversation (manual; no API)","operation":operation,"request":request,
       "source_cache_stats":stats,"source_manifest":source_meta,"standing_instructions":instructions,"source_policy":policy,
-      "topics":topics,"records":records,"chatgpt_prompt":prompt+ "\n\nPACKET JSON\n"+json.dumps({"request":request,"standing_instructions":instructions,"source_policy":policy,"source_manifest":source_meta,"topics":topics,"records":records},ensure_ascii=False,separators=(",",":"))}
-    OUT_JSON.parent.mkdir(parents=True,exist_ok=True)
-    OUT_JSON.write_text(json.dumps(packet,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    OUT_MD.write_text(make_markdown(packet)+"\n",encoding="utf-8")
-    print(f"Prepared {operation} ChatGPT packet: {OUT_JSON}; topics={len(topics)} records={len(records)} source_cache={json.dumps(stats,sort_keys=True)}")
+      "topics":topics,"records":records}
+    if operation==PYQ_SYLLABUS_MAPPING_OP:
+        packet["batch"]=batch_meta
+        packet["canonical_catalog"]=canonical_catalog
+    packet["chatgpt_prompt"]=prompt+ "\n\nPACKET JSON\n"+json.dumps(packet_payload,ensure_ascii=False,separators=(",",":"))
+    out_json=args.out_json or OUT_JSON
+    out_md=args.out_md or OUT_MD
+    out_json.parent.mkdir(parents=True,exist_ok=True)
+    out_md.parent.mkdir(parents=True,exist_ok=True)
+    out_json.write_text(json.dumps(packet,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    out_md.write_text(make_markdown(packet)+"\n",encoding="utf-8")
+    print(f"Prepared {operation} ChatGPT packet: {out_json}; topics={len(topics)} records={len(records)} source_cache={json.dumps(stats,sort_keys=True)}")
 
 if __name__=="__main__":
     main()
