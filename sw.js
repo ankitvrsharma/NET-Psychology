@@ -21,6 +21,7 @@ const SHELL=[
   './admin.css',
   './app.js',
   './app/mobile-nav.js',
+  './app/content-quality.js',
   './app/runtime.js',
   './feedback-config.js',
   './content-version.js',

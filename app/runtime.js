@@ -1307,6 +1307,9 @@ const units=()=>D?.units||[];
 const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
 const LEARNING_CONTENT_CACHE=new WeakMap();
 const computeHasLearningContent=m=>{
+  if(globalThis.NETPSY_CONTENT_QUALITY?.hasLearningContent){
+    return globalThis.NETPSY_CONTENT_QUALITY.hasLearningContent(m);
+  }
   if(m?.has_learning_content===true)return true;
   if(m?.has_learning_content===false)return false;
   const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
@@ -1315,15 +1318,16 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
 const hasLearningContent=m=>{
   if(!m||typeof m!=='object')return false;
-  if(LEARNING_CONTENT_CACHE.has(m))return LEARNING_CONTENT_CACHE.get(m);
+  const canonical=typeof m.id==='string'?CONTENT_POOLS.microtopics?.[m.id]:null;
+  const cacheKey=(canonical&&canonical.expert_explanation===m.expert_explanation&&canonical.has_learning_content===m.has_learning_content)?canonical:m;
+  if(LEARNING_CONTENT_CACHE.has(cacheKey))return LEARNING_CONTENT_CACHE.get(cacheKey);
   const result=computeHasLearningContent(m);
-  LEARNING_CONTENT_CACHE.set(m,result);
+  LEARNING_CONTENT_CACHE.set(cacheKey,result);
   return result;
 };
 let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
@@ -1331,7 +1335,7 @@ function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=n
 function ensureAllCache(){
   const pool=CONTENT_POOLS.microtopics??null;
   if(ALL_CACHE&&ALL_CACHE_D===D&&ALL_CACHE_POOL===pool)return;
-  const items=Object.freeze(syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>hasLearningContent(x.m)));
+  const items=Object.freeze(syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m),_src:pool?.[x.k]||x.m})).filter(x=>hasLearningContent(x._src)).map(({_src,...rest})=>rest));
   const byKey=new Map();
   for(const item of items)byKey.set(item.k,item);
   ALL_CACHE=items;
@@ -1342,7 +1346,7 @@ function ensureAllCache(){
 const all=()=>{ensureAllCache();return ALL_CACHE;};
 const allByKey=()=>{ensureAllCache();return ALL_BY_KEY_CACHE;};
 const dailyLearningItems=()=>all();
-const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
+const microAvailable=(u,t,m)=>hasLearningContent(CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)]||m);
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
 function dailySessionKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');return stored?.date===todayKeyString()&&Array.isArray(stored.items)?stored.items:[]}catch(e){return []}}
 function dailySessionItems(){const pool=CONTENT_POOLS.microtopics?dailyLearningItems():syllabusItems();return dailySessionKeys().map(k=>pool.find(x=>x.k===k)).filter(Boolean)}
