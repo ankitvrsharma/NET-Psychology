@@ -15,6 +15,150 @@ RAW_HTML_TAG_RE = re.compile(r'<\s*/?\s*[a-zA-Z!?]')
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+import clean_pyq_bank as cpb
+
+VERIFICATION_BUCKETS = {
+    "microtopics",
+    "deepDive",
+    "activeRecall",
+    "revision",
+    "practice",
+    "questions",
+    "quickCards",
+}
+MICROTOPIC_BUCKETS = {"microtopics", "deepDive", "activeRecall", "revision", "practice"}
+VERIFICATION_STATUSES = {"AI REVIEWED", "EXPERT VERIFIED", "NEEDS_REVISION"}
+
+
+def validate_verification_state(state, canonical_ids, question_ids, quick_card_ids):
+    assert isinstance(state, dict), "verification-state.json: root must be a JSON object"
+    assert state.get("schema_version") == 3, (
+        f"verification-state.json: expected schema_version 3, got {state.get('schema_version')!r}"
+    )
+    items = state.get("items")
+    assert isinstance(items, dict), "verification-state.json: items must be a JSON object"
+    unknown_buckets = sorted(set(items) - VERIFICATION_BUCKETS)
+    assert not unknown_buckets, (
+        f"verification-state.json: unknown buckets: {', '.join(unknown_buckets)}"
+    )
+    total_entries = 0
+    for bucket, entries in items.items():
+        assert isinstance(entries, dict), f"verification-state.json: bucket {bucket} must be an object"
+        valid_ids = (
+            canonical_ids if bucket in MICROTOPIC_BUCKETS
+            else question_ids if bucket == "questions"
+            else quick_card_ids
+        )
+        for item_id, status in entries.items():
+            sid = str(item_id)
+            assert status in VERIFICATION_STATUSES, (
+                f"verification-state.json: invalid status {status!r} for {bucket}:{sid}"
+            )
+            assert sid in valid_ids, (
+                f"verification-state.json: orphaned ID {sid!r} in bucket {bucket}"
+            )
+            total_entries += 1
+    return total_entries
+
+
+def validate_questions(questions, canonical):
+    errors = []
+    if not questions:
+        errors.append("questions.json: empty question pool")
+        return errors, {"unmapped": 0, "bad_mapping": 0, "quarantined": 0, "boilerplate": 0, "verified": 0}
+
+    ids = [q.get("id") for q in questions]
+    if not all(ids):
+        errors.append("questions: missing question id")
+    if len(ids) != len(set(ids)):
+        errors.append("questions: duplicate question ids")
+
+    bad_mapping = []
+    unmapped = 0
+    quarantined = 0
+    boilerplate = 0
+    verified = 0
+
+    for q in questions:
+        qid = str(q.get("id", "<missing>"))
+        stem = str(q.get("question", "")).strip()
+        opts = q.get("options")
+        ans = q.get("answer")
+        expl = str(q.get("explanation", "")).strip()
+        passage = str(q.get("passage", "")).strip()
+        is_quarantined = bool(q.get("quarantined"))
+
+        if not stem:
+            errors.append(f"{qid}: empty question stem")
+        if not isinstance(opts, list) or len(opts) != 4 or any(not str(o).strip() for o in opts):
+            errors.append(f"{qid}: invalid or empty options")
+            opts = opts if isinstance(opts, list) else []
+        if not isinstance(ans, int) or not (0 <= ans < 4):
+            errors.append(f"{qid}: invalid answer index {ans!r}")
+        if not expl:
+            errors.append(f"{qid}: missing explanation")
+
+        # PDF headers, CTAs, leaked passages, and OCR hyphen splits
+        for field_name, value in (
+            ("question", stem),
+            ("passage", passage),
+            ("explanation", expl),
+            *[(f"options[{i}]", str(o)) for i, o in enumerate(opts)],
+        ):
+            if not value:
+                continue
+            if cpb.PDF_HEADER_RE.search(value) or cpb.CTA_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains PDF header or CTA artifact")
+            if field_name != "passage" and cpb.LEAKED_PASSAGE_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains leaked passage tail")
+            if cpb.OCR_HYPHEN_SPLIT_RE.search(value):
+                errors.append(f"{qid}.{field_name}: contains OCR hyphen-split word")
+
+        if is_quarantined:
+            quarantined += 1
+            if not str(q.get("quarantine_reason", "")).strip():
+                errors.append(f"{qid}: quarantined item must specify quarantine_reason")
+        else:
+            norm_opts = [re.sub(r"\s+", " ", str(o)).strip().lower() for o in opts]
+            if len(norm_opts) == 4 and len(set(norm_opts)) < 4:
+                errors.append(f"{qid}: duplicate options detected")
+            if (
+                qid not in cpb.SELF_CONTAINED_ABOVE_IDS
+                and cpb.ABOVE_PASSAGE_REF_RE.search(stem)
+                and not passage
+            ):
+                errors.append(f"{qid}: stem references an above passage/study without a populated passage field")
+
+        status = q.get("explanation_status")
+        if status is not None:
+            if status not in ("boilerplate", "verified"):
+                errors.append(f"{qid}: invalid explanation_status {status!r}")
+            elif status == "boilerplate":
+                boilerplate += 1
+            elif status == "verified":
+                verified += 1
+                if cpb.is_boilerplate_explanation(expl):
+                    errors.append(f"{qid}: explanation_status is 'verified' but explanation matches a boilerplate template")
+        elif cpb.is_boilerplate_explanation(expl):
+            errors.append(f"{qid}: boilerplate explanation is missing explanation_status='boilerplate'")
+
+        key = (q.get("unit"), q.get("topic"), q.get("micro"))
+        if any(v is not None for v in key):
+            expected = f"{key[0]}-{key[1]}-{key[2]}"
+            if expected not in canonical:
+                bad_mapping.append(qid)
+        else:
+            unmapped += 1
+
+    return errors, {
+        "unmapped": unmapped,
+        "bad_mapping": len(bad_mapping),
+        "quarantined": quarantined,
+        "boilerplate": boilerplate,
+        "verified": verified,
+    }
 
 # Explicitly reviewed legitimate duplicate explanation pairs across distinct micro-topic IDs.
 ALLOWED_DUPLICATE_EXPLANATION_PAIRS = {
