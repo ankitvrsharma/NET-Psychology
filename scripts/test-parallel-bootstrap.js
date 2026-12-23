@@ -5,8 +5,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const runtimeSource = fs.readFileSync(path.join(root, 'app/runtime.js'), 'utf8');
+const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
+const releaseVersion = contentVersionSource.match(/window\.NETPSY_DATA_VERSION\s*=\s*['"](\d+\.\d+\.\d+)['"]/)?.[1];
+assert.ok(releaseVersion, 'content-version.js must define window.NETPSY_DATA_VERSION.');
 
 function deferred() {
   let resolve, reject;
@@ -28,66 +30,89 @@ function createStorage(initial = {}) {
 }
 
 function testAppBootstrap() {
-  // 1. HTTPS normal load: injects all 4 scripts synchronously in strict order with async=false
-  const appended = [];
-  const errors = [];
-  const authReadyRejection = Promise.reject(new Error('auth offline'));
-  const context = {
-    location: { protocol: 'https:', hostname: 'example.com', host: 'example.com', pathname: '/microtopic.html', search: '', hash: '', replace() { throw new Error('Should not redirect on HTTPS'); } },
-    document: {
-      createElement(tag) {
-        assert.equal(tag, 'script');
-        return { tagName: 'SCRIPT', src: '', async: true, onload: null, onerror: null };
-      },
-      head: {
-        appendChild(el) { appended.push(el); return el; }
-      }
-    },
-    window: { NETPSY_AUTH: { ready: authReadyRejection } },
-    console: { error: (...args) => errors.push(args.join(' ')) }
-  };
-  vm.runInNewContext(appSource, context, { filename: 'app.js' });
+  const learnerPages = [
+    'active-recall.html',
+    'daily-practice.html',
+    'daily3.html',
+    'deep-dive.html',
+    'index.html',
+    'learn.html',
+    'learner.html',
+    'microtopic.html',
+    'practice-session.html',
+    'practice.html',
+    'progress.html',
+    'revision.html',
+    'start.html',
+    'topic.html',
+    'unit.html'
+  ];
 
-  const ordered = appended.filter(s => s.async === false && !s.src.includes('mobile-nav.js'));
-  assert.equal(ordered.length, 4, 'app.js must inject all 4 ordered bootstrap scripts synchronously without waiting for onload.');
-  assert.deepEqual(
-    ordered.map(s => s.src.split('?')[0]),
-    ['./supabase-config.js', './app/supabase-auth.js', './app/runtime.js', './app/admin-navigation.js'],
-    'Bootstrap scripts must be appended in strict execution order.'
-  );
+  const expectedOrderedScripts = [
+    'content-version.js',
+    'app/mobile-nav.js',
+    'supabase-config.js',
+    'app/supabase-auth.js',
+    'app/runtime.js',
+    'app/admin-navigation.js',
+    'analytics-config.js',
+    'app/analytics.js'
+  ];
 
-  // Calling auth.onload must not append additional scripts and must handle NETPSY_AUTH.ready rejection.
-  assert.equal(typeof ordered[1].onload, 'function', 'supabase-auth.js must attach an onload handler to suppress NETPSY_AUTH.ready rejections.');
-  ordered[1].onload();
-  assert.equal(appended.length, 6, 'supabase-auth.js onload must not inject additional scripts.');
+  let httpsGuardCode = null;
+  for (const file of learnerPages) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.doesNotMatch(
+      html,
+      /<script\b[^>]*\bsrc=["'][^"']*app\.js(?:\?[^"']*)?["']/i,
+      file + ' must not use dynamic app.js script injection.'
+    );
+    assert.ok(
+      html.includes(`<link rel="preload" href="app/runtime.js?v=${releaseVersion}" as="script">`),
+      file + ' must preload app/runtime.js.'
+    );
+    assert.ok(
+      html.includes(`<link rel="preload" href="data/syllabus-index.json?v=${releaseVersion}" as="fetch" crossorigin="anonymous">`),
+      file + ' must preload data/syllabus-index.json.'
+    );
 
-  // Calling runtime.onerror must log the expected error.
-  assert.equal(typeof ordered[2].onerror, 'function', 'runtime.js must attach an onerror handler.');
-  ordered[2].onerror();
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /learner runtime could not be loaded/i);
+    const guardMatch = html.match(/<script>(if\(location\.protocol==='http:'[\s\S]*?)<\/script>/);
+    assert.ok(guardMatch, file + ' must include the inline non-localhost HTTPS redirect guard.');
+    httpsGuardCode = guardMatch[1];
 
-  // 2. Non-localhost HTTP must redirect before injecting any scripts.
-  const httpAppended = [];
+    const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)]
+      .map(m => ({
+        src: m[1].match(/\bsrc=["']([^"']+)["']/i)?.[1] || '',
+        defer: /\bdefer\b/i.test(m[1])
+      }))
+      .filter(s => s.src);
+    assert.ok(scriptTags.every(s => s.defer), file + ' must defer all external bootstrap scripts.');
+    const withoutFeedback = scriptTags.filter(s => !s.src.startsWith('feedback-config.js'));
+    assert.deepEqual(
+      withoutFeedback.map(s => s.src.split('?')[0]),
+      expectedOrderedScripts,
+      file + ' must declare static deferred scripts in strict execution order.'
+    );
+  }
+
+  // 1. HTTPS normal load must NOT redirect.
+  vm.runInNewContext(httpsGuardCode, {
+    location: { protocol: 'https:', hostname: 'example.com', host: 'example.com', pathname: '/microtopic.html', search: '', hash: '', replace() { throw new Error('Should not redirect on HTTPS'); } }
+  });
+
+  // 2. Non-localhost HTTP must redirect to HTTPS.
   let redirectedTo = null;
-  vm.runInNewContext(appSource, {
-    location: { protocol: 'http:', hostname: 'netpsych.example.com', host: 'netpsych.example.com', pathname: '/learn.html', search: '?u=1', hash: '#top', replace(url) { redirectedTo = url; } },
-    document: { createElement() { return {}; }, head: { appendChild(el) { httpAppended.push(el); } } },
-    window: {},
-    console
-  }, { filename: 'app.js' });
+  vm.runInNewContext(httpsGuardCode, {
+    location: { protocol: 'http:', hostname: 'netpsych.example.com', host: 'netpsych.example.com', pathname: '/learn.html', search: '?u=1', hash: '#top', replace(url) { redirectedTo = url; } }
+  });
   assert.equal(redirectedTo, 'https://netpsych.example.com/learn.html?u=1#top');
-  assert.equal(httpAppended.length, 0, 'HTTP redirect must return before injecting any script tags.');
 
-  // 3. Localhost HTTP must NOT redirect and must inject all 4 scripts.
-  const localAppended = [];
-  vm.runInNewContext(appSource, {
-    location: { protocol: 'http:', hostname: '127.0.0.1', host: '127.0.0.1:8000', pathname: '/learn.html', search: '', hash: '', replace() { throw new Error('Should not redirect on localhost'); } },
-    document: { createElement() { return { async: true }; }, head: { appendChild(el) { localAppended.push(el); } } },
-    window: {},
-    console
-  }, { filename: 'app.js' });
-  assert.equal(localAppended.length, 6, 'Localhost HTTP must inject all 4 bootstrap scripts.');
+  // 3. Localhost and 127.0.0.1 HTTP must NOT redirect.
+  for (const host of ['localhost', '127.0.0.1']) {
+    vm.runInNewContext(httpsGuardCode, {
+      location: { protocol: 'http:', hostname: host, host: host + ':8000', pathname: '/learn.html', search: '', hash: '', replace() { throw new Error('Should not redirect on ' + host); } }
+    });
+  }
 }
 
 function runRuntimeInSandbox(page, { search = '', sessionInit = {}, failVerification = false } = {}) {
@@ -178,6 +203,8 @@ function runRuntimeInSandbox(page, { search = '', sessionInit = {}, failVerifica
       'content/active-recall/active_recall.json': { '1-1-1': { prompts: ['Prompt 1'] } },
       'content/questions/questions.json': { pyq: [{ id: 'q1', type: 'pyq', question: 'Q1', options: ['A', 'B'], answer: 0 }], practice: [] },
       'content/home/home-learning.json': { quick_learn: { id: 'ql1' } },
+      'exam_schedule.json': { next_exam: { label: 'UGC NET December 2026 cycle', start_date: '2026-12-14', status: 'tentative' } },
+      'data/site-studio.json': { schema_version: 1, site: { home_hero_kicker: 'UGC NET PSYCHOLOGY' } },
       'data/verification-state.json': { schema_version: 1, items: {}, updated_at: '2026-01-01' }
     };
     for (const [cleanPath, list] of pendingByPath.entries()) {
@@ -239,7 +266,41 @@ async function testConcurrentDataLoading() {
       page: 'home',
       expected: [
         'data/syllabus-index.json',
-        'content/home/home-learning.json'
+        'content/home/home-learning.json',
+        'data/site-studio.json',
+        'exam_schedule.json'
+      ],
+      postRenderAllowed: ['content/quick-learn/quick_cards.json']
+    },
+    {
+      page: 'start',
+      expected: [
+        'data/syllabus-index.json',
+        'exam_schedule.json'
+      ]
+    },
+    {
+      page: 'learner',
+      expected: [
+        'data/syllabus-index.json',
+        'content/microtopics/micro_topics.json',
+        'exam_schedule.json'
+      ]
+    },
+    {
+      page: 'daily3',
+      expected: [
+        'data/syllabus-index.json',
+        'content/microtopics/micro_topics.json',
+        'exam_schedule.json'
+      ]
+    },
+    {
+      page: 'progress',
+      expected: [
+        'data/syllabus-index.json',
+        'content/microtopics/micro_topics.json',
+        'exam_schedule.json'
       ]
     }
   ];
@@ -255,11 +316,17 @@ async function testConcurrentDataLoading() {
     run.resolveAll();
     const ok = await run.windowObj.__TEST_LOAD_PROMISE__;
     assert.equal(ok, true, `loadStudyData must resolve true for page "${tc.page}".`);
-    // Ensure no duplicate fetches occurred after Promise.all settled (e.g. daily-practice reusing questions pool cache).
-    assert.equal(
-      run.requests.length,
-      tc.expected.length,
-      `Page "${tc.page}" must not issue duplicate pool fetches after Promise.all settles.`
+    // Ensure no serial post-batch fetches (such as questions-index.json or exam_schedule.json) occurred.
+    const allowedPost = new Set(tc.postRenderAllowed || []);
+    const unexpectedAfterBatch = run.requests.slice(tc.expected.length).filter(r => !allowedPost.has(r));
+    assert.deepEqual(
+      unexpectedAfterBatch,
+      [],
+      `Page "${tc.page}" must not issue serial post-batch fetches after Promise.all settles.`
+    );
+    assert.ok(
+      !run.requests.includes('content/questions/questions-index.json'),
+      `Page "${tc.page}" must not request missing content/questions/questions-index.json.`
     );
   }
 

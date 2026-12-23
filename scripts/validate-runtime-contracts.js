@@ -89,8 +89,25 @@ for (const file of htmlFiles) {
     assertLocalTargetExists(match[1].trim(), file);
   }
 }
+const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
+const semverPattern = /^\d+\.\d+\.\d+$/;
+const contentVersionMatch = contentVersionSource.match(/window\.NETPSY_DATA_VERSION\s*=\s*['"](\d+\.\d+\.\d+)['"]\s*;/);
+assert.ok(contentVersionMatch, 'content-version.js must declare a SemVer window.NETPSY_DATA_VERSION.');
+const releaseVersion = contentVersionMatch[1];
+assert.match(releaseVersion, semverPattern, 'Release version must use strict SemVer (MAJOR.MINOR.PATCH).');
+
 const appPages = [];
 const navPages = [];
+const expectedDeferScriptOrder = [
+  { base: 'content-version.js', versioned: false },
+  { base: 'app/mobile-nav.js', versioned: false },
+  { base: 'supabase-config.js', versioned: true },
+  { base: 'app/supabase-auth.js', versioned: true },
+  { base: 'app/runtime.js', versioned: true },
+  { base: 'app/admin-navigation.js', versioned: true },
+  { base: 'analytics-config.js', versioned: true },
+  { base: 'app/analytics.js', versioned: true }
+];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   if (/\bid=["']site-navigation["']/i.test(html)) {
@@ -99,18 +116,60 @@ for (const file of htmlFiles) {
       file + ' declares #site-navigation but is missing a .menu-toggle button.'
     );
     assert.ok(
-      /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html),
-      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js.'
+      /<script\b[^>]*\bsrc=["'][^"']*app\/mobile-nav\.js(?:\?[^"']*)?["']/i.test(html),
+      file + ' declares #site-navigation but does not load app/mobile-nav.js.'
     );
     navPages.push(file);
   }
-  if (!/<script\b[^>]*\bsrc=["'][^"']*app\.js(?:\?[^"']*)?["']/i.test(html)) continue;
+  const hasRuntimeScript = /<script\b[^>]*\bsrc=["'][^"']*app\/runtime\.js(?:\?[^"']*)?["']/i.test(html);
+  const hasLegacyAppLoader = /<script\b[^>]*\bsrc=["'][^"']*app\.js(?:\?[^"']*)?["']/i.test(html);
+  assert.ok(!hasLegacyAppLoader, file + ' must not load the legacy dynamic app.js script loader.');
+  if (!hasRuntimeScript) continue;
   const page = html.match(/<body\b[^>]*\bdata-page=["']([^"']+)["']/i)?.[1];
-  assert.ok(page, file + ' loads app.js but has no body data-page.');
+  assert.ok(page, file + ' loads app/runtime.js but has no body data-page.');
   assert.ok(routeKeys.has(page), file + ' declares data-page="' + page + '" but the shared runtime has no renderer for it.');
+  const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  assert.ok(headMatch, file + ' must contain a <head> section.');
+  const headHtml = headMatch[1];
+  assert.ok(
+    headHtml.includes(`<link rel="preload" href="app/runtime.js?v=${releaseVersion}" as="script">`),
+    file + ' must preload app/runtime.js?v=' + releaseVersion + ' in <head>.'
+  );
+  assert.ok(
+    headHtml.includes(`<link rel="preload" href="data/syllabus-index.json?v=${releaseVersion}" as="fetch" crossorigin="anonymous">`),
+    file + ' must preload data/syllabus-index.json?v=' + releaseVersion + ' in <head>.'
+  );
+  assert.match(
+    headHtml,
+    /<script>if\(location\.protocol==='http:'&&!\['localhost','127\.0\.0\.1'\]\.includes\(location\.hostname\)\)location\.replace\('https:\/\/'\+location\.host\+location\.pathname\+location\.search\+location\.hash\);<\/script>/,
+    file + ' must include the non-localhost HTTPS redirect guard in <head>.'
+  );
+  const deferScripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map(m => {
+    const attrs = m[1];
+    const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1] || '';
+    const isDefer = /\bdefer\b/i.test(attrs);
+    return { src, isDefer };
+  }).filter(s => s.src);
+  assert.ok(deferScripts.every(s => s.isDefer), file + ' must mark all external learner bootstrap scripts with defer.');
+  const filteredScripts = deferScripts.filter(s => !s.src.startsWith('feedback-config.js'));
+  assert.deepEqual(
+    filteredScripts.map(s => s.src.split('?')[0]),
+    expectedDeferScriptOrder.map(s => s.base),
+    file + ' must declare static deferred scripts in strict execution order.'
+  );
+  for (let i = 0; i < expectedDeferScriptOrder.length; i++) {
+    const spec = expectedDeferScriptOrder[i];
+    if (spec.versioned) {
+      assert.equal(
+        filteredScripts[i].src,
+        `${spec.base}?v=${releaseVersion}`,
+        file + ' script ' + spec.base + ' must align with release version ' + releaseVersion + '.'
+      );
+    }
+  }
   appPages.push(file);
 }
-assert.ok(appPages.length > 0, 'Expected to validate at least one app.js-powered page.');
+assert.equal(appPages.length, 15, 'Expected exactly 15 static-defer learner HTML pages.');
 assert.ok(navPages.length > 0, 'Expected to validate at least one page declaring #site-navigation.');
 assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank collections must preserve canonical MCQ/PYQ categories.');
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
@@ -182,27 +241,13 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 
-const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
-const appLoaderSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'content-pools/registry.json'), 'utf8'));
-const semverPattern = /^\d+\.\d+\.\d+$/;
-const contentVersionMatch = contentVersionSource.match(/window\.NETPSY_DATA_VERSION\s*=\s*['"](\d+\.\d+\.\d+)['"]\s*;/);
-assert.ok(contentVersionMatch, 'content-version.js must declare a SemVer window.NETPSY_DATA_VERSION.');
-const releaseVersion = contentVersionMatch[1];
-assert.match(releaseVersion, semverPattern, 'Release version must use strict SemVer (MAJOR.MINOR.PATCH).');
 const swCacheMatch = serviceWorker.match(/const CACHE='netpsych-shell-v(\d+\.\d+\.\d+)';/);
 assert.ok(swCacheMatch, 'sw.js must declare a SemVer CACHE identifier.');
 assert.equal(swCacheMatch[1], releaseVersion, 'sw.js CACHE version must match content-version.js.');
 const runtimeFallbackMatch = runtime.match(/const DATA_VERSION=window\.NETPSY_DATA_VERSION\|\|['"](\d+\.\d+\.\d+)['"];/);
 assert.ok(runtimeFallbackMatch, 'app/runtime.js must declare a SemVer DATA_VERSION fallback.');
 assert.equal(runtimeFallbackMatch[1], releaseVersion, 'app/runtime.js DATA_VERSION fallback must match content-version.js.');
-const appVersionMatch = appLoaderSource.match(/const VERSION=window\.NETPSY_DATA_VERSION\|\|['"](\d+\.\d+\.\d+)['"];/);
-assert.ok(appVersionMatch, 'app.js must read window.NETPSY_DATA_VERSION with a SemVer fallback.');
-assert.equal(appVersionMatch[1], releaseVersion, 'app.js VERSION fallback must match content-version.js.');
-assert.match(appLoaderSource, /supabase-config\.js\?v=['"]\+VERSION/, 'app.js must version supabase-config.js with VERSION.');
-assert.match(appLoaderSource, /app\/supabase-auth\.js\?v=['"]\+VERSION/, 'app.js must version supabase-auth.js with VERSION.');
-assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app.js must version admin-navigation.js with VERSION.');
-assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
 assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
@@ -236,7 +281,13 @@ const fetchJsonBlock = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.
 assert.ok(fetchJsonBlock, 'Runtime must define fetchJSON.');
 assert.match(fetchJsonBlock, /\{cache:previewRequest\?'no-store':'default'\}/, 'fetchJSON must use cache:default for non-preview requests and cache:no-store only for preview requests.');
 assert.doesNotMatch(fetchJsonBlock, /,\{cache:'no-store'\}\)/, 'fetchJSON must not pass unconditional cache:no-store.');
-assert.match(runtime, /fetch\('\.\/data\/site-studio\.json\?v='\+Date\.now\(\),\{cache:'no-store'\}\)/, 'Homepage Site Studio copy must remain outside immutable versioned caching.');
+assert.doesNotMatch(runtime, /fetch\(['"]\.\/data\/site-studio\.json\?v=['"]\+Date\.now\(\)/, 'home() must not fire an uncached Date.now() site-studio.json fetch after paint.');
+const examScheduleBlock = runtime.match(/async function loadExamSchedule\(\)\{[\s\S]*?\n\}/)?.[0] || '';
+assert.ok(examScheduleBlock, 'Runtime must define loadExamSchedule.');
+assert.doesNotMatch(examScheduleBlock, /cache:\s*['"]no-store['"]/, 'loadExamSchedule must use versioned HTTP caching instead of unconditional no-store.');
+assert.match(examScheduleBlock, /fetchJSON\(['"]exam_schedule\.json['"]/, 'loadExamSchedule must fetch exam_schedule.json via fetchJSON.');
+const loadIndexBlock = runtime.match(/async function loadIndex\(name\)\{[\s\S]*?\n\}/)?.[0] || '';
+assert.match(loadIndexBlock, /if\(CONTENT_POOLS\.questions\)/, 'loadIndex("questions") must derive the index from CONTENT_POOLS.questions when already loaded.');
 
 assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.html['"]/, 'The learner offline shell must not precache admin.html.');
 assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.js['"]/, 'The learner offline shell must not precache admin.js.');
@@ -338,6 +389,13 @@ assert.match(runtime, /loadPool\(['"]quickLearn['"]\)/, 'The homepage must hydra
 const loadStudyDataMatch = runtime.match(/const loadStudyData=async\(\)=>\{([\s\S]*?)\n\};/);
 assert.ok(loadStudyDataMatch, 'The shared runtime must define loadStudyData.');
 const loadStudyDataBody = loadStudyDataMatch[1];
+const promiseAllIdx = loadStudyDataBody.indexOf('await Promise.all(tasks)');
+assert.ok(promiseAllIdx > 0, 'loadStudyData must await Promise.all(tasks).');
+const beforeBatch = loadStudyDataBody.slice(0, promiseAllIdx);
+const afterBatch = loadStudyDataBody.slice(promiseAllIdx);
+assert.match(beforeBatch, /loadExamSchedule\(\)/, 'loadStudyData must dispatch loadExamSchedule() inside initial tasks before Promise.all.');
+assert.match(beforeBatch, /loadSiteStudioConfig\(\)/, 'loadStudyData must dispatch loadSiteStudioConfig() inside initial tasks before Promise.all.');
+assert.doesNotMatch(afterBatch, /await\s+loadExamSchedule\s*\(/, 'loadStudyData must not serially await loadExamSchedule() after Promise.all.');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');
 
@@ -885,6 +943,10 @@ for (const entry of expectedStaticPages) {
   assert.ok(ldTypes.has('BreadcrumbList'), entry.rel + ' JSON-LD missing BreadcrumbList.');
 
   assert.match(html, /<body\b[^>]*\bdata-base=["']\.\.\/\.\.\/["']/i, entry.rel + ' missing body data-base="../../".');
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc=["'][^"']*app\.js(?:\?[^"']*)?["']/i, entry.rel + ' must not load legacy app.js.');
+  assert.ok(html.includes(`<link rel="preload" href="../../app/runtime.js?v=${releaseVersion}" as="script">`), entry.rel + ' missing runtime.js preload hint.');
+  assert.ok(html.includes(`<link rel="preload" href="../../data/syllabus-index.json?v=${releaseVersion}" as="fetch" crossorigin="anonymous">`), entry.rel + ' missing syllabus-index.json preload hint.');
+  assert.ok(html.includes(`<script defer src="../../app/runtime.js?v=${releaseVersion}"></script>`), entry.rel + ' missing deferred app/runtime.js script.');
   assert.ok(html.includes(`data-unit="${entry.unit}"`), entry.rel + ' missing body data-unit.');
   if (entry.topic) assert.ok(html.includes(`data-topic="${entry.topic}"`), entry.rel + ' missing body data-topic.');
   if (entry.micro) assert.ok(html.includes(`data-micro="${entry.micro}"`), entry.rel + ' missing body data-micro.');

@@ -164,6 +164,8 @@ function buildLearningResourceJsonLd({ name, description, url, educationalLevel 
   return obj;
 }
 
+const HTTPS_REDIRECT_SCRIPT = `<script>if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>`;
+
 function renderShell({
   title,
   description,
@@ -174,9 +176,11 @@ function renderShell({
   mainId,
   mainHtml,
   jsonLdBlocks,
-  includeFeedbackConfig = false
+  includeFeedbackConfig = false,
+  releaseVersion = '1.11.21'
 }) {
   const base = '../../';
+  const ver = esc(releaseVersion);
   const ldScripts = jsonLdBlocks
     .map(block => `<script type="application/ld+json">${safeJsonLd(block)}</script>`)
     .join('');
@@ -198,6 +202,9 @@ function renderShell({
     `<meta name="twitter:description" content="${esc(description)}">` +
     `<link rel="manifest" href="${base}manifest.webmanifest">` +
     `<link rel="stylesheet" href="${base}style.css?v=1.0.3">` +
+    `<link rel="preload" href="${base}app/runtime.js?v=${ver}" as="script">` +
+    `<link rel="preload" href="${base}data/syllabus-index.json?v=${ver}" as="fetch" crossorigin="anonymous">` +
+    HTTPS_REDIRECT_SCRIPT +
     ldScripts +
     `</head>` +
     `<body ${bodyAttrs}>` +
@@ -213,13 +220,19 @@ function renderShell({
     `</nav></div></header>` +
     `<main class="shell" id="${esc(mainId)}">${mainHtml}</main>` +
     `<footer>UGC NET Psychology · Learn · Recall · Revise · Practice</footer>` +
-    `<script src="${base}content-version.js"></script>` +
-    (includeFeedbackConfig ? `<script src="${base}feedback-config.js?v=1.0.0"></script>` : '') +
-    `<script src="${base}app.js?v=1.0.4"></script>` +
+    `<script defer src="${base}content-version.js"></script>` +
+    (includeFeedbackConfig ? `<script defer src="${base}feedback-config.js?v=1.0.0"></script>` : '') +
+    `<script defer src="${base}app/mobile-nav.js?v=1.0.0"></script>` +
+    `<script defer src="${base}supabase-config.js?v=${ver}"></script>` +
+    `<script defer src="${base}app/supabase-auth.js?v=${ver}"></script>` +
+    `<script defer src="${base}app/runtime.js?v=${ver}"></script>` +
+    `<script defer src="${base}app/admin-navigation.js?v=${ver}"></script>` +
+    `<script defer src="${base}analytics-config.js?v=${ver}"></script>` +
+    `<script defer src="${base}app/analytics.js?v=${ver}"></script>` +
     `</body></html>\n`;
 }
 
-function buildUnitPageHtml(u, units, index) {
+function buildUnitPageHtml(u, units, index, releaseVersion) {
   const base = '../../';
   const rel = unitRelPath(u);
   const canonicalUrl = SITE_BASE_URL + rel;
@@ -294,12 +307,13 @@ function buildUnitPageHtml(u, units, index) {
       bodyAttrs: `data-page="unit" data-unit="${esc(u.id)}" data-base="${base}" data-static-routes="1"`,
       mainId: 'unitPage',
       mainHtml,
-      jsonLdBlocks
+      jsonLdBlocks,
+      releaseVersion
     })
   };
 }
 
-function buildTopicPageHtml(u, t, topicIndex, microPool) {
+function buildTopicPageHtml(u, t, topicIndex, microPool, releaseVersion) {
   const base = '../../';
   const rel = topicRelPath(u, t);
   const canonicalUrl = SITE_BASE_URL + rel;
@@ -391,12 +405,13 @@ function buildTopicPageHtml(u, t, topicIndex, microPool) {
       bodyAttrs: `data-page="topic" data-unit="${esc(u.id)}" data-topic="${esc(t.id)}" data-base="${base}" data-static-routes="1"`,
       mainId: 'topicPage',
       mainHtml,
-      jsonLdBlocks
+      jsonLdBlocks,
+      releaseVersion
     })
   };
 }
 
-function buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool) {
+function buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool, releaseVersion) {
   const base = '../../';
   const { u, t, m: ref, k } = item;
   const record = microPool[k] || ref;
@@ -498,7 +513,8 @@ function buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool) {
       mainId: 'microPage',
       mainHtml,
       jsonLdBlocks,
-      includeFeedbackConfig: true
+      includeFeedbackConfig: true,
+      releaseVersion
     })
   };
 }
@@ -563,12 +579,14 @@ async function writeSitemap(outDir, urls) {
 }
 
 export async function generateStaticPages({ root = process.cwd(), out = join(root, 'www') } = {}) {
-  const [syllabusRaw, microRaw, deepRaw] = await Promise.all([
+  const [syllabusRaw, microRaw, deepRaw, contentVersionRaw] = await Promise.all([
     readFile(join(root, 'data/syllabus-index.json'), 'utf8'),
     readFile(join(root, 'content/microtopics/micro_topics.json'), 'utf8'),
-    readFile(join(root, 'content/deep-dive/deep_dive.json'), 'utf8')
+    readFile(join(root, 'content/deep-dive/deep_dive.json'), 'utf8'),
+    readFile(join(root, 'content-version.js'), 'utf8')
   ]);
 
+  const releaseVersion = contentVersionRaw.match(/window\.NETPSY_DATA_VERSION\s*=\s*['"](\d+\.\d+\.\d+)['"]/)?.[1] || '1.11.21';
   const syllabus = JSON.parse(syllabusRaw);
   const microPool = JSON.parse(microRaw);
   const deepPool = JSON.parse(deepRaw);
@@ -589,7 +607,7 @@ export async function generateStaticPages({ root = process.cwd(), out = join(roo
 
   for (let uIdx = 0; uIdx < units.length; uIdx++) {
     const u = units[uIdx];
-    const unitPage = buildUnitPageHtml(u, units, uIdx);
+    const unitPage = buildUnitPageHtml(u, units, uIdx, releaseVersion);
     sitemapUrls.push(unitPage.canonicalUrl);
     unitCount++;
     writeTasks.push(async () => {
@@ -601,7 +619,7 @@ export async function generateStaticPages({ root = process.cwd(), out = join(roo
     const topics = u.topics || [];
     for (let tIdx = 0; tIdx < topics.length; tIdx++) {
       const t = topics[tIdx];
-      const topicPage = buildTopicPageHtml(u, t, tIdx, microPool);
+      const topicPage = buildTopicPageHtml(u, t, tIdx, microPool, releaseVersion);
       sitemapUrls.push(topicPage.canonicalUrl);
       topicCount++;
       writeTasks.push(async () => {
@@ -616,7 +634,7 @@ export async function generateStaticPages({ root = process.cwd(), out = join(roo
     const item = flatMicros[i];
     const prevItem = flatMicros[i - 1] || null;
     const nextItem = flatMicros[i + 1] || null;
-    const microPage = buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool);
+    const microPage = buildMicroPageHtml(item, prevItem, nextItem, microPool, deepPool, releaseVersion);
     sitemapUrls.push(microPage.canonicalUrl);
     microCount++;
     writeTasks.push(async () => {
