@@ -225,14 +225,16 @@ async function testConcurrentDataLoading() {
       page: 'practice',
       expected: [
         'data/syllabus-index.json',
-        'content/questions/questions.json'
+        'content/questions/questions.json',
+        'content/practice/practice_mcqs.json'
       ]
     },
     {
       page: 'daily-practice',
       expected: [
         'data/syllabus-index.json',
-        'content/questions/questions.json'
+        'content/questions/questions.json',
+        'content/practice/practice_mcqs.json'
       ]
     },
     {

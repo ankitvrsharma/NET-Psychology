@@ -117,7 +117,8 @@ assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 
 assert.match(runtime, /No standalone MCQs are available in the question bank yet/, 'An empty MCQ category must explain the current content limitation.');
 assert.match(runtime, /p\.mcqHistory\|\|\[\]\)\.some\(item=>item\.correct===true\)/, 'Mastery must require successful application, not recall and revision alone.');
 assert.match(runtime, /function progressSummary\(\)[\s\S]*?p\.mcqHistory\|\|\[\]\)\.filter\([^)]*source!==['"]practice['"][^)]*source!==['"]daily['"]/, 'progressSummary must filter practice-sourced mcqHistory entries before combining with _practiceHistory.');
-assert.match(runtime, /function recordPracticeAnswer\(/, 'Practice workflows must share one authoritative answer-recording helper.');
+assert.match(runtime, /function recordPracticeAttempt\(/, 'Practice workflows must share one authoritative answer-recording helper.');
+assert.doesNotMatch(runtime, /function recordPracticeAnswer\(/, 'Unused recordPracticeAnswer dead code must remain removed.');
 assert.match(runtime, /function isMasteredProgress\(/, 'Mastery evaluation must be shared between spaced revision and practice recording.');
 assert.doesNotMatch(runtime, /function wireMCQ\(/, 'Unused wireMCQ dead code must remain removed.');
 
@@ -544,8 +545,8 @@ for (const part of allUnitParts) {
 }
 assert.match(
   runtime,
-  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
-  'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
+  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=await loadMergedQuestions\(\);/,
+  'loadStudyData() must load merged questions for both practice and topic pages.'
 );
 assert.match(
   runtime.slice(dailyPracticeStart, unitPageStart),
