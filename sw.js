@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.21';
+const CACHE='netpsych-shell-v1.11.22';
 const SHELL=[
   './',
   './index.html',
@@ -149,24 +149,28 @@ self.addEventListener('fetch',event=>{
     const cached=await caches.match(cacheKey);
     if(cached&&isRuntimeData&&url.searchParams.has('v'))return cached;
     const refresh=fetch(req).then(res=>{
-      if(!res.ok)throw new Error('Network response '+res.status);
-      const copy=res.clone();
-      event.waitUntil(caches.open(CACHE).then(async cache=>{
-        await cache.put(cacheKey,copy);
-        if(isRuntimeData)await pruneOldRuntimeVersions(cache,url,cacheKey.url);
-      }));
-      return res;
+      if(res.ok){
+        const copy=res.clone();
+        event.waitUntil(caches.open(CACHE).then(async cache=>{
+          await cache.put(cacheKey,copy);
+          if(isRuntimeData)await pruneOldRuntimeVersions(cache,url,cacheKey.url);
+        }));
+        return res;
+      }
+      if(res.status===404)return res;
+      throw new Error('Network response '+res.status);
     }).catch(()=>null);
     if(cached){
       event.waitUntil(refresh.then(()=>undefined));
       return cached;
     }
     const fresh=await refresh;
-    if(fresh)return fresh;
+    if(fresh&&fresh.ok)return fresh;
     if(isRuntimeData){
       const fallback=await findRuntimeFallback(url);
       if(fallback)return fallback;
     }
+    if(fresh&&fresh.status===404)return fresh;
     throw new Error('Cached resource unavailable and network request failed');
   })());
 });

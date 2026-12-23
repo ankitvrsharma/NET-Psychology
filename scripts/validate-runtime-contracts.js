@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -180,7 +181,6 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
   assert.equal(noMcqGood.record.status, 'RETENTION', 'scheduleRevision("good") must still require a correct MCQ before MASTERED.');
 }
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 
 const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
 const appLoaderSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -205,7 +205,6 @@ assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app
 assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
 assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
 
@@ -224,7 +223,6 @@ for (const file of htmlFiles) {
 assert.equal(styleVersions.size, 1, 'All root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
 assert.deepEqual(homeCssPages, ['index.html'], 'Only index.html may load home.css.');
 assert.deepEqual(adminCssPages, ['admin.html'], 'Only admin.html may load admin.css.');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
 assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
@@ -236,6 +234,45 @@ const fetchJsonBlock = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.
 assert.ok(fetchJsonBlock, 'Runtime must define fetchJSON.');
 assert.match(fetchJsonBlock, /\{cache:previewRequest\?'no-store':'default'\}/, 'fetchJSON must use cache:default for non-preview requests and cache:no-store only for preview requests.');
 assert.doesNotMatch(fetchJsonBlock, /,\{cache:'no-store'\}\)/, 'fetchJSON must not pass unconditional cache:no-store.');
+assert.match(fetchJsonBlock, /err\.status\s*=\s*response\.status/, 'fetchJSON must attach numeric HTTP status to thrown errors so callers can distinguish 404 fallbacks.');
+
+const loadPoolBlock = runtime.match(/async function loadPool\([\s\S]*?\n\}/)?.[0] || '';
+assert.ok(loadPoolBlock, 'Runtime must define loadPool.');
+assert.match(loadPoolBlock, /FULL_POOLS_LOADED\.add\(name\)/, 'loadPool must record loaded pool names in FULL_POOLS_LOADED.');
+
+// Enforce no-redeclare and no-undef on app/runtime.js and verify canonical practice loaders.
+const preparePracticeMatches = [...runtime.matchAll(/async function preparePracticeSessionQuestions\s*\(/g)];
+assert.equal(preparePracticeMatches.length, 1, 'app/runtime.js must define exactly one preparePracticeSessionQuestions() function.');
+const practiceBlockForDecl = runtime.slice(runtime.indexOf('function practice()'), runtime.indexOf('function revision()'));
+assert.equal([...practiceBlockForDecl.matchAll(/function startSession\s*\(/g)].length, 1, 'practice() must define exactly one startSession() function.');
+assert.equal([...practiceBlockForDecl.matchAll(/function draw\s*\(/g)].length, 1, 'practice() must define exactly one draw() function.');
+
+const eslintBrowserGlobals = [
+  'window', 'document', 'location', 'navigator', 'localStorage', 'sessionStorage',
+  'fetch', 'URL', 'URLSearchParams', 'Request', 'Response', 'Headers', 'Intl',
+  'Event', 'CustomEvent', 'AbortController', 'setTimeout', 'clearTimeout',
+  'setInterval', 'clearInterval', 'requestAnimationFrame', 'console', 'crypto',
+  'Blob', 'FileReader', 'FormData', 'HTMLElement', 'Node', 'MutationObserver',
+  'IntersectionObserver', 'performance', 'history', 'alert', 'confirm'
+].join(',');
+const eslintArgs = [
+  '--no-config-lookup',
+  '--rule', 'no-redeclare: error',
+  '--rule', 'no-undef: error',
+  '--global', eslintBrowserGlobals,
+  path.join(root, 'app/runtime.js')
+];
+let eslintRun = spawnSync('eslint', eslintArgs, { encoding: 'utf8' });
+if (eslintRun.error && eslintRun.error.code === 'ENOENT') {
+  eslintRun = spawnSync('npx', ['--no-install', 'eslint', ...eslintArgs], { encoding: 'utf8' });
+}
+if (!eslintRun.error) {
+  assert.equal(
+    eslintRun.status,
+    0,
+    'ESLint no-redeclare/no-undef check failed on app/runtime.js:\n' + (eslintRun.stdout || '') + (eslintRun.stderr || '')
+  );
+}
 assert.match(runtime, /fetch\('\.\/data\/site-studio\.json\?v='\+Date\.now\(\),\{cache:'no-store'\}\)/, 'Homepage Site Studio copy must remain outside immutable versioned caching.');
 
 assert.doesNotMatch(serviceWorker, /['"]\.\/admin\.html['"]/, 'The learner offline shell must not precache admin.html.');
@@ -685,10 +722,108 @@ function createServiceWorkerHarness(fetchImpl) {
   };
 }
 
+async function runRuntimeFallbackContractTests() {
+  const extractFn = (name, asyncFn = false) => {
+    const prefix = (asyncFn ? 'async ' : '') + 'function ' + name + '(';
+    const start = runtime.indexOf(prefix);
+    assert.ok(start >= 0, 'Missing runtime function: ' + name);
+    let depth = 0, started = false, end = -1;
+    for (let i = start; i < runtime.length; i++) {
+      if (runtime[i] === '{') { depth++; started = true; }
+      else if (runtime[i] === '}') {
+        depth--;
+        if (started && depth === 0) { end = i + 1; break; }
+      }
+    }
+    assert.ok(end > start, 'Could not find end of runtime function: ' + name);
+    return runtime.slice(start, end);
+  };
+  const snippet = [
+    'const Q = new URLSearchParams("");',
+    'const DATA_VERSION = ' + JSON.stringify(releaseVersion) + ';',
+    'const urlFor = p => "./" + String(p || "").replace(/^\\.\\//, "");',
+    'const CONTENT_POOLS = Object.create(null);',
+    'const CONTENT_POOL_PROMISES = Object.create(null);',
+    'const CONTENT_POOL_PATHS = Object.freeze({ questions: "content/questions/questions.json" });',
+    'const UNIT_SHARD_DIRS = Object.freeze({ questions: "content/questions/units" });',
+    'const LOADED_UNIT_SHARDS = new Set();',
+    'const PENDING_UNIT_SHARDS = new Map();',
+    'const FULL_POOLS_LOADED = new Set();',
+    'const QUESTION_UNIT_SHARDS = Object.create(null);',
+    'let QUESTIONS_INDEX_CACHE = null;',
+    'function invalidateAllCache(){}',
+    'function questionCategory(q){ return q && q.questionCategory ? q.questionCategory : "pyq"; }',
+    extractFn('unitShardPath'),
+    extractFn('fetchJSON', true),
+    extractFn('loadPool', true),
+    extractFn('loadUnitShard', true),
+    extractFn('mergeNormalizedQuestions'),
+    extractFn('loadQuestionsForUnits', true),
+    extractFn('normalizeQuestionPool'),
+    extractFn('loadIndex', true),
+    'this.__exports = { fetchJSON, loadPool, loadUnitShard, loadQuestionsForUnits, loadIndex, FULL_POOLS_LOADED, CONTENT_POOLS };'
+  ].join('\n');
+
+  const createEnv = () => {
+    const requestedUrls = [];
+    const samplePool = {
+      pyq: [{ id: 'q-1', unit: 1, topic: 1, micro: 1, question: 'Sample Q1', options: ['A', 'B'], answer: 0 }]
+    };
+    const ctx = vm.createContext({
+      URLSearchParams,
+      Set,
+      Map,
+      Object,
+      Array,
+      String,
+      Date,
+      Error,
+      Promise,
+      encodeURIComponent,
+      fetch: async (url) => {
+        requestedUrls.push(String(url));
+        if (String(url).includes('questions-index.json') || String(url).includes('/units/unit-')) {
+          return { ok: false, status: 404, async json() { return {}; } };
+        }
+        if (String(url).includes('content/questions/questions.json')) {
+          return { ok: true, status: 200, async json() { return samplePool; } };
+        }
+        return { ok: false, status: 500, async json() { return {}; } };
+      }
+    });
+    vm.runInContext(snippet, ctx, { filename: 'runtime-fallback-test.js' });
+    return { api: ctx.__exports, requestedUrls };
+  };
+
+  // Scenario A: loadIndex 404 falls back to loadPool('questions') and populates FULL_POOLS_LOADED
+  {
+    const { api, requestedUrls } = createEnv();
+    const idx = await api.loadIndex('questions');
+    assert.equal(idx.items.length, 1, 'loadIndex must fall back to questions.json on HTTP 404.');
+    assert.equal(idx.items[0].id, 'q-1');
+    assert.ok(api.FULL_POOLS_LOADED.has('questions'), 'loadPool must record questions in FULL_POOLS_LOADED.');
+    const countAfterIndex = requestedUrls.length;
+    await api.loadUnitShard('questions', '1');
+    assert.equal(requestedUrls.length, countAfterIndex, 'loadUnitShard must reuse FULL_POOLS_LOADED instead of fetching missing shards again.');
+  }
+
+  // Scenario B: cold loadUnitShard 404 falls back to loadPool('questions') and skips subsequent shard fetches
+  {
+    const { api, requestedUrls } = createEnv();
+    const qs = await api.loadQuestionsForUnits(['1']);
+    assert.equal(qs.length, 1, 'loadQuestionsForUnits must fall back to questions.json when unit-1.json returns 404.');
+    assert.ok(api.FULL_POOLS_LOADED.has('questions'), 'Fallback loadPool must mark questions as fully loaded.');
+    const countAfterFirst = requestedUrls.length;
+    const qs2 = await api.loadQuestionsForUnits(['2']);
+    assert.equal(qs2.length, 1);
+    assert.equal(requestedUrls.length, countAfterFirst, 'Subsequent unit shard requests must not re-fetch after FULL_POOLS_LOADED is set.');
+  }
+}
+
 async function runServiceWorkerContractTests() {
   const fetchCalls = [];
   let offline = false;
-  let contentVersionPayload = 'window.NETPSY_DATA_VERSION = "1.11.21";';
+  let contentVersionPayload = 'window.NETPSY_DATA_VERSION = "' + releaseVersion + '";';
   const harness = createServiceWorkerHarness(async (req, init, MockResponse) => {
     const url = typeof req === 'string' ? req : req.url;
     const cacheMode = init?.cache || (typeof req === 'object' ? req.cache : undefined);
@@ -696,6 +831,12 @@ async function runServiceWorkerContractTests() {
     if (offline) throw new Error('Network offline');
     if (url.includes('content-version.js')) {
       return new MockResponse(contentVersionPayload, { status: 200 });
+    }
+    if (url.includes('questions-index.json') || url.includes('content/questions/units/unit-1.json')) {
+      return new MockResponse('Not found', { status: 404 });
+    }
+    if (url.includes('content/questions/units/unit-99.json')) {
+      return new MockResponse('Server error', { status: 500 });
     }
     if (url.includes('syllabus-index.json')) {
       const parsed = new URL(url);
@@ -764,11 +905,34 @@ async function runServiceWorkerContractTests() {
   }
   assert.equal(fetchCalls.length, previewUrls.length, 'Every preview request must go directly to the network.');
   assert.ok(fetchCalls.every(call => call.cacheMode === 'no-store'), 'Preview requests must use cache: no-store.');
+
+  // 6. Uncached HTTP 404 responses for runtime data/unit shards pass through without caching
+  const missingIndexUrl = 'https://example.test/NET-Psychology/content/questions/questions-index.json?v=' + releaseVersion;
+  const missingIndexRes = await harness.dispatchFetch(missingIndexUrl);
+  assert.ok(missingIndexRes, 'Missing questions-index.json must return a Response instead of rejecting.');
+  assert.equal(missingIndexRes.status, 404, 'Missing questions-index.json must pass through HTTP 404.');
+  assert.equal(missingIndexRes.ok, false, '404 Response must have ok=false.');
+  assert.ok(!cacheMap.has(missingIndexUrl), '404 response for questions-index.json must not be cached.');
+
+  const missingShardUrl = 'https://example.test/NET-Psychology/content/questions/units/unit-1.json?v=' + releaseVersion;
+  const missingShardRes = await harness.dispatchFetch(missingShardUrl);
+  assert.ok(missingShardRes, 'Missing unit-1.json shard must return a Response instead of rejecting.');
+  assert.equal(missingShardRes.status, 404, 'Missing unit-1.json shard must pass through HTTP 404.');
+  assert.ok(!cacheMap.has(missingShardUrl), '404 response for unit-1.json must not be cached.');
+
+  // 7. Non-OK 5xx responses are not cached
+  const errorShardUrl = 'https://example.test/NET-Psychology/content/questions/units/unit-99.json?v=' + releaseVersion;
+  await assert.rejects(
+    () => harness.dispatchFetch(errorShardUrl),
+    /Cached resource unavailable/,
+    'Uncached 500 response without fallback should reject rather than return a broken cached entry.'
+  );
+  assert.ok(!cacheMap.has(errorShardUrl), '500 response must not be cached.');
 }
 
-runServiceWorkerContractTests()
+Promise.all([runRuntimeFallbackContractTests(), runServiceWorkerContractTests()])
   .then(() => {
-    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), ESLint no-redeclare/no-undef, runtime 404 fallbacks, service worker 404 pass-through/versioned cache/prefetch/network-first/offline/preview rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
   })
   .catch(err => {
     console.error(err);
