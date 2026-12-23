@@ -18,7 +18,7 @@ VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
 EXPLANATION_PREFIX_RE=re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)")
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
-PACKAGE_OPS={"package_rewrite","unit_rewrite"}
+PACKAGE_OPS={"package_rewrite","unit_rewrite","quarantine_remediation","unit_wave"}
 PRACTICE_GEN_OP="practice_mcq_generation"
 
 def fail(message): raise SystemExit("ChatGPT response rejected: "+message)

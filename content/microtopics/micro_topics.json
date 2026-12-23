@@ -1690,9 +1690,9 @@
     "key_points": [
       "characteristics that can take different values and structure research designs independent",
       "A key distinction is that Confounding is an uncontrolled alternative explanation",
-      "Kaplan treats variables as the building blocks of research design and distinguishes independent, dependent, control and confounding variables",
+      "Kothari (pp. 50-52) classifies variables into independent (manipulated), dependent (measured outcome), and extraneous variables that must be controlled in research design.",
       "Its exam-oriented examples emphasize identifying each variable from the role it plays in a study",
-      "Simply Psychology adds an operationalisation lens: the researcher must make a variable measurable so the study can be tested and replicated"
+      "Operationalizing each variable clearly allows quantitative or categorical measurement and prevents extraneous confounding."
     ],
     "inline_nudges": [
       {
@@ -1701,22 +1701,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "kothari-research-methodology"
     ],
-    "source_notes": "Kaplan treats variables as the building blocks of research design and distinguishes independent, dependent, control and confounding variables. Its exam-oriented examples emphasize identifying each variable from the role it plays in a study. Simply Psychology adds an operationalisation lens: the researcher must make a variable measurable so the study can be tested and replicated. It also distinguishes IV, DV and extraneous variables and explains how blinding and control reduce alternative explanations.",
+    "source_notes": "C. R. Kothari (Research Methodology: Methods and Techniques, pp. 50-52) defines continuous vs. discrete variables and distinguishes independent, dependent, and extraneous variables in structuring research designs.",
     "content_notes": "characteristics that can take different values and structure research designs independent; dependent; extraneous; control; moderator/mediator. A key distinction is that Confounding is an uncontrolled alternative explanation.",
     "distinction": "",
     "exam_takeaway": "IV → DV",
     "revision_cue": "IV → DV",
     "revision_check": "Recall Variables first, then explain the following caution in your own words: Confounding is an uncontrolled alternative explanation.",
     "expert_explanation": "characteristics that can take different values and structure research designs independent; dependent; extraneous; control; moderator/mediator. A key distinction is that Confounding is an uncontrolled alternative explanation.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "kothari-research-methodology",
+        "pages": "50-52",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "2-2-3": {
     "id": "2-2-3",
@@ -1796,22 +1797,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "kothari-research-methodology"
     ],
-    "source_notes": "Kaplan separates random sampling from random assignment and treats sampling as selection from a population. Its study approach asks learners to identify the sampling method and distinguish it from how participants are allocated to conditions. Simply Psychology distinguishes volunteer, opportunity, random, systematic, stratified, snowball and quota sampling and links sampling to representativeness and generalisability.",
+    "source_notes": "C. R. Kothari (Research Methodology: Methods and Techniques, pp. 33, 56, 75) contrasts probability and non-probability sampling designs, explains stratified sampling for heterogeneous populations, and defines sampling error as random variation around true population parameters.",
     "content_notes": "selecting a subset of a population for study probability sampling; non-probability sampling; random sampling ≠ random assignment. A key distinction is that Do not confuse sampling with assignment.",
     "distinction": "",
     "exam_takeaway": "Sampling → who enters?",
     "revision_cue": "Sampling → who enters?",
     "revision_check": "Recall Sampling first, then explain the following caution in your own words: Do not confuse sampling with assignment.",
     "expert_explanation": "selecting a subset of a population for study probability sampling; non-probability sampling; random sampling ≠ random assignment. A key distinction is that Do not confuse sampling with assignment.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "kothari-research-methodology",
+        "pages": "33, 56, 75",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "2-2-6": {
     "id": "2-2-6",
@@ -2242,22 +2244,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "kothari-research-methodology"
     ],
-    "source_notes": "Kaplan contrasts controlled, field and natural/quasi-experimental approaches and frames experiments around manipulation, measurement and control. For exam reasoning, identify the IV, DV, allocation method and possible confound. Simply Psychology distinguishes independent, matched and repeated-measures designs and explains why counterbalancing matters when the same participants experience more than one condition.",
+    "source_notes": "C. R. Kothari (Research Methodology: Methods and Techniques, pp. 56-59) outlines experimental designs and core principles of replication, randomization, and local control for isolating causal effects.",
     "content_notes": "manipulation of an independent variable under controlled conditions to observe effects IV manipulation; control; comparison; random assignment where possible. A key distinction is that Random assignment is not random sampling.",
     "distinction": "",
     "exam_takeaway": "Experiment → manipulate + control",
     "revision_cue": "Experiment → manipulate + control",
     "revision_check": "Recall Experimental method first, then explain the following caution in your own words: Random assignment is not random sampling.",
     "expert_explanation": "manipulation of an independent variable under controlled conditions to observe effects IV manipulation; control; comparison; random assignment where possible. A key distinction is that Random assignment is not random sampling.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "kothari-research-methodology",
+        "pages": "56-59",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "2-5-6": {
     "id": "2-5-6",
@@ -3040,9 +3043,9 @@
     "key_points": [
       "direction and strength of association between variables positive/negative/zero",
       "A key distinction is that Correlation alone does not establish causation",
-      "Kaplan uses correlation questions to test strength and direction without confusing association with causation",
+      "Garrett (pp. 134-137) defines linear correlation as a measure of the strength and direction of association between paired variables.",
       "A coefficient near either end of −1 to +1 indicates a strong relationship, while the sign indicates direction",
-      "Simply Psychology defines correlation as an association and stresses that correlation alone does not establish causation because another explanation or third variable may be…"
+      "Correlation coefficients range from -1.00 to +1.00 (Garrett, pp. 134-137; Kothari, p. 148) and indicate association rather than direct causation."
     ],
     "inline_nudges": [
       {
@@ -3051,22 +3054,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "garrett-statistics",
+      "kothari-research-methodology"
     ],
-    "source_notes": "Kaplan uses correlation questions to test strength and direction without confusing association with causation. A coefficient near either end of −1 to +1 indicates a strong relationship, while the sign indicates direction. Simply Psychology defines correlation as an association and stresses that correlation alone does not establish causation because another explanation or third variable may be involved.",
+    "source_notes": "Henry E. Garrett (Statistics in Psychology and Education, pp. 134-137) introduces linear product-moment correlation as a measure of direction and strength of relationship, and C. R. Kothari (Research Methodology, p. 148) covers Karl Pearson's coefficient of correlation.",
     "content_notes": "direction and strength of association between variables positive/negative/zero; Pearson r −1 to +1; association ≠ causation. A key distinction is that Correlation alone does not establish causation.",
     "distinction": "",
     "exam_takeaway": "Correlation → relationship",
     "revision_cue": "Correlation → relationship",
     "revision_check": "Recall Correlation first, then explain the following caution in your own words: Correlation alone does not establish causation.",
     "expert_explanation": "direction and strength of association between variables positive/negative/zero; Pearson r −1 to +1; association ≠ causation. A key distinction is that Correlation alone does not establish causation.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "garrett-statistics",
+        "pages": "134-137",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "kothari-research-methodology",
+        "pages": "148",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "2-11-2": {
     "id": "2-11-2",
@@ -4015,9 +4025,9 @@
     "key_points": [
       "consistency or dependability of measurement test-retest",
       "A key distinction is that Reliability is necessary but not sufficient for validity",
-      "Kaplan distinguishes reliability from validity and highlights test–retest, equivalent-form and split-half reliability",
+      "Garrett (pp. 349-351) defines test reliability as score dependability and details test-retest and split-half estimation methods.",
       "The exam decision is whether scores are consistent, not whether the test measures the intended construct",
-      "Simply Psychology describes reliability as consistency and gives test–retest and inter-observer reliability as examples"
+      "Miller & Lovler (pp. 154-155) treat reliability as measurement precision across administrations, forms, and internal consistency."
     ],
     "inline_nudges": [
       {
@@ -4026,22 +4036,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "garrett-statistics",
+      "miller-lovler-psychological-testing"
     ],
-    "source_notes": "Kaplan distinguishes reliability from validity and highlights test–retest, equivalent-form and split-half reliability. The exam decision is whether scores are consistent, not whether the test measures the intended construct. Simply Psychology describes reliability as consistency and gives test–retest and inter-observer reliability as examples. Consistency should not be confused with accuracy.",
+    "source_notes": "Henry E. Garrett (Statistics in Psychology and Education, pp. 349-351) defines test reliability and outlines test-retest and split-half methods, while Miller & Lovler (Foundations of Psychological Testing, pp. 154-155) frame reliability/precision across repeated administrations and internal consistency.",
     "content_notes": "consistency or dependability of measurement test-retest; internal consistency; inter-rater; split-half. A key distinction is that Reliability is necessary but not sufficient for validity.",
     "distinction": "",
     "exam_takeaway": "Reliability → consistent",
     "revision_cue": "Reliability → consistent",
     "revision_check": "Recall Reliability first, then explain the following caution in your own words: Reliability is necessary but not sufficient for validity.",
     "expert_explanation": "consistency or dependability of measurement test-retest; internal consistency; inter-rater; split-half. A key distinction is that Reliability is necessary but not sufficient for validity.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "garrett-statistics",
+        "pages": "349-351",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "miller-lovler-psychological-testing",
+        "pages": "154-155",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "3-3-3": {
     "id": "3-3-3",
@@ -4050,9 +4067,9 @@
     "key_points": [
       "evidence supporting the intended interpretation and use of test scores content",
       "A key distinction is that Validity is not simply one number",
-      "Kaplan organises validity around whether a test supports the intended interpretation of scores, including content, criterion-related and construct validity",
+      "Miller & Lovler (pp. 200-201) organize validity around evidence supporting intended score interpretations, including content, criterion, and construct evidence.",
       "Its exam questions match the evidence to what the test is supposed to establish",
-      "Simply Psychology separates internal, construct and ecological validity and explains how design controls protect the interpretation of findings"
+      "Garrett (pp. 367, 374) emphasizes that content validity evaluates how well test items represent the target domain."
     ],
     "inline_nudges": [
       {
@@ -4061,22 +4078,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "garrett-statistics",
+      "miller-lovler-psychological-testing"
     ],
-    "source_notes": "Kaplan organises validity around whether a test supports the intended interpretation of scores, including content, criterion-related and construct validity. Its exam questions match the evidence to what the test is supposed to establish. Simply Psychology separates internal, construct and ecological validity and explains how design controls protect the interpretation of findings.",
+    "source_notes": "Henry E. Garrett (Statistics in Psychology and Education, pp. 367, 374) explains test validity and content-based judgment, while Miller & Lovler (Foundations of Psychological Testing, pp. 200-201) detail gathering content, criterion-related, and construct evidence for test score interpretations.",
     "content_notes": "evidence supporting the intended interpretation and use of test scores content; criterion-related; construct. A key distinction is that Validity is not simply one number.",
     "distinction": "",
     "exam_takeaway": "Validity → accurate interpretation",
     "revision_cue": "Validity → accurate interpretation",
     "revision_check": "Recall Validity first, then explain the following caution in your own words: Validity is not simply one number.",
     "expert_explanation": "evidence supporting the intended interpretation and use of test scores content; criterion-related; construct. A key distinction is that Validity is not simply one number.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "garrett-statistics",
+        "pages": "367, 374",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "miller-lovler-psychological-testing",
+        "pages": "200-201",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "3-3-4": {
     "id": "3-3-4",
@@ -4325,22 +4349,29 @@
     ],
     "inline_nudges": [],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "miller-lovler-psychological-testing",
+      "millon-handbook-personality-social"
     ],
-    "source_notes": "Kaplan distinguishes objective personality inventories from projective methods and uses examples such as the MMPI and Thematic Apperception Test. The key decision is whether a method uses standardised items and scoring or ambiguous stimuli. Simply Psychology connects trait assessment with the nomothetic tradition, questionnaires and factor analysis, while contrasting it with more idiographic approaches.",
+    "source_notes": "Miller & Lovler (Foundations of Psychological Testing, p. 30) introduce standardized personality inventories such as the MMPI, while Millon (Handbook of Personality and Social Psychology, pp. 248, 402) contrasts self-report and projective approaches in personality assessment.",
     "content_notes": "Personality assessment uses multiple methods to understand relatively stable patterns of behavior, thoughts and feelings. Ciccarelli & White distinguish interviews, behavioral assessments, projective tests and personality inventories; the appropriate method depends partly on the theoretical perspective and the kind of information required. Interviews can provide self-report information; Behavioral assessment uses direct observation, rating scales or frequency counts; Projective tests use ambiguous stimuli and require interpretive judgment; Personality inventories use standardized item formats and can include validity scales; Ciccarelli & White 6e — Personality Assessment; PowerWithin Psychology — Personality Assessment. The exam-relevant terms and relationships to retain are Interviews can provide self-report information., Behavioral assessment uses direct observation, rating scales or frequency counts., Projective tests use ambiguous stimuli and require interpretive judgment., Personality inventories use standardized item formats and can include validity scales",
     "distinction": "",
     "exam_takeaway": "Personality assessment → Interviews can provide self-report information • Behavioral assessment uses direct observation, rating scales or frequency counts • Projective tests use ambiguous stimuli and require interpretive judgment",
     "revision_cue": "Personality assessment → Interviews can provide self-report information • Behavioral assessment uses direct observation, rating scales or frequency counts • Projective tests use ambiguous stimuli and require interpretive judgment",
     "revision_check": "Recall Personality assessment first and state two supporting points before checking the note.",
     "expert_explanation": "Personality assessment uses multiple methods to understand relatively stable patterns of behavior, thoughts and feelings. Ciccarelli & White distinguish interviews, behavioral assessments, projective tests and personality inventories; the appropriate method depends partly on the theoretical perspective and the kind of information required. Interviews can provide self-report information; Behavioral assessment uses direct observation, rating scales or frequency counts; Projective tests use ambiguous stimuli and require interpretive judgment; Personality inventories use standardized item formats and can include validity scales; Ciccarelli & White 6e — Personality Assessment; PowerWithin Psychology — Personality Assessment. The exam-relevant terms and relationships to retain are Interviews can provide self-report information., Behavioral assessment uses direct observation, rating scales or frequency counts., Projective tests use ambiguous stimuli and require interpretive judgment., Personality inventories use standardized item formats and can include validity scales",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "miller-lovler-psychological-testing",
+        "pages": "30",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "millon-handbook-personality-social",
+        "pages": "248, 402",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "3-4-6": {
     "id": "3-4-6",
@@ -6772,22 +6803,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology",
+      "powerwithin"
     ],
-    "source_notes": "Kaplan defines classical conditioning as learning an association between stimuli: a previously neutral cue becomes capable of eliciting a response after pairing with an unconditioned stimulus. Its exam method is to identify UCS, UCR, CS and CR from the sequence. Simply Psychology presents the before–during–after sequence and stresses that the conditioned stimulus becomes a predictive cue for the unconditioned stimulus.",
+    "source_notes": "Morgan & King (Introduction to Psychology, pp. 158-160) describe Pavlovian (respondent) classical conditioning acquisition through pairing a conditioned stimulus (CS) with an unconditioned stimulus (US) to elicit a conditioned response (CR), echoed in Power Within NET-JRF Psychology (p. 402).",
     "content_notes": "learning by pairing a neutral/conditioned stimulus with an unconditioned stimulus UCS/UCR; CS/CR; acquisition. A key distinction is that CS is learned; UCS naturally elicits the response.",
     "distinction": "",
     "exam_takeaway": "Pavlov → pair stimuli",
     "revision_cue": "Pavlov → pair stimuli",
     "revision_check": "Recall Classical conditioning procedure first, then explain why this caution matters: CS is learned; UCS naturally elicits the response.",
     "expert_explanation": "learning by pairing a neutral/conditioned stimulus with an unconditioned stimulus UCS/UCR; CS/CR; acquisition. A key distinction is that CS is learned; UCS naturally elicits the response.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "158-160",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "powerwithin",
+        "pages": "402",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-10-2": {
     "id": "5-10-2",
@@ -6796,9 +6834,9 @@
     "key_points": [
       "acquisition, extinction, spontaneous recovery, generalization and discrimination acquisition",
       "A key distinction is that Extinction does not necessarily erase all learning",
-      "Kaplan treats acquisition, generalisation, discrimination, extinction, spontaneous recovery and higher-order conditioning as core classical-conditioning phenomena",
+      "Morgan & King (pp. 163-164) cover extinction, spontaneous recovery, stimulus generalization, and discrimination as core classical conditioning phenomena.",
       "Its practice questions ask which phenomenon best explains a change in the learned response",
-      "Simply Psychology adds a useful mechanism distinction: extinction weakens the conditioned response when the predictive relationship is broken, while spontaneous recovery shows…"
+      "Repeated unreinforced CS presentation weakens the CR (extinction), yet spontaneous recovery after rest shows the original association is suppressed rather than erased (Morgan & King, p. 163)."
     ],
     "inline_nudges": [
       {
@@ -6807,22 +6845,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology",
+      "powerwithin"
     ],
-    "source_notes": "Kaplan treats acquisition, generalisation, discrimination, extinction, spontaneous recovery and higher-order conditioning as core classical-conditioning phenomena. Its practice questions ask which phenomenon best explains a change in the learned response. Simply Psychology adds a useful mechanism distinction: extinction weakens the conditioned response when the predictive relationship is broken, while spontaneous recovery shows extinction does not simply erase original learning.",
+    "source_notes": "Morgan & King (Introduction to Psychology, pp. 163-164) detail extinction, spontaneous recovery, stimulus generalization, and stimulus discrimination in classical conditioning, complemented by Power Within NET-JRF Psychology (p. 402).",
     "content_notes": "acquisition, extinction, spontaneous recovery, generalization and discrimination acquisition; extinction; generalization; discrimination. A key distinction is that Extinction does not necessarily erase all learning.",
     "distinction": "",
     "exam_takeaway": "A-E-S-G-D",
     "revision_cue": "A-E-S-G-D",
     "revision_check": "Recall Classical conditioning phenomena first, then explain why this caution matters: Extinction does not necessarily erase all learning.",
     "expert_explanation": "acquisition, extinction, spontaneous recovery, generalization and discrimination acquisition; extinction; generalization; discrimination. A key distinction is that Extinction does not necessarily erase all learning.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "163-164",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "powerwithin",
+        "pages": "402",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-10-3": {
     "id": "5-10-3",
@@ -6837,22 +6882,29 @@
     ],
     "inline_nudges": [],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology",
+      "truemans-ugc-net-psychology"
     ],
-    "source_notes": "Kaplan extends classical conditioning beyond the basic Pavlovian sequence to expectancy, biological preparedness and taste aversion. These examples are useful for questions asking when conditioning is not a simple equal-pairing process. Simply Psychology discusses predictive value, blocking and biological preparedness as qualifications to a purely mechanical pairing account. Use these after the basic CS/UCS sequence is secure.",
+    "source_notes": "Morgan & King (Introduction to Psychology, pp. 161-162, 165) examine negatively accelerated acquisition curves, CS-US contingency/memory links, and clinical applications of classical conditioning, while Trueman's UGC NET Psychology (pp. 722-723) covers blocking and conditioned taste aversion.",
     "content_notes": "Related issues in classical conditioning include processes such as acquisition, extinction, stimulus generalization and discrimination, and spontaneous recovery. These phenomena concern how conditioned responses are established, weakened, generalized or recovered over time. Acquisition is the development of a conditioned response; Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus; Generalization extends responding to similar stimuli; Discrimination involves learning to respond differently to distinct stimuli; spontaneous recovery is the return of an extinguished response after a delay; Ciccarelli & White 6e — Classical Conditioning; Self-Teaching Guide — conditioning phenomena; PowerWithin Psychology. The exam-relevant terms and relationships to retain are Acquisition is the development of a conditioned response., Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus., Generalization extends responding to similar stimuli., Discrimination involves learning to respond differently to distinct stimuli; spontaneous recovery is the return of an extinguished response after a delay",
     "distinction": "",
     "exam_takeaway": "Related issues in classical conditioning → Acquisition is the development of a conditioned response • Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus • Generalization extends responding to similar stimuli",
     "revision_cue": "Related issues in classical conditioning → Acquisition is the development of a conditioned response • Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus • Generalization extends responding to similar stimuli",
     "revision_check": "Define Related issues in classical conditioning, describe its key components or process, and give one example that distinguishes it from a related concept.",
     "expert_explanation": "Related issues in classical conditioning include processes such as acquisition, extinction, stimulus generalization and discrimination, and spontaneous recovery. These phenomena concern how conditioned responses are established, weakened, generalized or recovered over time. Acquisition is the development of a conditioned response; Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus; Generalization extends responding to similar stimuli; Discrimination involves learning to respond differently to distinct stimuli; spontaneous recovery is the return of an extinguished response after a delay; Ciccarelli & White 6e — Classical Conditioning; Self-Teaching Guide — conditioning phenomena; PowerWithin Psychology. The exam-relevant terms and relationships to retain are Acquisition is the development of a conditioned response., Extinction follows when the conditioned stimulus is no longer paired with the unconditioned stimulus., Generalization extends responding to similar stimuli., Discrimination involves learning to respond differently to distinct stimuli; spontaneous recovery is the return of an extinguished response after a delay",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "161-162, 165",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "truemans-ugc-net-psychology",
+        "pages": "722-723",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-10-4": {
     "id": "5-10-4",
@@ -7170,22 +7222,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology",
+      "powerwithin"
     ],
-    "source_notes": "Kaplan distinguishes reinforcement from punishment by their effect on behaviour: reinforcement increases behaviour and punishment decreases it. It also stresses the importance of clear and timely consequences. Simply Psychology provides a complementary explanation of consequence-based operant conditioning. Keep the NET distinction precise: reinforcement strengthens behaviour; punishment is intended to reduce it.",
+    "source_notes": "Morgan & King (Introduction to Psychology, pp. 166-167) outline operant contingencies distinguishing positive reinforcement, negative reinforcement, and punishment, supported by Power Within NET-JRF Psychology (p. 602).",
     "content_notes": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Key exam-relevant concepts include reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency. A key distinction is: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "distinction": "Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "exam_takeaway": "immediacy, magnitude, quality, deprivation, and contingency",
     "revision_cue": "Recall Basic reinforcement variables: reinforcement magnitude; delay of reinforcement.",
     "revision_check": "Recall the core idea of Basic reinforcement variables and explain this distinction: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
     "expert_explanation": "Basic reinforcement variables are the key parameters that determine how effectively a reinforcer strengthens operant behavior, including reinforcement magnitude (amount), immediacy or delay, quality/incentive value, deprivation or satiation level, and response-reinforcer contingency. Key exam-relevant concepts include reinforcement magnitude, delay of reinforcement, deprivation and satiation, contingency. A key distinction is: Do not confuse basic reinforcement variables (parameters of reinforcer delivery in operant conditioning) with research-design variables (independent, dependent, and extraneous variables).",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "166-167",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "powerwithin",
+        "pages": "602",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-12-2": {
     "id": "5-12-2",
@@ -7205,22 +7264,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology",
+      "truemans-ugc-net-psychology"
     ],
-    "source_notes": "Kaplan explicitly practises fixed-ratio, variable-ratio, fixed-interval and variable-interval schedules. Identify whether the requirement depends on number of responses or passage of time, and whether it is predictable or variable. Simply Psychology provides a complementary explanation of reinforcement schedules and the relationship between behaviour and consequences.",
+    "source_notes": "Morgan & King (Introduction to Psychology, pp. 175, 193) present cumulative response records for fixed-ratio, variable-ratio, fixed-interval, and variable-interval schedules, and Trueman's UGC NET Psychology (pp. 313-314) contrasts continuous and intermittent schedules of reinforcement.",
     "content_notes": "fixed/variable and ratio/interval schedules that determine when reinforcement occurs FR; FI; VR; VI; variable ratio often resistant to extinction. A key distinction is that Variable ratio and variable interval are commonly confused.",
     "distinction": "",
     "exam_takeaway": "FR/FI/VR/VI",
     "revision_cue": "FR/FI/VR/VI",
     "revision_check": "Recall Reinforcement schedules first, then explain why this caution matters: Variable ratio and variable interval are commonly confused.",
     "expert_explanation": "fixed/variable and ratio/interval schedules that determine when reinforcement occurs FR; FI; VR; VI; variable ratio often resistant to extinction. A key distinction is that Variable ratio and variable interval are commonly confused.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "175, 193",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "truemans-ugc-net-psychology",
+        "pages": "313-314",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-13-1": {
     "id": "5-13-1",
@@ -7334,22 +7400,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
       "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "morgan-king-psychology"
     ],
-    "source_notes": "Kaplan treats observational or social learning as learning through watching models and consequences. Bandura's Bobo-doll work is a key example, and the learner may reproduce or avoid behaviour depending on what was observed. Simply Psychology's learning-approach notes place social learning alongside classical and operant learning and emphasise imitation, identification, vicarious reinforcement and mediational processes.",
+    "source_notes": "Power Within NET-JRF Psychology (pp. 408, 508-509) and Morgan & King (Introduction to Psychology, pp. 631-632) explain Bandura's observational learning and modeling processes, showing how behavior is acquired by observing models and vicarious consequences.",
     "content_notes": "learning through models involving attention, retention, reproduction and motivation Bandura; modeling; vicarious reinforcement. A key distinction is that Observation is not merely imitation; cognition and motivation matter.",
     "distinction": "",
     "exam_takeaway": "Bandura → watch + remember + reproduce",
     "revision_cue": "Bandura → watch + remember + reproduce",
     "revision_check": "Recall Observational learning first, then explain why this caution matters: Observation is not merely imitation; cognition and motivation matter.",
     "expert_explanation": "learning through models involving attention, retention, reproduction and motivation Bandura; modeling; vicarious reinforcement. A key distinction is that Observation is not merely imitation; cognition and motivation matter.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "powerwithin",
+        "pages": "408, 508-509",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "morgan-king-psychology",
+        "pages": "631-632",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-14-3": {
     "id": "5-14-3",
@@ -7495,22 +7568,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "matlin-cognition"
     ],
-    "source_notes": "Kaplan frames memory around encoding, storage and retrieval and distinguishes visual, acoustic and semantic encoding. It also treats elaboration, self-reference, chunking and mnemonic strategies as ways of improving later access. Simply Psychology uses the same three-process framework and highlights that encoding changes information into a form that can be stored, with meaning-based encoding important for long-term memory.",
+    "source_notes": "Margaret W. Matlin (Cognition, pp. 149, 152) explains encoding in long-term memory, including levels of processing, semantic elaboration, and the self-reference effect.",
     "content_notes": "Encoding core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Encoding concerns entry/transformation; storage concerns retention; . The exam-relevant terms and relationships to retain are Encoding concerns entry/transformation; storage concerns retention.. A key distinction is that Encoding concerns entry/transformation; storage concerns retention",
     "distinction": "",
     "exam_takeaway": "core definition and mechanism → closest distinction or comparison",
     "revision_cue": "core definition and mechanism → closest distinction or comparison",
     "revision_check": "Recall Encoding first, then explain why this caution matters: Encoding concerns entry/transformation; storage concerns retention.",
     "expert_explanation": "Encoding core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Encoding concerns entry/transformation; storage concerns retention; . The exam-relevant terms and relationships to retain are Encoding concerns entry/transformation; storage concerns retention.. A key distinction is that Encoding concerns entry/transformation; storage concerns retention",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "matlin-cognition",
+        "pages": "149, 152",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-17-2": {
     "id": "5-17-2",
@@ -7562,22 +7636,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "matlin-cognition"
     ],
-    "source_notes": "Kaplan treats retrieval as accessing stored information and distinguishes recall, recognition, relearning and priming. Its exam questions turn on whether information is difficult to access versus never adequately encoded. Simply Psychology presents retrieval as getting stored information back into active use, making a useful bridge to retrieval-practice learning.",
+    "source_notes": "Margaret W. Matlin (Cognition, pp. 149-150) examines retrieval from long-term memory, emphasizing retrieval cues, recall vs. recognition, and the encoding specificity principle.",
     "content_notes": "Retrieval core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Retrieval failure is distinct from encoding failure; . The exam-relevant terms and relationships to retain are Retrieval failure is distinct from encoding failure.. A key distinction is that Retrieval failure is distinct from encoding failure",
     "distinction": "",
     "exam_takeaway": "core definition and mechanism → closest distinction or comparison",
     "revision_cue": "core definition and mechanism → closest distinction or comparison",
     "revision_check": "Recall Retrieval first, then explain why this caution matters: Retrieval failure is distinct from encoding failure.",
     "expert_explanation": "Retrieval core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Retrieval failure is distinct from encoding failure; . The exam-relevant terms and relationships to retain are Retrieval failure is distinct from encoding failure.. A key distinction is that Retrieval failure is distinct from encoding failure",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "matlin-cognition",
+        "pages": "149-150",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-18-1": {
     "id": "5-18-1",
@@ -7650,9 +7725,9 @@
     "key_points": [
       "limited system for temporarily holding and manipulating information central executive",
       "A key distinction is that It is more than passive storage",
-      "Kaplan treats working memory as an active short-term system and distinguishes it from sensory and long-term memory",
+      "Matlin (p. 123) treats working memory as an active, limited-capacity system that manipulates information during complex cognitive tasks.",
       "It links working memory to rehearsal, manipulation and problem solving",
-      "Simply Psychology explains Baddeley and Hitch's model as an active system involving a central executive, phonological loop and visuospatial sketchpad, with the episodic buffer…"
+      "Baddeley's working memory model coordinates a central executive with the phonological loop, visuospatial sketchpad, and episodic buffer (Matlin, p. 123)."
     ],
     "inline_nudges": [
       {
@@ -7661,22 +7736,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "matlin-cognition"
     ],
-    "source_notes": "Kaplan treats working memory as an active short-term system and distinguishes it from sensory and long-term memory. It links working memory to rehearsal, manipulation and problem solving. Simply Psychology explains Baddeley and Hitch's model as an active system involving a central executive, phonological loop and visuospatial sketchpad, with the episodic buffer added later.",
+    "source_notes": "Margaret W. Matlin (Cognition, p. 123, Chapter 4: Working Memory) presents working memory as an active limited-capacity system comprising the central executive, phonological loop, visuospatial sketchpad, and episodic buffer.",
     "content_notes": "limited system for temporarily holding and manipulating information central executive; phonological loop; visuospatial sketchpad; episodic buffer. A key distinction is that It is more than passive storage.",
     "distinction": "",
     "exam_takeaway": "Working → hold + manipulate",
     "revision_cue": "Working → hold + manipulate",
     "revision_check": "Recall Working memory first, then explain why this caution matters: It is more than passive storage.",
     "expert_explanation": "limited system for temporarily holding and manipulating information central executive; phonological loop; visuospatial sketchpad; episodic buffer. A key distinction is that It is more than passive storage.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "matlin-cognition",
+        "pages": "123",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-18-4": {
     "id": "5-18-4",
@@ -7950,22 +8026,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "matlin-cognition"
     ],
-    "source_notes": "Kaplan distinguishes retrieval problems such as interference, decay and source-related errors from failures of initial encoding. Its exam preparation asks learners to identify the specific memory process involved rather than using forgetting as one explanation. Simply Psychology's encoding–storage–retrieval framework helps separate a failure to store information from a failure to access information that was stored.",
+    "source_notes": "Margaret W. Matlin (Cognition, pp. 169, 182) analyzes retrieval failure in long-term memory, distinguishing proactive interference, retroactive interference, and cue-dependent forgetting from encoding failure.",
     "content_notes": "Retrieval failure core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Do not confuse it with encoding failure, where information was not adequately entered; . The exam-relevant terms and relationships to retain are Do not confuse it with encoding failure, where information was not adequately entered.. A key distinction is that Do not confuse it with encoding failure, where information was not adequately entered",
     "distinction": "",
     "exam_takeaway": "core definition and mechanism → closest distinction or comparison",
     "revision_cue": "core definition and mechanism → closest distinction or comparison",
     "revision_check": "Recall Retrieval failure first, then explain why this caution matters: Do not confuse it with encoding failure, where information was not adequately entered.",
     "expert_explanation": "Retrieval failure core definition and mechanism; closest distinction or comparison; relevant learning/memory framework; DISTINCTION / CAUTION; Do not confuse it with encoding failure, where information was not adequately entered; . The exam-relevant terms and relationships to retain are Do not confuse it with encoding failure, where information was not adequately entered.. A key distinction is that Do not confuse it with encoding failure, where information was not adequately entered",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "matlin-cognition",
+        "pages": "169, 182",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "5-19-3": {
     "id": "5-19-3",
@@ -9304,22 +9381,29 @@
     ],
     "inline_nudges": [],
     "sources": [
-      "kaplan-ap",
       "powerwithin",
-      "baron-misra",
-      "ciccarelli-white"
+      "millon-handbook-personality-social"
     ],
-    "source_notes": "Kaplan's social-cognitive treatment of personality links learned behaviour with modelling, expectations and reciprocal influence between person and environment. Simply Psychology contrasts trait approaches with social-learning accounts that place greater weight on environmental influence and learned behaviour.",
+    "source_notes": "Power Within NET-JRF Psychology (pp. 507, 528) outlines Bandura's social cognitive theory, self-efficacy, and reciprocal determinism, while Millon (Handbook of Personality and Social Psychology, pp. 158, 177) examines social learning perspectives on personality.",
     "content_notes": "The social learning approach explains personality through learned behavior and the influence of social models, reinforcement and expectations. The uploaded sources connect personality with behavioral and social-cognitive learning processes rather than treating traits as completely independent of experience. Behavior can be learned through observation and consequences; Social context influences behavior; Expectations and perceived consequences affect action; Personality can reflect learned patterns rather than fixed traits alone; Ciccarelli & White 6e — Behavioral and Social Cognitive View of Personality; Baron & Misra. The exam-relevant terms and relationships to retain are Behavior can be learned through observation and consequences., Social context influences behavior., Expectations and perceived consequences affect action., Personality can reflect learned patterns rather than fixed traits alone",
     "distinction": "",
     "exam_takeaway": "Social learning approach → Behavior can be learned through observation and consequences • Social context influences behavior • Expectations and perceived consequences affect action",
     "revision_cue": "Social learning approach → Behavior can be learned through observation and consequences • Social context influences behavior • Expectations and perceived consequences affect action",
     "revision_check": "State the central proposition of Social learning approach. Identify its key theorist or framework, explain the mechanism, and distinguish it from the nearest competing account.",
     "expert_explanation": "The social learning approach explains personality through learned behavior and the influence of social models, reinforcement and expectations. The uploaded sources connect personality with behavioral and social-cognitive learning processes rather than treating traits as completely independent of experience. Behavior can be learned through observation and consequences; Social context influences behavior; Expectations and perceived consequences affect action; Personality can reflect learned patterns rather than fixed traits alone; Ciccarelli & White 6e — Behavioral and Social Cognitive View of Personality; Baron & Misra. The exam-relevant terms and relationships to retain are Behavior can be learned through observation and consequences., Social context influences behavior., Expectations and perceived consequences affect action., Personality can reflect learned patterns rather than fixed traits alone",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "powerwithin",
+        "pages": "507, 528",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "millon-handbook-personality-social",
+        "pages": "158, 177",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "7-2-4": {
     "id": "7-2-4",
@@ -9334,22 +9418,29 @@
     ],
     "inline_nudges": [],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "baron-misra",
-      "ciccarelli-white"
+      "millon-handbook-personality-social",
+      "powerwithin"
     ],
-    "source_notes": "Kaplan presents trait approaches through dimensions such as Eysenck's PEN model and the Big Five, including OCEAN terminology. The exam emphasis is on identifying a stable personality dimension rather than a learned behaviour or situational state. Simply Psychology explains the idiographic–nomothetic distinction and connects nomothetic trait theories with questionnaires and factor analysis.",
+    "source_notes": "Millon (Handbook of Personality and Social Psychology, pp. 50, 81) reviews trait structures including Allport, Eysenck, and the five-factor model, alongside Power Within NET-JRF Psychology (pp. 456, 474, 482) covering Allport, Cattell, and Eysenck's trait/type frameworks.",
     "content_notes": "Trait and type approaches describe relatively stable patterns of characteristics that distinguish individuals. Baron & Misra define personality as unique and relatively stable patterns of behavior, thoughts and emotions, while trait theories measure dimensions such as characteristic tendencies. Traits are relatively stable characteristics; Type approaches classify people into broader categories; Trait approaches allow dimensions and degrees of a characteristic; Measurement and consistency across situations are important issues; Baron & Misra — Personality: Individuals, Unique and Relatively Stable Patterns; Ciccarelli & White — Trait Theories. The exam-relevant terms and relationships to retain are Traits are relatively stable characteristics., Type approaches classify people into broader categories., Trait approaches allow dimensions and degrees of a characteristic., Measurement and consistency across situations are important issues",
     "distinction": "",
     "exam_takeaway": "Trait and Type approach → Traits are relatively stable characteristics • Type approaches classify people into broader categories • Trait approaches allow dimensions and degrees of a characteristic",
     "revision_cue": "Trait and Type approach → Traits are relatively stable characteristics • Type approaches classify people into broader categories • Trait approaches allow dimensions and degrees of a characteristic",
     "revision_check": "State the central proposition of Trait and Type approach. Identify its key theorist or framework, explain the mechanism, and distinguish it from the nearest competing account.",
     "expert_explanation": "Trait and type approaches describe relatively stable patterns of characteristics that distinguish individuals. Baron & Misra define personality as unique and relatively stable patterns of behavior, thoughts and emotions, while trait theories measure dimensions such as characteristic tendencies. Traits are relatively stable characteristics; Type approaches classify people into broader categories; Trait approaches allow dimensions and degrees of a characteristic; Measurement and consistency across situations are important issues; Baron & Misra — Personality: Individuals, Unique and Relatively Stable Patterns; Ciccarelli & White — Trait Theories. The exam-relevant terms and relationships to retain are Traits are relatively stable characteristics., Type approaches classify people into broader categories., Trait approaches allow dimensions and degrees of a characteristic., Measurement and consistency across situations are important issues",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "millon-handbook-personality-social",
+        "pages": "50, 81",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "powerwithin",
+        "pages": "456, 474, 482",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "7-2-5": {
     "id": "7-2-5",
@@ -11751,9 +11842,9 @@
     "key_points": [
       "adjustment of behavior or judgment toward group norms Asch",
       "A key distinction is that Different from obedience",
-      "Kaplan distinguishes conformity from other forms of social influence and uses Asch's line-judgement paradigm to illustrate majority pressure",
+      "Baron (pp. 280-283) and Myers (pp. 211, 213) illustrate conformity via Asch's line-judgment studies and Sherif's autokinetic norm-formation experiments.",
       "Normative influence is associated with fitting in, while informational influence involves using others as information under uncertainty",
-      "Simply Psychology distinguishes public yielding driven by normative pressure from genuine uncertainty driven by informational influence and emphasises the role of a unanimous…"
+      "Normative social influence drives public compliance to gain group acceptance, whereas informational influence reflects accepting others' judgments under uncertainty (Baron, pp. 280-283)."
     ],
     "inline_nudges": [
       {
@@ -11762,23 +11853,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "baron-misra",
-      "ciccarelli-white",
-      "chromeias-personality"
+      "baron-social-psychology",
+      "myers-social-psychology"
     ],
-    "source_notes": "Kaplan distinguishes conformity from other forms of social influence and uses Asch's line-judgement paradigm to illustrate majority pressure. Normative influence is associated with fitting in, while informational influence involves using others as information under uncertainty. Simply Psychology distinguishes public yielding driven by normative pressure from genuine uncertainty driven by informational influence and emphasises the role of a unanimous majority.",
+    "source_notes": "Robert A. Baron (Social Psychology, pp. 280-283) and David G. Myers (Social Psychology, pp. 211, 213) examine conformity through Sherif's norm-formation and Asch's line-judgment paradigms, distinguishing normative and informational social influence.",
     "content_notes": "adjustment of behavior or judgment toward group norms Asch; normative influence; informational influence. A key distinction is that Different from obedience.",
     "distinction": "",
     "exam_takeaway": "Conformity → group norm",
     "revision_cue": "Conformity → group norm",
     "revision_check": "Recall Conformity first, then explain why this caution matters: Different from obedience.",
     "expert_explanation": "adjustment of behavior or judgment toward group norms Asch; normative influence; informational influence. A key distinction is that Different from obedience.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "baron-social-psychology",
+        "pages": "280-283",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "myers-social-psychology",
+        "pages": "211, 213",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "8-4-4": {
     "id": "8-4-4",
@@ -11868,9 +11965,9 @@
     "key_points": [
       "behavior change in response to an authority's command Milgram",
       "A key distinction is that Different from conformity",
-      "Kaplan treats obedience as following an authority's direct instruction and contrasts it with conformity",
+      "Myers (pp. 215-216) and Baron (pp. 276-277) define obedience as complying with direct commands from an authority figure, distinct from peer conformity.",
       "Milgram's work is used to show how situational authority can strongly shape behaviour",
-      "Simply Psychology defines obedience as responding to a direct order from an authority figure and distinguishes it from conformity"
+      "Milgram's experiments demonstrate how authority legitimacy, proximity, and gradual escalation strongly increase destructive obedience (Myers, pp. 215-216)."
     ],
     "inline_nudges": [
       {
@@ -11879,23 +11976,29 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "baron-misra",
-      "ciccarelli-white",
-      "chromeias-personality"
+      "myers-social-psychology",
+      "baron-social-psychology"
     ],
-    "source_notes": "Kaplan treats obedience as following an authority's direct instruction and contrasts it with conformity. Milgram's work is used to show how situational authority can strongly shape behaviour. Simply Psychology defines obedience as responding to a direct order from an authority figure and distinguishes it from conformity. Legitimacy, proximity and diffusion of responsibility help interpret Milgram-type questions.",
+    "source_notes": "David G. Myers (Social Psychology, pp. 215-216) details Milgram's obedience-to-authority experiments and situational determinants of compliance with direct orders, supported by Robert A. Baron (Social Psychology, pp. 276-277).",
     "content_notes": "behavior change in response to an authority's command Milgram; authority; situational factors. A key distinction is that Different from conformity.",
     "distinction": "",
     "exam_takeaway": "Obedience → authority",
     "revision_cue": "Obedience → authority",
     "revision_check": "Recall Obedience first, then explain why this caution matters: Different from conformity.",
     "expert_explanation": "behavior change in response to an authority's command Milgram; authority; situational factors. A key distinction is that Different from conformity.",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "myers-social-psychology",
+        "pages": "215-216",
+        "scope": "core_explanation"
+      },
+      {
+        "source_id": "baron-social-psychology",
+        "pages": "276-277",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "8-4-8": {
     "id": "8-4-8",
@@ -13097,23 +13200,23 @@
       }
     ],
     "sources": [
-      "kaplan-ap",
-      "powerwithin",
-      "baron-misra",
-      "ciccarelli-white",
-      "self-teaching-guide"
+      "powerwithin"
     ],
-    "source_notes": "Kaplan connects cognitive development with changes in reasoning, representation and problem solving and uses major developmental theories to organise those changes. For exam use, identify the child's cognitive capability or limitation before naming a stage or theory. Simply Psychology provides a complementary theory-oriented way to compare explanatory perspectives. Use the developmental source material first for stage-specific claims and this source for broader conceptual framing.",
+    "source_notes": "Power Within NET-JRF Psychology (pp. 654-656) outlines Piaget's stage theory of cognitive development, tracing progression from sensorimotor schemas through preoperational, concrete operational, and formal operational reasoning.",
     "content_notes": "Cognitive development definition and central mechanism; major named construct/stage/process where supported; relationship to the neighbouring concept; DISTINCTION / CAUTION; Cognitive development is broader than Piaget alone; information-processing approaches are also relevant; . The exam-relevant terms and relationships to retain are Cognitive development is broader than Piaget alone; information-processing approaches are also relevant.. A key distinction is that Cognitive development is broader than Piaget alone; information-processing approaches are also relevant",
     "distinction": "",
     "exam_takeaway": "definition and central mechanism → major named construct/stage/process where supported",
     "revision_cue": "definition and central mechanism → major named construct/stage/process where supported",
     "revision_check": "Recall Cognitive development first, then explain why this caution matters: Cognitive development is broader than Piaget alone; information-processing approaches are also relevant.",
     "expert_explanation": "Cognitive development definition and central mechanism; major named construct/stage/process where supported; relationship to the neighbouring concept; DISTINCTION / CAUTION; Cognitive development is broader than Piaget alone; information-processing approaches are also relevant; . The exam-relevant terms and relationships to retain are Cognitive development is broader than Piaget alone; information-processing approaches are also relevant.. A key distinction is that Cognitive development is broader than Piaget alone; information-processing approaches are also relevant",
-    "quarantined_sources": [
-      "simply-psychology"
-    ],
-    "provenance_status": "prohibited_source_flagged"
+    "provenance_status": "source_grounded",
+    "citations": [
+      {
+        "source_id": "powerwithin",
+        "pages": "654-656",
+        "scope": "core_explanation"
+      }
+    ]
   },
   "9-4-3": {
     "id": "9-4-3",

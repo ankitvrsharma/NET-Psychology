@@ -2723,9 +2723,17 @@ function micro(){
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
   const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive');
-  const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
-    ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
-    : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
+  const PROHIBITED_SOURCE_RE=/\bsimply[\s-]+psychology\b/i;
+  const isQuarantinedRecord=String(m.provenance_status||'').trim()==='prohibited_source_flagged'||(Array.isArray(m.quarantined_sources)&&m.quarantined_sources.length>0);
+  const safeKeyPoints=isQuarantinedRecord
+    ? []
+    : (Array.isArray(m.key_points)?m.key_points.filter(item=>!PROHIBITED_SOURCE_RE.test(String(item||''))):[]);
+  const safeFallbackNotes=isQuarantinedRecord
+    ? 'Short notes are temporarily unavailable while this micro-topic undergoes textbook source verification.'
+    : ([m.content_notes,m.exam_takeaway,m.memory_hook].map(v=>String(v||'').trim()).find(v=>v&&!PROHIBITED_SOURCE_RE.test(v))||'Short notes are not available for this micro-topic yet.');
+  const shortNotes=safeKeyPoints.length
+    ? '<ul>'+safeKeyPoints.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
+    : renderLearningRichText(safeFallbackNotes);
   const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
   const deepContent=deepAlreadyLoaded
     ? (detailed

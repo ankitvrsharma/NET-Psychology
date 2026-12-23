@@ -369,6 +369,216 @@ def check_explanation_alignment(pool, canonical_meta, pool_name="microtopics", f
     return errors, flags
 
 
+def parse_citation_page_ranges(value):
+    """Parse a citation page spec like '142', '142-145', or '12, 14-16' into [(start, end), ...]."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return [(value, value)] if value >= 1 else None
+    if not isinstance(value, str):
+        return None
+    cleaned = re.sub(r"^(?:pp?\.?\s*)", "", value.strip(), flags=re.I)
+    if not cleaned:
+        return None
+    ranges = []
+    for part in cleaned.split(","):
+        part = part.strip()
+        if not part:
+            return None
+        m = re.fullmatch(r"(\d+)(?:\s*[-–]\s*(\d+))?", part)
+        if not m:
+            return None
+        start = int(m.group(1))
+        end = int(m.group(2)) if m.group(2) is not None else start
+        if start < 1 or end < start:
+            return None
+        ranges.append((start, end))
+    return ranges or None
+
+
+def _iter_strings(obj, prefix=""):
+    if isinstance(obj, str):
+        yield prefix, obj
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            yield from _iter_strings(item, f"{prefix}[{idx}]")
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            sub = f"{prefix}.{k}" if prefix else str(k)
+            yield from _iter_strings(v, sub)
+
+
+def _prohibited_source_regexes(prohibited_sources):
+    patterns = []
+    for slug in sorted(prohibited_sources):
+        cleaned = str(slug or "").strip()
+        if not cleaned:
+            continue
+        tokens = [re.escape(tok) for tok in re.split(r"[-_\s]+", cleaned) if tok]
+        if tokens:
+            patterns.append((cleaned, re.compile(r"\b" + r"[\s\-_]+".join(tokens) + r"\b", re.IGNORECASE)))
+    return patterns
+
+
+def check_provenance_gate(root=ROOT, micro=None, quick=None, registry=None, baseline=None):
+    """Enforce zero prohibited-source prose/tags and ratcheted provenance baselines."""
+    root = Path(root)
+    micro = micro if micro is not None else load(root / "content/microtopics/micro_topics.json")
+    quick = quick if quick is not None else load(root / "content/quick-learn/quick_cards.json")
+    registry = registry if registry is not None else load(root / "sources/source-registry.json")
+    if baseline is None:
+        bpath = root / "data/content-quality-baseline.json"
+        baseline = load(bpath) if bpath.exists() else {}
+
+    prohibited_sources = {
+        str(x).strip() for x in (registry.get("prohibited_sources") or []) if str(x).strip()
+    }
+    registry_by_id = {
+        str(e.get("source_id", "")).strip(): e
+        for e in (registry.get("sources") or [])
+        if isinstance(e, dict) and str(e.get("source_id", "")).strip()
+    }
+    approved_sources = {
+        sid: e for sid, e in registry_by_id.items() if e.get("subject_scope") == "paper2_psychology"
+    }
+    prohibited_res = _prohibited_source_regexes(prohibited_sources)
+
+    errors = []
+    metrics = {
+        "source_grounded": 0,
+        "legacy_unverified": 0,
+        "prohibited_source_flagged": 0,
+        "unclassified_provenance": 0,
+        "quarantined_sources_records": 0,
+        "prohibited_source_tags": 0,
+        "prohibited_source_strings": 0,
+        "records_with_unregistered_sources": 0,
+        "unregistered_source_refs": 0,
+        "records_with_page_citations": 0,
+        "records_lacking_page_citations": 0,
+    }
+
+    for mid, record in sorted(micro.items()):
+        if not isinstance(record, dict):
+            continue
+        status = str(record.get("provenance_status") or "").strip()
+        if status == "source_grounded":
+            metrics["source_grounded"] += 1
+        elif status == "legacy_unverified":
+            metrics["legacy_unverified"] += 1
+        elif status == "prohibited_source_flagged":
+            metrics["prohibited_source_flagged"] += 1
+            errors.append(f"provenance_prohibited_flagged ({mid}): record is still marked prohibited_source_flagged")
+        else:
+            metrics["unclassified_provenance"] += 1
+            errors.append(f"provenance_unclassified ({mid}): invalid or missing provenance_status {status!r}")
+
+        quarantined = record.get("quarantined_sources")
+        if isinstance(quarantined, list) and quarantined:
+            metrics["quarantined_sources_records"] += 1
+            errors.append(f"provenance_quarantined_sources ({mid}): non-empty quarantined_sources {quarantined!r}")
+
+        sources = record.get("sources")
+        if not isinstance(sources, list) or not sources:
+            errors.append(f"provenance_missing_sources ({mid}): sources must be a non-empty list")
+            sources = []
+
+        unreg_for_record = []
+        for sid in sources:
+            sid_s = str(sid or "").strip()
+            if sid_s in prohibited_sources:
+                metrics["prohibited_source_tags"] += 1
+                errors.append(f"provenance_prohibited_source_tag ({mid}): cites prohibited source {sid_s!r}")
+            elif sid_s in registry_by_id and sid_s not in approved_sources:
+                errors.append(f"provenance_out_of_scope_source ({mid}): cites out-of-scope source {sid_s!r}")
+            elif sid_s not in approved_sources:
+                unreg_for_record.append(sid_s)
+
+        if unreg_for_record:
+            metrics["records_with_unregistered_sources"] += 1
+            metrics["unregistered_source_refs"] += len(unreg_for_record)
+            if status == "source_grounded":
+                errors.append(
+                    f"provenance_unregistered_source_in_grounded ({mid}): source_grounded record has unregistered sources {unreg_for_record!r}"
+                )
+
+        citations = record.get("citations")
+        valid_citations = False
+        if isinstance(citations, list) and citations:
+            all_cites_ok = True
+            for idx, cite in enumerate(citations):
+                if not isinstance(cite, dict):
+                    errors.append(f"provenance_invalid_citation ({mid}): citations[{idx}] must be an object")
+                    all_cites_ok = False
+                    continue
+                csid = str(cite.get("source_id") or "").strip()
+                cpages = cite.get("pages")
+                cscope = str(cite.get("scope") or "").strip()
+                if not csid or not cscope or cpages is None or (isinstance(cpages, str) and not cpages.strip()):
+                    errors.append(f"provenance_invalid_citation ({mid}): citations[{idx}] needs source_id, pages, and scope")
+                    all_cites_ok = False
+                    continue
+                if csid in prohibited_sources:
+                    errors.append(f"provenance_prohibited_citation ({mid}): citations[{idx}] cites prohibited source {csid!r}")
+                    all_cites_ok = False
+                    continue
+                if csid not in approved_sources:
+                    errors.append(f"provenance_unregistered_citation ({mid}): citations[{idx}] cites unregistered/out-of-scope source {csid!r}")
+                    all_cites_ok = False
+                    continue
+                parsed = parse_citation_page_ranges(cpages)
+                if not parsed:
+                    errors.append(f"provenance_invalid_citation_pages ({mid}): citations[{idx}] has invalid pages {cpages!r}")
+                    all_cites_ok = False
+                    continue
+                max_pages = approved_sources[csid].get("pages")
+                if isinstance(max_pages, int) and max_pages > 0:
+                    for start, end in parsed:
+                        if end > max_pages:
+                            errors.append(
+                                f"provenance_citation_out_of_range ({mid}): citations[{idx}] pages {start}-{end} exceed {csid} page count ({max_pages})"
+                            )
+                            all_cites_ok = False
+            valid_citations = all_cites_ok
+        elif status == "source_grounded":
+            errors.append(f"provenance_missing_citations ({mid}): source_grounded record must include structured citations")
+
+        if valid_citations:
+            metrics["records_with_page_citations"] += 1
+        else:
+            metrics["records_lacking_page_citations"] += 1
+
+        for field_path, text in _iter_strings(record):
+            for slug, regex in prohibited_res:
+                if regex.search(text):
+                    metrics["prohibited_source_strings"] += 1
+                    errors.append(
+                        f"provenance_prohibited_string (microtopics:{mid}.{field_path}): contains prohibited source {slug!r}"
+                    )
+                    break
+
+    if isinstance(quick, dict):
+        for cid, card in sorted(quick.items()):
+            if not isinstance(card, dict):
+                continue
+            for field_path, text in _iter_strings(card):
+                for slug, regex in prohibited_res:
+                    if regex.search(text):
+                        metrics["prohibited_source_strings"] += 1
+                        errors.append(
+                            f"provenance_prohibited_string (quickCards:{cid}.{field_path}): contains prohibited source {slug!r}"
+                        )
+                        break
+
+    prov_baseline = baseline.get("provenance") if isinstance(baseline, dict) else None
+    if isinstance(prov_baseline, dict):
+        for key, ceiling in prov_baseline.items():
+            if key in metrics and isinstance(ceiling, int) and metrics[key] > ceiling:
+                errors.append(
+                    f"provenance_baseline_regression ({key}): actual={metrics[key]} exceeds baseline ceiling={ceiling}"
+                )
+
+    return errors, metrics
+
+
 def validate_all(root=ROOT, verbose=True):
     root = Path(root)
     syllabus = load(root / "data/syllabus-index.json")
@@ -432,6 +642,8 @@ def validate_all(root=ROOT, verbose=True):
     warnings.extend(align_flags)
 
     quick = load(root / "content/quick-learn/quick_cards.json")
+    for card_id, card in quick.items():
+        validate_quick_learn_entry(card, f"quick_cards.json[{card_id}]")
     quick_micro_ids = {f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
     stale_quick = [k for k in quick_micro_ids if k not in canonical]
     errors.extend(check_quick_cards_titles(quick, canonical))
@@ -439,6 +651,22 @@ def validate_all(root=ROOT, verbose=True):
         print(
             f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; "
             f"stale/non-canonical references: {len(stale_quick)}"
+        )
+
+    prov_errors, prov_metrics = check_provenance_gate(
+        root=root,
+        micro=loaded_pools["microtopics"],
+        quick=quick,
+    )
+    errors.extend(prov_errors)
+    if verbose:
+        print(
+            f"provenance: grounded={prov_metrics['source_grounded']} "
+            f"legacy_unverified={prov_metrics['legacy_unverified']} "
+            f"flagged={prov_metrics['prohibited_source_flagged']} "
+            f"prohibited_strings={prov_metrics['prohibited_source_strings']} "
+            f"unregistered_records={prov_metrics['records_with_unregistered_sources']} "
+            f"cited={prov_metrics['records_with_page_citations']}"
         )
 
     practice = load(root / "content/practice/practice_mcqs.json")
@@ -516,9 +744,6 @@ def main():
         raise SystemExit(f"Content validation failed with {len(errors)} error(s).")
     print("All content integrity checks passed.")
 
-
-if __name__ == "__main__":
-    main()
 
 def parse_answer_token(raw):
     text = str(raw or "").strip().upper()
@@ -694,100 +919,6 @@ def check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers):
     return errors
 
 
-def validate_all():
-    syllabus = load("data/syllabus-index.json")
-    assert isinstance(syllabus, dict) and isinstance(syllabus.get("units"), list), "syllabus-index.json: invalid units structure"
-
-    canonical = {}
-    for unit in syllabus["units"]:
-        for topic in unit.get("topics", []):
-            for micro in topic.get("microtopics", []):
-                key = f"{unit['id']}-{topic['id']}-{micro['id']}"
-                canonical[key] = micro.get("title", "")
-
-    pool_paths = {
-        "microtopics": "content/microtopics/micro_topics.json",
-        "deepDive": "content/deep-dive/deep_dive.json",
-        "activeRecall": "content/active-recall/active_recall.json",
-        "revisionGuidance": "content/revision/revision_guidance.json",
-    }
-    for name, path in pool_paths.items():
-        pool = load(path)
-        if name == "practice" and not pool:
-            # Topic-wise generated practice is a future content layer. An empty pool is valid
-            # until the first audited Practice package is published.
-            print("practice: 0 entries; empty pool accepted until Practice content is published")
-            continue
-        missing = [k for k in canonical if k not in pool]
-        extra = [k for k in pool if k not in canonical]
-        mismatched = [k for k in canonical if k in pool and str(pool[k].get("title", "")) != str(canonical[k])]
-        assert not missing and not extra and not mismatched, f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
-        print(f"{name}: {len(pool)} entries; OK")
-
-    quick = load("content/quick-learn/quick_cards.json")
-    quick_micro_ids = {f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
-    stale_quick = [k for k in quick_micro_ids if k not in canonical]
-    print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
-
-    practice = load("content/practice/practice_mcqs.json")
-    assert isinstance(practice, dict), "practice_mcqs.json: expected object/map"
-    practice_missing = [k for k in practice if k not in canonical]
-    assert not practice_missing, f"practice: non-canonical micro-topic IDs: {len(practice_missing)}"
-    for mid, item in practice.items():
-        assert str(item.get("id", "")) == mid + "P", f"practice: invalid component id for {mid}"
-        assert str(item.get("microtopic_id", "")) == mid, f"practice: invalid microtopic_id for {mid}"
-        for q in item.get("questions", []):
-            assert isinstance(q, dict) and str(q.get("question", "")).strip(), f"practice {mid}: missing question"
-            assert isinstance(q.get("options"), list) and len(q["options"]) >= 2, f"practice {mid}: invalid options"
-            assert str(q.get("correct_answer", "")).strip(), f"practice {mid}: missing correct answer"
-            assert str(q.get("explanation", "")).strip(), f"practice {mid}: missing explanation"
-    print(f"Practice packages: {len(practice)}; OK")
-
-    qstore = load("content/questions/questions.json")
-    pyq_questions = qstore if isinstance(qstore, list) else list(qstore.get("pyq", []))
-    questions = qstore if isinstance(qstore, list) else [*qstore.get("pyq", []), *qstore.get("practice", [])]
-    assert questions, "questions.json: empty question pool"
-    ids = [q.get("id") for q in questions]
-    assert all(ids), "questions: missing question id"
-    assert len(ids) == len(set(ids)), "questions: duplicate question ids"
-    assert all(isinstance(q.get("options"), list) and len(q["options"]) == 4 for q in questions), "questions: invalid options"
-    assert all(isinstance(q.get("answer"), int) and 0 <= q["answer"] < 4 for q in questions), "questions: invalid answer indexes"
-
-    bad_mapping = []
-    for q in questions:
-        key = (q.get("unit"), q.get("topic"), q.get("micro"))
-        if any(v is not None for v in key):
-            expected = f"{key[0]}-{key[1]}-{key[2]}"
-            if expected not in canonical:
-                bad_mapping.append(q["id"])
-
-    unmapped = sum(any(q.get(k) is None for k in ("unit", "topic", "micro")) for q in questions)
-    missing_explanations = sum(not str(q.get("explanation", "")).strip() for q in questions)
-    print(f"Canonical micro-topics: {len(canonical)}")
-    print(f"Questions: {len(questions)}")
-    print(f"Unmapped questions: {unmapped}")
-    print(f"Non-canonical question mappings: {len(bad_mapping)}")
-    print(f"Missing question explanations: {missing_explanations}")
-    assert missing_explanations == 0, "questions: missing explanations"
-
-    # Cross-store PYQ answer-key parity and explanation consistency checks
-    assert LEDGER_PATH.exists(), f"Missing canonical answer-key ledger: {LEDGER_PATH}"
-    ledger = load(LEDGER_PATH)
-    workbook_answers = load_workbook_pyq_answers(WORKBOOK_PATH)
-    parity_errors = check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers)
-    assert not parity_errors, f"PYQ answer-key parity failed ({len(parity_errors)} issue(s)): " + "; ".join(parity_errors[:10])
-    print(f"PYQ answer-key ledger & workbook parity: {len(pyq_questions)} PYQs; 0 conflicts; OK")
-
-    explanation_errors = check_explanation_consistency(questions)
-    assert not explanation_errors, f"Explanation consistency failed ({len(explanation_errors)} issue(s)): " + "; ".join(explanation_errors[:10])
-    print(f"Explanation prefix consistency: {len(questions)} questions; OK")
-
-
-if __name__ == "__main__":
-    validate_all()
-
-
-
 def is_safe_quick_learn_href(href):
     if not isinstance(href, str):
         return False
@@ -815,91 +946,6 @@ def validate_quick_learn_entry(entry, label):
     if visual is not None:
         assert isinstance(visual, str), f"{label}: visual must be a string or null"
         assert not has_raw_html_tag(visual), f"{label}: visual must not contain raw HTML tags"
-
-
-def main():
-    syllabus=load("data/syllabus-index.json")
-    assert isinstance(syllabus,dict) and isinstance(syllabus.get("units"),list), "syllabus-index.json: invalid units structure"
-
-    canonical={}
-    for unit in syllabus["units"]:
-        for topic in unit.get("topics",[]):
-            for micro in topic.get("microtopics",[]):
-                key=f"{unit['id']}-{topic['id']}-{micro['id']}"
-                canonical[key]=micro.get("title","")
-
-    pool_paths={
-        "microtopics":"content/microtopics/micro_topics.json",
-        "deepDive":"content/deep-dive/deep_dive.json",
-        "activeRecall":"content/active-recall/active_recall.json",
-        "revisionGuidance":"content/revision/revision_guidance.json",
-    }
-    for name,path in pool_paths.items():
-        pool=load(path)
-        if name=="practice" and not pool:
-            # Topic-wise generated practice is a future content layer. An empty pool is valid
-            # until the first audited Practice package is published.
-            print("practice: 0 entries; empty pool accepted until Practice content is published")
-            continue
-        missing=[k for k in canonical if k not in pool]
-        extra=[k for k in pool if k not in canonical]
-        mismatched=[k for k in canonical if k in pool and str(pool[k].get("title",""))!=str(canonical[k])]
-        assert not missing and not extra and not mismatched, f"{name}: missing={len(missing)} extra={len(extra)} title_mismatches={len(mismatched)}"
-        print(f"{name}: {len(pool)} entries; OK")
-
-    quick=load("content/quick-learn/quick_cards.json")
-    assert isinstance(quick,dict), "quick_cards.json: expected object/map"
-    for card_id,card in quick.items():
-        validate_quick_learn_entry(card, f"quick_cards.json[{card_id}]")
-    quick_micro_ids={f"{v.get('unit')}-{v.get('topic')}-{v.get('micro')}" for v in quick.values()}
-    stale_quick=[k for k in quick_micro_ids if k not in canonical]
-    print(f"quickLearn: {len(quick)} cards covering {len(quick_micro_ids)} micro-topics; stale/non-canonical references: {len(stale_quick)}")
-
-    home_learning=load("content/home/home-learning.json")
-    assert isinstance(home_learning,dict), "home-learning.json: expected object"
-    assert isinstance(home_learning.get("quick_learn"),dict), "home-learning.json: missing quick_learn object"
-    validate_quick_learn_entry(home_learning["quick_learn"], "home-learning.json[quick_learn]")
-    print("homeLearning.quick_learn: OK")
-
-    practice=load("content/practice/practice_mcqs.json")
-    assert isinstance(practice,dict), "practice_mcqs.json: expected object/map"
-    practice_missing=[k for k in practice if k not in canonical]
-    assert not practice_missing, f"practice: non-canonical micro-topic IDs: {len(practice_missing)}"
-    for mid,item in practice.items():
-        assert str(item.get("id",""))==mid+"P", f"practice: invalid component id for {mid}"
-        assert str(item.get("microtopic_id",""))==mid, f"practice: invalid microtopic_id for {mid}"
-        for q in item.get("questions",[]):
-            assert isinstance(q,dict) and str(q.get("question","")).strip(), f"practice {mid}: missing question"
-            assert isinstance(q.get("options"),list) and len(q["options"])>=2, f"practice {mid}: invalid options"
-            assert str(q.get("correct_answer","")).strip(), f"practice {mid}: missing correct answer"
-            assert str(q.get("explanation","")).strip(), f"practice {mid}: missing explanation"
-    print(f"Practice packages: {len(practice)}; OK")
-
-    questions=load("content/questions/questions.json")
-    questions=questions if isinstance(questions,list) else [*questions.get("pyq",[]),*questions.get("practice",[])]
-    assert questions, "questions.json: empty question pool"
-    ids=[q.get("id") for q in questions]
-    assert all(ids), "questions: missing question id"
-    assert len(ids)==len(set(ids)), "questions: duplicate question ids"
-    assert all(isinstance(q.get("options"),list) and len(q["options"])==4 for q in questions), "questions: invalid options"
-    assert all(isinstance(q.get("answer"),int) and 0<=q["answer"]<4 for q in questions), "questions: invalid answer indexes"
-
-    bad_mapping=[]
-    for q in questions:
-        key=(q.get("unit"),q.get("topic"),q.get("micro"))
-        if any(v is not None for v in key):
-            expected=f"{key[0]}-{key[1]}-{key[2]}"
-            if expected not in canonical:
-                bad_mapping.append(q["id"])
-
-    unmapped=sum(any(q.get(k) is None for k in ("unit","topic","micro")) for q in questions)
-    missing_explanations=sum(not str(q.get("explanation","")).strip() for q in questions)
-    print(f"Canonical micro-topics: {len(canonical)}")
-    print(f"Questions: {len(questions)}")
-    print(f"Unmapped questions: {unmapped}")
-    print(f"Non-canonical question mappings: {len(bad_mapping)}")
-    print(f"Missing question explanations: {missing_explanations}")
-    assert missing_explanations == 0, "questions: missing explanations"
 
 
 if __name__ == "__main__":

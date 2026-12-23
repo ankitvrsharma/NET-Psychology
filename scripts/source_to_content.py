@@ -21,7 +21,43 @@ MICRO=ROOT/"content/microtopics/micro_topics.json"
 STAGING=ROOT/"content-staging"
 VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
-VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
+VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice","quickCards":"quickCards","questions":"questions"}
+
+
+def _approved_registry_map(registry_path=REGISTRY):
+    if not Path(registry_path).exists():
+        return {}
+    reg=load_source_registry(registry_path)
+    return {
+        str(e.get("source_id","")).strip(): e
+        for e in (reg.get("sources") or [])
+        if isinstance(e,dict) and e.get("subject_scope")==ALLOWED_SCOPE and str(e.get("source_id","")).strip()
+    }
+
+
+def _format_source_detail_card(sources, citations, approved_by_id):
+    """Build a concise textbook-grounded SOURCE DETAIL card explanation from registered citations."""
+    grouped={}
+    for c in (citations or []):
+        if not isinstance(c,dict): continue
+        sid=str(c.get("source_id") or "").strip()
+        pages=str(c.get("pages") or "").strip()
+        if sid and sid in approved_by_id and pages:
+            grouped.setdefault(sid,[]).append(pages)
+    parts=[]
+    for sid in (sources or []):
+        if sid not in approved_by_id:
+            continue
+        title=str(approved_by_id[sid].get("title") or sid).strip()
+        page_list=grouped.get(sid)
+        if page_list:
+            uniq_pages=", ".join(dict.fromkeys(page_list))
+            parts.append(f"{title} (pp. {uniq_pages})")
+        else:
+            parts.append(title)
+    if not parts:
+        return ""
+    return "Grounded in " + "; ".join(parts) + "."
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p,o):
@@ -325,7 +361,8 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"source_detail_cards_regenerated":0,"question_updates":0,"skipped_locked":0,"pyq_key_corrections":[]}
+    approved_by_id=_approved_registry_map()
     def is_locked(component,mid):
         return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
     if practice_packages:
@@ -390,41 +427,79 @@ def main():
             applied["question_updates"]+=1
         save(QUESTIONS,qstore)
     if packages:
+        quick_pool=load(QUICK) if QUICK.exists() else {}
+        quick_pool_dirty=False
+        now_ver=datetime.now(timezone.utc).isoformat()
         def locked(component,mid):
             return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
+        def mark_reviewed(component,rid):
+            bucket=verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{})
+            if str(bucket.get(rid,""))!="EXPERT VERIFIED":
+                bucket[rid]="AI REVIEWED"
+                verification["updated_at"]=now_ver
         for item in packages:
             mid=str(item.get("microtopic_id",""))
             if mid not in micro_pool: raise SystemExit("Canonical micro-topic disappeared after validation: "+mid)
             micro=micro_pool[mid]
+            grounded_sources=[]
+            grounded_citations=[]
             if not locked("microtopic",mid):
                 micro["expert_explanation"]=item["core_explanation"]
                 micro["cross_references"]=item.get("cross_references") or []
                 if isinstance(item.get("sources"),list) and item["sources"]:
-                    micro["sources"]=list(dict.fromkeys(str(s).strip() for s in item["sources"] if str(s).strip()))
+                    raw_sources=list(dict.fromkeys(str(s).strip() for s in item["sources"] if str(s).strip()))
+                    # Clear unregistered source IDs when approved registry is loaded.
+                    grounded_sources=[s for s in raw_sources if (not approved_by_id or s in approved_by_id)]
+                    if grounded_sources:
+                        micro["sources"]=grounded_sources
                 if isinstance(item.get("citations"),list) and item["citations"]:
-                    micro["citations"]=item["citations"]
-                if isinstance(item.get("sources"),list) and item["sources"] and isinstance(item.get("citations"),list) and item["citations"]:
+                    grounded_citations=[
+                        c for c in item["citations"]
+                        if isinstance(c,dict) and str(c.get("source_id") or "").strip() and (not approved_by_id or str(c.get("source_id") or "").strip() in approved_by_id)
+                    ]
+                    if grounded_citations:
+                        micro["citations"]=grounded_citations
+                if grounded_sources and grounded_citations:
                     micro["provenance_status"]="source_grounded"
                     micro.pop("quarantined_sources",None)
+                    mark_reviewed("microtopic",mid)
+                    sd_id=f"{mid}|SOURCE DETAIL"
+                    if isinstance(quick_pool,dict) and isinstance(quick_pool.get(sd_id),dict) and not locked("quickCards",sd_id):
+                        sd_text=_format_source_detail_card(grounded_sources,grounded_citations,approved_by_id)
+                        if sd_text:
+                            quick_pool[sd_id]["explanation"]=sd_text
+                            quick_pool_dirty=True
+                            applied["source_detail_cards_regenerated"]+=1
+                            mark_reviewed("quickCards",sd_id)
             if not locked("deep_dive",mid):
                 deep=deep_pool.get(mid) or {"id":mid,"title":micro.get("title","")}
                 deep.update(id=mid+"D",microtopic_id=mid,title=micro.get("title",deep.get("title","")),detailed_explanation=item["detailed_explanation"])
                 deep_pool[mid]=deep
+                if grounded_sources and grounded_citations:
+                    mark_reviewed("deep_dive",mid)
             if not locked("active_recall",mid):
                 recall=recall_pool.get(mid) or {"id":mid,"title":micro.get("title",""),"prompts":[]}
                 recall.update(id=mid+"A",microtopic_id=mid,title=micro.get("title",recall.get("title","")),prompts=item.get("recall_prompts") or [])
                 recall_pool[mid]=recall
+                if grounded_sources and grounded_citations:
+                    mark_reviewed("active_recall",mid)
             if not locked("revision",mid):
                 guidance=item.get("revision_guidance") or {}; revision=revision_pool.get(mid) or {"id":mid,"title":micro.get("title","")}
                 revision.update(id=mid+"R",microtopic_id=mid,title=micro.get("title",revision.get("title","")))
                 for field in ("recall_before_review","self_check","weak_point_prompt","rating_instruction"): revision[field]=guidance.get(field,"")
                 revision_pool[mid]=revision
+                if grounded_sources and grounded_citations:
+                    mark_reviewed("revision",mid)
             if not locked("practice",mid) and item.get("practice_mcqs"):
                 practice_pool[mid]={"id":mid+"P","microtopic_id":mid,"title":micro.get("title",""),"questions":item.get("practice_mcqs") or []}
+                if grounded_sources and grounded_citations:
+                    mark_reviewed("practice",mid)
             applied["packages"]+=1
         save(MICRO,micro_pool); save(ROOT/"content/deep-dive/deep_dive.json",deep_pool)
         save(ROOT/"content/active-recall/active_recall.json",recall_pool); save(REVISION,revision_pool)
         save(practice_path,practice_pool); save(VERIFICATION,verification)
+        if quick_pool_dirty:
+            save(QUICK,quick_pool)
     if practice_packages:
         def practice_locked(mid):
             return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS["practice"],{}).get(mid,""))=="EXPERT VERIFIED"

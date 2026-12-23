@@ -13,6 +13,9 @@ on:
       - "scripts/**"
       - "content/**"
       - "data/content-quality-baseline.json"
+      - "data/verification-state.json"
+      - "sources/source-registry.json"
+      - "sources/source-policy.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
       - ".github/workflows/validate-frontend.yml"
@@ -28,6 +31,9 @@ on:
       - "scripts/**"
       - "content/**"
       - "data/content-quality-baseline.json"
+      - "data/verification-state.json"
+      - "sources/source-registry.json"
+      - "sources/source-policy.json"
       - "docs/architecture/content-architecture.md"
       - "content-pools/registry.json"
       - ".github/workflows/validate-frontend.yml"
@@ -59,10 +65,12 @@ jobs:
 
       - name: Build content shards
         run: node scripts/build-content-shards.mjs
-      - name: Validate published content
-        run: python scripts/validate_content.py
-
-          python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py scripts/test_pyq_remediation.py
+      - name: Validate published content and provenance gate
+        run: |
+          python scripts/validate_content.py
+          python scripts/audit-microtopic-content.py
+          python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/audit-microtopic-content.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py scripts/test_pyq_remediation.py scripts/test_provenance_gate.py
+          python -m unittest scripts.test_provenance_gate scripts.test_validate_content -v
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
           python -m unittest scripts.test_pyq_remediation -v
