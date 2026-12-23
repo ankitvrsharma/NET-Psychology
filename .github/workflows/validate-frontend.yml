@@ -60,8 +60,8 @@ jobs:
       - name: Build content shards
         run: node scripts/build-content-shards.mjs
       - name: Validate published content
-        run: python scripts/validate_content.py
-
+        run: |
+          python scripts/validate_content.py
           python -m py_compile scripts/source_to_content.py scripts/clean_pyq_bank.py scripts/validate_content.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py scripts/test_pyq_remediation.py
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
