@@ -809,6 +809,20 @@ def validate_all(root=ROOT, verbose=True):
         if verbose and not parity_errors:
             print(f"PYQ answer-key ledger & workbook parity: {len(pyq_questions)} PYQs; 0 conflicts; OK")
 
+    verification_path = root / "data/verification-state.json"
+    if verification_path.exists():
+        verification_state = load(verification_path)
+        question_id_set = {str(q.get("id", "")) for q in questions if isinstance(q, dict) and q.get("id")}
+        quick_id_set = {str(cid) for cid in quick} if isinstance(quick, dict) else set()
+        try:
+            verified_entries = validate_verification_state(
+                verification_state, set(canonical), question_id_set, quick_id_set
+            )
+            if verbose:
+                print(f"Verification state entries: {verified_entries}; OK")
+        except AssertionError as exc:
+            errors.append(str(exc))
+
     if verbose:
         print(f"Canonical micro-topics: {len(canonical)}")
         print(f"Questions: {len(questions)}")
@@ -820,6 +834,37 @@ def validate_all(root=ROOT, verbose=True):
             print(f"Explanation domain-token flags (informational): {len(warnings)}")
 
     return errors, warnings
+
+
+def validate_verification_state(state, canonical_ids, question_ids, quick_card_ids):
+    assert isinstance(state, dict), "verification-state.json: root must be a JSON object"
+    assert state.get("schema_version") == 3, (
+        f"verification-state.json: expected schema_version 3, got {state.get('schema_version')!r}"
+    )
+    items = state.get("items")
+    assert isinstance(items, dict), "verification-state.json: items must be a JSON object"
+    unknown_buckets = sorted(set(items) - VERIFICATION_BUCKETS)
+    assert not unknown_buckets, (
+        f"verification-state.json: unknown buckets: {', '.join(unknown_buckets)}"
+    )
+    total_entries = 0
+    for bucket, entries in items.items():
+        assert isinstance(entries, dict), f"verification-state.json: bucket {bucket} must be an object"
+        valid_ids = (
+            canonical_ids if bucket in MICROTOPIC_BUCKETS
+            else question_ids if bucket == "questions"
+            else quick_card_ids
+        )
+        for item_id, status in entries.items():
+            sid = str(item_id)
+            assert status in VERIFICATION_STATUSES, (
+                f"verification-state.json: invalid status {status!r} for {bucket}:{sid}"
+            )
+            assert sid in valid_ids, (
+                f"verification-state.json: orphaned ID {sid!r} in bucket {bucket}"
+            )
+            total_entries += 1
+    return total_entries
 
 
 def main():
