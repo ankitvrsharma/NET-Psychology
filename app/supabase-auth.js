@@ -10,7 +10,10 @@ function deepEqual(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typ
 function stableStringify(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stableStringify).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableStringify(v[k])).join(',')+'}'}
 
 let applyingRemote=false;
-const PATHWAY_KEYS=['netPsychDaily3','netPsychDailyLearning','netPsychDailyPractice','netPsychPracticeSeen','netPsychQuickLearnCycle'];
+const PATHWAY_KEYS=['netPsychDaily3','netPsychDailyLearning','netPsychDailyPractice','netPsychPracticeSeen','netPsychQuickLearnCycle','netPsychDailyPracticeStarted','netPsychActivePracticeSession'];
+const PLAIN_STRING_PATHWAY_KEYS=new Set(['netPsychDailyPracticeStarted']);
+const PRACTICE_CHECKPOINT_TTL_MS=24*60*60*1000;
+const MAX_SYNC_RETRIES=3;
 const SYNC_KEYS=new Set([STATE_KEY,...PATHWAY_KEYS]);
 const STATUS_RANK={NEW:0,LEARNING:1,RETENTION:2,MASTERED:3};
 function isPlainObject(value){return Boolean(value)&&typeof value==='object'&&!Array.isArray(value)}
@@ -77,6 +80,75 @@ function compareRevisionRecency(r,l){
   if(vLastR!==vLastL)return vLastR?1:-1;
   return 0;
 }
+function mergeRecallNotes(remoteNotes,localNotes,preferLocalOnTie){
+  const rNotes=isPlainObject(remoteNotes)?remoteNotes:null;
+  const lNotes=isPlainObject(localNotes)?localNotes:null;
+  if(!rNotes&&!lNotes)return undefined;
+  const merged={};
+  const keys=new Set([...Object.keys(rNotes||{}),...Object.keys(lNotes||{})]);
+  for(const k of keys){
+    const rv=rNotes?rNotes[k]:undefined;
+    const lv=lNotes?lNotes[k]:undefined;
+    let chosen;
+    if(rv!==undefined&&lv!==undefined){
+      const tr=parseTimestamp(rv?.at),tl=parseTimestamp(lv?.at);
+      const vr=Number.isFinite(tr),vl=Number.isFinite(tl);
+      if(vr&&vl&&tr!==tl)chosen=tl>tr?lv:rv;
+      else if(vr!==vl)chosen=vl?lv:rv;
+      else chosen=preferLocalOnTie?lv:rv;
+    }else{
+      chosen=lv!==undefined?lv:rv;
+    }
+    if(chosen!==undefined)merged[k]=isPlainObject(chosen)?{...chosen}:chosen;
+  }
+  return merged;
+}
+function cloneShallowMap(map){
+  const out={};
+  if(!isPlainObject(map))return out;
+  for(const k of Object.keys(map)){
+    const v=map[k];
+    if(v!==undefined)out[k]=isPlainObject(v)?{...v}:v;
+  }
+  return out;
+}
+function mergeAdaptiveProfile(remoteProfile,localProfile){
+  const r=isPlainObject(remoteProfile)?remoteProfile:null;
+  const l=isPlainObject(localProfile)?localProfile:null;
+  if(!r&&!l)return {};
+  if(!r||!l){
+    const only=r||l;
+    const copy={...only};
+    if(isPlainObject(only.diagnosticScores))copy.diagnosticScores=cloneShallowMap(only.diagnosticScores);
+    if(isPlainObject(only.unitFamiliarity))copy.unitFamiliarity=cloneShallowMap(only.unitFamiliarity);
+    return copy;
+  }
+  const rAt=parseTimestamp(r.updatedAt),lAt=parseTimestamp(l.updatedAt);
+  const vR=Number.isFinite(rAt),vL=Number.isFinite(lAt);
+  const localIsNewer=(vR&&vL)?lAt>rAt:(vL&&!vR);
+  const newer=localIsNewer?l:r;
+  const older=localIsNewer?r:l;
+  const merged={...older,...newer};
+  if(r.version!==undefined||l.version!==undefined){
+    merged.version=Math.max(Number(r.version)||1,Number(l.version)||1);
+  }
+  merged.diagnosticScores={...cloneShallowMap(older.diagnosticScores),...cloneShallowMap(newer.diagnosticScores)};
+  merged.unitFamiliarity={...cloneShallowMap(older.unitFamiliarity),...cloneShallowMap(newer.unitFamiliarity)};
+  for(const field of ['dailyTarget','targetExamDate']){
+    if(newer[field]!==undefined)merged[field]=newer[field];
+    else if(older[field]!==undefined)merged[field]=older[field];
+  }
+  if(newer.placementMode!=null)merged.placementMode=newer.placementMode;
+  else if(older.placementMode!=null)merged.placementMode=older.placementMode;
+  else if('placementMode' in newer||'placementMode' in older)merged.placementMode=null;
+  const diagAt=pickLatestTimestamp(r.diagnosticCompletedAt,l.diagnosticCompletedAt);
+  if(diagAt!==undefined)merged.diagnosticCompletedAt=diagAt;
+  else if('diagnosticCompletedAt' in newer||'diagnosticCompletedAt' in older)merged.diagnosticCompletedAt=null;
+  const updatedAt=pickLatestTimestamp(r.updatedAt,l.updatedAt);
+  if(updatedAt!==undefined)merged.updatedAt=updatedAt;
+  else if('updatedAt' in newer||'updatedAt' in older)merged.updatedAt=null;
+  return merged;
+}
 function mergeMicrotopicRecord(remoteRec,localRec){
   const r=isPlainObject(remoteRec)?remoteRec:null;
   const l=isPlainObject(localRec)?localRec:null;
@@ -108,6 +180,13 @@ function mergeMicrotopicRecord(remoteRec,localRec){
     else if(other&&other[field]!==undefined)merged[field]=other[field];
     else delete merged[field];
   }
+  for(const field of ['calibrationFlag','lastConfidence']){
+    if(winner&&winner[field]!==undefined)merged[field]=winner[field];
+    else delete merged[field];
+  }
+  if(isPlainObject(r?.recallNotes)||isPlainObject(l?.recallNotes)){
+    merged.recallNotes=mergeRecallNotes(r?.recallNotes,l?.recallNotes,winner===l);
+  }
   if(merged.status==='MASTERED'){
     merged.next=null;
     merged.nextInterval=null;
@@ -124,12 +203,18 @@ function mergeProgressState(remote,local){
   for(const k of keys){
     if(k==='_pathway'||k==='_practiceHistory')continue;
     const rv=r[k],lv=l[k];
+    if(k==='_adaptiveProfile'){
+      if(isPlainObject(rv)||isPlainObject(lv))merged._adaptiveProfile=mergeAdaptiveProfile(rv,lv);
+      else if(lv!==undefined)merged._adaptiveProfile=lv;
+      else if(rv!==undefined)merged._adaptiveProfile=rv;
+      continue;
+    }
     if(isPlainObject(rv)||isPlainObject(lv))merged[k]=mergeMicrotopicRecord(rv,lv);
     else if(lv!==undefined)merged[k]=lv;
     else if(rv!==undefined)merged[k]=rv;
   }
   if(Array.isArray(r._practiceHistory)||Array.isArray(l._practiceHistory)){
-    merged._practiceHistory=mergeHistory(r._practiceHistory,l._practiceHistory,200);
+    merged._practiceHistory=mergeHistory(r._practiceHistory,l._practiceHistory,500);
   }
   return merged;
 }
@@ -149,7 +234,12 @@ function pickNewerDateString(a,b){
   if(sa&&sb)return sa>=sb?sa:sb;
   return sa||sb||undefined;
 }
-function mergePathwayState(remotePathway,localPathway){
+function isFreshPracticeSession(session,nowMs){
+  if(!isPlainObject(session))return false;
+  const ts=parseTimestamp(session.updatedAt);
+  return Number.isFinite(ts)&&ts>0&&(nowMs-ts)<=PRACTICE_CHECKPOINT_TTL_MS;
+}
+function mergePathwayState(remotePathway,localPathway,nowMs=Date.now()){
   const r=isPlainObject(remotePathway)?remotePathway:{};
   const l=isPlainObject(localPathway)?localPathway:{};
   const merged={};
@@ -205,6 +295,20 @@ function mergePathwayState(remotePathway,localPathway){
   if(rSeen||lSeen){
     merged.netPsychPracticeSeen=unionStrings(rSeen,lSeen,5000);
   }
+  const dailyStarted=pickNewerDateString(r.netPsychDailyPracticeStarted,l.netPsychDailyPracticeStarted);
+  if(dailyStarted!==undefined){
+    merged.netPsychDailyPracticeStarted=dailyStarted;
+  }
+  const rSess=isFreshPracticeSession(r.netPsychActivePracticeSession,nowMs)?r.netPsychActivePracticeSession:null;
+  const lSess=isFreshPracticeSession(l.netPsychActivePracticeSession,nowMs)?l.netPsychActivePracticeSession:null;
+  if(rSess||lSess){
+    if(rSess&&lSess){
+      const tsR=parseTimestamp(rSess.updatedAt),tsL=parseTimestamp(lSess.updatedAt);
+      merged.netPsychActivePracticeSession=tsL>tsR?{...lSess}:{...rSess};
+    }else{
+      merged.netPsychActivePracticeSession={...(rSess||lSess)};
+    }
+  }
   return merged;
 }
 function readLocalProgress(){
@@ -219,6 +323,11 @@ function readLocalPathway(){
   for(const k of PATHWAY_KEYS){
     const raw=localStorage.getItem(k);
     if(raw===null)continue;
+    if(PLAIN_STRING_PATHWAY_KEYS.has(k)){
+      const trimmed=String(raw).trim();
+      if(trimmed)pathway[k]=trimmed;
+      continue;
+    }
     const parsed=safeParseJSON(raw,null);
     if(k==='netPsychPracticeSeen'){
       if(Array.isArray(parsed))pathway[k]=parsed;
@@ -228,19 +337,92 @@ function readLocalPathway(){
   }
   return pathway;
 }
-async function request(path,options={}){const token=options.token||session?.access_token;if(!token&&!path.startsWith('/auth/v1/signup')&&!path.startsWith('/auth/v1/token')&&!path.startsWith('/auth/v1/resend'))throw new Error('Not signed in');const r=await fetch(SUPABASE_URL+path,{...options,headers:{...headers(token),...(options.headers||{})}});const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}if(!r.ok)throw new Error(data?.msg||data?.message||data?.error_description||'Supabase request failed ('+r.status+')');return data}
+function writeLocalMergedState(merged,mergedPathway){
+  applyingRemote=true;
+  try{
+    setLocalRaw(STATE_KEY,JSON.stringify(merged));
+    for(const k of PATHWAY_KEYS){
+      if(mergedPathway[k]!==undefined){
+        setLocalRaw(k,PLAIN_STRING_PATHWAY_KEYS.has(k)?String(mergedPathway[k]):JSON.stringify(mergedPathway[k]));
+      }
+    }
+  }finally{applyingRemote=false}
+}
+async function request(path,options={}){const token=options.token||session?.access_token;if(!token&&!path.startsWith('/auth/v1/signup')&&!path.startsWith('/auth/v1/token')&&!path.startsWith('/auth/v1/resend'))throw new Error('Not signed in');const r=await fetch(SUPABASE_URL+path,{...options,headers:{...headers(token),...(options.headers||{})}});const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}if(!r.ok){const err=new Error(data?.msg||data?.message||data?.error_description||'Supabase request failed ('+r.status+')');err.status=r.status;throw err}return data}
 async function loadProfile(){if(!user?.id)return null;try{const rows=await request('/rest/v1/profiles?select=id,email,display_name,role&id=eq.'+encodeURIComponent(user.id)+'&limit=1');return rows?.[0]||null}catch{return null}}
 async function loadSession(){const raw=localStorage.getItem(SESSION_KEY);if(!raw)return null;try{session=JSON.parse(raw);if(!session?.access_token)throw new Error('No cached session');user=session.user||null;window.dispatchEvent(new CustomEvent('netpsy-auth-ready',{detail:{user}}));try{user=await request('/auth/v1/user');session.user=user;localStorage.setItem(SESSION_KEY,JSON.stringify(session))}catch{if(session.refresh_token){try{session=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY},body:JSON.stringify({refresh_token:session.refresh_token})});if(session?.user?.id){user=session.user}else{localStorage.setItem(SESSION_KEY,JSON.stringify(session));user=await request('/auth/v1/user');session.user=user}localStorage.setItem(SESSION_KEY,JSON.stringify(session))}catch{}}}return session}catch{session=user=profile=null;return null}}
-async function loadRemoteState(){if(!user?.id)return null;try{const rows=await request('/rest/v1/learning_state?select=state,updated_at&user_id=eq.'+encodeURIComponent(user.id)+'&limit=1');return rows?.[0]?.state||null}catch{return null}}
-async function syncState(){
-  if(!user?.id)return false;
+async function loadRemoteRow(){
+  if(!user?.id)return null;
+  const rows=await request('/rest/v1/learning_state?select=state,updated_at&user_id=eq.'+encodeURIComponent(user.id)+'&limit=1');
+  if(!Array.isArray(rows)||!rows.length)return {exists:false,state:null,updated_at:null};
+  return {exists:true,state:isPlainObject(rows[0]?.state)?rows[0].state:null,updated_at:rows[0]?.updated_at??null};
+}
+async function loadRemoteState(){
   try{
-    const state=readLocalProgress();
-    const pathway=readLocalPathway();
-    const payload={...state};
-    if(Object.keys(pathway).length)payload._pathway=pathway;
-    await request('/rest/v1/learning_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:user.id,state:payload,updated_at:new Date().toISOString()})});
-    return true;
+    const row=await loadRemoteRow();
+    return row?.state||null;
+  }catch{return null}
+}
+async function syncState(prefetchedRemoteRow){
+  const uid=user?.id;
+  if(!uid)return false;
+  try{
+    for(let attempt=0;attempt<=MAX_SYNC_RETRIES;attempt++){
+      if(user?.id!==uid)return false;
+      const usePrefetched=attempt===0&&isPlainObject(prefetchedRemoteRow)&&Object.prototype.hasOwnProperty.call(prefetchedRemoteRow,'exists');
+      const remoteRow=usePrefetched?prefetchedRemoteRow:await loadRemoteRow();
+      if(!remoteRow||user?.id!==uid)return false;
+      const local=readLocalProgress();
+      const localPathway=readLocalPathway();
+      const remoteState=remoteRow.exists&&isPlainObject(remoteRow.state)?remoteRow.state:null;
+      const merged=remoteState?mergeProgressState(remoteState,local):mergeProgressState({},local);
+      const mergedPathway=remoteState?mergePathwayState(remoteState._pathway,localPathway):mergePathwayState({},localPathway);
+      const payload={...merged};
+      if(Object.keys(mergedPathway).length)payload._pathway=mergedPathway;
+      const localChanged=!canonicalEquals(merged,local)||!canonicalEquals(mergedPathway,localPathway);
+      if(remoteState&&canonicalEquals(payload,remoteState)){
+        if(localChanged){
+          writeLocalMergedState(merged,mergedPathway);
+          window.dispatchEvent(new CustomEvent('netpsy-state-synced',{detail:{user}}));
+        }
+        return true;
+      }
+      let nextUpdatedAt=new Date().toISOString();
+      if(typeof remoteRow.updated_at==='string'&&nextUpdatedAt===remoteRow.updated_at){
+        const parsedTs=Date.parse(remoteRow.updated_at);
+        if(Number.isFinite(parsedTs))nextUpdatedAt=new Date(parsedTs+1).toISOString();
+      }
+      if(remoteRow.exists){
+        const patchUrl='/rest/v1/learning_state?user_id=eq.'+encodeURIComponent(uid)+(remoteRow.updated_at!=null?'&updated_at=eq.'+encodeURIComponent(String(remoteRow.updated_at)):'');
+        const updated=await request(patchUrl,{
+          method:'PATCH',
+          headers:{Prefer:'return=representation'},
+          body:JSON.stringify({state:payload,updated_at:nextUpdatedAt})
+        });
+        if(user?.id!==uid)return false;
+        if(Array.isArray(updated)&&updated.length>0){
+          writeLocalMergedState(merged,mergedPathway);
+          if(localChanged)window.dispatchEvent(new CustomEvent('netpsy-state-synced',{detail:{user}}));
+          return true;
+        }
+        continue;
+      }
+      try{
+        await request('/rest/v1/learning_state',{
+          method:'POST',
+          headers:{Prefer:'return=representation'},
+          body:JSON.stringify({user_id:uid,state:payload,updated_at:nextUpdatedAt})
+        });
+        if(user?.id!==uid)return false;
+        writeLocalMergedState(merged,mergedPathway);
+        if(localChanged)window.dispatchEvent(new CustomEvent('netpsy-state-synced',{detail:{user}}));
+        return true;
+      }catch(err){
+        if(err?.status===409)continue;
+        throw err;
+      }
+    }
+    return false;
   }catch{return false}
 }
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncState,1000)}
@@ -259,35 +441,27 @@ function installPersistence(){
 async function ensureState(){
   const uid=user?.id;
   if(!uid)return;
-  const remote=await loadRemoteState();
-  if(user?.id!==uid)return;
+  let remoteRow=null;
+  try{remoteRow=await loadRemoteRow()}catch{return}
+  if(!remoteRow||user?.id!==uid)return;
+  const remote=remoteRow.exists&&isPlainObject(remoteRow.state)?remoteRow.state:null;
   const local=readLocalProgress();
   const localPathway=readLocalPathway();
   if(isPlainObject(remote)){
     const merged=mergeProgressState(remote,local);
-    if(isPlainObject(remote._adaptiveProfile)&&isPlainObject(local._adaptiveProfile)){
-      const rAt=Date.parse(remote._adaptiveProfile.updatedAt||'')||0,lAt=Date.parse(local._adaptiveProfile.updatedAt||'')||0;
-      merged._adaptiveProfile=rAt>lAt?{...local._adaptiveProfile,...remote._adaptiveProfile}:{...remote._adaptiveProfile,...local._adaptiveProfile};
-    }
     const mergedPathway=mergePathwayState(remote._pathway,localPathway);
     if(user?.id!==uid)return;
-    applyingRemote=true;
-    try{
-      setLocalRaw(STATE_KEY,JSON.stringify(merged));
-      for(const k of PATHWAY_KEYS){
-        if(mergedPathway[k]!==undefined)setLocalRaw(k,JSON.stringify(mergedPathway[k]));
-      }
-    }finally{applyingRemote=false}
+    writeLocalMergedState(merged,mergedPathway);
     window.dispatchEvent(new CustomEvent('netpsy-state-synced',{detail:{user}}));
     const mergedPayload={...merged};
     if(Object.keys(mergedPathway).length)mergedPayload._pathway=mergedPathway;
     if(!canonicalEquals(mergedPayload,remote)){
       if(user?.id!==uid)return;
-      await syncState();
+      await syncState(remoteRow);
     }
   }else if(Object.keys(local).length||Object.keys(localPathway).length){
     if(user?.id!==uid)return;
-    await syncState();
+    await syncState(remoteRow);
   }
 }
 async function signUp(email,password,displayName=''){const redirectTo=new URL('login.html?confirmed=1',window.location.href).href;const data=await request('/auth/v1/signup',{method:'POST',headers:{apikey:KEY},body:JSON.stringify({email,password,data:{display_name:displayName},options:{email_redirect_to:redirectTo}})});if(data?.access_token){session=data;user=data.user;localStorage.setItem(SESSION_KEY,JSON.stringify(session));const [loadedProfile]=await Promise.all([loadProfile(),ensureState()]);profile=loadedProfile}return data}

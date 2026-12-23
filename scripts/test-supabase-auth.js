@@ -189,7 +189,7 @@ async function runBenchmarkScenario(name, setup) {
   const allCalls = harness.fetchLog.slice();
   const totalWaves = harness.countWaves(allCalls);
   const stateWrites = allCalls.filter(
-    c => c.method === 'POST' && c.route.startsWith('/rest/v1/learning_state')
+    c => (c.method === 'POST' || c.method === 'PATCH') && c.route.startsWith('/rest/v1/learning_state')
   ).length;
   return {
     scenario: name,
@@ -485,6 +485,7 @@ async function runTests() {
   });
 
   test('actual local state delta triggers syncState and subsequent learner writes remain debounced', async () => {
+    let remoteRow = { state: { topic1: { done: true } }, updated_at: '2026-01-01T00:00:00.000Z' };
     const h = createHarness({
       initialStorage: {
         netPsychSupabaseSession: JSON.stringify({
@@ -498,19 +499,22 @@ async function runTests() {
         if (route === '/auth/v1/user') return jsonResponse({ id: 'u1' });
         if (route.startsWith('/rest/v1/profiles')) return jsonResponse([{ id: 'u1', role: 'learner' }]);
         if (route.startsWith('/rest/v1/learning_state') && (options.method || 'GET') === 'GET') {
-          return jsonResponse([{ state: { topic1: { done: true } } }]);
+          return jsonResponse([remoteRow]);
         }
-        if (route.startsWith('/rest/v1/learning_state') && options.method === 'POST') {
-          return jsonResponse(null, 201);
+        if (route.startsWith('/rest/v1/learning_state') && options.method === 'PATCH') {
+          const parsed = JSON.parse(options.body);
+          remoteRow = { state: parsed.state, updated_at: parsed.updated_at };
+          return jsonResponse([remoteRow], 200);
         }
-        throw new Error('Unexpected route: ' + route);
+        throw new Error('Unexpected route: ' + (options.method || 'GET') + ' ' + route);
       },
     });
 
     await h.auth.ready;
     await tick(10);
-    const initialPosts = h.fetchLog.filter(c => c.method === 'POST' && c.route.startsWith('/rest/v1/learning_state'));
-    assert.equal(initialPosts.length, 1, 'local delta must sync once to remote');
+    const initialWrites = h.fetchLog.filter(c => c.method === 'PATCH' && c.route.startsWith('/rest/v1/learning_state'));
+    assert.equal(initialWrites.length, 1, 'local delta must sync once to remote via conditional PATCH');
+    assert.ok(initialWrites[0].route.includes('updated_at=eq.'), 'PATCH must include optimistic updated_at filter');
 
     // Now simulate learner progress write via localStorage.setItem
     h.localStorage.setItem('netPsychProgress', JSON.stringify({ topic1: { done: true }, topic2: { done: true }, topic3: { done: true } }));
@@ -519,8 +523,170 @@ async function runTests() {
     assert.equal(activeTimers[0].delay, 1000);
     await h.flushTimers();
     await tick(6);
-    const totalPosts = h.fetchLog.filter(c => c.method === 'POST' && c.route.startsWith('/rest/v1/learning_state'));
-    assert.equal(totalPosts.length, 2, 'debounced learner write must POST updated state');
+    const totalWrites = h.fetchLog.filter(c => c.method === 'PATCH' && c.route.startsWith('/rest/v1/learning_state'));
+    assert.equal(totalWrites.length, 2, 'debounced learner write must PATCH updated state');
+  });
+
+  test('syncState detects concurrent remote write via updated_at, re-fetches, merges, and persists combined state', async () => {
+    let remoteRow = {
+      state: { '1-1-1': { status: 'LEARNING', started: true, last: '2026-06-01T10:00:00.000Z' } },
+      updated_at: '2026-06-01T10:00:00.000Z',
+    };
+    let patchAttempts = 0;
+
+    const h = createHarness({
+      initialStorage: {
+        netPsychSupabaseSession: JSON.stringify({
+          access_token: 'valid-tok',
+          user: { id: 'u1' },
+        }),
+        netPsychProgress: JSON.stringify({
+          '1-1-1': { status: 'LEARNING', started: true, last: '2026-06-01T10:00:00.000Z' },
+        }),
+      },
+      fetchImpl: async (route, options) => {
+        await tick(1);
+        if (route === '/auth/v1/user') return jsonResponse({ id: 'u1' });
+        if (route.startsWith('/rest/v1/profiles')) return jsonResponse([{ id: 'u1', role: 'learner' }]);
+        if (route.startsWith('/rest/v1/learning_state') && (options.method || 'GET') === 'GET') {
+          return jsonResponse([{ state: JSON.parse(JSON.stringify(remoteRow.state)), updated_at: remoteRow.updated_at }]);
+        }
+        if (route.startsWith('/rest/v1/learning_state') && options.method === 'PATCH') {
+          patchAttempts += 1;
+          const expectedTs = new URL('https://x.test' + route).searchParams.get('updated_at');
+          if (patchAttempts === 1) {
+            // Simulate another device writing between GET and PATCH
+            remoteRow = {
+              state: {
+                '1-1-1': { status: 'LEARNING', started: true, last: '2026-06-01T10:00:00.000Z' },
+                '2-1-1': { status: 'MASTERED', started: true, revisionCount: 2, next: null, nextInterval: null },
+              },
+              updated_at: '2026-06-01T10:05:00.000Z',
+            };
+          }
+          if (expectedTs !== 'eq.' + remoteRow.updated_at) {
+            return jsonResponse([], 200);
+          }
+          const parsed = JSON.parse(options.body);
+          remoteRow = { state: parsed.state, updated_at: parsed.updated_at };
+          return jsonResponse([remoteRow], 200);
+        }
+        throw new Error('Unexpected route: ' + (options.method || 'GET') + ' ' + route);
+      },
+    });
+
+    await h.auth.ready;
+    await tick(10);
+
+    // Local device records progress on 1-1-2
+    h.localStorage.setItem(
+      'netPsychProgress',
+      JSON.stringify({
+        '1-1-1': { status: 'LEARNING', started: true, last: '2026-06-01T10:00:00.000Z' },
+        '1-1-2': { status: 'RETENTION', started: true, revisionCount: 1, lastRevision: '2026-06-01T10:06:00.000Z' },
+      })
+    );
+
+    const ok = await h.auth.syncState();
+    assert.equal(ok, true, 'syncState should succeed after retrying conflict');
+    assert.equal(patchAttempts, 2, 'first PATCH should conflict and second PATCH should succeed');
+    assert.equal(remoteRow.state['1-1-2'].status, 'RETENTION', 'local update preserved in remote');
+    assert.equal(remoteRow.state['2-1-1'].status, 'MASTERED', 'concurrent remote update preserved without overwrite');
+
+    const localAfter = JSON.parse(h.localStorage.getItem('netPsychProgress'));
+    assert.equal(localAfter['2-1-1'].status, 'MASTERED', 'merged remote state written back to localStorage');
+    assert.equal(localAfter['1-1-2'].status, 'RETENTION', 'local state preserved in localStorage');
+  });
+
+  test('syncState returns false and keeps localStorage intact when conflict retries exhaust', async () => {
+    let patchAttempts = 0;
+    const h = createHarness({
+      initialStorage: {
+        netPsychSupabaseSession: JSON.stringify({
+          access_token: 'valid-tok',
+          user: { id: 'u1' },
+        }),
+        netPsychProgress: JSON.stringify({ '1-1-1': { status: 'LEARNING', started: true } }),
+      },
+      fetchImpl: async (route, options) => {
+        await tick(1);
+        if (route === '/auth/v1/user') return jsonResponse({ id: 'u1' });
+        if (route.startsWith('/rest/v1/profiles')) return jsonResponse([{ id: 'u1', role: 'learner' }]);
+        if (route.startsWith('/rest/v1/learning_state') && (options.method || 'GET') === 'GET') {
+          return jsonResponse([{ state: { '1-1-1': { status: 'NEW' } }, updated_at: '2026-06-01T00:00:00.000Z' }]);
+        }
+        if (route.startsWith('/rest/v1/learning_state') && options.method === 'PATCH') {
+          patchAttempts += 1;
+          return jsonResponse([], 200); // always conflict
+        }
+        throw new Error('Unexpected route: ' + route);
+      },
+    });
+
+    await h.auth.ready;
+    await tick(10);
+    patchAttempts = 0;
+
+    const ok = await h.auth.syncState();
+    assert.equal(ok, false, 'syncState must return false after exhausting retries');
+    assert.equal(patchAttempts, 4, 'syncState must try initial write plus 3 conflict retries');
+    const localAfter = JSON.parse(h.localStorage.getItem('netPsychProgress'));
+    assert.equal(localAfter['1-1-1'].status, 'LEARNING', 'local progress must remain intact on failure');
+  });
+
+  test('syncState retries on 409 insert conflict and keeps netPsychActiveRecallDraft keys local', async () => {
+    let remoteRow = null;
+    let postAttempts = 0;
+    let patchAttempts = 0;
+
+    const h = createHarness({
+      initialStorage: {
+        netPsychSupabaseSession: JSON.stringify({
+          access_token: 'valid-tok',
+          user: { id: 'u1' },
+        }),
+        netPsychProgress: JSON.stringify({ '1-1-1': { status: 'LEARNING', started: true } }),
+        'netPsychActiveRecallDraft:1-1-1': JSON.stringify({ draft: 'local tab only' }),
+      },
+      fetchImpl: async (route, options) => {
+        await tick(1);
+        if (route === '/auth/v1/user') return jsonResponse({ id: 'u1' });
+        if (route.startsWith('/rest/v1/profiles')) return jsonResponse([{ id: 'u1', role: 'learner' }]);
+        if (route.startsWith('/rest/v1/learning_state') && (options.method || 'GET') === 'GET') {
+          return jsonResponse(remoteRow ? [remoteRow] : []);
+        }
+        if (route.startsWith('/rest/v1/learning_state') && options.method === 'POST') {
+          postAttempts += 1;
+          // Another device inserted the row first
+          remoteRow = {
+            state: { '3-1-1': { status: 'RETENTION', started: true, revisionCount: 1 } },
+            updated_at: '2026-06-01T12:00:00.000Z',
+          };
+          return jsonResponse({ message: 'duplicate key value violates unique constraint' }, 409);
+        }
+        if (route.startsWith('/rest/v1/learning_state') && options.method === 'PATCH') {
+          patchAttempts += 1;
+          const parsed = JSON.parse(options.body);
+          remoteRow = { state: parsed.state, updated_at: parsed.updated_at };
+          return jsonResponse([remoteRow], 200);
+        }
+        throw new Error('Unexpected route: ' + (options.method || 'GET') + ' ' + route);
+      },
+    });
+
+    await h.auth.ready;
+    await tick(15);
+
+    assert.equal(postAttempts, 1, 'initial insert should hit 409');
+    assert.equal(patchAttempts, 1, 'retry after 409 should merge and PATCH');
+    assert.equal(remoteRow.state['1-1-1'].status, 'LEARNING', 'local record preserved');
+    assert.equal(remoteRow.state['3-1-1'].status, 'RETENTION', 'concurrently inserted remote record preserved');
+    assert.equal(remoteRow.state._pathway, undefined, 'active recall drafts must never be synced in _pathway');
+
+    // Writing an active recall draft must not schedule a sync timer
+    const beforeTimers = h.timers.length;
+    h.localStorage.setItem('netPsychActiveRecallDraft:1-1-1', JSON.stringify({ draft: 'updated draft' }));
+    assert.equal(h.timers.length, beforeTimers, 'netPsychActiveRecallDraft:* writes must stay local');
   });
 
   test('signOut while loadRemoteState is in flight aborts hydration write and syncState', async () => {
