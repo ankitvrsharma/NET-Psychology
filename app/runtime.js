@@ -142,7 +142,6 @@ const CONTENT_POOL_PATHS=Object.freeze({
   revisionGuidance:'content/revision/revision_guidance.json',
   practice:'content/practice/practice_mcqs.json',
   questions:'content/questions/questions.json',
-  practiceMcqs:'content/practice/practice_mcqs.json',
   homeLearning:'content/home/home-learning.json'
 });
 const UNIT_SHARD_DIRS=Object.freeze({
@@ -166,7 +165,11 @@ function unitShardPath(poolName,unitId){
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion')||!!Q.get('previewData');
   const response=await fetch(urlFor(path)+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
-  if(!response.ok)throw new Error(label+' request failed: '+response.status);
+  if(!response.ok){
+    const err=new Error(label+' request failed: '+response.status);
+    err.status=response.status;
+    throw err;
+  }
   return response.json();
 }
 async function loadPool(name){
@@ -211,6 +214,7 @@ async function loadUnitShard(poolName,unitId){
       return shard;
     }catch(err){
       if(err&&err.status===404){
+        if(poolName==='questions')return loadAllQuestions();
         return loadPool(poolName);
       }
       throw err;
@@ -313,7 +317,7 @@ function normalizePracticePool(pool){
         options,
         answer,
         explanation:String(q.explanation||'').trim(),
-        type:'MCQ',
+        type:'Practice MCQ',
         questionCategory:'mcq',
         kind:q.kind||'direct',
         unit,
@@ -329,7 +333,7 @@ function normalizePracticePool(pool){
   return out;
 }
 function combineQuestionPools(questionsPool,practicePool){
-  return [...normalizeQuestionPool(questionsPool),...normalizePracticePool(practicePool)];
+  return mergeNormalizedQuestions([questionsPool,normalizePracticePool(practicePool)]);
 }
 async function loadAllQuestions(){
   const [qpool,ppool]=await Promise.all([loadPool('questions'),loadPool('practice').catch(()=>({}))]);
@@ -344,62 +348,6 @@ function questionCategory(q){
 function questionProvenanceLabel(q){
   return questionCategory(q)==='mcq'?'Practice MCQ':'PYQ';
 }
-function normalizePracticeMcqPool(pool){
-  if(!pool||typeof pool!=='object'||Array.isArray(pool))return [];
-  const out=[];
-  for(const [mid,entry] of Object.entries(pool)){
-    if(!entry||typeof entry!=='object')continue;
-    const microId=String(entry.microtopic_id||mid||'').trim();
-    const match=microId.match(/^(\d+)-(\d+)-(\d+)$/);
-    if(!match)continue;
-    const unit=Number(match[1]),topic=Number(match[2]),micro=Number(match[3]);
-    const qs=Array.isArray(entry.questions)?entry.questions:[];
-    qs.forEach((q,idx)=>{
-      if(!q||typeof q!=='object')return;
-      const options=Array.isArray(q.options)?q.options:(Array.isArray(q.o)?q.o:[]);
-      if(options.length<2)return;
-      let answer=Number.isInteger(q.answer)&&q.answer>=0&&q.answer<options.length?q.answer:-1;
-      if(answer<0&&typeof q.correct_answer==='string'){
-        const target=q.correct_answer.trim();
-        answer=options.findIndex(o=>String(o)===q.correct_answer);
-        if(answer<0)answer=options.findIndex(o=>String(o).trim()===target);
-        if(answer<0)answer=options.findIndex(o=>String(o).trim().toLowerCase()===target.toLowerCase());
-      }
-      if(answer<0)return;
-      out.push({
-        ...q,
-        id:q.id||`${microId}-MCQ-${idx+1}`,
-        question:q.question||q.q||'',
-        options,
-        answer,
-        explanation:q.explanation||'',
-        unit,
-        topic,
-        micro,
-        microtopic_id:microId,
-        type:'Practice MCQ',
-        questionCategory:'mcq',
-        source_tags:Array.isArray(q.source_tags)&&q.source_tags.length?q.source_tags:['Practice MCQ']
-      });
-    });
-  }
-  return out;
-}
-async function loadMergedQuestions(){
-  const [qpool,practicePool]=await Promise.all([
-    loadPool('questions'),
-    loadPool('practiceMcqs').catch(()=>({}))
-  ]);
-  const combined=[...normalizeQuestionPool(qpool),...normalizePracticeMcqPool(practicePool)];
-  const seen=new Set();
-  return combined.filter(q=>{
-    const id=q?.id!=null?String(q.id):'';
-    if(!id)return true;
-    if(seen.has(id))return false;
-    seen.add(id);
-    return true;
-  });
-}
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
   if(QUESTIONS_INDEX_CACHE)return QUESTIONS_INDEX_CACHE;
@@ -412,8 +360,7 @@ async function loadIndex(name){
   }catch(err){
     if(!(err&&err.status===404))throw err;
   }
-  const pool=await loadPool('questions');
-  const questions=normalizeQuestionPool(pool);
+  const questions=await loadAllQuestions();
   QUESTIONS_INDEX_CACHE={items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id,unit:q.unit!=null&&q.unit!==''?String(q.unit):'unmapped',category:q.questionCategory}))};
   return QUESTIONS_INDEX_CACHE;
 }
@@ -1058,9 +1005,7 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
 }
 async function prepareDailyPracticeQuestions(){
   await loadIndex('questions');
-  await loadPool('questions');
-  const pool=CONTENT_POOLS.questions;
-  const allQuestions=normalizeQuestionPool(pool);
+  const allQuestions=await loadAllQuestions();
   const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
   const today=todayKeyString();
   const currentSeed=dailyPracticeSeed(today);
@@ -1140,20 +1085,6 @@ function formatPracticeScopeLabel(setup){
   return parts.join(' · ');
 }
 async function preparePracticeSessionQuestions(){
-  const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  const checkpoint=readPracticeCheckpoint();
-  if(!saved&&!checkpoint)return;
-  await loadPool('questions');
-  const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
-  PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
-
-  const wanted=new Set(ids.map(String));
-  const itemUnitById=new Map(items.map(x=>[String(x.id),x.unit!=null&&x.unit!==''?String(x.unit):'unmapped']));
-  const neededUnits=[...new Set(ids.map(id=>itemUnitById.get(String(id))||'unmapped'))];
-  const loadedQuestions=neededUnits.length?await loadQuestionsForUnits(neededUnits):normalizeQuestionPool(await loadPool('questions'));
-  PRACTICE_QUESTIONS=loadedQuestions.filter(q=>wanted.has(String(q.id)));
-}
-async function preparePracticeSessionQuestions(){
   const hasMicroParams=Boolean(practiceSessionMicroParams());
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
   if(!saved)return;
@@ -1202,10 +1133,17 @@ const loadStudyData=async()=>{
   if(microPages.has(page))tasks.push(loadPool('microtopics'));
   if(page==='microtopic'||page==='deep-dive')tasks.push(loadPool('deepDive'));
   if(page==='home')tasks.push(loadPool('homeLearning'));
-  if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
+  let allQuestionsPromise=null;
+  if(page==='practice'||page==='topic'||page==='daily-practice'){
+    allQuestionsPromise=loadAllQuestions();
+    tasks.push(allQuestionsPromise);
+  }
   if(page==='practice-session'){
     const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
-    if(hasSavedSetup)tasks.push(loadPool('questions'));
+    if(hasSavedSetup){
+      allQuestionsPromise=loadAllQuestions();
+      tasks.push(allQuestionsPromise);
+    }
   }
   if(page==='active-recall')tasks.push(loadPool('activeRecall'),loadPool('revisionGuidance').catch(()=>null));
   await Promise.all(tasks);
@@ -1213,7 +1151,7 @@ const loadStudyData=async()=>{
   invalidateAllCache();
   if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   if(page==='practice'||page==='topic'){
-    PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+    PRACTICE_QUESTIONS=await (allQuestionsPromise||loadAllQuestions());
   }
   if(['home','start','learner','daily3','progress'].includes(page)){
     await loadExamSchedule().catch(()=>null);
@@ -1221,7 +1159,7 @@ const loadStudyData=async()=>{
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){
     if(Q.get('previewQuestion')){
-      PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+      PRACTICE_QUESTIONS=await (allQuestionsPromise||loadAllQuestions());
     }else await preparePracticeSessionQuestions();
   }
   if(page==='home'||page==='start')prepareHomeDecision();
