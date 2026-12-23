@@ -1304,7 +1304,96 @@ function wireFeedbackForms(container){
   });
 }
 const units=()=>D?.units||[];
-const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
+const CONTENT_BOILERPLATE_PATTERNS={
+  placeholder_patterns:[
+    'source-grounded UGC NET Psychology micro-topic',
+    'Identify its defining construct',
+    'application.context',
+    'Use source terminology and do not infer beyond the study material',
+    'definition/core construct',
+    'The NET source supplies the exam framework',
+    "See the explanation's explicit contrast with the nearest related concept"
+  ],
+  meta_pipeline_patterns:[
+    'multi-source comparison',
+    'uploaded sources'
+  ],
+  editorial_rule_paragraph_patterns:[
+    'Treat this as an academic study note:',
+    'Where the uploaded sources do not provide a detail, leave it unstated',
+    'Where the available source material does not provide a detail, leave it unstated',
+    'Use the source terminology and keep the note within the evidence provided by the uploaded material',
+    'Use source-supported terminology and named theorists only',
+    'Use the source-defined level of analysis and avoid extending the concept beyond what the uploaded material supports',
+    'Use the named theorists, constructs and distinctions exactly as supported by the uploaded sources',
+    'Use the source terminology and chronology\\. Do not add theorists',
+    'Keep the explanation at the level supported by the uploaded source',
+    'Keep the note tied to the uploaded source',
+    'Preserve the source-supported classifications and distinctions\\. Do not add a classification',
+    'Source association retained from the uploaded source set',
+    'Use the source-supported definition, mechanism and distinction',
+    'The uploaded sources are used as a triangulated evidence base'
+  ],
+  boilerplate_recall_answers:[
+    'definition/core construct',
+    'mechanism or classification',
+    'definition and central mechanism',
+    'major named construct/stage/process where supported',
+    'definition and central psychological/social mechanism',
+    'relevant distinction or contextual factor',
+    'core definition and mechanism',
+    'closest distinction or comparison',
+    'use source terminology and do not infer beyond the study material.',
+    'use the source-supported definition, mechanism and distinction; do not add unsupported claims.',
+    'match the stem to the defining construct or mechanism, then verify the distinguishing feature.',
+    'match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction.',
+    'start with the central proposition, then match the named term/person, mechanism or distinction to the wording of the question.',
+    'the net source supplies the exam framework; additional uploaded textbooks provide complementary definitions, distinctions and applications.'
+  ],
+  boilerplate_recall_prefixes:[
+    'the net source supplies the exam framework;',
+    'match the stem to the central proposition,',
+    'match the stem to the defining construct or mechanism,',
+    'use the source-supported definition, mechanism and distinction;',
+    'start with the central proposition, then match the named term/person,',
+    'the uploaded sources are used as a triangulated evidence base'
+  ]
+};
+const placeholderPattern=new RegExp('(?:'+CONTENT_BOILERPLATE_PATTERNS.placeholder_patterns.join('|')+')','i');
+const metaPipelinePattern=new RegExp('(?:'+CONTENT_BOILERPLATE_PATTERNS.meta_pipeline_patterns.join('|')+')','i');
+const editorialRulePattern=new RegExp('(?:'+CONTENT_BOILERPLATE_PATTERNS.editorial_rule_paragraph_patterns.join('|')+')','i');
+const BOILERPLATE_RECALL_ANSWER_SET=new Set(CONTENT_BOILERPLATE_PATTERNS.boilerplate_recall_answers);
+const BOILERPLATE_RECALL_PREFIXES=CONTENT_BOILERPLATE_PATTERNS.boilerplate_recall_prefixes;
+const stripEditorialRules=value=>{
+  if(typeof value!=='string')return '';
+  const trimmed=value.trim();
+  if(!trimmed||placeholderPattern.test(trimmed))return '';
+  const kept=[];
+  for(const para of trimmed.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split(/\n{2,}/)){
+    const clean=para.trim();
+    if(!clean)continue;
+    if(placeholderPattern.test(clean)||editorialRulePattern.test(clean))continue;
+    kept.push(clean);
+  }
+  return kept.join('\n\n').trim();
+};
+const cleanStudyField=value=>{
+  const cleaned=stripEditorialRules(String(value||''));
+  if(!cleaned||metaPipelinePattern.test(cleaned))return '';
+  return cleaned;
+};
+const isCleanRecallPrompt=(item,title='')=>{
+  if(!item||typeof item!=='object')return false;
+  const promptText=String(item.prompt||'').replace(/\s+/g,' ').trim();
+  const answerText=String(item.answer||'').replace(/\s+/g,' ').trim();
+  if(!promptText||!answerText)return false;
+  if(placeholderPattern.test(promptText)||metaPipelinePattern.test(promptText)||editorialRulePattern.test(promptText))return false;
+  if(placeholderPattern.test(answerText)||metaPipelinePattern.test(answerText)||editorialRulePattern.test(answerText))return false;
+  const low=answerText.toLowerCase();
+  if(title&&low===String(title).replace(/\s+/g,' ').trim().toLowerCase())return false;
+  if(BOILERPLATE_RECALL_ANSWER_SET.has(low))return false;
+  return !BOILERPLATE_RECALL_PREFIXES.some(prefix=>low.startsWith(prefix));
+};
 const LEARNING_CONTENT_CACHE=new WeakMap();
 const computeHasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
@@ -1315,15 +1404,16 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
 const hasLearningContent=m=>{
   if(!m||typeof m!=='object')return false;
-  if(LEARNING_CONTENT_CACHE.has(m))return LEARNING_CONTENT_CACHE.get(m);
+  const canonical=m.id!=null&&CONTENT_POOLS.microtopics?.[m.id];
+  const cacheKey=canonical&&typeof canonical==='object'&&canonical.title===m.title?canonical:m;
+  if(LEARNING_CONTENT_CACHE.has(cacheKey))return LEARNING_CONTENT_CACHE.get(cacheKey);
   const result=computeHasLearningContent(m);
-  LEARNING_CONTENT_CACHE.set(m,result);
+  LEARNING_CONTENT_CACHE.set(cacheKey,result);
   return result;
 };
 let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
@@ -1778,7 +1868,7 @@ function deepDive(){
   const backHref=microtopicHref(u,t,m,fromExtra);
   const recallHref=activeRecallHref(u,t,m,fromExtra);
   const entry=CONTENT_POOLS.deepDive?.[k]||{};
-  const deep=String(entry.detailed_explanation||entry.deep_learning||entry.deep||'').trim();
+  const deep=cleanStudyField(entry.detailed_explanation)||cleanStudyField(entry.deep_learning)||cleanStudyField(entry.deep);
   if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+backHref+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
     '<div class="micro-breadcrumb"><a href="'+backHref+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
@@ -1814,11 +1904,11 @@ function dailySessionNext(currentKey){
 function normalizedRevisionGuidance(k){
   const entry=CONTENT_POOLS.revisionGuidance?.[k];
   if(!entry||typeof entry!=='object')return null;
-  const selfCheck=String(entry.self_check||'').trim();
-  const weakPoint=String(entry.weak_point_prompt||entry.weak_point||'').trim();
-  const recallCue=String(entry.recall_before_review||entry.recall_first||'').trim();
-  const ratingInstruction=String(entry.rating_instruction||'').trim();
-  const nextStep=String(entry.next_step||'').trim();
+  const selfCheck=cleanStudyField(entry.self_check);
+  const weakPoint=cleanStudyField(entry.weak_point_prompt||entry.weak_point);
+  const recallCue=cleanStudyField(entry.recall_before_review||entry.recall_first);
+  const ratingInstruction=cleanStudyField(entry.rating_instruction);
+  const nextStep=cleanStudyField(entry.next_step);
   if(!selfCheck&&!weakPoint&&!recallCue&&!ratingInstruction&&!nextStep)return null;
   return {selfCheck,weakPoint,recallCue,ratingInstruction,nextStep};
 }
@@ -1867,7 +1957,8 @@ function activeRecall(){
   const ratingCopy=fromRevision&&guidance?.ratingInstruction
     ? guidance.ratingInstruction
     : 'Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.';
-  const prompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
+  const rawPrompts=Array.isArray(CONTENT_POOLS.activeRecall?.[k]?.prompts)?CONTENT_POOLS.activeRecall[k].prompts:[];
+  const prompts=rawPrompts.filter(item=>isCleanRecallPrompt(item,m.title));
   const initialProgress=getP(k);
   const priorNotes=initialProgress.recallNotes&&typeof initialProgress.recallNotes==='object'?{...initialProgress.recallNotes}:{};
   const renderPriorNote=(note,index)=>{
@@ -2721,12 +2812,13 @@ function micro(){
     ?(nextDaily?microtopicHref(nextDaily.u,nextDaily.t,nextDaily.m,{from:'daily3'}):'daily-practice.html')
     :(next?microtopicHref(next.u,next.t,next.m):'learn.html');
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
-  const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
+  const detailed=cleanStudyField(deepEntry.detailed_explanation)||cleanStudyField(deepEntry.deep_learning)||cleanStudyField(deepEntry.deep)||cleanStudyField(m.detailed_explanation);
   const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive');
-  const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
-    ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
-    : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
-  const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
+  const cleanKeyPoints=Array.isArray(m.key_points)?m.key_points.map(item=>stripEditorialRules(String(item||''))).filter(Boolean):[];
+  const shortNotes=cleanKeyPoints.length
+    ? '<ul>'+cleanKeyPoints.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
+    : renderLearningRichText(stripEditorialRules(String(m.content_notes||''))||cleanStudyField(m.exam_takeaway)||cleanStudyField(m.memory_hook)||'Short notes are not available for this micro-topic yet.');
+  const understandPrompt=cleanStudyField(m.application_question)||cleanStudyField(m.recall_cue)||cleanStudyField(m.exam_takeaway)||'Explain the central idea in your own words before checking your recall.';
   const deepContent=deepAlreadyLoaded
     ? (detailed
       ? '<details class="micro-support-details" data-deep-loaded="1"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
@@ -2758,7 +2850,7 @@ function micro(){
       try{
         await loadUnitShard('deepDive',u.id);
         const loadedEntry=CONTENT_POOLS.deepDive?.[k]||{};
-        const loadedText=String(loadedEntry.detailed_explanation||loadedEntry.deep_learning||loadedEntry.deep||m.detailed_explanation||'').trim();
+        const loadedText=cleanStudyField(loadedEntry.detailed_explanation)||cleanStudyField(loadedEntry.deep_learning)||cleanStudyField(loadedEntry.deep)||cleanStudyField(m.detailed_explanation);
         if(body){
           body.innerHTML=loadedText
             ? renderLearningRichText(loadedText)

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "placeholder_patterns": [
+    "source-grounded UGC NET Psychology micro-topic",
+    "Identify its defining construct",
+    "application.context",
+    "Use source terminology and do not infer beyond the study material",
+    "definition/core construct",
+    "The NET source supplies the exam framework",
+    "See the explanation's explicit contrast with the nearest related concept"
+  ],
+  "meta_pipeline_patterns": [
+    "multi-source comparison",
+    "uploaded sources"
+  ],
+  "editorial_rule_paragraph_patterns": [
+    "Treat this as an academic study note:",
+    "Where the uploaded sources do not provide a detail, leave it unstated",
+    "Where the available source material does not provide a detail, leave it unstated",
+    "Use the source terminology and keep the note within the evidence provided by the uploaded material",
+    "Use source-supported terminology and named theorists only",
+    "Use the source-defined level of analysis and avoid extending the concept beyond what the uploaded material supports",
+    "Use the named theorists, constructs and distinctions exactly as supported by the uploaded sources",
+    "Use the source terminology and chronology\\. Do not add theorists",
+    "Keep the explanation at the level supported by the uploaded source",
+    "Keep the note tied to the uploaded source",
+    "Preserve the source-supported classifications and distinctions\\. Do not add a classification",
+    "Source association retained from the uploaded source set",
+    "Use the source-supported definition, mechanism and distinction",
+    "The uploaded sources are used as a triangulated evidence base"
+  ],
+  "boilerplate_recall_answers": [
+    "definition/core construct",
+    "mechanism or classification",
+    "definition and central mechanism",
+    "major named construct/stage/process where supported",
+    "definition and central psychological/social mechanism",
+    "relevant distinction or contextual factor",
+    "core definition and mechanism",
+    "closest distinction or comparison",
+    "use source terminology and do not infer beyond the study material.",
+    "use the source-supported definition, mechanism and distinction; do not add unsupported claims.",
+    "match the stem to the defining construct or mechanism, then verify the distinguishing feature.",
+    "match the stem to the central proposition, then verify the relevant term/person, mechanism, classification or distinction.",
+    "start with the central proposition, then match the named term/person, mechanism or distinction to the wording of the question.",
+    "the net source supplies the exam framework; additional uploaded textbooks provide complementary definitions, distinctions and applications."
+  ],
+  "boilerplate_recall_prefixes": [
+    "the net source supplies the exam framework;",
+    "match the stem to the central proposition,",
+    "match the stem to the defining construct or mechanism,",
+    "use the source-supported definition, mechanism and distinction;",
+    "start with the central proposition, then match the named term/person,",
+    "the uploaded sources are used as a triangulated evidence base"
+  ],
+  "generic_revision_checks": [
+    "recall the central idea and two supporting points before checking the note.",
+    "recall the central idea and two supporting points before reopening the explanation.",
+    "use source terminology and do not infer beyond the study material."
+  ],
+  "generic_exam_takeaways": [
+    "definition/core construct"
+  ],
+  "scaffold_labels": [
+    "ACADEMIC CORE",
+    "MICRO-TOPIC MAP",
+    "SOURCE BASIS",
+    "EXAM USE"
+  ],
+  "raw_source_ids": [
+    "powerwithin",
+    "ciccarelli-white",
+    "baron-misra",
+    "self-teaching-guide",
+    "kaplan-ap",
+    "chromeias-personality",
+    "simply-psychology"
+  ]
+}
