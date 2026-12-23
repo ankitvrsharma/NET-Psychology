@@ -110,6 +110,28 @@ class ValidateContentTests(unittest.TestCase):
         errors = vc.check_duplicate_syllabus_titles(syllabus)
         self.assertTrue(any("main effects and interaction" in e for e in errors), errors)
 
+    def test_parity_accepts_workbook_imported_and_rejects_unknown_status(self):
+        pyqs = [{"id": "June-2025-1", "session": "June 2025", "question_number": 1, "answer": 0}]
+        wb_answers = {("June 2025", "1"): {"answer": 0, "raw": "A"}}
+        ok_ledger = {
+            "entries": {
+                "June-2025-1": {
+                    "answer": 0,
+                    "answer_letter": "A",
+                    "session": "June 2025",
+                    "question_number": 1,
+                    "provenance": "workbook_import:question_bank.xlsx",
+                    "verification_status": "workbook_imported",
+                }
+            }
+        }
+        self.assertEqual(vc.check_pyq_answer_key_parity(pyqs, ok_ledger, wb_answers), [])
+
+        bad_ledger = copy.deepcopy(ok_ledger)
+        bad_ledger["entries"]["June-2025-1"]["verification_status"] = "unverified"
+        errors = vc.check_pyq_answer_key_parity(pyqs, bad_ledger, wb_answers)
+        self.assertTrue(any("invalid verification_status" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

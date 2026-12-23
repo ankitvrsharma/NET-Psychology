@@ -678,7 +678,7 @@ def check_pyq_answer_key_parity(pyq_questions, ledger, workbook_answers):
             errors.append(f"{qid}: ledger answer_letter {l_letter!r} does not match answer {l_ans}")
         if not str(entry.get("provenance") or "").strip():
             errors.append(f"{qid}: ledger entry missing provenance")
-        if str(entry.get("verification_status") or "").strip() not in {"verified", "reconciled"}:
+        if str(entry.get("verification_status") or "").strip() not in {"verified", "reconciled", "workbook_imported"}:
             errors.append(f"{qid}: ledger entry has invalid verification_status {entry.get('verification_status')!r}")
         if q_ans != l_ans:
             errors.append(f"{qid}: questions.json answer {q_ans} ({'ABCD'[q_ans]}) != ledger answer {l_ans} ({'ABCD'[l_ans]})")

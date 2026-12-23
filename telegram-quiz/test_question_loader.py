@@ -272,8 +272,31 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
             log_summary=False,
         )
         self.assertGreaterEqual(len(records), 1380)
-        self.assertEqual(len(records), 1387)
+        self.assertEqual(len(records), 1383)
         self.assertEqual(len(stats["sessions"]), 14)
+        self.assertEqual(
+            sorted(stats["quarantined_excluded"]),
+            ["June-2021-26", "June-2021-68", "June-2021-93", "March-2023-5"],
+        )
+
+        # Quarantined PYQs must never appear in loaded records
+        loaded_ids = {r["id"] for r in records}
+        for excluded_rid in (
+            "June 2021|Paper II|26",
+            "June 2021|Paper II|68",
+            "June 2021|Paper II|93",
+            "March 2023|Paper II|5",
+        ):
+            self.assertNotIn(excluded_rid, loaded_ids)
+
+        # All 13 reconciled June 2019 Paper II rows must match canonical ledger answers
+        ledger_index = question_loader.load_ledger_index(question_loader.DEFAULT_LEDGER)
+        records_by_id = {r["id"]: r for r in records}
+        for qno in (75, 78, 79, 81, 82, 83, 84, 85, 87, 88, 97, 99, 100):
+            rid = f"June 2019|Paper II|{qno}"
+            self.assertIn(rid, records_by_id)
+            expected = ledger_index[("june 2019", qno)]["answer"]
+            self.assertEqual(records_by_id[rid]["correct"], expected, f"Mismatch for {rid}")
 
         # Zero Paper III and zero pre-2019 questions in default pool
         self.assertTrue(all(r["paper"] == "Paper II" for r in records))
@@ -290,8 +313,16 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
 
     def test_schedule_quiz_and_quiz_poster_share_loader_and_refresh_lookup(self) -> None:
         sched_records = schedule_quiz.load_questions(log_summary=False)
-        self.assertEqual(len(sched_records), 1387)
+        self.assertEqual(len(sched_records), 1383)
         self.assertTrue(all(r["paper"] == "Paper II" and (r["year"] or 0) >= 2019 for r in sched_records))
+        sched_ids = {r["id"] for r in sched_records}
+        for excluded_rid in (
+            "June 2021|Paper II|26",
+            "June 2021|Paper II|68",
+            "June 2021|Paper II|93",
+            "March 2023|Paper II|5",
+        ):
+            self.assertNotIn(excluded_rid, sched_ids)
 
         # Unfiltered lookup used by refresh_legacy_queue recognizes pre-2019 & Paper III polls
         historical = schedule_quiz.load_questions(
@@ -306,6 +337,14 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
         poster_records = quiz_poster.load_questions(log_summary=False)
         self.assertGreater(len(poster_records), 500)
         self.assertTrue(all(r["paper"] == "Paper II" and (r["year"] or 0) >= 2019 for r in poster_records))
+        poster_ids = {r["id"] for r in poster_records}
+        for excluded_rid in (
+            "June 2021|Paper II|26",
+            "June 2021|Paper II|68",
+            "June 2021|Paper II|93",
+            "March 2023|Paper II|5",
+        ):
+            self.assertNotIn(excluded_rid, poster_ids)
 
     def test_validator_passes_on_repaired_workbook(self) -> None:
         errors = validate_workbook.validate_workbook(
@@ -337,6 +376,216 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
             )
             self.assertTrue(errors)
             self.assertTrue(any("June 2025" in err for err in errors))
+
+    def test_ledger_mismatch_fails_fast_across_loaders_and_validator(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            book = _write_fixture_workbook(
+                tmp_path / "mismatch.xlsx",
+                [
+                    _make_row(session="June 2024", qno=1, correct="A"),
+                    _make_row(session="June 2024", qno=2, correct="C"),
+                ],
+            )
+            ledger = tmp_path / "ledger.json"
+            ledger.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "entries": {
+                            "June-2024-1": {
+                                "answer": 0,
+                                "answer_letter": "A",
+                                "session": "June 2024",
+                                "question_number": 1,
+                                "provenance": "workbook_import:question_bank.xlsx",
+                                "verification_status": "workbook_imported",
+                            },
+                            "June-2024-2": {
+                                "answer": 1,
+                                "answer_letter": "B",
+                                "session": "June 2024",
+                                "question_number": 2,
+                                "provenance": "expert-audit:test",
+                                "verification_status": "reconciled",
+                            },
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            questions = tmp_path / "questions.json"
+            questions.write_text(json.dumps({"pyq": [], "practice": []}), encoding="utf-8")
+
+            with self.assertRaises(ValueError) as ctx:
+                question_loader.load_questions_with_stats(
+                    book,
+                    ledger_path=ledger,
+                    questions_path=questions,
+                    log_summary=False,
+                )
+            self.assertIn("June-2024-2", str(ctx.exception))
+
+            with self.assertRaises(ValueError):
+                schedule_quiz.load_questions(
+                    book_path=book,
+                    questions_path=questions,
+                    ledger_path=ledger,
+                    log_summary=False,
+                )
+
+            with self.assertRaises(ValueError):
+                quiz_poster.load_questions(
+                    questions_path=questions,
+                    book_path=book,
+                    ledger_path=ledger,
+                    log_summary=False,
+                )
+
+            errors = validate_workbook.validate_workbook(
+                book,
+                state_path=None,
+                ledger_path=ledger,
+                questions_path=questions,
+                min_eligible=1,
+                min_sessions=1,
+            )
+            self.assertTrue(any("Ledger parity failed" in err for err in errors), errors)
+
+    def test_quarantine_filtering_across_loaders_and_validator(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            book = _write_fixture_workbook(
+                tmp_path / "quarantine.xlsx",
+                [
+                    _make_row(session="June 2021", qno=25, correct="A"),
+                    _make_row(session="June 2021", qno=26, correct="B"),
+                ],
+            )
+            ledger = tmp_path / "ledger.json"
+            ledger.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "entries": {
+                            "June-2021-25": {
+                                "answer": 0,
+                                "answer_letter": "A",
+                                "session": "June 2021",
+                                "question_number": 25,
+                                "provenance": "cross-store-parity:questions.json+question_bank.xlsx",
+                                "verification_status": "verified",
+                            },
+                            "June-2021-26": {
+                                "answer": 1,
+                                "answer_letter": "B",
+                                "session": "June 2021",
+                                "question_number": 26,
+                                "provenance": "cross-store-parity:questions.json+question_bank.xlsx",
+                                "verification_status": "verified",
+                            },
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            questions = tmp_path / "questions.json"
+            questions.write_text(
+                json.dumps(
+                    {
+                        "pyq": [
+                            {
+                                "id": "June-2021-25",
+                                "session": "June 2021",
+                                "question_number": 25,
+                                "question": "Which theorist proposed classical conditioning?",
+                                "answer": 0,
+                                "explanation": "Correct answer: A. Pavlov.",
+                            },
+                            {
+                                "id": "June-2021-26",
+                                "session": "June 2021",
+                                "question_number": 26,
+                                "question": "Broken duplicate option question?",
+                                "answer": 1,
+                                "explanation": "Correct answer: B.",
+                                "quarantined": True,
+                                "quarantine_reason": "Duplicate options.",
+                            },
+                        ],
+                        "practice": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            records, stats = question_loader.load_questions_with_stats(
+                book,
+                ledger_path=ledger,
+                questions_path=questions,
+                log_summary=False,
+            )
+            self.assertEqual([r["id"] for r in records], ["June 2021|Paper II|25"])
+            self.assertEqual(stats["quarantined_excluded"], ["June-2021-26"])
+
+            sched = schedule_quiz.load_questions(
+                book_path=book,
+                questions_path=questions,
+                ledger_path=ledger,
+                log_summary=False,
+            )
+            self.assertEqual([r["id"] for r in sched], ["June 2021|Paper II|25"])
+
+            poster = quiz_poster.load_questions(
+                questions_path=questions,
+                book_path=book,
+                ledger_path=ledger,
+                log_summary=False,
+            )
+            self.assertEqual([r["id"] for r in poster], ["June 2021|Paper II|25"])
+
+            errors = validate_workbook.validate_workbook(
+                book,
+                state_path=None,
+                ledger_path=ledger,
+                questions_path=questions,
+                min_eligible=1,
+                min_sessions=1,
+            )
+            self.assertEqual(errors, [])
+
+            # If a quarantined 2019+ PYQ has no matching workbook row, validator must fail
+            questions_unmatched = tmp_path / "questions_unmatched.json"
+            questions_unmatched.write_text(
+                json.dumps(
+                    {
+                        "pyq": [
+                            {
+                                "id": "June-2021-99",
+                                "session": "June 2021",
+                                "question_number": 99,
+                                "question": "Missing from workbook",
+                                "answer": 0,
+                                "quarantined": True,
+                            }
+                        ],
+                        "practice": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            unmatched_errors = validate_workbook.validate_workbook(
+                book,
+                state_path=None,
+                ledger_path=ledger,
+                questions_path=questions_unmatched,
+                min_eligible=1,
+                min_sessions=1,
+            )
+            self.assertTrue(
+                any("lacked an exclusion match" in err for err in unmatched_errors),
+                unmatched_errors,
+            )
 
 
 if __name__ == "__main__":

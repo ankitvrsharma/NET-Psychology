@@ -14,14 +14,21 @@ from openpyxl import load_workbook
 from question_loader import (
     DEFAULT_ALLOWED_PAPERS,
     DEFAULT_BOOK,
+    DEFAULT_LEDGER,
     DEFAULT_MIN_EXAM_YEAR,
+    DEFAULT_QUESTIONS_JSON,
     DEFAULT_STATE,
     cell,
     extract_exam_year,
     is_digits_only_passage,
+    load_ledger_index,
+    load_quarantined_pyqs,
     load_questions_with_stats,
     normalize_paper,
     normalize_posted_id,
+    normalize_session_key,
+    parse_answer_index,
+    parse_question_number,
 )
 
 REQUIRED_HEADERS = (
@@ -44,14 +51,19 @@ _LETTER_ONLY_RE = re.compile(r"[ABCD]", re.IGNORECASE)
 _LEADING_PAGE_NUM_RE = re.compile(r"^\d+\s*(?:\n|$)")
 
 
+_UNSET = object()
+
+
 def validate_workbook(
     book_path: Path | str = DEFAULT_BOOK,
     *,
     state_path: Path | str | None = DEFAULT_STATE,
+    ledger_path: Path | str | None | object = _UNSET,
+    questions_path: Path | str | None | object = _UNSET,
     min_eligible: int = MIN_ELIGIBLE_QUESTIONS,
     min_sessions: int = MIN_ELIGIBLE_SESSIONS,
 ) -> list[str]:
-    """Validate workbook schema, column alignment, session coverage, and posted_ids state.
+    """Validate workbook schema, column alignment, ledger parity, quarantine exclusion, and posted_ids state.
 
     Returns a list of error strings (empty list means validation passed).
     """
@@ -59,6 +71,32 @@ def validate_workbook(
     path = Path(book_path)
     if not path.exists():
         return [f"Workbook not found: {path}"]
+
+    is_default_book = path.resolve() == DEFAULT_BOOK.resolve()
+    effective_ledger_path = (
+        (DEFAULT_LEDGER if is_default_book else None)
+        if ledger_path is _UNSET
+        else ledger_path
+    )
+    effective_questions_path = (
+        (DEFAULT_QUESTIONS_JSON if is_default_book else None)
+        if questions_path is _UNSET
+        else questions_path
+    )
+
+    ledger_index: dict[tuple[str, int], dict[str, object]] = {}
+    if effective_ledger_path is not None:
+        try:
+            ledger_index = load_ledger_index(effective_ledger_path)
+        except Exception as exc:
+            errors.append(f"Canonical ledger validation failed: {exc}")
+            return errors
+
+    quarantined_index = (
+        load_quarantined_pyqs(effective_questions_path)
+        if effective_questions_path is not None
+        else {}
+    )
 
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
@@ -80,6 +118,7 @@ def validate_workbook(
 
         numeric_passage_rows: list[int] = []
         letter_pdf_page_rows: list[int] = []
+        ledger_mismatches: list[str] = []
         raw_sessions_2019_paper2: Counter[str] = Counter()
 
         allowed_paper_set = {normalize_paper(p) for p in DEFAULT_ALLOWED_PAPERS}
@@ -90,6 +129,8 @@ def validate_workbook(
             item = dict(zip(headers, row))
             session = cell(item, "Exam Session", "Exam Cycle / Session")
             paper = cell(item, "Paper")
+            qno = cell(item, "Q No.", "Question No.", "Question Number")
+            raw_answer = cell(item, "Correct Option", "Answer (as printed in PDF)", "Answer")
             passage = cell(item, "Shared Passage / Case Context", "Passage / Case Context")
             pdf_page = cell(item, "Source PDF Page")
             year = extract_exam_year(session)
@@ -98,6 +139,19 @@ def validate_workbook(
                 numeric_passage_rows.append(row_num)
             if pdf_page and _LETTER_ONLY_RE.fullmatch(pdf_page):
                 letter_pdf_page_rows.append(row_num)
+
+            if normalize_paper(paper) == "paper ii" and ledger_index:
+                qno_int = parse_question_number(qno)
+                sq_key = (normalize_session_key(session), qno_int)
+                if sq_key[0] and qno_int is not None and sq_key in ledger_index:
+                    ledger_entry = ledger_index[sq_key]
+                    answer_index = parse_answer_index(raw_answer)
+                    if answer_index != ledger_entry["answer"]:
+                        ledger_mismatches.append(
+                            f"Row {row_num} ({ledger_entry['id']}): workbook answer {raw_answer!r} "
+                            f"({answer_index}) != ledger {ledger_entry['answer_letter']!r} "
+                            f"({ledger_entry['answer']})"
+                        )
 
             if (
                 year is not None
@@ -122,6 +176,13 @@ def validate_workbook(
             f"in 'Source PDF Page' (sample rows: {sample})."
         )
 
+    if ledger_mismatches:
+        sample = "; ".join(ledger_mismatches[:10])
+        errors.append(
+            f"Ledger parity failed: {len(ledger_mismatches)} workbook row(s) disagree with "
+            f"data/pyq-answer-key-ledger.json ({sample})."
+        )
+
     if errors:
         return errors
 
@@ -131,11 +192,41 @@ def validate_workbook(
             min_exam_year=DEFAULT_MIN_EXAM_YEAR,
             allowed_papers=DEFAULT_ALLOWED_PAPERS,
             strict_passage=True,
+            ledger_path=effective_ledger_path,
+            questions_path=effective_questions_path,
             log_summary=False,
         )
     except Exception as exc:
         errors.append(f"Shared loader failed on {path.name}: {exc}")
         return errors
+
+    if quarantined_index:
+        loaded_keys = {
+            (normalize_session_key(r["session"]), parse_question_number(r["qno"]))
+            for r in records
+        }
+        leaked_quarantined = [
+            info["id"]
+            for sq_key, info in quarantined_index.items()
+            if sq_key in loaded_keys
+        ]
+        if leaked_quarantined:
+            errors.append(
+                f"Quarantine check failed: {len(leaked_quarantined)} quarantined PYQ(s) leaked "
+                f"into eligible pool: {sorted(leaked_quarantined)}."
+            )
+        expected_2019_quarantined = {
+            info["id"]
+            for info in quarantined_index.values()
+            if (info.get("year") or 0) >= DEFAULT_MIN_EXAM_YEAR and info.get("id")
+        }
+        excluded_set = set(stats.get("quarantined_excluded", []))
+        unmatched_quarantined = sorted(expected_2019_quarantined - excluded_set)
+        if unmatched_quarantined:
+            errors.append(
+                f"Quarantine check failed: {len(unmatched_quarantined)} quarantined 2019+ PYQ(s) "
+                f"lacked an exclusion match in {path.name}: {unmatched_quarantined}."
+            )
 
     loaded_sessions = stats["sessions"]
     if len(records) < min_eligible:
@@ -222,14 +313,32 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to posted_ids.json (pass --no-state to skip)",
     )
     parser.add_argument("--no-state", action="store_true", help="Skip posted_ids.json validation")
+    parser.add_argument(
+        "--ledger",
+        type=Path,
+        default=DEFAULT_LEDGER,
+        help="Path to pyq-answer-key-ledger.json (pass --no-ledger to skip)",
+    )
+    parser.add_argument("--no-ledger", action="store_true", help="Skip canonical ledger parity validation")
+    parser.add_argument(
+        "--questions",
+        type=Path,
+        default=DEFAULT_QUESTIONS_JSON,
+        help="Path to content/questions/questions.json (pass --no-questions to skip)",
+    )
+    parser.add_argument("--no-questions", action="store_true", help="Skip quarantine exclusion validation")
     parser.add_argument("--min-eligible", type=int, default=MIN_ELIGIBLE_QUESTIONS)
     parser.add_argument("--min-sessions", type=int, default=MIN_ELIGIBLE_SESSIONS)
     args = parser.parse_args(argv)
 
     state_arg = None if args.no_state else args.state
+    ledger_arg = None if args.no_ledger else args.ledger
+    questions_arg = None if args.no_questions else args.questions
     errors = validate_workbook(
         args.workbook,
         state_path=state_arg,
+        ledger_path=ledger_arg,
+        questions_path=questions_arg,
         min_eligible=args.min_eligible,
         min_sessions=args.min_sessions,
     )
@@ -244,6 +353,8 @@ def main(argv: list[str] | None = None) -> int:
         min_exam_year=DEFAULT_MIN_EXAM_YEAR,
         allowed_papers=DEFAULT_ALLOWED_PAPERS,
         strict_passage=True,
+        ledger_path=ledger_arg,
+        questions_path=questions_arg,
         log_summary=False,
     )
     print(

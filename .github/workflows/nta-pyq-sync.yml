@@ -38,6 +38,7 @@ jobs:
           add-paths: |
             data/nta_pyq_registry.json
             content/questions/questions.json
+            data/pyq-answer-key-ledger.json
           commit-message: "chore: sync official NTA Psychology PYQ assets and workbook bank"
           title: "NTA Psychology PYQ sync"
           body: |

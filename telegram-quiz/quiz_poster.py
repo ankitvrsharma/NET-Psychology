@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from question_loader import (
+    DEFAULT_LEDGER,
     load_questions as load_shared_questions,
     read_posted_ids,
     save_posted_ids,
@@ -13,6 +14,7 @@ from question_loader import (
 ROOT = Path(__file__).resolve().parent
 BOOK = ROOT / "data" / "question_bank.xlsx"
 QUESTIONS_JSON = ROOT.parent / "content" / "questions" / "questions.json"
+LEDGER_JSON = DEFAULT_LEDGER
 STATE = ROOT / "posted_ids.json"
 DAILY_COUNT = int(os.getenv("DAILY_QUESTION_COUNT", "3"))
 DEFAULT_WEB_APP_BASE_URL = "https://ankitvrsharma.github.io/NET-Psychology/"
@@ -157,15 +159,18 @@ def telegram(method, payload, bot_token=None):
         raise RuntimeError(f"Telegram API error in {method}: {result}")
     return result["result"]
 
-def load_questions(questions_path=QUESTIONS_JSON, **kwargs):
+def load_questions(questions_path=QUESTIONS_JSON, *, book_path=BOOK, ledger_path=LEDGER_JSON, **kwargs):
     records = load_shared_questions(
-        BOOK,
+        book_path,
         max_poll_question_len=300,
         max_poll_option_len=100,
         poll_question_overhead=12,
+        ledger_path=ledger_path,
+        questions_path=questions_path,
         **kwargs,
     )
     by_stem, by_sq = load_pyq_index(questions_path)
+    enriched = []
     for rec in records:
         id_parts = str(rec.get("id") or "").split("|")
         session = rec.get("session") or (id_parts[0] if len(id_parts) >= 1 else "")
@@ -186,12 +191,16 @@ def load_questions(questions_path=QUESTIONS_JSON, **kwargs):
             cands = by_sq.get((sess_k, qno_k), [])
             if len(cands) == 1:
                 matched = cands[0]
+        if matched and matched.get("quarantined"):
+            continue
         rec.setdefault("explanation", str(matched.get("explanation") or "").strip() if matched else "")
         rec.setdefault("unit", matched.get("unit") if matched else None)
         rec.setdefault("topic", matched.get("topic") if matched else None)
         rec.setdefault("micro", matched.get("micro") if matched else None)
+        rec.setdefault("pyq_id", matched.get("id") if matched else None)
         rec.setdefault("pyq_answer", matched.get("answer") if matched else None)
-    return records
+        enriched.append(rec)
+    return enriched
 
 def read_state():
     return read_posted_ids(STATE)
