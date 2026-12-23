@@ -1067,6 +1067,7 @@ button:disabled{opacity:.65}
   .micro-daily-handoff{grid-template-columns:1fr;gap:10px}
   .micro-handoff-card{padding:16px 18px}
   .complete-back-link{margin-left:0;width:100%}
+}
 
 /* Pre-reveal confidence calibration, saved recall notes, and blind-spot indicators */
 .active-recall-response textarea[readonly]{background:#f8f9fd;color:var(--ink)}
@@ -1105,7 +1106,10 @@ button:disabled{opacity:.65}
 .revision-item-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .calibration-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
 .calibration-badge.overconfident{background:#fff0ea;color:#9b2f00;border:1px solid #f7c7b5}
+.calibration-badge.underconfident{background:#fff8eb;color:#7c4a00;border:1px solid #f2d399}
 .revision-item-blindspot{border-left:3px solid #c2410c}
+.revision-item-fragile{border-left:3px solid var(--amber)}
+.revision-next-step{margin:12px 0 0;padding:10px 14px;border-radius:10px;border-left:3px solid var(--blue);background:#f1f5ff;color:var(--ink);font-size:14px;line-height:1.5}
 @media(max-width:620px){
   .recall-confidence-row{flex-direction:column;align-items:flex-start}
   .confidence-group{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
