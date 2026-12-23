@@ -10,7 +10,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+except ImportError:
+    Workbook = None
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -71,6 +74,7 @@ class TestNtaPyqSync(unittest.TestCase):
         )
 
 
+@unittest.skipIf(Workbook is None, "openpyxl is required for workbook ingestion tests")
 class TestWorkbookIngestion(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -195,13 +199,15 @@ class TestWorkbookIngestion(unittest.TestCase):
             self.assertEqual(q_path.read_text(encoding="utf-8"), saved_before_rerun)
 
 
+@unittest.skipIf(Workbook is None, "openpyxl is required for Telegram quiz workbook tests")
 class TestTelegramQuizBackwardCompatibility(unittest.TestCase):
     def test_quiz_poster_reads_shifted_2024_2026_rows_cleanly(self):
         with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "dummy", "TELEGRAM_CHAT_ID": "dummy"}):
             import sys
-        tq = str(Path("telegram-quiz").resolve())
-        if tq not in sys.path: sys.path.insert(0, tq)
-        poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
+            tq = str(Path("telegram-quiz").resolve())
+            if tq not in sys.path:
+                sys.path.insert(0, tq)
+            poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
             records = poster.load_questions()
         recent = [r for r in records if any(y in r["session"] for y in ("2024", "2025", "2026"))]
         self.assertGreater(len(recent), 0, "Expected eligible 2024-2026 rows to be loaded by quiz_poster.py")

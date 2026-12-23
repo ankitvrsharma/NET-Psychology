@@ -419,10 +419,17 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
+const MICROTOPIC_ITEM_CACHE=new WeakMap();
 const microtopicItem=(u,t,m)=>{
   const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
   if(!entry)return m;
-  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+  const pyqCount=m?.pyq_count??entry.pyq_count??0;
+  const pyqBand=m?.pyq_frequency_band??entry.pyq_frequency_band??'none';
+  const cached=MICROTOPIC_ITEM_CACHE.get(entry);
+  if(cached&&cached.pyq_count===pyqCount&&cached.pyq_frequency_band===pyqBand)return cached;
+  const merged={...entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand};
+  MICROTOPIC_ITEM_CACHE.set(entry,merged);
+  return merged;
 };
 const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
 function yieldBand(item){
@@ -1315,7 +1322,6 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
