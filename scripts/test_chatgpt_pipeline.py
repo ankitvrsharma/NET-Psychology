@@ -96,7 +96,7 @@ class ChatGPTPacketTests(unittest.TestCase):
         for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 
-    def _sample_package(self, mid, core, detailed, prompt_text):
+    def _sample_rewrite_package(self, mid, core, detailed, prompt_text):
         return {
             "microtopic_id": mid,
             "core_explanation": core,
@@ -120,6 +120,8 @@ class ChatGPTPacketTests(unittest.TestCase):
                     "explanation": "Option A accurately reflects the canonical concept.",
                 }
             ],
+            "sources": ["aron-statistics-6e"],
+            "citations": [{"source_id": "aron-statistics-6e", "pages": "10-12", "scope": "core_explanation"}],
         }
 
     def test_package_response_rejects_duplicate_explanation(self):
@@ -128,13 +130,13 @@ class ChatGPTPacketTests(unittest.TestCase):
             "Signal detection theory separates sensory sensitivity from response bias under uncertainty "
             "using noise and signal-plus-noise distributions across detection trials."
         )
-        pkg1 = self._sample_package(
+        pkg1 = self._sample_rewrite_package(
             "5-7-1",
             shared_core,
             "Detailed explanation of assumptions of signal detection theory including Gaussian noise distributions and criterion placement.",
             "Explain Assumptions of signal detection theory.",
         )
-        pkg2 = self._sample_package(
+        pkg2 = self._sample_rewrite_package(
             "5-7-2",
             shared_core,
             "Detailed explanation of applications of signal detection theory in medical radiology, vigilance monitoring, and memory tasks.",
@@ -150,7 +152,7 @@ class ChatGPTPacketTests(unittest.TestCase):
 
     def test_package_response_rejects_prompt_and_opening_title_mismatch(self):
         refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
-        bad_pkg = self._sample_package(
+        bad_pkg = self._sample_rewrite_package(
             "6-4-5",
             "Decision-making models describe how alternatives are evaluated and selected under varying levels of risk, uncertainty, and bounded rationality.",
             "Decision-making models contrast normative expected-utility rules with heuristic and satisficing strategies in choice behavior.",
