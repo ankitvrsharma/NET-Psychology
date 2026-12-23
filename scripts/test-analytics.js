@@ -9,7 +9,6 @@ const zlib = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const analyticsSource = fs.readFileSync(path.join(root, 'app/analytics.js'), 'utf8');
 const configSource = fs.readFileSync(path.join(root, 'analytics-config.js'), 'utf8');
-const appJsSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const runtimeSource = fs.readFileSync(path.join(root, 'app/runtime.js'), 'utf8');
 const authPageSource = fs.readFileSync(path.join(root, 'app/auth-page.js'), 'utf8');
@@ -136,11 +135,15 @@ function runAnalyticsEnv({
 
   for (const file of learnerPages) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    if (standalone.has(file)) {
-      assert.match(html, /analytics-config\.js/, file + ' must load analytics-config.js');
-      assert.match(html, /app\/analytics\.js/, file + ' must load app/analytics.js');
-    } else {
-      assert.match(html, /app\.js/, file + ' must load app.js');
+    assert.match(html, /analytics-config\.js/, file + ' must load analytics-config.js');
+    assert.match(html, /app\/analytics\.js/, file + ' must load app/analytics.js');
+    if (!standalone.has(file)) {
+      const runtimeIdx = html.indexOf('app/runtime.js');
+      const cfgIdx = html.indexOf('analytics-config.js');
+      const helperIdx = html.indexOf('app/analytics.js');
+      assert.ok(runtimeIdx >= 0 && cfgIdx > runtimeIdx && helperIdx > cfgIdx, file + ' must defer analytics-config.js and app/analytics.js after app/runtime.js');
+      assert.match(html, /<script\b[^>]*\bdefer\b[^>]*\bsrc=["']analytics-config\.js/, file + ' must defer analytics-config.js');
+      assert.match(html, /<script\b[^>]*\bdefer\b[^>]*\bsrc=["']app\/analytics\.js/, file + ' must defer app/analytics.js');
     }
   }
 
@@ -149,8 +152,6 @@ function runAnalyticsEnv({
     assert.doesNotMatch(html, /analytics-config\.js|app\/analytics\.js/, file + ' must NOT load analytics');
   }
 
-  assert.match(appJsSource, /analytics-config\.js/, 'app.js must load analytics-config.js');
-  assert.match(appJsSource, /app\/analytics\.js/, 'app.js must load app/analytics.js');
   assert.match(swSource, /if\(url\.origin!==self\.location\.origin\)return;/, 'sw.js must keep external origins out of offline cache');
 }
 

@@ -403,6 +403,11 @@ async function loadMergedQuestions(){
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
   if(QUESTIONS_INDEX_CACHE)return QUESTIONS_INDEX_CACHE;
+  if(CONTENT_POOLS.questions){
+    const questions=normalizeQuestionPool(CONTENT_POOLS.questions);
+    QUESTIONS_INDEX_CACHE={items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id,unit:q.unit!=null&&q.unit!==''?String(q.unit):'unmapped',category:q.questionCategory}))};
+    return QUESTIONS_INDEX_CACHE;
+  }
   try{
     const idx=await fetchJSON('content/questions/questions-index.json','Questions index');
     if(idx&&Array.isArray(idx.items)){
@@ -483,6 +488,7 @@ function seededShuffle(list,seed){
   return out;
 }
 let EXAM_SCHEDULE_CACHE=null;
+let SITE_STUDIO_CACHE=null;
 const ADAPTIVE_TARGETS=[3,5,8];
 function defaultAdaptiveProfile(){
   return {version:1,dailyTarget:3,targetExamDate:'',diagnosticCompletedAt:null,diagnosticScores:{},unitFamiliarity:{},placementMode:null,updatedAt:null};
@@ -531,11 +537,16 @@ function setDailyTarget(target){
 async function loadExamSchedule(){
   if(EXAM_SCHEDULE_CACHE)return EXAM_SCHEDULE_CACHE;
   try{
-    const r=await fetch('./exam_schedule.json?v='+DATA_VERSION,{cache:'no-store'});
-    if(r.ok){
-      EXAM_SCHEDULE_CACHE=await r.json();
-      return EXAM_SCHEDULE_CACHE;
-    }
+    EXAM_SCHEDULE_CACHE=await fetchJSON('exam_schedule.json','Exam schedule');
+    return EXAM_SCHEDULE_CACHE;
+  }catch(e){}
+  return null;
+}
+async function loadSiteStudioConfig(){
+  if(SITE_STUDIO_CACHE)return SITE_STUDIO_CACHE;
+  try{
+    SITE_STUDIO_CACHE=await fetchJSON('data/site-studio.json','Site Studio config');
+    return SITE_STUDIO_CACHE;
   }catch(e){}
   return null;
 }
@@ -1057,8 +1068,8 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
   return chosen;
 }
 async function prepareDailyPracticeQuestions(){
+  if(!CONTENT_POOLS.questions)await loadPool('questions');
   await loadIndex('questions');
-  await loadPool('questions');
   const pool=CONTENT_POOLS.questions;
   const allQuestions=normalizeQuestionPool(pool);
   const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
@@ -1201,7 +1212,8 @@ const loadStudyData=async()=>{
   const tasks=[syllabusPromise];
   if(microPages.has(page))tasks.push(loadPool('microtopics'));
   if(page==='microtopic'||page==='deep-dive')tasks.push(loadPool('deepDive'));
-  if(page==='home')tasks.push(loadPool('homeLearning'));
+  if(page==='home')tasks.push(loadPool('homeLearning'),loadSiteStudioConfig().catch(()=>null));
+  if(['home','start','learner','daily3','progress'].includes(page))tasks.push(loadExamSchedule().catch(()=>null));
   if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
   if(page==='practice-session'){
     const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
@@ -1214,9 +1226,6 @@ const loadStudyData=async()=>{
   if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   if(page==='practice'||page==='topic'){
     PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
-  }
-  if(['home','start','learner','daily3','progress'].includes(page)){
-    await loadExamSchedule().catch(()=>null);
   }
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){
@@ -2164,8 +2173,20 @@ function home(){
   }else{
     hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="'+startHref+'"><span>START LEARNING</span></a></div>';
   }
-  // Apply owner-approved homepage copy from Site Studio; learning actions and progress logic remain code-controlled.
-  fetch('./data/site-studio.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{const s=cfg?.site;if(!s)return;const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;if(description&&s.home_hero_description)description.textContent=s.home_hero_description;if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;if(!hasStarted&&cta){const label=cta.querySelector('span');if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;const url=String(s.home_hero_cta_url||'start.html');if(/^https:\/\//i.test(url)||/^[a-z0-9-]+\.html(?:[?#].*)?$/i.test(url))cta.href=url;}}).catch(()=>{});
+  // Apply owner-approved homepage copy from Site Studio loaded in loadStudyData(); learning actions and progress logic remain code-controlled.
+  const s=SITE_STUDIO_CACHE?.site;
+  if(s){
+    const kicker=hero.querySelector('.eyebrow'),heading=hero.querySelector('h1'),description=hero.querySelector('p'),cta=hero.querySelector('.hero-cta');
+    if(kicker&&s.home_hero_kicker)kicker.textContent=s.home_hero_kicker;
+    if(description&&s.home_hero_description)description.textContent=s.home_hero_description;
+    if(!hasStarted&&heading&&s.home_hero_title)heading.textContent=s.home_hero_title;
+    if(!hasStarted&&cta){
+      const label=cta.querySelector('span');
+      if(label&&s.home_hero_cta_label)label.textContent=s.home_hero_cta_label;
+      const url=String(s.home_hero_cta_url||'start.html');
+      if(/^https:\/\//i.test(url)||/^[a-z0-9-]+\.html(?:[?#].*)?$/i.test(url))cta.href=url;
+    }
+  }
   renderNetCountdown(summary);
   const dueCount=dueItems().length;
   const cards={learn:'<a class="daily-focus-card" href="daily3.html"><strong>LEARN</strong><span>→</span></a>',practice:'<a class="daily-focus-card" href="daily-practice.html"><strong>PRACTICE</strong><span>→</span></a>',revision:'<a class="daily-focus-card daily-focus-revision" href="revision.html" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'};
