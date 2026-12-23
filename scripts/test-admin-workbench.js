@@ -153,8 +153,16 @@ function parseAttributes(raw) {
   return attrs;
 }
 
+const HTML_ENTITY_MAP = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'"
+};
+
 function decodeEntities(str) {
-  return String(str || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return String(str || '').replace(/&(?:amp|lt|gt|quot|#39);/g, match => HTML_ENTITY_MAP[match]);
 }
 
 function parseHtmlChildren(html, parent) {
