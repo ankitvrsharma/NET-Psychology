@@ -716,33 +716,23 @@ function buildAdaptiveDailyQueue(targetCount=getDailyTarget(),forceRebuild=false
   }
   return session;
 }
-function selectAdaptiveDailyPracticeIds(allQuestions,today,seed){
-  const list=Array.isArray(allQuestions)?allQuestions:[];
-  if(list.length<=10)return list.map(q=>q.id);
-  const analytics=unitAnalytics();
-  const unitScoreMap=new Map(analytics.map(a=>[Number(a.id),Math.max(1,a.priorityScore+15)]));
-  let x=(seed>>>0)||stableSeed(today);
-  const rand=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return Math.max(1e-7,(x>>>0)/4294967296)};
-  const weighted=list.map(q=>{
-    let weight=unitScoreMap.get(Number(q.unit))||20;
-    if(q.unit!=null&&q.topic!=null&&q.micro!=null){
-      const p=getP(key(q.unit,q.topic,q.micro));
-      const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:[];
-      if(hist.length&&hist[hist.length-1].correct===false)weight*=2.4;
-      else if(p.status==='LEARNING'||p.status==='RETENTION')weight*=1.3;
-      else if(p.status==='MASTERED')weight*=0.5;
-    }
-    const sortKey=Math.pow(rand(),1/Math.max(0.5,weight));
-    return {id:q.id,sortKey};
-  }).sort((a,b)=>b.sortKey-a.sortKey);
-  return weighted.slice(0,10).map(item=>item.id);
+function placementProfileSignature(profile=getAdaptiveProfile()){
+  const diagSig=Object.entries(profile.diagnosticScores||{})
+    .sort(([a],[b])=>Number(a)-Number(b))
+    .map(([u,v])=>`${u}:${v?.score??''}:${v?.correct??''}`)
+    .join(',');
+  const famSig=Object.entries(profile.unitFamiliarity||{})
+    .sort(([a],[b])=>Number(a)-Number(b))
+    .map(([u,v])=>`${u}:${v||''}`)
+    .join(',');
+  return [profile.placementMode||'',profile.diagnosticCompletedAt||'',diagSig,famSig].join('|');
 }
 function dailyPracticeSeed(today=todayKeyString()){
   const progress=state();
   const started=Object.keys(progress).filter(k=>!k.startsWith('_')&&progress[k]&&typeof progress[k]==='object'&&progress[k].status&&progress[k].status!=='NEW').length;
   const answers=Array.isArray(progress._practiceHistory)?progress._practiceHistory.length:0;
-  const diagAt=progress._adaptiveProfile?.diagnosticCompletedAt||progress._adaptiveProfile?.placementMode||'';
-  return stableSeed(today+'|'+started+'|'+answers+'|'+diagAt);
+  const placementSig=placementProfileSignature(getAdaptiveProfile());
+  return stableSeed(today+'|'+started+'|'+answers+'|'+placementSig);
 }
 function prepareHomeDecision(){
   const today=todayKeyString();
@@ -787,132 +777,6 @@ function resolveQuestionMicrotopic(q){
 function learningHrefForQuestion(q){
   const match=resolveQuestionMicrotopic(q);
   return match?microtopicHref(match.u,match.t,match.m):'learn.html';
-}
-function dueMicrotopicKeys(){
-  const now=Date.now();
-  const items=CONTENT_POOLS.microtopics?dueItems():syllabusItems().filter(x=>getP(x.k).next&&Date.parse(getP(x.k).next)<=now);
-  return new Set(items.map(x=>x.k));
-}
-function dailyPracticeScopeContext(){
-  const todayKeys=todayLearningKeys();
-  const started=startedMicrotopics();
-  const startedKeys=new Set(started.map(x=>x.k));
-  const dueKeys=dueMicrotopicKeys();
-  const tier2Keys=new Set([...startedKeys,...dueKeys]);
-  const startedUnitIds=new Set();
-  started.forEach(x=>startedUnitIds.add(String(x.u.id)));
-  dueKeys.forEach(k=>{const u=String(k).split('-')[0];if(u)startedUnitIds.add(u)});
-  todayKeys.forEach(k=>{const u=String(k).split('-')[0];if(u)startedUnitIds.add(u)});
-  const scopeSignature=[
-    Array.from(todayKeys).sort().join(','),
-    Array.from(startedKeys).sort().join(','),
-    Array.from(dueKeys).sort().join(',')
-  ].join('|');
-  return {todayKeys,startedKeys,dueKeys,tier2Keys,startedUnitIds,scopeSignature};
-}
-function selectDailyPracticeSet(allQuestions,seed,limit=10){
-  const target=Math.min(limit,allQuestions.length);
-  const ctx=dailyPracticeScopeContext();
-  let seenList=[];try{seenList=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch(e){}
-  const seen=new Set(Array.isArray(seenList)?seenList.map(String):[]);
-  const chosen=[];
-  const chosenIds=new Set();
-  const idOf=q=>String(q?.id??'');
-  const takeFrom=(candidates,tierSeed,balanced=false)=>{
-    if(chosen.length>=target||!candidates.length)return 0;
-    const remaining=candidates.filter(q=>{const id=idOf(q);return id&&!chosenIds.has(id)});
-    if(!remaining.length)return 0;
-    const unseen=seededShuffle(remaining.filter(q=>!seen.has(idOf(q))),tierSeed);
-    const prevSeen=seededShuffle(remaining.filter(q=>seen.has(idOf(q))),tierSeed+7);
-    const ordered=balanced
-      ? [...interleaveBy(unseen,q=>String(q.unit??'unmapped'),target-chosen.length),...interleaveBy(prevSeen,q=>String(q.unit??'unmapped'),target-chosen.length)]
-      : [...unseen,...prevSeen];
-    let added=0;
-    for(const q of ordered){
-      const id=idOf(q);
-      if(!id||chosenIds.has(id))continue;
-      chosenIds.add(id);
-      chosen.push(q);
-      added++;
-      if(chosen.length>=target)break;
-    }
-    return added;
-  };
-  const tier1Pool=allQuestions.filter(q=>ctx.todayKeys.has(questionMicroKey(q))&&Boolean(resolveQuestionMicrotopic(q)));
-  const tier2Pool=allQuestions.filter(q=>ctx.tier2Keys.has(questionMicroKey(q))&&Boolean(resolveQuestionMicrotopic(q)));
-  const tier3Pool=allQuestions.filter(q=>q?.unit!=null&&ctx.startedUnitIds.has(String(q.unit))&&Boolean(resolveQuestionMicrotopic(q)));
-  const tier1Count=takeFrom(tier1Pool,seed+11,false);
-  const tier2Count=takeFrom(tier2Pool,seed+23,false);
-  const tier3Count=takeFrom(tier3Pool,seed+37,false);
-  const unseenAll=allQuestions.filter(q=>!seen.has(idOf(q)));
-  takeFrom(unseenAll,seed+53,true);
-  takeFrom(allQuestions,seed+71,true);
-  const focusedCount=tier1Count+tier2Count+tier3Count;
-  const unitIds=Array.from(new Set(chosen.slice(0,focusedCount).map(q=>q?.unit).filter(u=>u!=null))).sort((a,b)=>Number(a)-Number(b));
-  return {
-    questions:chosen,
-    scope:{
-      focusedCount,
-      tier1Count,
-      tier2Count,
-      tier3Count,
-      backfillCount:Math.max(0,chosen.length-focusedCount),
-      unitIds,
-      hasDaily3:ctx.todayKeys.size>0&&tier1Count>0,
-      hasStudiedScope:ctx.todayKeys.size>0||ctx.startedKeys.size>0||ctx.dueKeys.size>0,
-      total:chosen.length
-    },
-    scopeSignature:ctx.scopeSignature
-  };
-}
-function summarizeCachedScope(questions,ctx){
-  let tier1Count=0,tier2Count=0,tier3Count=0;
-  const unitSet=new Set();
-  for(const q of questions){
-    const mk=questionMicroKey(q),mapped=Boolean(resolveQuestionMicrotopic(q));
-    if(mapped&&ctx.todayKeys.has(mk)){tier1Count++;unitSet.add(q.unit);}
-    else if(mapped&&ctx.tier2Keys.has(mk)){tier2Count++;unitSet.add(q.unit);}
-    else if(mapped&&q?.unit!=null&&ctx.startedUnitIds.has(String(q.unit))){tier3Count++;unitSet.add(q.unit);}
-  }
-  const focusedCount=tier1Count+tier2Count+tier3Count;
-  return {
-    focusedCount,
-    tier1Count,
-    tier2Count,
-    tier3Count,
-    backfillCount:Math.max(0,questions.length-focusedCount),
-    unitIds:Array.from(unitSet).filter(u=>u!=null).sort((a,b)=>Number(a)-Number(b)),
-    hasDaily3:ctx.todayKeys.size>0&&tier1Count>0,
-    hasStudiedScope:ctx.todayKeys.size>0||ctx.startedKeys.size>0||ctx.dueKeys.size>0,
-    total:questions.length
-  };
-}
-function resolveDailyPracticeData(allQuestions,today=todayKeyString()){
-  const target=Math.min(10,allQuestions.length);
-  const ctx=dailyPracticeScopeContext();
-  const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
-  const alreadyStarted=(()=>{try{return localStorage.getItem('netPsychDailyPracticeStarted')===today}catch{return false}})();
-  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch(e){}
-  const cachedQuestions=stored?.date===today&&Array.isArray(stored.ids)?stored.ids.map(id=>byId.get(String(id))).filter(Boolean):[];
-  const scopeUnchanged=stored?.scopeSignature===ctx.scopeSignature;
-  if(cachedQuestions.length===target&&(alreadyStarted||scopeUnchanged)){
-    const scope=stored?.scope&&typeof stored.scope.focusedCount==='number'?stored.scope:summarizeCachedScope(cachedQuestions,ctx);
-    DAILY_PRACTICE_SCOPE=scope;
-    return {questions:cachedQuestions,scope};
-  }
-  const seed=dailyPracticeSeed(today);
-  const selected=selectDailyPracticeSet(allQuestions,seed,target);
-  DAILY_PRACTICE_SCOPE=selected.scope;
-  try{
-    localStorage.setItem('netPsychDailyPractice',JSON.stringify({
-      date:today,
-      seed,
-      ids:selected.questions.map(q=>q.id),
-      scopeSignature:selected.scopeSignature,
-      scope:selected.scope
-    }));
-  }catch(e){}
-  return {questions:selected.questions,scope:selected.scope};
 }
 function questionIdOf(q){
   return String(q?.id??q?.question??'').trim();
@@ -982,11 +846,31 @@ function collectPracticeSignals(extraSeenIds=null){
   for(const [k,stat] of conceptStats.entries()){
     if(stat.total>0&&(stat.correct/stat.total)<0.7)weakKeys.add(k);
   }
+  const profile=getAdaptiveProfile();
+  const placementWeakUnitIds=new Set();
+  let hasDiagnosticWeak=false;
+  let hasFamiliarityWeak=false;
+  for(const [unitId,entry] of Object.entries(profile.diagnosticScores||{})){
+    if(!entry||typeof entry!=='object')continue;
+    const total=Number(entry.total||1);
+    const isWeak=(typeof entry.score==='number'&&entry.score<70)||(total>0&&Number(entry.correct||0)===0);
+    if(isWeak){
+      placementWeakUnitIds.add(String(unitId));
+      hasDiagnosticWeak=true;
+    }
+  }
+  for(const [unitId,level] of Object.entries(profile.unitFamiliarity||{})){
+    if(String(level||'').toLowerCase()==='weak'){
+      placementWeakUnitIds.add(String(unitId));
+      hasFamiliarityWeak=true;
+    }
+  }
+  const placementSource=hasDiagnosticWeak?'diagnostic':hasFamiliarityWeak?'familiarity':null;
   const seenIds=new Set(questionStats.keys());
   if(extraSeenIds){
     for(const id of extraSeenIds){if(id)seenIds.add(String(id));}
   }
-  return {questionStats,conceptStats,dueKeys,weakKeys,startedKeys,seenIds};
+  return {questionStats,conceptStats,dueKeys,weakKeys,startedKeys,placementWeakUnitIds,placementSource,seenIds};
 }
 function orderTierCandidates(list,{seed=null,groupingKey='random',tierOffset=0}={}){
   if(!list.length)return [];
@@ -1011,6 +895,8 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
   const tier1bResolvedMissed=[];
   const tier2DueOrWeakUnseen=[];
   const tier2bDueOrWeakSeen=[];
+  const tier3PlacementWeakUnseen=[];
+  const tier3bPlacementWeakSeen=[];
   const tier3StartedUnseen=[];
   const tier4GeneralUnseen=[];
   const tier4bGeneralSeen=[];
@@ -1020,6 +906,7 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
     const isSeen=Boolean(qid&&signals.seenIds.has(qid));
     const k=q?.unit!=null&&q?.topic!=null&&q?.micro!=null?key(q.unit,q.topic,q.micro):'';
     const isDueOrWeak=Boolean(k&&(signals.dueKeys.has(k)||signals.weakKeys.has(k)));
+    const isPlacementWeak=Boolean(q?.unit!=null&&signals.placementWeakUnitIds.has(String(q.unit)));
     const isStarted=Boolean(k&&signals.startedKeys.has(k));
     if(qStat&&qStat.lastCorrect===false){
       tier1UnresolvedMissed.push(q);
@@ -1028,8 +915,12 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
     }else if(isDueOrWeak){
       if(!isSeen)tier2DueOrWeakUnseen.push(q);
       else tier2bDueOrWeakSeen.push(q);
+    }else if(isPlacementWeak&&!isSeen){
+      tier3PlacementWeakUnseen.push(q);
     }else if(isStarted&&!isSeen){
       tier3StartedUnseen.push(q);
+    }else if(isPlacementWeak){
+      tier3bPlacementWeakSeen.push(q);
     }else if(!isSeen){
       tier4GeneralUnseen.push(q);
     }else{
@@ -1037,10 +928,10 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
     }
   }
   const tierOrder=focus==='missed'
-    ? [tier1UnresolvedMissed,tier1bResolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen]
+    ? [tier1UnresolvedMissed,tier1bResolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3StartedUnseen,tier3PlacementWeakUnseen,tier4GeneralUnseen,tier3bPlacementWeakSeen,tier4bGeneralSeen]
     : focus==='weak'
-      ? [tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier1UnresolvedMissed,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen]
-      : [tier1UnresolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen];
+      ? [tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3PlacementWeakUnseen,tier3bPlacementWeakSeen,tier1UnresolvedMissed,tier3StartedUnseen,tier4GeneralUnseen,tier4bGeneralSeen]
+      : [tier1UnresolvedMissed,tier2DueOrWeakUnseen,tier2bDueOrWeakSeen,tier3PlacementWeakUnseen,tier3StartedUnseen,tier3bPlacementWeakSeen,tier4GeneralUnseen,tier4bGeneralSeen];
   const chosen=[];
   const chosenIds=new Set();
   tierOrder.forEach((tier,idx)=>{
@@ -1056,24 +947,77 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
   });
   return chosen;
 }
+function summarizeDailyPracticeScope(questions,signals=collectPracticeSignals()){
+  const list=Array.isArray(questions)?questions:[];
+  const todayKeys=todayLearningKeys();
+  let missedCount=0,dueOrWeakCount=0,placementWeakCount=0,startedCount=0,backfillCount=0,daily3Count=0;
+  const focusedUnitIds=new Set();
+  const placementUnitIds=new Set();
+  for(const q of list){
+    const qid=questionIdOf(q);
+    const qStat=qid?signals.questionStats.get(qid):null;
+    const mk=questionMicroKey(q);
+    const uStr=q?.unit!=null?String(q.unit):'';
+    if(mk&&todayKeys.has(mk))daily3Count++;
+    if(qStat&&qStat.lastCorrect===false){
+      missedCount++;
+      if(uStr)focusedUnitIds.add(Number(q.unit));
+    }else if(mk&&(signals.dueKeys.has(mk)||signals.weakKeys.has(mk))){
+      dueOrWeakCount++;
+      if(uStr)focusedUnitIds.add(Number(q.unit));
+    }else if(uStr&&signals.placementWeakUnitIds.has(uStr)){
+      placementWeakCount++;
+      placementUnitIds.add(Number(q.unit));
+      focusedUnitIds.add(Number(q.unit));
+    }else if(mk&&signals.startedKeys.has(mk)){
+      startedCount++;
+      if(uStr)focusedUnitIds.add(Number(q.unit));
+    }else{
+      backfillCount++;
+    }
+  }
+  const focusedCount=missedCount+dueOrWeakCount+placementWeakCount+startedCount;
+  return {
+    focusedCount,
+    missedCount,
+    dueOrWeakCount,
+    placementWeakCount,
+    startedCount,
+    backfillCount,
+    unitIds:Array.from(focusedUnitIds).filter(u=>Number.isFinite(u)).sort((a,b)=>a-b),
+    placementUnitIds:Array.from(placementUnitIds).filter(u=>Number.isFinite(u)).sort((a,b)=>a-b),
+    placementSource:signals.placementSource,
+    hasDaily3:todayKeys.size>0&&daily3Count>0,
+    total:list.length
+  };
+}
+function resolveDailyPracticeSet(allQuestions,today=todayKeyString()){
+  const list=Array.isArray(allQuestions)?allQuestions:[];
+  const target=Math.min(10,list.length);
+  const byId=new Map(list.map(q=>[String(q.id),q]));
+  const currentSeed=dailyPracticeSeed(today);
+  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch(e){}
+  const validStored=stored?.date===today&&Number(stored?.seed)===currentSeed&&Array.isArray(stored.ids)&&stored.ids.length===target&&stored.ids.every(id=>byId.has(String(id)));
+  let selected=[];
+  if(validStored){
+    selected=stored.ids.map(id=>byId.get(String(id))).filter(Boolean);
+  }else{
+    selected=selectWeightedQuestions(list,{limit:target,focus:'adaptive',seed:currentSeed,groupingKey:'unit'});
+  }
+  const scope=summarizeDailyPracticeScope(selected);
+  DAILY_PRACTICE_SCOPE=scope;
+  if(!validStored||!stored?.scope){
+    try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed:currentSeed,ids:selected.map(q=>q.id),scope}))}catch(e){}
+  }
+  return {questions:selected,scope};
+}
 async function prepareDailyPracticeQuestions(){
   await loadIndex('questions');
   await loadPool('questions');
   const pool=CONTENT_POOLS.questions;
   const allQuestions=normalizeQuestionPool(pool);
-  const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
-  const today=todayKeyString();
-  const currentSeed=dailyPracticeSeed(today);
-  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch(e){}
-  const validStored=stored?.date===today&&Number(stored?.seed)===currentSeed&&Array.isArray(stored.ids)&&stored.ids.length===10&&stored.ids.every(id=>byId.has(String(id)));
-  let selected=[];
-  if(validStored){
-    selected=stored.ids.map(id=>byId.get(String(id))).filter(Boolean);
-  }else{
-    selected=selectWeightedQuestions(allQuestions,{limit:10,focus:'adaptive',seed:currentSeed,groupingKey:'unit'});
-    try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:today,seed:currentSeed,ids:selected.map(q=>q.id)}))}catch(e){}
-  }
-  PRACTICE_QUESTIONS=selected;
+  const {questions}=resolveDailyPracticeSet(allQuestions,todayKeyString());
+  PRACTICE_QUESTIONS=questions;
 }
 const PRACTICE_CHECKPOINT_KEY='netPsychActivePracticeSession';
 const PRACTICE_CHECKPOINT_TTL_MS=24*60*60*1000;
@@ -1203,6 +1147,7 @@ const loadStudyData=async()=>{
   if(page==='microtopic'||page==='deep-dive')tasks.push(loadPool('deepDive'));
   if(page==='home')tasks.push(loadPool('homeLearning'));
   if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
+  if(page==='start'&&Q.get('mode')==='diagnostic')tasks.push(loadPool('questions').catch(()=>null));
   if(page==='practice-session'){
     const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
     if(hasSavedSetup)tasks.push(loadPool('questions'));
@@ -1392,11 +1337,39 @@ function startPage(){
   if(!root)return;
   let profile=getAdaptiveProfile();
   let mode=Q.get('mode')==='diagnostic'?'diagnostic':Q.get('mode')==='familiarity'?'familiarity':'overview';
-  const diagnosticItems=selectDiagnosticQuestions();
+  let diagnosticItems=selectDiagnosticQuestions();
+  let diagLoading=false;
+  let diagError=mode==='diagnostic'&&!diagnosticItems.length&&CONTENT_POOLS.questions==null;
   let diagIndex=0;
   const diagAnswers={};
   const famDraft={};
   units().forEach(u=>{famDraft[String(u.id)]=profile.unitFamiliarity?.[String(u.id)]||'moderate'});
+
+  const ensureDiagnosticQuestions=async()=>{
+    if(diagnosticItems.length)return;
+    if(CONTENT_POOLS.questions!=null){
+      diagnosticItems=selectDiagnosticQuestions();
+      diagError=false;
+      diagLoading=false;
+      draw();
+      return;
+    }
+    if(diagLoading)return;
+    diagLoading=true;
+    diagError=false;
+    draw();
+    try{
+      await loadPool('questions');
+      diagnosticItems=selectDiagnosticQuestions();
+      diagError=false;
+    }catch(err){
+      diagnosticItems=[];
+      diagError=true;
+    }finally{
+      diagLoading=false;
+      draw();
+    }
+  };
 
   const renderPaceCard=()=>{
     profile=getAdaptiveProfile();
@@ -1430,8 +1403,11 @@ function startPage(){
   };
 
   const renderDiagnostic=()=>{
-    if(!diagnosticItems.length){
-      return '<section class="panel empty"><h2>Diagnostic questions unavailable.</h2><p>Rate your unit familiarity instead or go straight to My Learning.</p><a class="btn primary" href="learner.html">START LEARNING →</a></section>';
+    if(diagLoading){
+      return '<section class="adaptive-diag-card card" role="status" aria-live="polite"><div class="adaptive-diag-head"><div><div class="eyebrow">10-QUESTION DIAGNOSTIC</div><h2>Loading diagnostic questions…</h2><p>Fetching one UGC NET Psychology question from each of the 10 syllabus units.</p></div><button class="text-link" type="button" id="exitDiagnostic">Back to options</button></div></section>';
+    }
+    if(diagError||!diagnosticItems.length){
+      return '<section class="panel empty"><h2>'+(diagError?'Could not load diagnostic questions.':'Diagnostic questions unavailable.')+'</h2><p>'+(diagError?'Check your connection and retry, or rate your unit familiarity instead.':'Rate your unit familiarity instead or go straight to My Learning.')+'</p><div class="hero-actions"><button class="btn primary" type="button" id="retryDiagnostic">RETRY DIAGNOSTIC</button><button class="btn" type="button" id="openFamiliarity">RATE UNIT FAMILIARITY →</button><a class="btn" href="learner.html">START LEARNING →</a></div></section>';
     }
     if(diagIndex>=diagnosticItems.length)return renderDiagnosticResult();
     const entry=diagnosticItems[diagIndex],q=entry.question,opts=q.options||q.o||[],chosen=diagAnswers[entry.unit.id];
@@ -1490,7 +1466,17 @@ function startPage(){
     };
     $('#skipSetupPrimary')?.addEventListener('click',markSkipped);
     $('#skipSetupLink')?.addEventListener('click',markSkipped);
-    $('#openDiagnostic')?.addEventListener('click',()=>{mode='diagnostic';diagIndex=0;draw()});
+    $('#openDiagnostic')?.addEventListener('click',()=>{
+      mode='diagnostic';
+      diagIndex=0;
+      if(diagnosticItems.length){draw();return;}
+      ensureDiagnosticQuestions();
+    });
+    $('#retryDiagnostic')?.addEventListener('click',()=>{
+      mode='diagnostic';
+      diagIndex=0;
+      ensureDiagnosticQuestions();
+    });
     $('#openFamiliarity')?.addEventListener('click',()=>{mode='familiarity';draw()});
     $('#exitDiagnostic')?.addEventListener('click',()=>{mode='overview';draw()});
     $('#exitFamiliarity')?.addEventListener('click',()=>{mode='overview';draw()});
@@ -2360,13 +2346,31 @@ function dailyPracticeScopeCopy(scope,total){
   const n=total||scope?.total||10;
   const focused=Number(scope?.focusedCount)||0;
   const backfill=Math.max(0,n-focused);
+  const formatUnits=ids=>ids.length===1?'Unit '+ids[0]:'Units '+ids.slice(0,3).join(', ')+(ids.length>3?'+':'');
   if(focused===0){
-    return 'Balanced starter set: 0 of '+n+' questions from studied concepts yet. Today’s set samples across units and will adapt automatically once you start studying concepts.';
+    return 'Balanced starter set: 0 of '+n+' questions from studied or focus areas yet. Today’s set samples across units and will adapt automatically once you take the diagnostic, rate unit familiarity, or study concepts.';
+  }
+  const placementCount=Number(scope?.placementWeakCount)||0;
+  const placementUnits=Array.isArray(scope?.placementUnitIds)?scope.placementUnitIds:[];
+  if(placementCount>0&&placementUnits.length){
+    const placementLabel=scope?.placementSource==='familiarity'?'familiarity focus':'diagnostic focus';
+    const unitLabel=formatUnits(placementUnits);
+    const otherFocused=Math.max(0,focused-placementCount);
+    if(otherFocused>0){
+      if(backfill===0){
+        return 'Personalized from your '+placementLabel+' ('+unitLabel+') and active study progress: all '+n+' of '+n+' questions target your priority areas.';
+      }
+      return 'Personalized from your '+placementLabel+' ('+unitLabel+') and active study progress: '+focused+' of '+n+' priority questions, plus '+backfill+' mixed review '+(backfill===1?'question':'questions')+'.';
+    }
+    if(backfill===0){
+      return 'Focused on your '+placementLabel+' areas: all '+n+' of '+n+' questions target '+unitLabel+'.';
+    }
+    return 'Focused on your '+placementLabel+' areas: '+focused+' of '+n+' questions target '+unitLabel+', plus '+backfill+' mixed review '+(backfill===1?'question':'questions')+'.';
   }
   const sources=[];
   if(scope?.hasDaily3)sources.push('today’s Daily Learning');
   if(Array.isArray(scope?.unitIds)&&scope.unitIds.length){
-    sources.push(scope.unitIds.length===1?'Unit '+scope.unitIds[0]:'Units '+scope.unitIds.slice(0,3).join(', ')+(scope.unitIds.length>3?'+':''));
+    sources.push(formatUnits(scope.unitIds));
   }
   const sourceLabel=sources.length?sources.join(' and '):'your studied concepts';
   if(backfill===0){
@@ -2380,11 +2384,8 @@ function dailyPracticeScopeBannerHTML(scope,total){
 function dailyPractice(){
   const root=$('#dailyPracticeApp');if(!root)return;
   const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const allQuestions=PRACTICE_QUESTIONS.slice();
-  const currentSeed=dailyPracticeSeed(todayKey);
-  let stored=null;try{stored=JSON.parse(localStorage.getItem('netPsychDailyPractice')||'null')}catch{stored=null}
-  let questions=stored&&stored.date===todayKey&&Number(stored.seed)===currentSeed&&Array.isArray(stored.ids)?stored.ids.map(id=>allQuestions.find(q=>String(q.id)===String(id))).filter(Boolean):[];
-  if(questions.length!==10){questions=selectWeightedQuestions(allQuestions,{limit:10,focus:'adaptive',seed:currentSeed,groupingKey:'unit'});try{localStorage.setItem('netPsychDailyPractice',JSON.stringify({date:todayKey,seed:currentSeed,ids:questions.map(q=>q.id)}))}catch{}}
+  const allQuestions=CONTENT_POOLS.questions?normalizeQuestionPool(CONTENT_POOLS.questions):PRACTICE_QUESTIONS.slice();
+  const {questions}=resolveDailyPracticeSet(allQuestions,todayKey);
   const startKey='netPsychDailyPracticeStarted',alreadyStarted=(()=>{try{return localStorage.getItem(startKey)===todayKey}catch{return false}})();
   root.innerHTML='<section class="page-hero daily-practice-hero"><div class="eyebrow">DAILY PRACTICE</div><h1>Before you practice</h1><p>Today’s 10 questions adapt to your missed questions, due revisions, and studied concepts. Practice helps you use knowledge rather than simply recognise it.</p></section><section id="dailyPracticeSession"></section>';
   let current=0,ended=false,correctCount=0,answers={};

@@ -557,6 +557,31 @@ assert.match(
   /function practiceFor\(u,t,m\)\{\s*const microId=String\(m\?\?''\)\.includes\('-'\)\?String\(m\)\.split\('-'\)\.pop\(\):m;/,
   'practiceFor() must normalize composite micro-topic IDs (such as 1-1-1) before matching question micro IDs.'
 );
+assert.match(
+  loadStudyDataBody,
+  /if\(page==='start'&&Q\.get\('mode'\)==='diagnostic'\)tasks\.push\(loadPool\('questions'\)/,
+  'loadStudyData() must load the questions pool automatically when page is start and mode=diagnostic.'
+);
+assert.doesNotMatch(
+  runtime,
+  /function selectAdaptiveDailyPracticeIds\(|function resolveDailyPracticeData\(/,
+  'Unused dead daily practice selector helpers must remain removed.'
+);
+assert.match(
+  runtime,
+  /placementWeakUnitIds/,
+  'collectPracticeSignals() and selectWeightedQuestions() must incorporate onboarding placement weak units.'
+);
+assert.match(
+  runtime,
+  /function resolveDailyPracticeSet\([\s\S]*?DAILY_PRACTICE_SCOPE=scope;/,
+  'resolveDailyPracticeSet() must populate DAILY_PRACTICE_SCOPE for the daily practice briefing banner.'
+);
+assert.match(
+  runtime,
+  /id="retryDiagnostic"/,
+  'startPage() diagnostic renderer must provide a retry control when question loading fails.'
+);
 console.log('Micro-topic audit: ' + publishedLessons.length + '/' + expectedMicroKeys.size + ' learner-ready records; ' + sourceMappedLessons.length + ' with source IDs; ' + genericExplanationLessons.length + ' generic explanations; ' + genericRevisionChecks + ' generic revision prompts; ' + emptyShortNotes + ' records with empty short-note key points; ' + placeholderLessons.length + ' containing syllabus-scaffold labels.');
 
 function createServiceWorkerHarness(fetchImpl) {
