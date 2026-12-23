@@ -70,6 +70,7 @@ jobs:
         run: |
           node scripts/validate-runtime-contracts.js
           node scripts/test-runtime-memoization.js
+          node scripts/test-practice-persistence.js
       - name: Run auth startup unit tests
         run: node scripts/test-supabase-auth.js
       - name: Check architecture documentation

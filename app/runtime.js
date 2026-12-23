@@ -1077,6 +1077,7 @@ async function prepareDailyPracticeQuestions(){
 }
 const PRACTICE_CHECKPOINT_KEY='netPsychActivePracticeSession';
 const PRACTICE_CHECKPOINT_TTL_MS=24*60*60*1000;
+const PRACTICE_CHECKPOINT_INTERVAL_SECONDS=15;
 const ACTIVE_RECALL_DRAFT_PREFIX='netPsychActiveRecallDraft:';
 let BEFORE_UNLOAD_HANDLER=null;
 function setBeforeUnloadGuard(active){
@@ -1140,24 +1141,16 @@ function formatPracticeScopeLabel(setup){
   return parts.join(' · ');
 }
 async function preparePracticeSessionQuestions(){
-  const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  const checkpoint=readPracticeCheckpoint();
-  if(!saved&&!checkpoint)return;
-  await loadPool('questions');
-  const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
-  PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
-
-  const wanted=new Set(ids.map(String));
-  const itemUnitById=new Map(items.map(x=>[String(x.id),x.unit!=null&&x.unit!==''?String(x.unit):'unmapped']));
-  const neededUnits=[...new Set(ids.map(id=>itemUnitById.get(String(id))||'unmapped'))];
-  const loadedQuestions=neededUnits.length?await loadQuestionsForUnits(neededUnits):normalizeQuestionPool(await loadPool('questions'));
-  PRACTICE_QUESTIONS=loadedQuestions.filter(q=>wanted.has(String(q.id)));
-}
-async function preparePracticeSessionQuestions(){
   const hasMicroParams=Boolean(practiceSessionMicroParams());
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  if(!saved)return;
-  const unitEntries=Array.isArray(saved.units)?saved.units:[];
+  const checkpoint=readPracticeCheckpoint();
+  const sourceSetup=saved||checkpoint?.setup||null;
+  if(!sourceSetup&&!hasMicroParams)return;
+  if(CONTENT_POOLS.questions){
+    PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+    return;
+  }
+  const unitEntries=Array.isArray(sourceSetup?.units)?sourceSetup.units:[];
   const wantsAll=!unitEntries.length||unitEntries.some(u=>u.scope==='all');
   const allUnitIds=(D?.units?.length?D.units.map(u=>String(u.id)):['1','2','3','4','5','6','7','8','9','10']).concat(['unmapped']);
   const unitIds=wantsAll?allUnitIds:[...new Set(unitEntries.map(u=>String(u.scope==='unit'?u.value:u.unit||'')).filter(Boolean))];
@@ -1204,7 +1197,7 @@ const loadStudyData=async()=>{
   if(page==='home')tasks.push(loadPool('homeLearning'));
   if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
   if(page==='practice-session'){
-    const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
+    const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;if(readPracticeCheckpoint())return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
     if(hasSavedSetup)tasks.push(loadPool('questions'));
   }
   if(page==='active-recall')tasks.push(loadPool('activeRecall'),loadPool('revisionGuidance').catch(()=>null));
@@ -1233,9 +1226,23 @@ const loadStudyData=async()=>{
   return true;
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function invalidateStateCache(){STATE_CACHE=null}
+let STATE_BATCH_DEPTH=0;
+let STATE_BATCH_DIRTY=false;
+function invalidateStateCache(){STATE_CACHE=null;STATE_BATCH_DIRTY=false;}
 const state=()=>{if(STATE_CACHE)return STATE_CACHE;try{STATE_CACHE=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{STATE_CACHE={}}return STATE_CACHE};
-const save=s=>{STATE_CACHE=s;localStorage.setItem(KEY,JSON.stringify(s));};
+const save=s=>{STATE_CACHE=s;if(STATE_BATCH_DEPTH>0){STATE_BATCH_DIRTY=true;return;}localStorage.setItem(KEY,JSON.stringify(s));};
+function batchState(fn){
+  STATE_BATCH_DEPTH+=1;
+  try{
+    return fn();
+  }finally{
+    STATE_BATCH_DEPTH-=1;
+    if(STATE_BATCH_DEPTH===0&&STATE_BATCH_DIRTY){
+      STATE_BATCH_DIRTY=false;
+      if(STATE_CACHE!==null)localStorage.setItem(KEY,JSON.stringify(STATE_CACHE));
+    }
+  }
+}
 const key=(u,t,m)=>`${u}-${t}-${m}`;
 const getP=k=>state()[k]||{status:'NEW',stage:0,lastCompletedStage:-1};
 const setP=(k,patch)=>{const s=state();s[k]={...getP(k),...patch};save(s);return s[k]};
@@ -2275,30 +2282,32 @@ function scheduleRevision(k,rating='initial',confidence=null){
   return next;
 }
 function recordPracticeAttempt(q,wasCorrect,source='practice',at=new Date().toISOString()){
-  const ref=mappedSyllabusRef(q);
-  const questionId=questionIdOf(q);
-  const correct=Boolean(wasCorrect);
-  const entry={
-    questionId:questionId||null,
-    unit:q?.unit??null,
-    topic:q?.topic??null,
-    micro:q?.micro??null,
-    key:ref?ref.k:null,
-    correct,
-    at,
-    source
-  };
-  const s=state();
-  s._practiceHistory=[...(Array.isArray(s._practiceHistory)?s._practiceHistory:[]),entry].slice(-500);
-  save(s);
-  if(ref){
-    const p=getP(ref.k);
-    setP(ref.k,{mcqHistory:[...(Array.isArray(p.mcqHistory)?p.mcqHistory:[]),{questionId:questionId||null,key:ref.k,correct,at,source}].slice(-50)});
-    if(!correct){
-      scheduleRevision(ref.k,'initial');
+  return batchState(()=>{
+    const ref=mappedSyllabusRef(q);
+    const questionId=questionIdOf(q);
+    const correct=Boolean(wasCorrect);
+    const entry={
+      questionId:questionId||null,
+      unit:q?.unit??null,
+      topic:q?.topic??null,
+      micro:q?.micro??null,
+      key:ref?ref.k:null,
+      correct,
+      at,
+      source
+    };
+    const s=state();
+    s._practiceHistory=[...(Array.isArray(s._practiceHistory)?s._practiceHistory:[]),entry].slice(-500);
+    save(s);
+    if(ref){
+      const p=getP(ref.k);
+      setP(ref.k,{mcqHistory:[...(Array.isArray(p.mcqHistory)?p.mcqHistory:[]),{questionId:questionId||null,key:ref.k,correct,at,source}].slice(-50)});
+      if(!correct){
+        scheduleRevision(ref.k,'initial');
+      }
     }
-  }
-  return entry;
+    return entry;
+  });
 }
 function buildMissedConceptsList(questions,answers){
   const byKey=new Map();
@@ -2407,7 +2416,7 @@ function dailyPractice(){
     wireFeedbackForms($('#dailyPracticeSession'));
     card.querySelectorAll('.mcq-option').forEach(btn=>btn.onclick=()=>{if(answered||ended)return;answered=true;const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;answers[current]={chosen,correct:wasCorrect};if(wasCorrect)correctCount++;card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);nextBtn.disabled=false});
     prevBtn.onclick=()=>{if(current<=0)return;current--;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})};
-    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const finishedAt=Date.now();questions.forEach((q,i)=>{if(!answers[i])return;recordPracticeAttempt(q,Boolean(answers[i].correct),'daily',new Date(finishedAt+i).toISOString())});renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
+    nextBtn.onclick=()=>{if(ended||!answers[current])return;if(current<questions.length-1){current++;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}else{const finishedAt=Date.now();batchState(()=>{questions.forEach((q,i)=>{if(!answers[i])return;recordPracticeAttempt(q,Boolean(answers[i].correct),'daily',new Date(finishedAt+i).toISOString())})});renderComplete();window.scrollTo({top:0,behavior:'smooth'})}};
   };
   if(!alreadyStarted){$('#dailyPracticeSession').innerHTML='<section class="practice-brief card">'+(DAILY_PRACTICE_SCOPE?dailyPracticeScopeBannerHTML(DAILY_PRACTICE_SCOPE,questions.length):'')+'<div><div class="eyebrow">WHY THIS EXERCISE?</div><h2>Use what you know.</h2><p>Read each question carefully, think before choosing, eliminate options when useful, and commit to your best answer. Mistakes are feedback—not a reason to stop.</p></div><div><div class="eyebrow">AFTER THE '+questions.length+' QUESTIONS</div><p>Review the explanations, identify the concepts behind your errors, and return to those concepts through learning or revision.</p></div><button class="btn primary" id="startDailyPractice" type="button">START TODAY’S PRACTICE →</button></section>';$('#startDailyPractice').onclick=()=>{try{localStorage.setItem(startKey,todayKey)}catch{};renderQuestion();};return}
   renderQuestion();
@@ -3013,7 +3022,8 @@ function practice(){
   }));
   updateScopeSummary();
   syncPracticeSetup();
-  let timerId=null;
+  let timerId=null,checkpointListenersCleanup=null;
+  const cleanupCheckpointListeners=()=>{if(checkpointListenersCleanup){checkpointListenersCleanup();checkpointListenersCleanup=null}};
   const stopTimer=()=>{if(timerId){clearInterval(timerId);timerId=null}};
   const formatTime=seconds=>{
     const s=Math.max(0,seconds),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
@@ -3022,59 +3032,60 @@ function practice(){
   const idOfQuestion=q=>String(q?.id??q?.question??'').trim();
   const renderRecoveryCard=(title='No active practice session found.',message='This page opens after you choose your syllabus scope, question type, and mode on the Practice page. Configure a new session to get started.')=>{
     stopTimer();
+    cleanupCheckpointListeners();
     setBeforeUnloadGuard(false);
     $('#practiceSet').innerHTML=`<section class="panel empty practice-recovery card"><div class="eyebrow">PRACTICE SESSION</div><h2>${esc(title)}</h2><p>${esc(message)}</p><div class="complete-actions"><a class="btn primary" href="practice.html">CONFIGURE PRACTICE SESSION →</a></div></section>`;
   };
-  function draw(){
-    unitList.hidden=true;
-    unitTrigger.setAttribute('aria-expanded','false');
-    const selectedMode=selectedPracticeChoice('mode'),selectedTypes=selectedPracticeChoices('type'),selectedScopes=selectedScope();
-    const unitCount=new Set(selectedScopes.filter(x=>x.dataset.scope==='unit').map(x=>String(x.dataset.value))).size;
-    const hasAll=selectedScopes.some(x=>x.dataset.scope==='all');
-    const hideSize=!hasAll&&((selectedTypes.length===1&&unitCount>0&&unitCount<=5)||(selectedTypes.length===2&&unitCount>0&&unitCount<=3));
-    const selectedSize=hideSize?'10':selectedPracticeChoice('size');
-    if(!selectedSize||!selectedTypes.length||!selectedMode||!selectedScopes.length)return;
-    const limit=+selectedSize;
-    let qs=getPracticePool(selectedTypes,selectedScopes);
-    if(qs.length<limit){
-      $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Not enough questions available.</h2><p>Try another question type or choose more units, then start again.</p></section>';
+  function startSession(qs,sessionSetup,restored=null){
+    if(!qs.length){
+      renderRecoveryCard('We couldn’t find questions for this selection.','Try another question type or choose more units, then start again.');
       return;
     }
     stopTimer();
-    const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
-    const unitScope=selectedScopes;
-    const selectedFocus=selectedPracticeChoice('focus')||'adaptive';
-    const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
-    qs=selectWeightedQuestions(qs,{limit,focus:selectedFocus,groupingKey,seenIds:seen});
-    try{const next=[...seen,...qs.map(questionIdOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
-    if(!qs.length){
-      $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>We couldn’t find questions for this selection.</h2><p>Try another question type or choose more units, then start again.</p></section>';
-      return;
-    }
-    const mode=selectedMode,timed=mode==='timed';
-    const totalSeconds=timed?Math.round(qs.length*(180*60/100)):0;
-    let remaining=totalSeconds,current=0,correct=0,answered=false,ended=false,answers={},skipped=new Set();
+    cleanupCheckpointListeners();
+    const mode=sessionSetup?.mode||'self-paced',timed=mode==='timed';
+    const totalSeconds=restored&&Number.isFinite(Number(restored.totalSeconds))?Number(restored.totalSeconds):(timed?Math.round(qs.length*(180*60/100)):0);
+    let remaining=restored&&Number.isFinite(Number(restored.remainingSeconds))?Math.max(0,Number(restored.remainingSeconds)):totalSeconds;
+    let current=restored&&Number.isInteger(Number(restored.current))?Math.max(0,Math.min(qs.length-1,Number(restored.current))):0;
+    const answers=restored&&restored.answers&&typeof restored.answers==='object'?{...restored.answers}:{};
+    const recordedIndices=new Set(Array.isArray(restored?.recordedIndices)?restored.recordedIndices.map(Number).filter(Number.isInteger):Object.keys(answers).map(Number).filter(Number.isInteger));
+    let correct=Object.values(answers).filter(a=>a&&a.correct).length;
+    let answered=Boolean(answers[current]),ended=false,ticksSinceCheckpoint=0;
+    const skipped=new Set(Array.isArray(restored?.skipped)?restored.skipped.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<qs.length&&!answers[i]):[]);
+    let reachedEnd=current===qs.length-1||Boolean(restored?.reachedEnd);
+    const scopeLabel=sessionSetup?.scopeLabel||formatPracticeScopeLabel(sessionSetup);
+    const questionIds=qs.map(idOfQuestion);
+    const persistCheckpoint=()=>{
+      if(ended)return;
+      ticksSinceCheckpoint=0;
+      writePracticeCheckpoint({
+        setup:{...(sessionSetup||{}),scopeLabel},
+        questionIds,
+        current,
+        answers,
+        recordedIndices:Array.from(recordedIndices).sort((a,b)=>a-b),
+        skipped:Array.from(skipped).sort((a,b)=>a-b),
+        remainingSeconds:remaining,
+        totalSeconds,
+        reachedEnd
+      });
+    };
+    const onPageHide=()=>{persistCheckpoint()};
+    const onVisibilityChange=()=>{if(document.visibilityState==='hidden')persistCheckpoint()};
+    window.addEventListener('pagehide',onPageHide);
+    document.addEventListener('visibilitychange',onVisibilityChange);
+    checkpointListenersCleanup=()=>{
+      window.removeEventListener('pagehide',onPageHide);
+      document.removeEventListener('visibilitychange',onVisibilityChange);
+    };
     const learningHrefForQuestion=q=>{
       const ref=mappedSyllabusRef(q);
       return ref?microtopicHref(ref.u,ref.t,ref.m):'learn.html';
     };
-    const continueLearningHref=()=>{
-      for(let i=0;i<qs.length;i++){
-        if(!answers[i]?.correct){
-          const href=learningHrefForQuestion(qs[i]);
-          if(href!=='learn.html')return href;
-        }
-      }
-      for(let i=0;i<qs.length;i++){
-        const href=learningHrefForQuestion(qs[i]);
-        if(href!=='learn.html')return href;
-      }
-      return 'learn.html';
-    };
     const renderComplete=(timeUp=false)=>{
       ended=true;
       stopTimer();
+      cleanupCheckpointListeners();
       clearPracticeCheckpoint();
       try{sessionStorage.removeItem('netPsychPracticeSetup')}catch(e){}
       setBeforeUnloadGuard(false);
@@ -3136,6 +3147,7 @@ function practice(){
       const skippedButtons=qsa('.timed-skipped-question[data-skipped-index]');
       $('#sessionStartOver')?.addEventListener('click',()=>{
         stopTimer();
+        cleanupCheckpointListeners();
         clearPracticeCheckpoint();
         try{sessionStorage.removeItem('netPsychPracticeSetup')}catch(e){}
         setBeforeUnloadGuard(false);
@@ -3155,7 +3167,11 @@ function practice(){
         const chosen=+btn.dataset.a,answer=+card.dataset.answer,wasCorrect=chosen===answer;
         answers[current]={chosen,correct:wasCorrect};
         if(wasCorrect)correct++;
-        recordPracticeAttempt(q,wasCorrect,'practice');
+        if(!recordedIndices.has(current)){
+          recordedIndices.add(current);
+          recordPracticeAttempt(q,wasCorrect,'practice');
+        }
+        persistCheckpoint();
         card.querySelectorAll('.mcq-option').forEach(b=>b.disabled=true);
         btn.classList.add('is-selected');
         if(!timed){const fb=card.querySelector('.mcq-feedback');fb.hidden=false;fb.innerHTML=wasCorrect?`<b class="correct">✓ Correct</b> ${esc(contextualExplanation(q))}`:`<b class="incorrect">✕ Not quite.</b> Correct answer: <b>${String.fromCharCode(65+answer)}. ${esc((q.options||q.o)[answer])}</b><br>${esc(contextualExplanation(q))}`}
@@ -3223,9 +3239,12 @@ function practice(){
       timerId=setInterval(()=>{
         if(ended){stopTimer();return}
         remaining-=1;
+        ticksSinceCheckpoint+=1;
         updateTimer();
-        persistCheckpoint();
-        if(remaining<=0)finishForTime();
+        if(remaining<=0){finishForTime();return}
+        if(ticksSinceCheckpoint>=PRACTICE_CHECKPOINT_INTERVAL_SECONDS){
+          persistCheckpoint();
+        }
       },1000);
     }
   }
@@ -3241,25 +3260,26 @@ function practice(){
       if(document.body.dataset.page==='practice-session')renderRecoveryCard();
       return;
     }
-    if(getPracticePool(selectedTypes,selectedScopes).length<Number(selectedSize)){
+    const limit=+selectedSize;
+    let qs=getPracticePool(selectedTypes,selectedScopes);
+    if(qs.length<limit){
       $('#practiceSet').innerHTML='<section class="panel empty practice-empty"><h2>Not enough questions available.</h2><p>Try another question type or choose more units, then start again.</p></section>';
       return;
     }
     stopTimer();
-    let qs=getPracticePool(selectedPracticeChoices('type'),selectedScopes);
-    const limit=+selectedSize;
+    cleanupCheckpointListeners();
     const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
     const unitScope=selectedScopes;
+    const selectedFocus=selectedPracticeChoice('focus')||'adaptive';
     const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
     let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
-    const fresh=qs.filter(q=>{const id=idOfQuestion(q);return id&&!seen.includes(id)});
-    const pool=fresh.length>=limit?fresh:qs;
-    qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
-    try{const next=[...seen,...qs.map(idOfQuestion).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
+    qs=selectWeightedQuestions(qs,{limit,focus:selectedFocus,groupingKey,seenIds:seen});
+    try{const next=[...seen,...qs.map(questionIdOf).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
     const sessionSetup={
       size:selectedSize,
       type:selectedTypes.join(','),
       mode:selectedMode,
+      focus:selectedFocus,
       units:selectedScopes.map(x=>({scope:x.dataset.scope,value:x.dataset.value,unit:x.dataset.unit||''}))
     };
     sessionSetup.scopeLabel=formatPracticeScopeLabel(sessionSetup);
