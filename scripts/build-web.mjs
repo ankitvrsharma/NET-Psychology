@@ -98,6 +98,34 @@ async function buildUnitShards(syllabus, microTopics) {
     }
   }
 
+  // Shard quick-learn pool by unit and write compact unit manifest.
+  const canonicalMicroKeys = new Set();
+  for (const unit of syllabus.units || []) {
+    for (const topic of unit.topics || []) {
+      for (const micro of topic.microtopics || []) {
+        canonicalMicroKeys.add(`${unit.id}-${topic.id}-${micro.id}`);
+      }
+    }
+  }
+  const quickCards = await readJson('content/quick-learn/quick_cards.json');
+  const quickLearnBuckets = Object.fromEntries(unitIds.map(id => [id, {}]));
+  let quickLearnTotal = 0;
+  for (const [cardKey, card] of Object.entries(quickCards || {})) {
+    if (!card || !card.id || card.unit == null || card.topic == null || card.micro == null) continue;
+    const unitId = String(card.unit);
+    const microKey = `${card.unit}-${card.topic}-${card.micro}`;
+    if (!validUnits.has(unitId) || !canonicalMicroKeys.has(microKey)) continue;
+    quickLearnBuckets[unitId][cardKey] = card;
+    quickLearnTotal += 1;
+  }
+  for (const unitId of unitIds) {
+    await writeMinifiedJson(`content/quick-learn/units/unit-${unitId}.json`, quickLearnBuckets[unitId]);
+  }
+  await writeMinifiedJson('content/quick-learn/units/manifest.json', {
+    total: quickLearnTotal,
+    units: unitIds.map(id => ({ id, count: Object.keys(quickLearnBuckets[id]).length }))
+  });
+
   // Shard questions pool by unit, plus unit-unmapped.json and compact questions-index.json.
   const questionsPool = await readJson('content/questions/questions.json');
   const schemaVersion = questionsPool.schema_version ?? 1;
