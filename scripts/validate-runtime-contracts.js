@@ -327,8 +327,41 @@ assert.match(runtime, /if\(page==='active-recall'\)(?:await\s+|tasks\.push\()loa
 const activeRecallMatch = runtime.match(/function activeRecall\(\)\{([\s\S]*?)\n\}/);
 assert.ok(activeRecallMatch, 'Expected activeRecall renderer definition in app/runtime.js.');
 assert.doesNotMatch(activeRecallMatch[1], /\bpracticeFor\s*\(/, 'Active Recall must not call practiceFor or depend on PRACTICE_QUESTIONS.');
-assert.doesNotMatch(runtime, /data\/verification-state\.json/, 'The learner runtime must not fetch unused verification-state.json.');
-assert.doesNotMatch(runtime, /\bVERIFICATION_STATE\b|\blearnerVerificationTag\b/, 'Unused verification state helpers must not remain in app/runtime.js.');
+assert.match(runtime, /fetchJSON\('data\/verification-state\.json'/, 'The learner runtime must lazily fetch data/verification-state.json for verification badges.');
+assert.match(runtime, /loadVerificationState\(\)\.catch\(\(\)=>\{\}\);/, 'loadStudyData must load verification-state.json lazily and fail gracefully when offline or missing.');
+assert.match(runtime, /function learnerVerificationLabel\(type,id\)/, 'Runtime must define learnerVerificationLabel(type, id).');
+assert.match(runtime, /function learnerVerificationTag\(type,id\)/, 'Runtime must define learnerVerificationTag(type, id).');
+assert.match(runtime, /learnerVerificationTag\('microtopics',k\)/, 'micro() must render learner verification badges.');
+assert.match(runtime, /learnerVerificationTag\('deepDive',k\)/, 'deepDive() must render learner verification badges.');
+assert.match(runtime, /learnerVerificationTag\('activeRecall',k\)/, 'activeRecall() must render learner verification badges.');
+assert.match(runtime, /learnerVerificationTag\('questions',q\.id\)/, 'mcqHTML() must render learner verification badges.');
+assert.match(runtime, /learnerVerificationLabel\('quickCards',quick\.id\)/, 'renderQuickLearn() must render learner verification badges for quickCards.');
+{
+  const labelFnMatch = runtime.match(/function learnerVerificationLabel\(type,id\)\{[\s\S]*?\n\}/);
+  const tagFnMatch = runtime.match(/function learnerVerificationTag\(type,id\)\{[\s\S]*?\n\}/);
+  assert.ok(labelFnMatch && tagFnMatch, 'Expected learnerVerificationLabel and learnerVerificationTag definitions.');
+  const ctx = {
+    VERIFICATION_STATE: {
+      schema_version: 3,
+      items: {
+        microtopics: { '1-1-1': 'EXPERT VERIFIED', '1-1-2': 'VERIFIED', '1-1-3': 'NEEDS_REVISION', '1-1-4': 'AI REVIEWED' },
+        questions: { 'Q1': 'EXPERT VERIFIED' },
+        quickCards: { '1-1-1|CORE IDEA': 'VERIFIED' }
+      }
+    },
+    esc: s => String(s ?? ''),
+    String
+  };
+  vm.runInNewContext(labelFnMatch[0] + '\n' + tagFnMatch[0], ctx);
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-1')", ctx), 'EXPERT VERIFIED');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-2')", ctx), 'VERIFIED');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-3')", ctx), '', 'NEEDS_REVISION must never be exposed to learners.');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-4')", ctx), '', 'AI REVIEWED must never be exposed to learners.');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '9-9-9')", ctx), '', 'Unverified items must render no label.');
+  assert.match(vm.runInNewContext("learnerVerificationTag('questions', 'Q1')", ctx), /learner-verification-badge[^>]*>EXPERT VERIFIED</);
+  assert.match(vm.runInNewContext("learnerVerificationTag('quickCards', '1-1-1|CORE IDEA')", ctx), /learner-verification-badge[^>]*>VERIFIED</);
+  assert.doesNotMatch(vm.runInNewContext("learnerVerificationTag('microtopics', '1-1-3')", ctx), /NEEDS_REVISION|learner-verification-badge/, 'NEEDS_REVISION must never render a visible learner badge.');
+}
 const deepDivePoolCalls = [...runtime.matchAll(/loadPool\('deepDive'\)/g)];
 assert.equal(deepDivePoolCalls.length, 1, 'Deep Dive content must only be requested from the guarded microtopic/deep-dive branch.');
 assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)(?:await\s+|tasks\.push\()loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
@@ -764,6 +797,16 @@ async function runServiceWorkerContractTests() {
   }
   assert.equal(fetchCalls.length, previewUrls.length, 'Every preview request must go directly to the network.');
   assert.ok(fetchCalls.every(call => call.cacheMode === 'no-store'), 'Preview requests must use cache: no-store.');
+
+  // 6. Admin reads bypass cache completely so verification writes never race against SW cache
+  fetchCalls.length = 0;
+  const adminReadUrl = 'https://example.test/NET-Psychology/data/verification-state.json?adminRead=12345';
+  const cacheSizeBeforeAdmin = cacheMap.size;
+  const adminRes = await harness.dispatchFetch(adminReadUrl);
+  assert.ok(adminRes && adminRes.ok, 'Admin read request must return network response.');
+  assert.equal(cacheMap.size, cacheSizeBeforeAdmin, 'Admin read request must not write to service worker cache.');
+  assert.equal(fetchCalls.length, 1, 'Admin read request must go directly to the network.');
+  assert.equal(fetchCalls[0]?.cacheMode, 'no-store', 'Admin read request must use cache: no-store.');
 }
 
 runServiceWorkerContractTests()

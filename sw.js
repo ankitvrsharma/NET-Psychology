@@ -122,7 +122,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')){event.respondWith(fetch(req,{cache:'no-store'}));return;}
+  if(url.searchParams.has('preview')||url.searchParams.has('previewQuestion')||url.searchParams.has('previewData')||url.searchParams.has('adminRead')||req.cache==='no-store'){event.respondWith(fetch(req,{cache:'no-store'}));return;}
   const isContentVersion=new URL('./content-version.js',self.location.href).pathname===url.pathname;
   if(isContentVersion){
     const cacheKey=canonicalRequest(url);
@@ -144,10 +144,11 @@ self.addEventListener('fetch',event=>{
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
   const isRuntimeData=isRuntimeDataUrl(url);
   if(!isShell&&!isRuntimeData)return;
+  const isVerificationState=url.pathname.endsWith('/verification-state.json');
   const cacheKey=cacheKeyForUrl(url);
   event.respondWith((async()=>{
     const cached=await caches.match(cacheKey);
-    if(cached&&isRuntimeData&&url.searchParams.has('v'))return cached;
+    if(cached&&isRuntimeData&&url.searchParams.has('v')&&!isVerificationState)return cached;
     const refresh=fetch(req).then(res=>{
       if(!res.ok)throw new Error('Network response '+res.status);
       const copy=res.clone();
