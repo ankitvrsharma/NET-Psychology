@@ -43,11 +43,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
-      - name: Check browser JavaScript syntax
+      - name: Check browser JavaScript syntax and admin references
         run: |
           set -euo pipefail
           find . -type f \( -name "*.js" -o -name "*.mjs" \) -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./www/*" -print0 |
             xargs -0 -n1 node --check
+          node scripts/check-admin-references.js admin.js
+          node scripts/test-admin-workbench.js
       - name: Check content automation Python syntax
         run: |
           python -m py_compile scripts/source_to_content.py scripts/validate_content.py scripts/reconcile_pyq_yield.py scripts/test_reconcile_pyq_yield.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py

@@ -158,6 +158,42 @@ const QUESTION_UNIT_SHARDS=Object.create(null);
 let QUESTIONS_INDEX_CACHE=null;
 let STATE_CACHE=null;
 let AVAILABLE_KEYS=null;
+let VERIFICATION_STATE=null;
+let VERIFICATION_PROMISE=null;
+function learnerVerificationLabel(type,id){
+  const raw=String(VERIFICATION_STATE?.items?.[type]?.[String(id)]||'').trim().toUpperCase();
+  if(raw==='EXPERT VERIFIED'||raw==='VERIFIED')return raw;
+  return '';
+}
+function learnerVerificationTag(type,id){
+  const label=learnerVerificationLabel(type,id);
+  if(!label)return '<span class="learner-verification-slot" data-verify-type="'+esc(type)+'" data-verify-id="'+esc(id)+'" hidden></span>';
+  return '<span class="learner-verification-badge" data-verify-type="'+esc(type)+'" data-verify-id="'+esc(id)+'">'+esc(label)+'</span>';
+}
+function hydrateVerificationBadges(container=document){
+  if(!container||typeof container.querySelectorAll!=='function')return;
+  container.querySelectorAll('[data-verify-type][data-verify-id]').forEach(el=>{
+    const label=learnerVerificationLabel(el.dataset.verifyType,el.dataset.verifyId);
+    if(label){
+      el.className='learner-verification-badge';
+      el.textContent=label;
+      el.hidden=false;
+    }else{
+      el.textContent='';
+      el.hidden=true;
+    }
+  });
+}
+async function loadVerificationState(){
+  if(VERIFICATION_STATE)return VERIFICATION_STATE;
+  if(VERIFICATION_PROMISE)return VERIFICATION_PROMISE;
+  VERIFICATION_PROMISE=fetchJSON('data/verification-state.json','Verification state').then(value=>{
+    VERIFICATION_STATE=value&&typeof value==='object'?value:null;
+    hydrateVerificationBadges();
+    return VERIFICATION_STATE;
+  }).catch(()=>null).finally(()=>{VERIFICATION_PROMISE=null;});
+  return VERIFICATION_PROMISE;
+}
 function unitShardPath(poolName,unitId){
   const dir=UNIT_SHARD_DIRS[poolName];
   if(!dir||unitId==null||unitId==='')return '';
@@ -1226,6 +1262,7 @@ const loadStudyData=async()=>{
   }
   if(page==='home'||page==='start')prepareHomeDecision();
   safeRender();
+  loadVerificationState().catch(()=>{});
   if(page==='home'){
     loadPool('quickLearn').then(()=>{renderQuickLearn();}).catch(()=>{});
   }
@@ -1782,7 +1819,7 @@ function deepDive(){
   if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+backHref+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
     '<div class="micro-breadcrumb"><a href="'+backHref+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
-    '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
+    '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p>'+learnerVerificationTag('deepDive',k)+'</header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(deep)+'</div></article>'+
     learnerFeedbackHTML('deepDive',k)+
     '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
@@ -1862,8 +1899,8 @@ function activeRecall(){
     ? '<section class="revision-guidance card" aria-label="Revision guidance"><div class="eyebrow">REVISION GUIDANCE</div>'+(guidanceRows?'<div class="revision-guidance-rows">'+guidanceRows+'</div>':'')+guidanceCue+'</section>'
     : '';
   const heroHtml=fromRevision
-    ? '<section class="page-hero active-recall-hero"><div class="eyebrow">REVISION RECALL</div><h1>'+esc(m.title)+'</h1><p>Unit '+esc(u.id)+' · Topic '+esc(t.id)+' · Bring this idea back from memory before looking at the explanation.</p></section>'
-    : '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p></section>';
+    ? '<section class="page-hero active-recall-hero"><div class="eyebrow">REVISION RECALL</div><h1>'+esc(m.title)+'</h1><p>Unit '+esc(u.id)+' · Topic '+esc(t.id)+' · Bring this idea back from memory before looking at the explanation.</p>'+learnerVerificationTag('activeRecall',k)+'</section>'
+    : '<section class="page-hero active-recall-hero"><div class="eyebrow">RECALL</div><h1>Bring this idea back from memory.</h1><p>Close your notes and recall the idea before you look again. Explain it or distinguish it, then check your answer against the concept you just learned.</p>'+learnerVerificationTag('activeRecall',k)+'</section>';
   const ratingCopy=fromRevision&&guidance?.ratingInstruction
     ? guidance.ratingInstruction
     : 'Rate how well you brought the idea back from memory. Your rating determines when you will revisit it.';
@@ -2133,7 +2170,17 @@ function renderQuickLearn(){
     const body=document.createElement('div');body.className='quick-learn-body';
     const heading=document.createElement('h3');heading.textContent=String(quick.title??'');
     const copy=document.createElement('p');copy.textContent=String(quick.explanation??'');
-    body.appendChild(heading);body.appendChild(copy);
+    body.appendChild(heading);
+    if(quick.id){
+      const vLabel=learnerVerificationLabel('quickCards',quick.id);
+      const badge=document.createElement('span');
+      badge.dataset.verifyType='quickCards';
+      badge.dataset.verifyId=String(quick.id);
+      if(vLabel){badge.className='learner-verification-badge';badge.textContent=vLabel;}
+      else{badge.className='learner-verification-slot';badge.hidden=true;}
+      body.appendChild(badge);
+    }
+    body.appendChild(copy);
     if(quick.visual!=null&&String(quick.visual).trim()){
       const visual=document.createElement('p');visual.className='quick-learn-secondary';visual.textContent=String(quick.visual);
       body.appendChild(visual);
@@ -2689,7 +2736,7 @@ function mcqHTML(q,i,source='MCQ',showSource=true){
   const sourceLabel=cat==='mcq'?'Practice MCQ':(q.session?String(q.session)+" · PYQ":provenance);
   const qNumSuffix=q.question_number!=null?" · Q"+esc(q.question_number):(cat==='mcq'?'':" · Q"+esc(i+1));
   return "<article class=\"mcq\" data-i=\""+i+"\" data-answer=\""+ans+"\" data-kind=\""+esc(kind)+"\">"+
-    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+qNumSuffix+"</span>":"")+"</div>"+
+    "<div class=\"mcq-meta\"><span class=\"question-kind\">"+esc(kindLabel(kind))+"</span>"+(showSource?"<span class=\"question-source\">"+esc(sourceLabel)+qNumSuffix+"</span>":"")+learnerVerificationTag('questions',q.id)+"</div>"+
     structuredQuestionHTML(q)+
     "<div class=\"mcq-options\">"+opts.map((o,j)=>"<button class=\"mcq-option\" type=\"button\" data-a=\""+j+"\"><span class=\"option-letter\">"+String.fromCharCode(65+j)+"</span><span class=\"option-text\">"+esc(o)+"</span></button>").join("")+"</div>"+
     "<div class=\"mcq-feedback\" hidden></div>"+learnerFeedbackHTML('questions',q.id,true)+"</article>";
@@ -2735,11 +2782,34 @@ function micro(){
   const recallHref=activeRecallHref(u,t,m,Q.get('from')==='revision'?{from:'revision'}:{});
   const qCount=questionCountFor(u.id,t.id,m.id);
   const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
+  const dailyStep=dailyIndex+1,dailyTotal=dailyKeys.length;
+  const dailySegments=inDailySession&&dailyIndex>=0?dailyKeys.map((dk,i)=>{
+    const dp=getP(dk);
+    const filled=i<=dailyIndex||!!dp.recallCompletedAt||dp.status==='MASTERED';
+    return '<span class="micro-daily-segment'+(filled?' is-active':'')+'" aria-hidden="true"></span>';
+  }).join(''):'';
+  const dailyBanner=inDailySession&&dailyIndex>=0
+    ?'<section class="micro-daily-banner" aria-label="Daily loop progress"><div class="micro-daily-banner-main"><div class="micro-daily-banner-label"><span class="micro-daily-dot" aria-hidden="true"></span><span class="eyebrow">TODAY’S DAILY LOOP · Daily Concept '+dailyStep+' of '+dailyTotal+'</span></div><div class="micro-daily-progress" aria-label="Daily Concept '+dailyStep+' of '+dailyTotal+'">'+dailySegments+'</div></div><a class="micro-daily-all" href="daily3.html">All '+dailyTotal+' concepts</a></section>'
+    :'';
+  const breadcrumb=inDailySession
+    ?'<div class="micro-breadcrumb"><a href="daily3.html">Daily Learning</a><span>›</span><span>'+esc(t.title)+'</span></div>'
+    :'<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>';
+  const nextDailyPos=nextDaily?dailyKeys.indexOf(nextDaily.k)+1:0;
+  const nextLinksHtml=inDailySession
+    ?'<section class="micro-daily-handoff" aria-label="Micro-topic next steps">'+
+      '<a class="micro-handoff-card primary" href="'+recallHref+'"><span class="eyebrow">DAILY RECALL</span><strong>CHECK ACTIVE RECALL →</strong></a>'+
+      '<a class="micro-handoff-card" href="'+nextHref+'"><span class="eyebrow">'+(nextDaily?'NEXT MICRO-TOPIC · UP NEXT IN TODAY’S '+dailyTotal:'NEXT STEP')+'</span><strong>'+(nextDaily?'Concept '+(nextDailyPos||dailyStep+1)+': '+esc(nextDaily.m.title)+' →':'START DAILY PRACTICE →')+'</strong></a>'+
+    '</section>'
+    :'<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
+      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      (qCount>0?'<a class="micro-learning-next-link" href="'+practiceHref+'"><span>PRACTICE '+qCount+' PYQ'+(qCount===1?'':'S')+'</span><b>→</b></a>':'')+
+      '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
+    '</section>';
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     dailyBanner+
     breadcrumb+
-    '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
+    '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p>'+learnerVerificationTag('microtopics',k)+'</header>'+
     '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
     learnerFeedbackHTML('microtopics',k)+
     '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
@@ -2749,6 +2819,7 @@ function micro(){
     '</section>'+
     nextLinksHtml+
     '</section>';
+  wireFeedbackForms(root);
   const deepDetails=root.querySelector('.micro-support-details');
   if(deepDetails&&deepDetails.dataset.deepLoaded!=='1'){
     deepDetails.addEventListener('toggle',async()=>{
