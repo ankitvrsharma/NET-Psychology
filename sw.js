@@ -1,4 +1,4 @@
-const CACHE='netpsych-shell-v1.11.21';
+const CACHE='netpsych-shell-v1.11.22';
 const SHELL=[
   './',
   './index.html',

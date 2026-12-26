@@ -9,6 +9,8 @@ export function hasLearningContent(m) {
   if (m?.has_learning_content === true) return true;
   if (m?.has_learning_content === false) return false;
   const values = [
+    m.summary_paragraphs,
+    m.takeaway_cues,
     m.expert_explanation,
     m.detailed_explanation,
     m.deep_learning,

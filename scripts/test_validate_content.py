@@ -110,6 +110,77 @@ class ValidateContentTests(unittest.TestCase):
         errors = vc.check_duplicate_syllabus_titles(syllabus)
         self.assertTrue(any("main effects and interaction" in e for e in errors), errors)
 
+    def test_structured_lesson_rejects_leaked_authoring_notes(self):
+        micro = {
+            "1-1-1": {
+                "summary_paragraphs": [
+                    "Behaviourism focuses on observable stimulus-response associations. Treat this as an academic study note."
+                ],
+                "takeaway_cues": ["Focus on observable behaviour rather than introspection."],
+                "key_terms": ["Conditioning", "Stimulus-Response"],
+                "exam_distinction": "",
+                "exam_caution": "",
+            }
+        }
+        deep = {
+            "1-1-1": {
+                "deep_sections": [{"heading": "Core", "paragraphs": ["Detailed academic analysis of behaviourism."]}]
+            }
+        }
+        errors = vc.validate_structured_lessons(micro, deep)
+        self.assertTrue(any("forbidden authoring/meta-source phrase" in e and "1-1-1" in e for e in errors), errors)
+
+    def test_structured_lesson_rejects_meta_source_prefix(self):
+        micro = {
+            "1-1-1": {
+                "summary_paragraphs": ["The supplied NET source explains classical conditioning mechanisms."],
+                "takeaway_cues": ["Associate neutral stimulus with unconditioned stimulus."],
+                "key_terms": ["Classical conditioning"],
+                "exam_distinction": "",
+                "exam_caution": "",
+            }
+        }
+        deep = {
+            "1-1-1": {
+                "deep_sections": [{"heading": "Core", "paragraphs": ["Detailed academic analysis."]}]
+            }
+        }
+        errors = vc.validate_structured_lessons(micro, deep)
+        self.assertTrue(any("forbidden authoring/meta-source phrase" in e and "1-1-1" in e for e in errors), errors)
+
+    def test_structured_lesson_rejects_verbatim_duplicate_takeaways(self):
+        shared = "Classical conditioning pairs a neutral stimulus with an unconditioned stimulus to elicit a conditioned response."
+        micro = {
+            "1-1-1": {
+                "summary_paragraphs": [shared],
+                "takeaway_cues": [shared],
+                "key_terms": ["Classical conditioning"],
+                "exam_distinction": "",
+                "exam_caution": "",
+            }
+        }
+        deep = {
+            "1-1-1": {
+                "deep_sections": [{"heading": "Core", "paragraphs": ["Detailed academic analysis."]}]
+            }
+        }
+        errors = vc.validate_structured_lessons(micro, deep)
+        self.assertTrue(any("repeats summary_paragraphs verbatim" in e and "1-1-1" in e for e in errors), errors)
+
+    def test_structured_lesson_rejects_missing_deep_sections(self):
+        micro = {
+            "1-1-1": {
+                "summary_paragraphs": ["Classical conditioning pairs a neutral stimulus with an unconditioned stimulus."],
+                "takeaway_cues": ["Differentiate UCS, UCR, CS, and CR in exam items."],
+                "key_terms": ["Classical conditioning"],
+                "exam_distinction": "",
+                "exam_caution": "",
+            }
+        }
+        deep = {"1-1-1": {"deep_sections": []}}
+        errors = vc.validate_structured_lessons(micro, deep)
+        self.assertTrue(any("deep_sections" in e and "1-1-1" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

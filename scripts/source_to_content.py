@@ -21,7 +21,7 @@ MICRO=ROOT/"content/microtopics/micro_topics.json"
 STAGING=ROOT/"content-staging"
 VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
-VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
+VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice","quickCards":"quickCards","questions":"questions"}
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p,o):
@@ -325,7 +325,7 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"skipped_locked":0,"pyq_key_corrections":[]}
     def is_locked(component,mid):
         return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
     if practice_packages:
@@ -397,7 +397,26 @@ def main():
             if mid not in micro_pool: raise SystemExit("Canonical micro-topic disappeared after validation: "+mid)
             micro=micro_pool[mid]
             if not locked("microtopic",mid):
-                micro["expert_explanation"]=item["core_explanation"]
+                summary_paras=item.get("summary_paragraphs")
+                if not (isinstance(summary_paras,list) and summary_paras):
+                    summary_paras=[p.strip() for p in re.split(r"\n\s*\n",str(item.get("core_explanation","")).strip()) if p.strip()]
+                cues=item.get("takeaway_cues") or item.get("bullet_points")
+                if isinstance(cues,list) and cues:
+                    micro["takeaway_cues"]=[str(c).strip() for c in cues if str(c).strip()]
+                    micro["key_points"]=list(micro["takeaway_cues"])
+                if isinstance(item.get("key_terms"),list):
+                    micro["key_terms"]=[str(t).strip() for t in item["key_terms"] if str(t).strip()]
+                if isinstance(item.get("exam_distinction"),str):
+                    micro["exam_distinction"]=item["exam_distinction"].strip()
+                    micro["distinction"]=micro["exam_distinction"]
+                if isinstance(item.get("exam_caution"),str):
+                    micro["exam_caution"]=item["exam_caution"].strip()
+                    micro["inline_nudges"]=[{"label":"Exam caution","text":micro["exam_caution"]}] if micro["exam_caution"] else []
+                micro["summary_paragraphs"]=summary_paras
+                joined_core="\n\n".join(summary_paras) if summary_paras else item["core_explanation"]
+                micro["expert_explanation"]=joined_core
+                micro["explanation"]=joined_core
+                micro["content_notes"]=joined_core
                 micro["cross_references"]=item.get("cross_references") or []
                 if isinstance(item.get("sources"),list) and item["sources"]:
                     micro["sources"]=list(dict.fromkeys(str(s).strip() for s in item["sources"] if str(s).strip()))
@@ -408,7 +427,11 @@ def main():
                     micro.pop("quarantined_sources",None)
             if not locked("deep_dive",mid):
                 deep=deep_pool.get(mid) or {"id":mid,"title":micro.get("title","")}
-                deep.update(id=mid+"D",microtopic_id=mid,title=micro.get("title",deep.get("title","")),detailed_explanation=item["detailed_explanation"])
+                deep_sections=item.get("deep_sections")
+                if not (isinstance(deep_sections,list) and deep_sections):
+                    deep_paras=[p.strip() for p in re.split(r"\n\s*\n",str(item.get("detailed_explanation","")).strip()) if p.strip()]
+                    deep_sections=[{"heading":"Conceptual Framework","paragraphs":deep_paras,"bullets":[]}] if deep_paras else []
+                deep.update(id=mid+"D",microtopic_id=mid,title=micro.get("title",deep.get("title","")),detailed_explanation=item["detailed_explanation"],deep_learning=item["detailed_explanation"],deep_sections=deep_sections)
                 deep_pool[mid]=deep
             if not locked("active_recall",mid):
                 recall=recall_pool.get(mid) or {"id":mid,"title":micro.get("title",""),"prompts":[]}
