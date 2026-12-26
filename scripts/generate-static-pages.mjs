@@ -86,6 +86,7 @@ function renderRichText(text) {
       list = [];
     }
   };
+  const isAllCapsHeading = line => /^[A-Z][A-Z0-9\s&/():–—-]{2,63}$/.test(line) && /[A-Z]{2}/.test(line) && !/[.?!]$/.test(line);
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) {
@@ -109,6 +110,11 @@ function renderRichText(text) {
     }
     if (/^[-•]\s+/.test(line)) {
       list.push(esc(line.replace(/^[-•]\s+/, '')));
+      continue;
+    }
+    if (isAllCapsHeading(line)) {
+      flush();
+      html += `<h3>${esc(line)}</h3>`;
       continue;
     }
     flush();

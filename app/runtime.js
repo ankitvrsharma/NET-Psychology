@@ -1756,6 +1756,7 @@ function renderLearningRichText(text){
   const lines=String(text||'').replace(/\r/g,'').split('\n');
   let html='',list=[];
   const flush=()=>{if(list.length){html+='<ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>';list=[];}};
+  const isAllCapsHeading=line=>/^[A-Z][A-Z0-9\s&/():–—-]{2,63}$/.test(line)&&/[A-Z]{2}/.test(line)&&!/[.?!]$/.test(line);
   for(const raw of lines){
     const line=raw.trim();
     if(!line){flush();continue}
@@ -1763,6 +1764,7 @@ function renderLearningRichText(text){
     if(/^##\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^##\s+/,''))+'</h2>';continue}
     if(/^#\s+/.test(line)){flush();html+='<h2>'+esc(line.replace(/^#\s+/,''))+'</h2>';continue}
     if(/^[-•]\s+/.test(line)){list.push(esc(line.replace(/^[-•]\s+/,'')));continue}
+    if(isAllCapsHeading(line)){flush();html+='<h3>'+esc(line)+'</h3>';continue}
     flush();html+='<p>'+esc(line)+'</p>';
   }
   flush();
@@ -1788,7 +1790,6 @@ function deepDive(){
     '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
       '<a class="micro-learning-next-link" href="'+backHref+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
       '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
-      '<a class="micro-learning-next-link" href="'+backHref+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
     '</section>'+
     '</section>';
   wireFeedbackForms(root);
@@ -2732,9 +2733,33 @@ function micro(){
       ? '<details class="micro-support-details" data-deep-loaded="1"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
       : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>')
     : '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy" data-deep-dive-body><p>Loading detailed explanation...</p></div></details>';
-  const recallHref=activeRecallHref(u,t,m,Q.get('from')==='revision'?{from:'revision'}:{});
+  const recallHref=activeRecallHref(u,t,m,inDailySession?{from:'daily3'}:(Q.get('from')==='revision'?{from:'revision'}:{}));
   const qCount=questionCountFor(u.id,t.id,m.id);
   const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
+  const dailyStep=dailyIndex+1,dailyTotal=dailyKeys.length;
+  const dailySegments=inDailySession&&dailyIndex>=0?dailyKeys.map((dk,i)=>{
+    const dp=getP(dk);
+    const filled=i<=dailyIndex||!!dp.recallCompletedAt||dp.status==='MASTERED';
+    return '<span class="micro-daily-segment'+(filled?' is-active':'')+'" aria-hidden="true"></span>';
+  }).join(''):'';
+  const dailyBanner=inDailySession&&dailyIndex>=0
+    ?'<section class="micro-daily-banner" aria-label="Daily loop progress"><div class="micro-daily-banner-main"><div class="micro-daily-banner-label"><span class="micro-daily-dot" aria-hidden="true"></span><span class="eyebrow">TODAY’S DAILY LOOP · Daily Concept '+dailyStep+' of '+dailyTotal+'</span></div><div class="micro-daily-progress" aria-label="Daily Concept '+dailyStep+' of '+dailyTotal+'">'+dailySegments+'</div></div><a class="micro-daily-all" href="daily3.html">All '+dailyTotal+' concepts</a></section>'
+    :'';
+  const breadcrumb=inDailySession
+    ?'<div class="micro-breadcrumb"><a href="daily3.html">Daily Learning</a><span>›</span><span>'+esc(t.title)+'</span></div>'
+    :'<div class="micro-breadcrumb"><a href="learn.html">Learn</a><span>›</span><span>'+esc(t.title)+'</span></div>';
+  const nextDailyPos=nextDaily?dailyKeys.indexOf(nextDaily.k)+1:0;
+  const practiceLink=qCount>0?'<a class="micro-learning-next-link" href="'+practiceHref+'"><span>PRACTICE ('+qCount+' PYQ'+(qCount===1?'':'s')+')</span><b>→</b></a>':'';
+  const nextLinksHtml=inDailySession
+    ?'<section class="micro-daily-handoff" aria-label="Micro-topic next steps">'+
+      '<a class="micro-handoff-card primary" href="'+recallHref+'"><span class="eyebrow">DAILY RECALL</span><strong>CHECK ACTIVE RECALL →</strong></a>'+
+      '<a class="micro-handoff-card" href="'+nextHref+'"><span class="eyebrow">'+(nextDaily?'NEXT MICRO-TOPIC · UP NEXT IN TODAY’S '+dailyTotal:'NEXT STEP')+'</span><strong>'+(nextDaily?'Concept '+(nextDailyPos||dailyStep+1)+': '+esc(nextDaily.m.title)+' →':'START DAILY PRACTICE →')+'</strong></a>'+
+    '</section>'
+    :'<section class="micro-learning-next-links" aria-label="Micro-topic next steps">'+
+      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
+      practiceLink+
+      '<a class="micro-learning-next-link" href="'+nextHref+'"><span>NEXT MICRO-TOPIC</span><b>→</b></a>'+
+    '</section>';
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     dailyBanner+
