@@ -21,13 +21,13 @@ DEEP_PATH = ROOT / "content/deep-dive/deep_dive.json"
 SYLLABUS_PATH = ROOT / "data/syllabus-index.json"
 
 AUTHORING_NOTE_PATTERNS = [
-    re.compile(r"(?:\n\s*)*Treat this as an academic study note:.*$", re.IGNORECASE | re.DOTALL),
-    re.compile(r"(?:\n\s*)*Keep the explanation at the level supported by the uploaded source\.?.*$", re.IGNORECASE | re.DOTALL),
-    re.compile(r"(?:\n\s*)*Do not add unsupported mechanisms, examples or named studies\.?", re.IGNORECASE),
-    re.compile(r"(?:\n\s*)*Do not add unsupported[^.]*\.?", re.IGNORECASE),
-    re.compile(r"\s*Where the uploaded sources do not provide a detail, leave it unstated[^.]*\.?", re.IGNORECASE),
-    re.compile(r"\s*Use source terminology and do not infer beyond the study material\.?", re.IGNORECASE),
-    re.compile(r"\s*See the explanation's explicit contrast with the nearest related concept\.?", re.IGNORECASE),
+    re.compile(r"Treat this as an academic study note:.*$", re.IGNORECASE | re.DOTALL),
+    re.compile(r"Keep the explanation at the level supported by the uploaded source\.?.*$", re.IGNORECASE | re.DOTALL),
+    re.compile(r"Do not add unsupported mechanisms, examples or named studies\.?", re.IGNORECASE),
+    re.compile(r"Do not add unsupported[^.]*\.?", re.IGNORECASE),
+    re.compile(r"Where the uploaded sources do not provide a detail, leave it unstated[^.]*\.?", re.IGNORECASE),
+    re.compile(r"Use source terminology and do not infer beyond the study material\.?", re.IGNORECASE),
+    re.compile(r"See the explanation's explicit contrast with the nearest related concept\.?", re.IGNORECASE),
 ]
 
 SCAFFOLD_TERM_RE = re.compile(
