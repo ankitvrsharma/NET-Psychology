@@ -369,6 +369,57 @@ def check_explanation_alignment(pool, canonical_meta, pool_name="microtopics", f
     return errors, flags
 
 
+def check_deep_dive_authoring_leaks(deep_dive):
+    errors = []
+    for mid, record in deep_dive.items():
+        if not isinstance(record, dict):
+            continue
+        blob = json.dumps(record, ensure_ascii=False)
+        if "Treat this as an academic study note" in blob:
+            errors.append(
+                f"deep_dive_authoring_leak: {mid} leaks internal 'Treat this as an academic study note' instruction"
+            )
+    return errors
+
+
+META_SOURCE_PREFIX_RE = re.compile(
+    r"^(?:The\s+(?:supplied|uploaded|provided)\s+(?:NET\s+)?(?:PowerWithin\s+|Self-Teaching\s+Guide\s+)?(?:source|sources|material|syllabus|framework)\b"
+    r"|The\s+source\s+(?:describes|marks|associates|identifies)\b"
+    r"|In\s+the\s+(?:supplied|uploaded)\s+material\b)",
+    re.IGNORECASE,
+)
+
+
+def check_microtopics_content_quality(microtopics, max_verbatim_overlap=0.20):
+    errors = []
+    total_kp = 0
+    verbatim_kp = 0
+    for mid, record in microtopics.items():
+        if not isinstance(record, dict):
+            continue
+        blob = json.dumps(record, ensure_ascii=False)
+        if "The supplied NET source" in blob:
+            errors.append(f"microtopics_meta_source_prefix: {mid} contains 'The supplied NET source'")
+        if "A key exam distinction is The key NET distinction" in blob:
+            errors.append(f"microtopics_duplicate_distinction: {mid} contains duplicated key distinction phrase")
+        exp = str(record.get("expert_explanation") or "").strip()
+        if META_SOURCE_PREFIX_RE.match(exp):
+            errors.append(f"microtopics_meta_source_prefix: {mid} expert_explanation starts with a meta-source prefix")
+        exp_norm = normalize_text(exp)
+        for kp in (record.get("key_points") or []):
+            total_kp += 1
+            kp_norm = normalize_text(kp)
+            if kp_norm and kp_norm in exp_norm:
+                verbatim_kp += 1
+    overlap = (verbatim_kp / total_kp) if total_kp else 0.0
+    if overlap >= max_verbatim_overlap:
+        errors.append(
+            f"microtopics_key_points_overlap: verbatim overlap {overlap * 100:.1f}% ({verbatim_kp}/{total_kp}) "
+            f"exceeds maximum threshold {max_verbatim_overlap * 100:.0f}%"
+        )
+    return errors
+
+
 def validate_all(root=ROOT, verbose=True):
     root = Path(root)
     syllabus = load(root / "data/syllabus-index.json")
@@ -420,6 +471,8 @@ def validate_all(root=ROOT, verbose=True):
     )
     errors.extend(check_prompt_title_alignment(loaded_pools["activeRecall"], "activeRecall", canonical))
     errors.extend(check_prompt_title_alignment(loaded_pools["revisionGuidance"], "revisionGuidance", canonical))
+    errors.extend(check_deep_dive_authoring_leaks(loaded_pools["deepDive"]))
+    errors.extend(check_microtopics_content_quality(loaded_pools["microtopics"]))
 
     align_errors, align_flags = check_explanation_alignment(
         loaded_pools["microtopics"],

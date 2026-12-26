@@ -915,4 +915,72 @@ for (const canonical of seenCanonicals) {
 }
 
 console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
+
+// Rich-text renderer, deep-dive footer navigation, and lesson content pool quality gates
+{
+  const escMatch = runtime.match(/const esc=[^\n]+/);
+  const richTextMatch = runtime.match(/function renderLearningRichText\(text\)\{[\s\S]*?\n\}/);
+  assert.ok(escMatch, 'app/runtime.js must define esc() for HTML escaping.');
+  assert.ok(richTextMatch, 'app/runtime.js must define renderLearningRichText(text).');
+  const richTextCtx = {};
+  vm.runInNewContext(escMatch[0] + '\n' + richTextMatch[0] + '\nthis.renderLearningRichText = renderLearningRichText;', richTextCtx);
+  const renderRich = richTextCtx.renderLearningRichText;
+
+  const sampleRendered = renderRich('# Main Heading\r\n## Sub Heading\n### Detail Heading\nCORE IDEA\n- First dash bullet\n• Second dot bullet\n\nParagraph with <script>alert(1)</script> safe text.');
+  assert.ok(sampleRendered.includes('<h2>Main Heading</h2>'), 'renderLearningRichText must parse # headings into <h2>.');
+  assert.ok(sampleRendered.includes('<h2>Sub Heading</h2>'), 'renderLearningRichText must parse ## headings into <h2>.');
+  assert.ok(sampleRendered.includes('<h3>Detail Heading</h3>'), 'renderLearningRichText must parse ### headings into <h3>.');
+  assert.ok(sampleRendered.includes('<h3>CORE IDEA</h3>'), 'renderLearningRichText must parse ALL-CAPS section headers into <h3>.');
+  assert.ok(sampleRendered.includes('<ul><li>First dash bullet</li><li>Second dot bullet</li></ul>'), 'renderLearningRichText must render - and • lines as <ul> lists.');
+  assert.ok(sampleRendered.includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !sampleRendered.includes('<script>'), 'renderLearningRichText must preserve HTML escaping via esc().');
+
+  const deepDiveFnMatch = runtime.match(/function deepDive\(\)\{[\s\S]*?\n\}/);
+  assert.ok(deepDiveFnMatch, 'Expected deepDive() definition in app/runtime.js.');
+  const nextLinksMatch = deepDiveFnMatch[0].match(/class="micro-learning-next-links"[\s\S]*?<\/section>/);
+  assert.ok(nextLinksMatch, 'deepDive() must render .micro-learning-next-links.');
+  assert.doesNotMatch(nextLinksMatch[0], /<span>MICRO-TOPIC<\/span>/, 'deepDive() must not render a duplicate MICRO-TOPIC footer link.');
+  const backHrefMatches = [...nextLinksMatch[0].matchAll(/href="\'\+backHref\+\'"/g)];
+  assert.equal(backHrefMatches.length, 1, 'deepDive() footer must contain only one link to backHref.');
+
+  const deepDivePool = JSON.parse(fs.readFileSync(path.join(root, 'content/deep-dive/deep_dive.json'), 'utf8'));
+  let multiLineChecked = 0;
+  let bulletEntriesChecked = 0;
+  for (const [mid, entry] of Object.entries(deepDivePool)) {
+    const serialized = JSON.stringify(entry);
+    assert.ok(!serialized.includes('Treat this as an academic study note'), `deep_dive.json[${mid}] leaks internal authoring instruction.`);
+    const eff = String(entry?.detailed_explanation || entry?.deep_learning || entry?.deep || '').trim();
+    if (eff.includes('\n')) {
+      multiLineChecked++;
+      const html = renderRich(eff);
+      const blockCount = (html.match(/<(?:p|h2|h3|ul)\b/g) || []).length;
+      assert.ok(blockCount >= 2, `deep_dive.json[${mid}] multi-line content collapsed into a single HTML block.`);
+      if (/^\s*[-•]\s+/m.test(eff)) {
+        bulletEntriesChecked++;
+        assert.ok(html.includes('<ul>'), `deep_dive.json[${mid}] has bullets but renderLearningRichText produced no <ul>.`);
+      }
+    }
+  }
+  assert.ok(multiLineChecked > 0 && bulletEntriesChecked > 0, 'Expected multi-line bulleted entries in deep_dive.json.');
+
+  const metaPrefixRe = /^(?:The\s+(?:supplied|uploaded|provided)\s+(?:NET\s+)?(?:PowerWithin\s+|Self-Teaching\s+Guide\s+)?(?:source|sources|material|syllabus|framework)\b|The\s+source\s+(?:describes|marks|associates|identifies)\b|In\s+the\s+(?:supplied|uploaded)\s+material\b)/i;
+  let totalKeyPoints = 0;
+  let verbatimKeyPoints = 0;
+  for (const [mid, record] of Object.entries(microContent)) {
+    const serialized = JSON.stringify(record);
+    assert.ok(!serialized.includes('The supplied NET source'), `micro_topics.json[${mid}] contains meta-source phrasing ("The supplied NET source").`);
+    assert.ok(!serialized.includes('A key exam distinction is The key NET distinction'), `micro_topics.json[${mid}] contains duplicated key distinction phrasing.`);
+    const exp = String(record?.expert_explanation || '').trim();
+    assert.ok(!metaPrefixRe.test(exp), `micro_topics.json[${mid}] expert_explanation starts with a meta-source prefix.`);
+    const expNorm = exp.replace(/\s+/g, ' ').toLowerCase();
+    for (const kp of (record?.key_points || [])) {
+      totalKeyPoints++;
+      const kpNorm = String(kp || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (kpNorm && expNorm.includes(kpNorm)) verbatimKeyPoints++;
+    }
+  }
+  const overlapRatio = totalKeyPoints ? (verbatimKeyPoints / totalKeyPoints) : 0;
+  assert.ok(overlapRatio < 0.2, `micro_topics.json verbatim key_points overlap ${(overlapRatio * 100).toFixed(1)}% exceeds 20% threshold.`);
+  console.log(`Rich-text & lesson pool quality gates passed: ${multiLineChecked} multi-line deep-dive entries (${bulletEntriesChecked} with <ul>), 0 authoring leaks, 0 meta-source prefixes, ${(overlapRatio * 100).toFixed(1)}% verbatim Short Notes overlap.`);
+}
+
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
