@@ -6,7 +6,7 @@
 'use strict';
 // GitHub Pages is served over HTTPS. Redirect an accidentally opened HTTP copy before app/auth requests run.
 if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
-const VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
+const VERSION=window.NETPSY_DATA_VERSION||'1.11.22';
 const rawBase=document.body?.dataset?.base||window.NETPSY_BASE||'./';
 const BASE=rawBase.endsWith('/')?rawBase:rawBase+'/';
 window.NETPSY_BASE=BASE;

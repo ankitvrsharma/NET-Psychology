@@ -62,12 +62,12 @@ const isBoilerplateRecall=(answer,title='')=>{
   if(boilerplateRecallAnswers.has(low))return true;
   return boilerplateRecallPrefixes.some(p=>low.startsWith(p));
 };
-const hasContent=m=>{const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];const text=values.map(v=>Array.isArray(v)?v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' '):v&&typeof v==='object'?JSON.stringify(v):String(v||'')).join(' ').replace(/\s+/g,' ').trim();if(placeholderPattern.test(text))return false;return text.length>=80};
+const hasContent=m=>{const values=[m.summary_paragraphs,m.takeaway_cues,m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];const text=values.map(v=>Array.isArray(v)?v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' '):v&&typeof v==='object'?JSON.stringify(v):String(v||'')).join(' ').replace(/\s+/g,' ').trim();if(placeholderPattern.test(text))return false;return text.length>=80};
 function packageHealth(id){
   const item=microInStore(id)||{},deep=deepPool?.[String(id)]||{},recall=recallPool?.[String(id)]||{},revision=revisionPool?.[String(id)]||{},practice=practicePool?.[String(id)]||{};
   const title=String(item.title||deep.title||recall.title||revision.title||'').trim();
-  const microText=String(item.expert_explanation||item.content_notes||'').trim();
-  const deepText=String(deep.detailed_explanation||deep.deep_learning||deep.deep||'').trim();
+  const microText=(Array.isArray(item.summary_paragraphs)&&item.summary_paragraphs.length?item.summary_paragraphs.join('\n\n'):String(item.expert_explanation||item.content_notes||'')).trim();
+  const deepText=(Array.isArray(deep.deep_sections)&&deep.deep_sections.length?deep.deep_sections.map(s=>[s.heading,...(s.paragraphs||[]),...(s.bullets||[])].join(' ')).join('\n\n'):String(deep.detailed_explanation||deep.deep_learning||deep.deep||'')).trim();
   const recallPrompts=Array.isArray(recall.prompts)?recall.prompts:[];
   const hasLegacyRevision=['recall_first','weak_point','next_step'].some(k=>Object.prototype.hasOwnProperty.call(revision,k));
   const revisionCanonicalOk=!hasLegacyRevision&&['recall_before_review','self_check','weak_point_prompt','rating_instruction'].every(k=>{
@@ -182,13 +182,34 @@ function rebuildIndexes(){
 function hrefFor(type,id){if(type==='microtopics'){const [u,t,m]=String(id).split('-');return 'microtopic.html?unit='+encodeURIComponent(u)+'&topic='+encodeURIComponent(t)+'&micro='+encodeURIComponent(m)}return 'practice.html'}
 function questionInStore(id){return questionById.get(String(id))||null}
 function microInStore(id){return microPool?.[String(id)]||null}
+const leakedInstructionPattern=/(?:Treat this as an academic study note|The supplied NET source|The uploaded NET material|The uploaded sources|Keep the explanation at the level|Do not add unsupported)/i;
+function normalizeCmpText(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function parseParagraphBlocks(value){
+  return String(value||'').replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+function parseBulletLines(value){
+  return String(value||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^[-•*]\s*/,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+}
 function editorField(label,key,value,rows=6){return '<label class="admin-editor-field"><span>'+esc(label)+'</span><textarea data-edit-field="'+esc(key)+'" rows="'+rows+'">'+esc(value||'')+'</textarea></label>'}
 function editorFor(type,id){
   if(type==='microtopics'){
     const item=microInStore(id);if(!item)return '<div class="admin-editor-error">Content item could not be loaded.</div>';
-    const coreKey=Object.prototype.hasOwnProperty.call(item,'expert_explanation')?'expert_explanation':'content_notes';
-    const detailKey=Object.prototype.hasOwnProperty.call(item,'detailed_explanation')?'detailed_explanation':Object.prototype.hasOwnProperty.call(item,'deep_learning')?'deep_learning':Object.prototype.hasOwnProperty.call(item,'deep')?'deep':'';
-    return '<div class="admin-editor" hidden data-editor-type="'+type+'" data-editor-id="'+esc(id)+'"><div class="admin-editor-head"><div><span class="eyebrow">PR-GATED CONTENT EDIT</span><strong>Micro-topic explanation</strong><p>Saving creates an <code>admin-content/*</code> branch and opens a validated GitHub Pull Request. Nothing publishes directly to <code>main</code>.</p></div><button class="btn admin-edit-close" type="button">CANCEL</button></div>'+editorField('Core explanation · shown to learners',coreKey,item[coreKey],8)+(detailKey?editorField('Detailed explanation · Deep Dive fallback',detailKey,item[detailKey],8):'')+'<div class="admin-editor-actions"><button class="btn primary admin-save-content" type="button">OPEN REVIEW PR</button></div><div class="admin-editor-status" aria-live="polite"></div></div>';
+    const summaryText=Array.isArray(item.summary_paragraphs)&&item.summary_paragraphs.length
+      ? item.summary_paragraphs.join('\n\n')
+      : String(item.expert_explanation||item.content_notes||'').trim();
+    const keyTermsText=Array.isArray(item.key_terms)?item.key_terms.join('\n'):'';
+    const distinctionText=String(item.exam_distinction||item.distinction||'').trim();
+    const cautionText=String(item.exam_caution||(Array.isArray(item.inline_nudges)?item.inline_nudges.find(n=>n&&n.text)?.text:'')||'').trim();
+    const takeawaysText=Array.isArray(item.takeaway_cues)&&item.takeaway_cues.length
+      ? item.takeaway_cues.join('\n')
+      : (Array.isArray(item.key_points)?item.key_points.join('\n'):'');
+    return '<div class="admin-editor" hidden data-editor-type="'+type+'" data-editor-id="'+esc(id)+'"><div class="admin-editor-head"><div><span class="eyebrow">PR-GATED CONTENT EDIT</span><strong>Structured micro-topic lesson</strong><p>Saving creates an <code>admin-content/*</code> branch and opens a validated GitHub Pull Request. Nothing publishes directly to <code>main</code>.</p></div><button class="btn admin-edit-close" type="button">CANCEL</button></div>'+
+      editorField('Core explanation paragraphs · separate paragraphs with a blank line','summary_paragraphs',summaryText,7)+
+      editorField('Key exam distinction · shown in callout box','exam_distinction',distinctionText,3)+
+      editorField('Exam caution · compact inline note (optional)','exam_caution',cautionText,2)+
+      editorField('Takeaway cues · one concise, non-verbatim bullet per line','takeaway_cues',takeawaysText,5)+
+      editorField('Key terms to retain · one term per line','key_terms',keyTermsText,4)+
+      '<div class="admin-editor-actions"><button class="btn primary admin-save-content" type="button">OPEN REVIEW PR</button></div><div class="admin-editor-status" aria-live="polite"></div></div>';
   }
   const q=questionInStore(id);if(!q)return '<div class="admin-editor-error">Question could not be loaded.</div>';
   const opts=Array.isArray(q.options)?q.options:(Array.isArray(q.o)?q.o:[]);
@@ -204,8 +225,30 @@ async function saveContent(type,id,editor){
   if(type==='microtopics'){
     const clonedPool=JSON.parse(JSON.stringify(microPool));
     const item=clonedPool?.[String(id)];if(!item)throw new Error('Micro-topic not found.');
-    editor.querySelectorAll('[data-edit-field]').forEach(field=>{item[field.dataset.editField]=field.value.trim()});
-    if(!String(item.expert_explanation||item.content_notes||'').trim())throw new Error('Core explanation cannot be empty.');
+    const summaryParagraphs=parseParagraphBlocks(editor.querySelector('[data-edit-field="summary_paragraphs"]')?.value);
+    const keyTerms=parseBulletLines(editor.querySelector('[data-edit-field="key_terms"]')?.value);
+    const examDistinction=String(editor.querySelector('[data-edit-field="exam_distinction"]')?.value||'').replace(/\s+/g,' ').trim();
+    const examCaution=String(editor.querySelector('[data-edit-field="exam_caution"]')?.value||'').replace(/\s+/g,' ').trim();
+    const takeawayCues=parseBulletLines(editor.querySelector('[data-edit-field="takeaway_cues"]')?.value);
+    if(!summaryParagraphs.length)throw new Error('Core explanation paragraphs cannot be empty.');
+    if(!takeawayCues.length)throw new Error('Takeaway cues must include at least one concise takeaway.');
+    const allFieldsText=[...summaryParagraphs,...keyTerms,examDistinction,examCaution,...takeawayCues].join('\n');
+    if(leakedInstructionPattern.test(allFieldsText))throw new Error('Remove internal authoring instructions or meta-source prefixes before saving.');
+    const proseNorm=normalizeCmpText(summaryParagraphs.join(' '));
+    const dupCue=takeawayCues.find(cue=>{const c=normalizeCmpText(cue);return c.length>=18&&proseNorm.includes(c);});
+    if(dupCue)throw new Error('Takeaway cues must not repeat core explanation prose verbatim: '+dupCue.slice(0,80));
+    item.summary_paragraphs=summaryParagraphs;
+    item.key_terms=keyTerms;
+    item.exam_distinction=examDistinction;
+    item.exam_caution=examCaution;
+    item.takeaway_cues=takeawayCues;
+    const joined=summaryParagraphs.join('\n\n');
+    item.expert_explanation=joined;
+    item.explanation=joined;
+    item.content_notes=joined;
+    item.key_points=[...takeawayCues];
+    item.distinction=examDistinction;
+    item.inline_nudges=examCaution?[{label:'Exam caution',text:examCaution}]:[];
     path='content/microtopics/micro_topics.json';
     payloadText=JSON.stringify(clonedPool,null,2)+'\n';
     commitMessage='Admin: edit micro-topic '+id;

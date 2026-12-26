@@ -130,7 +130,7 @@ function initDataActions(){
 }
 
 const Q=new URLSearchParams(location.search); let D=null,PRACTICE_QUESTIONS=[],PRACTICE_EXPLANATIONS={},QUESTION_COUNTS=null;
-const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.11.21';
+const DATA_VERSION=window.NETPSY_DATA_VERSION||'1.11.22';
 const KEY='netPsychProgress';
 const CONTENT_POOLS=Object.create(null);
 const CONTENT_POOL_PROMISES=Object.create(null);
@@ -419,10 +419,17 @@ async function loadIndex(name){
 }
 const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
+const MICROTOPIC_ITEM_CACHE=new WeakMap();
 const microtopicItem=(u,t,m)=>{
   const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
   if(!entry)return m;
-  return {...entry,pyq_count:m?.pyq_count??entry.pyq_count??0,pyq_frequency_band:m?.pyq_frequency_band??entry.pyq_frequency_band??'none'};
+  const pyqCount=m?.pyq_count??entry.pyq_count??0;
+  const pyqBand=m?.pyq_frequency_band??entry.pyq_frequency_band??'none';
+  const cached=MICROTOPIC_ITEM_CACHE.get(entry);
+  if(cached&&cached.pyq_count===pyqCount&&cached.pyq_frequency_band===pyqBand)return cached;
+  const merged={...entry,pyq_count:pyqCount,pyq_frequency_band:pyqBand};
+  MICROTOPIC_ITEM_CACHE.set(entry,merged);
+  return merged;
 };
 const YIELD_BAND_RANK=Object.freeze({A:0,B:1,C:2,D:3,none:4});
 function yieldBand(item){
@@ -1309,13 +1316,12 @@ const LEARNING_CONTENT_CACHE=new WeakMap();
 const computeHasLearningContent=m=>{
   if(m?.has_learning_content===true)return true;
   if(m?.has_learning_content===false)return false;
-  const values=[m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
+  const values=[m.summary_paragraphs,m.takeaway_cues,m.expert_explanation,m.detailed_explanation,m.deep_learning,m.deep,m.content_notes,m.study_notes,m.application_question,m.recall_cue,m.memory_hook,m.exam_takeaway];
   const text=values.map(v=>{
     if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x?JSON.stringify(x):String(x||'')).join(' ');
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -1768,6 +1774,58 @@ function renderLearningRichText(text){
   flush();
   return html||'<p>Detailed learning content is not available yet.</p>';
 }
+function formatTakeawayItem(item){
+  const raw=String(item||'').trim();
+  const colonIdx=raw.indexOf(':');
+  if(colonIdx>0&&colonIdx<36){
+    return '<strong>'+esc(raw.slice(0,colonIdx+1))+'</strong> '+esc(raw.slice(colonIdx+1).trim());
+  }
+  return esc(raw);
+}
+function renderStructuredLesson(m,fallbackText){
+  const paras=Array.isArray(m?.summary_paragraphs)?m.summary_paragraphs.map(p=>String(p||'').trim()).filter(Boolean):[];
+  const proseHtml=paras.length
+    ? '<div class="reader-prose">'+paras.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>'
+    : '<div class="reader-prose">'+renderLearningRichText(fallbackText)+'</div>';
+  const distinction=String(m?.exam_distinction||m?.distinction||'').trim();
+  const caution=String(m?.exam_caution||(Array.isArray(m?.inline_nudges)?m.inline_nudges.find(n=>n&&n.text)?.text:'')||'').trim();
+  const distinctionHtml=distinction
+    ? '<section class="reader-callout reader-distinction" aria-label="Key Exam Distinction"><p class="reader-callout-eyebrow">KEY EXAM DISTINCTION</p><p class="reader-callout-text">'+esc(distinction)+'</p></section>'
+    : '';
+  const cautionHtml=caution
+    ? '<div class="reader-caution"><span class="reader-caution-badge">EXAM CAUTION</span><p>'+esc(caution)+'</p></div>'
+    : '';
+  return proseHtml+distinctionHtml+cautionHtml;
+}
+function renderShortNotesPanel(m){
+  const cues=Array.isArray(m?.takeaway_cues)&&m.takeaway_cues.length
+    ? m.takeaway_cues.map(c=>String(c||'').trim()).filter(Boolean)
+    : (Array.isArray(m?.key_points)?m.key_points.map(c=>String(c||'').trim()).filter(Boolean):[]);
+  const terms=Array.isArray(m?.key_terms)?m.key_terms.map(t=>String(t||'').trim()).filter(Boolean):[];
+  const notesHtml=cues.length
+    ? '<ul class="reader-notes-list">'+cues.map(item=>'<li>'+formatTakeawayItem(item)+'</li>').join('')+'</ul>'
+    : renderLearningRichText(String(m?.exam_takeaway||m?.revision_cue||m?.memory_hook||'Short notes are not available for this micro-topic yet.'));
+  const termsHtml=terms.length
+    ? '<section class="reader-key-terms"><h3>Key Terms to Retain</h3><ul class="reader-term-pills">'+terms.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></section>'
+    : '';
+  return '<h2>Short Notes &amp; Distinctions</h2>'+notesHtml+termsHtml;
+}
+function renderDeepSections(entry,fallbackText){
+  const sections=Array.isArray(entry?.deep_sections)?entry.deep_sections.filter(s=>s&&typeof s==='object'):[];
+  if(!sections.length){
+    return fallbackText?renderLearningRichText(fallbackText):'<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
+  }
+  return sections.map(sec=>{
+    const heading=String(sec.heading||'').trim();
+    const paras=Array.isArray(sec.paragraphs)?sec.paragraphs.map(p=>String(p||'').trim()).filter(Boolean):[];
+    const bullets=Array.isArray(sec.bullets)?sec.bullets.map(b=>String(b||'').trim()).filter(Boolean):[];
+    return '<section class="deep-section">'+
+      (heading?'<h2>'+esc(heading)+'</h2>':'')+
+      paras.map(p=>'<p>'+esc(p)+'</p>').join('')+
+      (bullets.length?'<ul>'+bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>':'')+
+      '</section>';
+  }).join('');
+}
 function deepDive(){
   const {u,t,m,k}=find(),root=$('#deepDivePage');
   if(!root)return;
@@ -1779,17 +1837,18 @@ function deepDive(){
   const recallHref=activeRecallHref(u,t,m,fromExtra);
   const entry=CONTENT_POOLS.deepDive?.[k]||{};
   const deep=String(entry.detailed_explanation||entry.deep_learning||entry.deep||'').trim();
-  if(!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+backHref+'">BACK TO MICRO-TOPIC →</a></section>';return}
+  const hasStructuredDeep=Array.isArray(entry.deep_sections)&&entry.deep_sections.length>0;
+  if(!hasStructuredDeep&&!deep){root.innerHTML='<section class="panel empty"><div class="eyebrow">DEEP DIVE</div><h1>This deeper explanation is not available yet.</h1><p>Return to the core Micro-topic explanation and continue learning from there.</p><a class="btn primary" href="'+backHref+'">BACK TO MICRO-TOPIC →</a></section>';return}
   root.innerHTML='<section class="micro-learn-page deep-dive-page">'+
-    '<div class="micro-breadcrumb"><a href="'+backHref+'">Micro-topic</a><span>›</span><span>'+esc(t.title)+'</span></div>'+
+    '<nav class="micro-breadcrumb" aria-label="Breadcrumb"><a href="'+backHref+'">Micro-topic</a><span aria-hidden="true">›</span><span>'+esc(t.title)+'</span></nav>'+
     '<header class="micro-learn-header"><div class="eyebrow">DEEP DIVE · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
-    '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(deep)+'</div></article>'+
+    '<article class="reader-card"><div class="reader-card-body micro-deep-dive-copy">'+renderDeepSections(entry,deep)+
+      '<div class="reader-actions">'+
+        '<a class="btn" href="'+backHref+'">← BACK TO EXPLANATION</a>'+
+        '<a class="btn primary" href="'+recallHref+'">CHECK ACTIVE RECALL →</a>'+
+      '</div>'+
+    '</div></article>'+
     learnerFeedbackHTML('deepDive',k)+
-    '<section class="micro-learning-next-links" aria-label="Deep Dive next steps">'+
-      '<a class="micro-learning-next-link" href="'+backHref+'"><span>BACK TO EXPLANATION</span><b>←</b></a>'+
-      '<a class="micro-learning-next-link primary" href="'+recallHref+'"><span>CHECK ACTIVE RECALL</span><b>→</b></a>'+
-      '<a class="micro-learning-next-link" href="'+backHref+'"><span>MICRO-TOPIC</span><b>→</b></a>'+
-    '</section>'+
     '</section>';
   wireFeedbackForms(root);
 }
@@ -2720,57 +2779,115 @@ function micro(){
   const nextHref=inDailySession
     ?(nextDaily?microtopicHref(nextDaily.u,nextDaily.t,nextDaily.m,{from:'daily3'}):'daily-practice.html')
     :(next?microtopicHref(next.u,next.t,next.m):'learn.html');
+  const nextLabel=inDailySession
+    ?(nextDaily?'NEXT DAILY CONCEPT →':'DAILY PRACTICE →')
+    :(next?'NEXT MICRO-TOPIC →':'BACK TO LEARN →');
   const deepEntry=CONTENT_POOLS.deepDive?.[k]||{};
   const detailed=String(deepEntry.detailed_explanation||deepEntry.deep_learning||deepEntry.deep||m.detailed_explanation||'').trim();
-  const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive');
-  const shortNotes=Array.isArray(m.key_points)&&m.key_points.length
-    ? '<ul>'+m.key_points.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>'
-    : renderLearningRichText(String(m.content_notes||m.exam_takeaway||m.memory_hook||'Short notes are not available for this micro-topic yet.'));
-  const understandPrompt=String(m.application_question||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
-  const deepContent=deepAlreadyLoaded
-    ? (detailed
-      ? '<details class="micro-support-details" data-deep-loaded="1"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy">'+renderLearningRichText(detailed)+'</div></details>'
-      : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>')
-    : '<details class="micro-support-details"><summary>Open detailed explanation</summary><div class="micro-deep-dive-copy" data-deep-dive-body><p>Loading detailed explanation...</p></div></details>';
+  const deepAlreadyLoaded=LOADED_UNIT_SHARDS.has('deepDive:'+String(u.id))||FULL_POOLS_LOADED.has('deepDive')||(Array.isArray(deepEntry.deep_sections)&&deepEntry.deep_sections.length>0);
+  const understandPrompt=String(m.application_question||m.revision_check||m.recall_cue||m.exam_takeaway||'Explain the central idea in your own words before checking your recall.').trim();
   const recallHref=activeRecallHref(u,t,m,Q.get('from')==='revision'?{from:'revision'}:{});
+  const deepDiveHref=urlFor('deep-dive.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id))+(fromParam==='revision'||fromParam==='daily3'?'&from='+encodeURIComponent(fromParam):''));
   const qCount=questionCountFor(u.id,t.id,m.id);
   const practiceHref='practice-session.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id)+'&micro='+encodeURIComponent(microNumericId(u.id,t.id,m.id));
+  const dailyBanner=inDailySession&&dailyIndex>=0
+    ?'<div class="reader-session-banner">Daily 3 · Concept '+(dailyIndex+1)+' of '+dailyKeys.length+'</div>'
+    :'';
+  const breadcrumb='<nav class="micro-breadcrumb" aria-label="Breadcrumb"><a href="'+urlFor('learn.html')+'">Learn</a><span aria-hidden="true">›</span><a href="'+urlFor('topic.html?unit='+encodeURIComponent(u.id)+'&topic='+encodeURIComponent(t.id))+'">'+esc(t.title)+'</a></nav>';
+  const deepPanelBody=deepAlreadyLoaded
+    ? renderDeepSections(deepEntry,detailed)
+    : '<p class="micro-support-empty">Loading detailed explanation...</p>';
+  const pyqActionHtml=qCount>0
+    ? '<a class="reader-secondary-link" href="'+urlFor(practiceHref)+'">PRACTICE '+qCount+' '+(qCount===1?'PYQ':'PYQS')+' →</a>'
+    : '';
   if(!previewMode)setP(k,{started:true,status:p.status==='NEW'?'LEARNING':p.status,last:new Date().toISOString()});
   root.innerHTML='<section class="micro-learn-page">'+
     dailyBanner+
     breadcrumb+
     '<header class="micro-learn-header"><div class="eyebrow">MICRO-TOPIC · UNIT '+esc(u.id)+' · TOPIC '+esc(t.id)+'</div><h1>'+esc(m.title)+'</h1><p class="micro-parent">'+esc(t.title)+' · '+esc(u.title)+'</p></header>'+
-    '<article class="micro-deep-dive-content"><div class="micro-deep-dive-copy">'+renderLearningRichText(explanation)+'</div></article>'+
+    '<article class="reader-card" data-purpose="reader-card">'+
+      '<div class="reader-tablist-wrap">'+
+        '<div class="reader-tablist" role="tablist" aria-label="Micro-topic sections">'+
+          '<button type="button" class="reader-tab" role="tab" id="tab-core-explanation" aria-controls="panel-core-explanation" aria-selected="true" tabindex="0" data-tab-target="panel-core-explanation">Core Explanation</button>'+
+          '<button type="button" class="reader-tab" role="tab" id="tab-short-notes" aria-controls="panel-short-notes" aria-selected="false" tabindex="-1" data-tab-target="panel-short-notes">Short Notes &amp; Distinctions</button>'+
+          '<button type="button" class="reader-tab" role="tab" id="tab-self-check" aria-controls="panel-self-check" aria-selected="false" tabindex="-1" data-tab-target="panel-self-check">Self-Check</button>'+
+          '<button type="button" class="reader-tab" role="tab" id="tab-deep-dive" aria-controls="panel-deep-dive" aria-selected="false" tabindex="-1" data-tab-target="panel-deep-dive">Deep Dive</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="reader-card-body">'+
+        '<section class="reader-panel" role="tabpanel" id="panel-core-explanation" aria-labelledby="tab-core-explanation">'+
+          renderStructuredLesson(m,explanation)+
+        '</section>'+
+        '<section class="reader-panel" role="tabpanel" id="panel-short-notes" aria-labelledby="tab-short-notes" hidden>'+
+          renderShortNotesPanel(m)+
+        '</section>'+
+        '<section class="reader-panel" role="tabpanel" id="panel-self-check" aria-labelledby="tab-self-check" hidden>'+
+          '<h2>Self-Check</h2>'+
+          '<div class="reader-prose"><p>'+esc(understandPrompt)+'</p></div>'+
+          '<p class="micro-support-hint">Try explaining the idea without looking at the explanation before checking your recall.</p>'+
+          '<div class="reader-inline-actions"><a class="btn primary" href="'+recallHref+'">CHECK MY RECALL →</a></div>'+
+        '</section>'+
+        '<section class="reader-panel" role="tabpanel" id="panel-deep-dive" aria-labelledby="tab-deep-dive" hidden data-deep-loaded="'+(deepAlreadyLoaded?'1':'')+'">'+
+          '<div class="micro-deep-dive-copy" data-deep-dive-body>'+deepPanelBody+'</div>'+
+          '<p class="reader-deep-link-wrap"><a class="reader-secondary-link" href="'+deepDiveHref+'">OPEN STANDALONE DEEP DIVE PAGE →</a></p>'+
+        '</section>'+
+        '<div class="reader-actions" data-purpose="reader-actions">'+
+          '<div class="reader-actions-left">'+
+            '<a class="btn primary" href="'+recallHref+'">CHECK ACTIVE RECALL →</a>'+
+            pyqActionHtml+
+          '</div>'+
+          '<a class="reader-next-link" href="'+nextHref+'">'+nextLabel+'</a>'+
+        '</div>'+
+      '</div>'+
+    '</article>'+
     learnerFeedbackHTML('microtopics',k)+
-    '<section class="micro-support-grid" aria-label="Micro-topic learning support">'+
-      '<article class="micro-support-card"><div class="eyebrow">01 · CONSOLIDATE</div><h2>Short Notes</h2><div class="micro-support-copy">'+shortNotes+'</div></article>'+
-      '<article class="micro-support-card"><div class="eyebrow">02 · SELF-CHECK</div><h2>I Understand</h2><div class="micro-support-copy">'+renderLearningRichText(understandPrompt)+'</div><p class="micro-support-hint">Try explaining the idea without looking at the explanation.</p><a class="btn primary" href="'+recallHref+'">CHECK MY RECALL →</a></article>'+
-      '<article class="micro-support-card"><div class="eyebrow">03 · GO DEEPER</div><h2>Detailed Explanation</h2>'+deepContent+'</article>'+
-    '</section>'+
-    nextLinksHtml+
     '</section>';
-  const deepDetails=root.querySelector('.micro-support-details');
-  if(deepDetails&&deepDetails.dataset.deepLoaded!=='1'){
-    deepDetails.addEventListener('toggle',async()=>{
-      if(!deepDetails.open||deepDetails.dataset.deepLoaded==='1'||deepDetails.dataset.deepLoaded==='loading')return;
-      deepDetails.dataset.deepLoaded='loading';
-      const body=deepDetails.querySelector('[data-deep-dive-body]');
-      try{
-        await loadUnitShard('deepDive',u.id);
-        const loadedEntry=CONTENT_POOLS.deepDive?.[k]||{};
-        const loadedText=String(loadedEntry.detailed_explanation||loadedEntry.deep_learning||loadedEntry.deep||m.detailed_explanation||'').trim();
-        if(body){
-          body.innerHTML=loadedText
-            ? renderLearningRichText(loadedText)
-            : '<p class="micro-support-empty">A separate detailed explanation has not been published for this micro-topic yet.</p>';
-        }
-        deepDetails.dataset.deepLoaded='1';
-      }catch(err){
-        deepDetails.dataset.deepLoaded='';
-        if(body)body.innerHTML='<p class="micro-support-empty">Could not load detailed explanation right now. Close and reopen to try again.</p>';
+  wireFeedbackForms(root);
+  const tabs=Array.from(root.querySelectorAll('[role="tab"]'));
+  const panels=Array.from(root.querySelectorAll('[role="tabpanel"]'));
+  const deepPanel=root.querySelector('#panel-deep-dive');
+  const ensureDeepLoaded=async()=>{
+    if(!deepPanel||deepPanel.dataset.deepLoaded==='1'||deepPanel.dataset.deepLoaded==='loading')return;
+    deepPanel.dataset.deepLoaded='loading';
+    const body=deepPanel.querySelector('[data-deep-dive-body]');
+    try{
+      await loadUnitShard('deepDive',u.id);
+      const loadedEntry=CONTENT_POOLS.deepDive?.[k]||{};
+      const loadedText=String(loadedEntry.detailed_explanation||loadedEntry.deep_learning||loadedEntry.deep||m.detailed_explanation||'').trim();
+      if(body)body.innerHTML=renderDeepSections(loadedEntry,loadedText);
+      deepPanel.dataset.deepLoaded='1';
+    }catch(err){
+      deepPanel.dataset.deepLoaded='';
+      if(body)body.innerHTML='<p class="micro-support-empty">Could not load detailed explanation right now. Switch tabs to try again.</p>';
+    }
+  };
+  const activateTab=(tab,{focus=false}={})=>{
+    const targetId=tab.dataset.tabTarget;
+    tabs.forEach(btn=>{
+      const active=btn===tab;
+      btn.setAttribute('aria-selected',active?'true':'false');
+      btn.setAttribute('tabindex',active?'0':'-1');
+    });
+    panels.forEach(panel=>{
+      panel.hidden=panel.id!==targetId;
+    });
+    if(focus)tab.focus();
+    if(targetId==='panel-deep-dive')ensureDeepLoaded();
+  };
+  tabs.forEach((tab,tabIndex)=>{
+    tab.addEventListener('click',()=>activateTab(tab));
+    tab.addEventListener('keydown',ev=>{
+      let nextIdx=-1;
+      if(ev.key==='ArrowRight')nextIdx=(tabIndex+1)%tabs.length;
+      else if(ev.key==='ArrowLeft')nextIdx=(tabIndex-1+tabs.length)%tabs.length;
+      else if(ev.key==='Home')nextIdx=0;
+      else if(ev.key==='End')nextIdx=tabs.length-1;
+      if(nextIdx>=0){
+        ev.preventDefault();
+        activateTab(tabs[nextIdx],{focus:true});
       }
     });
-  }
+  });
 }
 function practice(){
   const box=$('#practiceApp');

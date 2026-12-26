@@ -180,7 +180,7 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
   assert.equal(noMcqGood.record.status, 'RETENTION', 'scheduleRevision("good") must still require a correct MCQ before MASTERED.');
 }
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.22';/, 'The shell cache must be versioned when its precache manifest changes.');
 
 const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
 const appLoaderSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -205,7 +205,7 @@ assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app
 assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.22';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
 assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
 
@@ -224,7 +224,7 @@ for (const file of htmlFiles) {
 assert.equal(styleVersions.size, 1, 'All root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
 assert.deepEqual(homeCssPages, ['index.html'], 'Only index.html may load home.css.');
 assert.deepEqual(adminCssPages, ['admin.html'], 'Only admin.html may load admin.css.');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.22';/, 'The shell cache must be versioned when its precache manifest changes.');
 assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
 assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
 assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
@@ -319,10 +319,15 @@ assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
 const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
 assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
-assert.match(runtime, /micro-support-grid/, 'Micro-topic pages must provide the three learning-support cards.');
-assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise short notes.');
-assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');
-assert.match(runtime, /Detailed Explanation/, 'Micro-topic pages must expose progressive detailed explanation.');
+assert.match(runtime, /class="reader-card"/, 'Micro-topic pages must render the unified reader card.');
+assert.match(runtime, /role="tablist"/, 'Micro-topic pages must provide an accessible tabbed reader.');
+assert.match(runtime, /Core Explanation/, 'Micro-topic reader must expose the Core Explanation tab.');
+assert.match(runtime, /Short Notes &amp; Distinctions/, 'Micro-topic reader must expose the Short Notes & Distinctions tab.');
+assert.match(runtime, /Self-Check/, 'Micro-topic reader must expose the Self-Check tab.');
+assert.match(runtime, /Deep Dive/, 'Micro-topic reader must expose the Deep Dive tab.');
+const deepDiveFnMatch = runtime.match(/function deepDive\(\)\{[\s\S]*?\n\}/);
+assert.ok(deepDiveFnMatch, 'Expected deepDive() renderer in app/runtime.js.');
+assert.doesNotMatch(deepDiveFnMatch[0], /<span>MICRO-TOPIC<\/span>/, 'deepDive() must not render a duplicate MICRO-TOPIC link alongside BACK TO EXPLANATION.');
 assert.match(runtime, /if\(page==='active-recall'\)(?:await\s+|tasks\.push\()loadPool\('activeRecall'\)/, 'Active Recall must load only the activeRecall pool (and optional guidance), not the question bank.');
 const activeRecallMatch = runtime.match(/function activeRecall\(\)\{([\s\S]*?)\n\}/);
 assert.ok(activeRecallMatch, 'Expected activeRecall renderer definition in app/runtime.js.');
