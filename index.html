@@ -12,10 +12,17 @@
 <meta property="og:title" content="UGC NET Psychology — Lessons and PYQs">
 <meta property="og:description" content="90 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta name="robots" content="index, follow">
 <meta name="twitter:title" content="UGC NET Psychology — Lessons and PYQs">
 <meta name="twitter:description" content="90 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23213b69'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' fill='%23ffffff'%3E%CE%A8%3C/text%3E%3C/svg%3E">
+<!-- Analytics: none is active on this site. Owner: to enable analytics, add the provider
+     script here with a real measurement ID (never a placeholder ID), and update the
+     Privacy view (#privacy) first so it states what is collected. -->
 <title>UGC NET Psychology — Lessons and PYQs (Beta)</title>
 <style>
 :root{
@@ -673,7 +680,7 @@ nav.main button{min-height:44px}
 .icon-btn{width:44px;height:44px}
 .link-btn{min-height:40px;padding:6px 4px}
 .crumbs button,.pyq-meta button{min-height:40px}
-footer.site button{min-height:40px}
+footer.site button{min-height:44px}
 .az button{width:44px;height:44px;border-radius:var(--radius-control)}
 .band-filter button,.choice{min-height:44px}
 .btn,.import-label{border-radius:var(--radius-control);min-height:44px}
@@ -1093,11 +1100,20 @@ input,select,textarea{border-radius:var(--radius-control)}
 
 /* ---------- Release: beta tag, footer/report links ---------- */
 .beta-tag{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 8px;border:1px solid var(--blue-line-strong);border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-footer.site .foot-nav a{display:inline-block;padding:6px 0;color:var(--footer-ink);font-size:14.5px;text-decoration:none}
+footer.site .foot-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;color:var(--footer-ink);font-size:14.5px;text-decoration:none}
 footer.site .foot-nav a:hover{color:var(--white);text-decoration:underline}
 .foot-note a{color:var(--footer-ink)}
 .foot-note a:hover{color:var(--white)}
 .report-row{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+/* About / Privacy / Terms */
+.info-page{max-width:760px;padding-top:8px;padding-bottom:8px}
+.info-page h2{font-size:21px;margin:30px 0 8px}
+.info-page p,.info-page li{line-height:1.72}
+.info-page p{margin:0 0 12px}
+.info-page ul{margin:0 0 12px;padding-left:22px}
+.info-page li{margin:0 0 6px}
+.info-meta{color:var(--muted);font-size:14px}
+.info-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .report-row a{color:var(--blue);font-weight:600}
 .pyq-card .report-row{margin:0;padding:0 18px 16px}
 </style>
@@ -1122,10 +1138,10 @@ footer.site .foot-nav a:hover{color:var(--white);text-decoration:underline}
       <button data-nav="settings">Study settings</button>
     </nav>
     <button class="icon-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
     </button>
     <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
   <div class="search-drawer" id="searchDrawer">
@@ -1156,7 +1172,7 @@ footer.site .foot-nav a:hover{color:var(--white);text-decoration:underline}
 
     <div class="wrap" id="homeSections"></div>
 
-    <section class="band"><div class="wrap">
+    <section class="band" id="chapters"><div class="wrap">
       <div class="sec-head"><h2>Chapters</h2></div>
       <div class="unit-grid" id="unitGrid"></div>
     </div></section>
@@ -1278,6 +1294,94 @@ footer.site .foot-nav a:hover{color:var(--white);text-decoration:underline}
     <div class="page-head"><h1>Study settings</h1></div>
     <div id="adminBody"></div>
   </div></div>
+
+  <!-- ABOUT -->
+  <div class="view" id="view-about"><div class="wrap info-page">
+    <div class="page-head"><h1>About</h1></div>
+    <p>UGC NET Psychology is a free study resource for the NTA UGC NET Psychology paper. It organises the syllabus into chapters, topics and micro-topics, teaches the highest-weightage micro-topics as full lessons, and maps previous-year questions (PYQs) to the exact part of the syllabus each one tests.</p>
+    <h2>What is here</h2>
+    <ul>
+      <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
+      <li><strong>90 full lessons</strong> on the micro-topics NET asks about most, each with practice questions and recall prompts.</li>
+      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 600 answers (June 2024–June 2026) are verified; the rest are scored separately against the answer stored with each question, and 12 questions with flawed keys are not scored.</li>
+      <li>A daily plan, revision queue, practice sets and a mastery view, all computed from the mapped question bank.</li>
+    </ul>
+    <h2>How to use it</h2>
+    <ul>
+      <li><strong>Today</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
+      <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
+      <li><strong>PYQs</strong> is the question bank. Filter by chapter, topic, micro-topic, band or paper.</li>
+      <li><strong>Search</strong> covers lessons, core notes, theorists and question text.</li>
+    </ul>
+    <h2>Beta limits, stated plainly</h2>
+    <ul>
+      <li>463 micro-topics have core notes but no full lesson yet. They are labelled “Lesson pending” — nothing is padded out to look finished.</li>
+      <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
+      <li>Answers before June 2024 are not verified. Always check against the official answer key before relying on one.</li>
+      <li>Progress is saved only in this browser, on this device. See <a href="#privacy">Privacy</a>.</li>
+    </ul>
+    <h2>Contact</h2>
+    <p>Found an error, or have a suggestion? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Open an issue on GitHub</a> — that is the contact route for this site. There is no contact form and no email address is collected here.</p>
+    <p class="info-meta">Independent study resource, in beta. Not affiliated with NTA or UGC. See <a href="#terms">Terms</a>.</p>
+    <div class="info-actions">
+      <button class="btn" type="button" data-nav="today">Start today’s plan</button>
+      <button class="btn ghost" type="button" data-nav="home">Browse chapters</button>
+    </div>
+  </div></div>
+
+  <!-- PRIVACY -->
+  <div class="view" id="view-privacy"><div class="wrap info-page">
+    <div class="page-head"><h1>Privacy</h1></div>
+    <p class="info-meta">Last updated 27 December 2026.</p>
+    <p>This site has no accounts and collects nothing about you. Your study data stays in your own browser.</p>
+    <h2>What is stored, and where</h2>
+    <p>To make the daily plan, revision queue and progress work, the site saves the following in this browser’s local storage, on this device only:</p>
+    <ul>
+      <li>Study settings (lessons and PYQs per day, minutes target, filters).</li>
+      <li>Progress: completed lessons, practice scores, confidence ratings, PYQ attempts.</li>
+      <li>Bookmarks, reading position, revision schedule and daily plans.</li>
+    </ul>
+    <p>None of it is sent anywhere. There is no server behind this site to send it to.</p>
+    <h2>What is not collected</h2>
+    <ul>
+      <li>No accounts, names, email addresses or passwords.</li>
+      <li>No analytics or tracking scripts are active, and no tracking cookies are set — so there is no cookie banner to dismiss.</li>
+      <li>No advertising.</li>
+    </ul>
+    <p>If analytics is ever added, this page will say what is collected before it is switched on.</p>
+    <h2>Your controls</h2>
+    <ul>
+      <li><strong>Export a backup</strong> or <strong>reset progress</strong> any time in <button class="link-btn" type="button" data-nav="settings">Study settings</button>. The exported file is yours; keep it somewhere safe, because clearing this browser’s site data removes the saved copy.</li>
+      <li>Clearing site data for this site in your browser deletes everything listed above.</li>
+    </ul>
+    <h2>External links</h2>
+    <p>Report and contact links open GitHub issues, and one answer-key link opens the official NTA PDF. Those sites have their own privacy policies; anything you post in a GitHub issue is public there.</p>
+    <h2>Questions</h2>
+    <p>Ask via <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">GitHub issues</a>. See also <a href="#terms">Terms</a> and <a href="#about">About</a>.</p>
+  </div></div>
+
+  <!-- TERMS -->
+  <div class="view" id="view-terms"><div class="wrap info-page">
+    <div class="page-head"><h1>Terms</h1></div>
+    <p class="info-meta">Last updated 27 December 2026.</p>
+    <h2>What this site is</h2>
+    <p>A free, independent study resource for UGC NET Psychology, currently in <strong>beta</strong>. It is not affiliated with, endorsed by, or connected to NTA or UGC.</p>
+    <h2>Accuracy</h2>
+    <ul>
+      <li>Content is still under review and may contain errors, including in lessons, core notes and stored answer keys.</li>
+      <li>Only the 600 answers marked verified (June 2024–June 2026) have been checked; every other answer is shown as stored. Verify answers against the official NTA answer keys before relying on them.</li>
+      <li>Nothing here guarantees a result in the exam.</li>
+    </ul>
+    <h2>Use</h2>
+    <ul>
+      <li>Use the site for your own exam preparation.</li>
+      <li>Past-paper questions remain the property of their respective owners and are reproduced here for study.</li>
+      <li>The educational content about disorders and interventions is for exam preparation, not medical advice.</li>
+      <li>The site may change or be unavailable at any time while it is in beta; your saved progress lives in your browser (see <a href="#privacy">Privacy</a>), so export a backup from Study settings if it matters to you.</li>
+    </ul>
+    <h2>Errors and contact</h2>
+    <p>Spotted a mistake? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report it on GitHub</a> and it will be checked. See also <a href="#about">About</a>.</p>
+  </div></div>
 </main>
 
 <footer class="site">
@@ -1293,7 +1397,10 @@ footer.site .foot-nav a:hover{color:var(--white);text-decoration:underline}
         <button data-nav="mastery">Mastery</button>
         <button data-nav="progress">Progress</button>
         <button data-nav="settings">Study settings</button>
-        <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a>
+        <a href="#about">About</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#terms">Terms</a>
+        <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact / report an error</a>
       </nav>
     </div>
     <div class="foot-note">
@@ -4611,7 +4718,7 @@ function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 var appReady=false,storageWarningShown=false;
 function chevHTML(){
-  return '<span class="row-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>';
+  return '<span class="row-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>';
 }
 function focusElement(el){
   if(!el)return;
@@ -4708,9 +4815,11 @@ function emptyHTML(title,body,btnLabel,btnNav){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",results:"home",lesson:"home",today:"today",practice:"practice",revision:"revision",pyqs:"pyqs",mastery:"mastery",progress:"progress",settings:"settings"};
+var NAV_FOR={home:"home",results:"home",lesson:"home",today:"today",practice:"practice",revision:"revision",pyqs:"pyqs",mastery:"mastery",progress:"progress",settings:"settings",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Lessons and PYQs (Beta)",today:"Today — UGC NET Psychology",practice:"Practice — UGC NET Psychology",revision:"Revision — UGC NET Psychology",pyqs:"PYQs — UGC NET Psychology",mastery:"Mastery — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
+  if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
   $$(".view").forEach(function(v){v.classList.remove("on");});
   var view=$("#view-"+name);
   view.classList.add("on");
@@ -6587,7 +6696,8 @@ function renderTodayCard(){
     +' · '+plan.pyqIds.length+' PYQs'+(settings.verifiedOnly?" (verified answers only)":"")+'</p>'
     +'<div class="today-bar" role="progressbar" aria-valuenow="'+tp.pct+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+tp.done+' of '+tp.total+' tasks" aria-label="Today’s tasks completed"><i style="transform:scaleX('+(tp.total?tp.done/tp.total:0)+')"></i></div>'
     +'<div class="tc-actions"><button class="btn" type="button" data-nav="today">'
-    +(plan.completed?"Review today":tp.done?"Continue today":"Start today")+'</button>'
+    +(plan.completed?"Review today’s plan":tp.done?"Continue today’s plan":"Start today’s plan")+'</button>'
+    +'<button class="btn ghost" type="button" data-scroll="chapters">Browse chapters</button>'
     +'<button class="btn ghost" type="button" data-swap-slot="0">Swap lesson</button></div>'
     +'</section>';
 }
@@ -6983,9 +7093,10 @@ function showNotFound(){
   $("#resultsCrumbs").innerHTML="";
   $("#resultsCount").textContent="";
   $("#bandFilter").innerHTML="";
-  $("#resultsBody").innerHTML='<div class="empty"><p>Check the link, or start from today’s task or the lesson list.</p>'
-    +'<button class="btn" type="button" data-nav="today">Open today’s task</button> '
-    +'<button class="btn ghost" type="button" data-nav="home">Browse lessons</button></div>';
+  $("#resultsBody").innerHTML='<div class="empty"><p>Check the link, or start again from one of these.</p>'
+    +'<button class="btn" type="button" data-nav="today">Start today’s plan</button> '
+    +'<button class="btn ghost" type="button" data-nav="home">Browse chapters</button> '
+    +'<button class="btn ghost" type="button" data-open-search>Search</button></div>';
   showView("results");
 }
 /* ================= URL hash state (refresh / share restores the view) ================= */
@@ -7018,6 +7129,7 @@ function routeFromHash(){
       goNav(head);return true;
     }
     if(head==="today"||head==="progress"){goNav(head);return true;}
+    if(head==="about"||head==="privacy"||head==="terms"){goNav(head);return true;}
     if(head==="settings"||head==="admin"){goNav("settings");if(head==="admin"){try{history.replaceState(null,"","#settings");}catch(e){}}return true;}
     if(head==="mastery"){
       var sec=["intelligence","architecture","prediction","coverage"].indexOf(parts[1])>-1?parts[1]:null;
@@ -7884,6 +7996,14 @@ function pendingMasteryHTML(m){
 
 /* ================= Wiring ================= */
 document.addEventListener("click",function(e){
+  var openSearch=e.target.closest("[data-open-search]");
+  if(openSearch){setMenuOpen(false,false);setSearchOpen(true,false);return;}
+  var scrollToEl=e.target.closest("[data-scroll]");
+  if(scrollToEl){var target=document.getElementById(scrollToEl.getAttribute("data-scroll"));
+    if(target){var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try{target.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});}
+      catch(err){target.scrollIntoView();}}
+    return;}
   var nav=e.target.closest("[data-nav]");
   if(nav){goNav(nav.getAttribute("data-nav"));return;}
   var bf=e.target.closest("[data-bandfilter]");
