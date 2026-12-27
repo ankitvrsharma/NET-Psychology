@@ -1538,6 +1538,42 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
   header.site,footer.site,.search-drawer{display:none!important}
   body{background:#fff}
 }
+
+/* Audit-fix layer: five destinations, hub tabs, onboarding */
+.hub-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.hub-tabs button{border:1.5px solid var(--control-line);background:var(--white);color:var(--navy);
+  border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;min-height:44px}
+.hub-tabs button:hover{border-color:var(--blue);color:var(--blue)}
+.hub-tabs button[aria-current="page"]{background:var(--navy);border-color:var(--navy);color:var(--white)}
+.onboard-card{border:1.5px solid var(--control-line);border-radius:var(--radius-panel,14px);
+  background:var(--white);padding:22px;margin:22px 0 4px}
+.onboard-card h2{margin:0 0 6px;font-size:20px}
+.onboard-card p{color:var(--muted);margin:0 0 16px;max-width:56em}
+.onboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.onboard-grid label{display:block;font-weight:700;color:var(--navy);font-size:14px}
+.onboard-grid label small{display:block;font-weight:500;color:var(--muted);margin:2px 0 8px}
+.onboard-grid input,.onboard-grid select{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;
+  border:1.5px solid var(--control-line);border-radius:10px;background:var(--white);color:inherit;min-height:44px}
+.onboard-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.backup-prompt{border:1.5px solid var(--control-line);border-radius:var(--radius-panel,14px);
+  background:var(--soft);padding:18px 20px;margin:18px 0}
+.backup-prompt h2{margin:0 0 6px;font-size:18px}
+.backup-prompt p{margin:0 0 12px;color:var(--ink-soft)}
+#view-home.returning .hero{padding-top:18px}
+#view-home.returning .hero h1{font-size:clamp(24px,3vw,32px)}
+#view-home.returning .today-card{margin-top:18px}
+@media(max-width:820px){.onboard-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  #view-home.on{display:flex;flex-direction:column}
+  #view-home #todayCardWrap{order:1}
+  #view-home #continueWrap{order:2}
+  #view-home .hero{order:3;padding-top:14px}
+  #view-home #onboardWrap{order:4}
+  #view-home #homeSections{order:5}
+  #view-home .hero h1{font-size:26px}
+  #view-home .hero .loop-strip,#view-home .hero .loop-note{display:none}
+  #view-home .today-card{margin-top:14px}
+}
 </style>
 </head>
 <body>
@@ -1550,25 +1586,10 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
       <span class="name">UGC NET <strong>Psychology</strong><span class="beta-tag">Beta</span></span>
     </button>
     <nav class="main" id="mainNav" aria-label="Main">
-      <div class="nav-group">
-        <button type="button" class="nav-group-btn" aria-expanded="false" aria-haspopup="true">Learn<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="nav-panel">
-          <button data-nav="paper2">Paper 2 chapters</button>
-          <button data-nav="today">Daily Learning</button>
-          <button data-nav="quicklearn">Quick Learn</button>
-          <button data-nav="paper1">Paper 1</button>
-        </div>
-      </div>
-      <div class="nav-group">
-        <button type="button" class="nav-group-btn" aria-expanded="false" aria-haspopup="true">Practise<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="nav-panel">
-          <button data-nav="dailypractice">Daily Practice</button>
-          <button data-nav="practice">Practice</button>
-          <button data-nav="pyqs">PYQ bank</button>
-        </div>
-      </div>
-      <button data-nav="recall">Active Recall</button>
-      <button data-nav="revision">Revision</button>
+      <button data-nav="today">Today</button>
+      <button data-nav="chapters">Learn</button>
+      <button data-nav="practice">Practise</button>
+      <button data-nav="revision">Revise</button>
       <button data-nav="progress">Progress</button>
     </nav>
     <button class="search-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer">
@@ -1594,45 +1615,39 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
   <div class="view on" id="view-home">
     <div class="wrap hero">
       <h1>Learn UGC NET Psychology, one micro-topic at a time</h1>
-      <p class="lede">Book-style lessons and past-paper questions for Paper 2, organised by chapter, topic and micro-topic — so you always know what to study next.</p>
-      <div class="hero-actions">
-        <button class="btn btn-lg" type="button" data-nav="today">Start today’s plan</button>
-        <button class="btn ghost btn-lg" type="button" data-scroll="chapters">Browse chapters</button>
-      </div>
+      <p class="lede">Book-style lessons and past-paper questions for Paper 2, organised by chapter and topic. A <strong>micro-topic</strong> is one small, named piece of the syllabus — the unit every lesson and question here is mapped to.</p>
       <p class="hero-counts">10 chapters · 118 topics · 553 micro-topics · 90 lessons · 2,483 PYQs mapped to the syllabus (2009–2026)</p>
       <ol class="loop-strip" aria-label="How learning works here"><li><span class="stage">Understand</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Retrieve</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Apply</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Interleave</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Space</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Master</span></li></ol>
-      <p class="loop-note">Understand a micro-topic, retrieve it from memory, apply it to questions, mix it with related topics, space the revision — mastery is judged from that evidence, never from reading alone.</p>
-      <form class="search-row" id="heroSearchForm" role="search">
-        <label class="visually-hidden" for="heroSearchInput">Search chapters, topics and micro-topics</label><input id="heroSearchInput" type="search" placeholder="Search a topic — try “working memory”" aria-describedby="heroSearchInputError">
-        <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search</button>
-      </form>
-      <p class="search-error" id="heroSearchInputError" role="alert" hidden></p>
+      <p class="loop-note">Understand a micro-topic, retrieve it from memory, apply it to questions, mix it with related topics, space the revision. Mastery is <strong>provisional</strong> — judged from that recall, practice and revision evidence, never from reading alone.</p>
+
     </div>
 
     <div class="wrap" id="todayCardWrap"></div>
     <div class="wrap" id="continueWrap"></div>
-
-    <section class="band" id="chapters"><div class="wrap">
-      <div class="sec-head"><h2>Paper 2 chapters</h2><span class="sub">Start anywhere — chapters are in syllabus order</span></div>
-      <div class="unit-grid" id="unitGrid"></div>
-    </div></section>
+    <div class="wrap" id="onboardWrap"></div>
 
     <div class="wrap" id="homeSections"></div>
+  </div>
 
+  <!-- LEARN: CHAPTERS -->
+  <div class="view" id="view-chapters"><div class="wrap">
+    <div class="page-head"><h1>Paper 2 chapters</h1>
+    <p>Ten chapters in syllabus order. Each chapter breaks into topics, and each topic into micro-topics — one small, named piece of the syllabus, with core notes for every one and a full lesson where NET asks most.</p></div>
+    <div class="unit-grid" id="unitGrid"></div>
     <section class="band"><div class="wrap">
       <details class="browse-more">
-        <summary>Browse another way — PYQ band or A–Z</summary>
+        <summary>Browse another way — how often asked, or A–Z</summary>
         <div id="bandSection">
-          <h3 class="browse-sub">Micro-topics by PYQ band</h3>
-          <div class="band-row" id="bandRow" role="group" aria-label="Browse micro-topics by PYQ frequency band"></div>
-          <details class="help-details"><summary>What the bands mean</summary><p>Every PYQ is mapped to a chapter and topic; most are mapped to a specific micro-topic. Band A means 8 or more PYQs mapped to that micro-topic, B means 4–7, C means 2–3, D means 1.</p></details>
+          <h3 class="browse-sub">Micro-topics by how often NET asks them</h3>
+          <div class="band-row" id="bandRow" role="group" aria-label="Browse micro-topics by how often they are asked"></div>
+          <details class="help-details"><summary>What “asked 8+ times” means</summary><p>Every PYQ is mapped to a chapter and topic; most are mapped to a specific micro-topic. The label counts the PYQs mapped to that micro-topic: asked 8+ times, 4–7 times, 2–3 times, once, or not asked yet. Start with the most-asked.</p></details>
         </div>
         <h3 class="browse-sub">Micro-topics A–Z</h3>
         <div class="az" id="azRow" role="group" aria-label="Browse topics alphabetically"></div>
         <div id="azResults" style="margin-top:16px"></div>
       </details>
     </div></section>
-  </div>
+  </div></div>
 
   <!-- SEARCH / UNIT RESULTS -->
   <div class="view" id="view-results"><div class="wrap">
@@ -1648,22 +1663,25 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
 
   <!-- PRACTICE -->
   <div class="view" id="view-practice"><div class="wrap">
-    <div class="page-head"><h1>Practice</h1>
-    <p>Apply what you studied: by topic, by unit, interleaved across related topics, or exam-style from the PYQ bank.</p></div>
+    <div class="page-head"><h1>Practise</h1>
+    <p>Apply what you studied: today’s set, by topic, mixed across related topics, or the full PYQ bank.</p></div>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic" aria-current="page">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
     <div id="practiceBody"></div>
   </div></div>
 
   <!-- REVISION -->
   <div class="view" id="view-revision"><div class="wrap">
-    <div class="page-head"><h1>Revision</h1>
-    <p>Revision due first, then next revision dates. Spacing is what makes recall stick.</p></div>
+    <div class="page-head"><h1>Revise</h1>
+    <p>What is due first, then next revision dates. Spacing is what makes recall stick.</p></div>
+    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision" aria-current="page">Due</button><button type="button" data-nav="recall">Active Recall</button><button type="button" data-nav="quicklearn">Quick distinctions</button></nav>
     <div id="revisionBody"></div>
   </div></div>
 
   <!-- PYQS -->
   <div class="view" id="view-pyqs"><div class="wrap">
-    <div class="page-head"><h1>PYQs</h1>
+    <div class="page-head"><h1>PYQ bank</h1>
     <p>2,483 questions from June 2009 to June 2026, every one mapped to a chapter and topic in the syllabus. Answers for the June 2009–December 2011 papers are not verified and count only in the stored-answer score.</p><p class="report-row">Spotted an error in a question or answer? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p></div>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs" aria-current="page">PYQ bank</button></nav>
     <div id="pyqHub"></div>
     <div id="pyqBank"></div>
     <div id="pyqAll">
@@ -1672,7 +1690,7 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
         <li>Only 600 questions from June 2024 to June 2026 count in the <strong>verified-answer score</strong>: 500 answers were checked against a workbook, and 100 June 2025 answers link to the official final answer key.</li>
         <li>The other 1,583 questions are scored separately against the answer stored with each question. The two scores are never combined.</li>
         <li><strong>12 questions are not scored</strong> because options are duplicated or missing, a passage is missing, or the stored answer key is flawed. Each one shows the reason; keys are shown as stored, never silently changed.</li>
-        <li>Band A means 8 or more PYQs mapped to a micro-topic; B means 4–7, C means 2–3 and D means 1. 91 questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
+        <li>“Asked 8+ times” means 8 or more PYQs mapped to that micro-topic; the other labels are 4–7 times, 2–3 times, and once. 91 questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
         <li>Questions and explanations are shown as stored, including copying errors. Explanations marked “standard wording” were not separately checked.</li>
       </ul>
     </details>
@@ -1693,7 +1711,7 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
         <div class="pyq-more-grid">
           <label>Topic<select id="pyqTopic"></select></label>
           <label>Micro-topic<select id="pyqMicro"></select></label>
-          <label>PYQ band<select id="pyqBand"></select></label>
+          <label>How often asked<select id="pyqBand"></select></label>
           <label>Paper<select id="pyqSession"></select></label>
           <label>Question type<select id="pyqKind"></select></label>
         </div>
@@ -1728,8 +1746,8 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
 
   <!-- TODAY -->
   <div class="view" id="view-today"><div class="wrap">
-    <div class="page-head"><h1>Daily Learning</h1>
-    <p>Today’s plan: understand, retrieve, apply. A fresh plan starts after midnight.</p></div>
+    <div class="page-head"><h1>Today</h1>
+    <p>One plan for the day: understand, retrieve, apply. A fresh plan starts after midnight.</p></div>
     <div id="todayBody"></div>
   </div></div>
 
@@ -1748,28 +1766,27 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
       <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
       <li><strong>90 full lessons</strong> on the micro-topics NET asks about most, each with practice questions and recall prompts.</li>
       <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 600 answers (June 2024–June 2026) are verified; the rest are scored separately against the answer stored with each question, and 12 questions with flawed keys are not scored.</li>
-      <li>Daily Learning, Daily Practice, Quick Learn, Active Recall, Revision, Practice and Progress, all computed from the mapped question bank.</li>
+      <li>Five destinations — Today, Learn, Practise, Revise and Progress — all computed from the mapped question bank.</li>
     </ul>
     <h2>How to use it</h2>
     <ul>
-      <li><strong>Daily Learning</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
-      <li><strong>Paper 2</strong> is the unit list. Open a unit to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
-      <li><strong>Practice</strong> covers topic, unit, mixed and exam-style practice; the full PYQ bank (footer) filters by unit, topic, micro-topic, band or paper.</li>
+      <li><strong>Today</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
+      <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
+      <li><strong>Practise</strong> has four tabs: today’s set, by topic, mixed topics, and the full PYQ bank, which filters by chapter, topic, micro-topic, how often asked, or paper.</li>
+      <li><strong>Revise</strong> holds what is due, Active Recall, and quick distinctions.</li>
       <li><strong>Search</strong> covers lessons, core notes, theorists and question text.</li>
     </ul>
     <h2>How learning works here</h2>
-    <p><strong>Understand → Retrieve → Apply → Interleave → Space → Master.</strong> Daily Learning teaches one micro-topic properly; Active Recall makes you retrieve it from memory; Daily Practice and Practice apply it to questions; interleaved sets mix related and previously studied topics so you learn to tell them apart; Revision spaces the next encounter; mastery is judged from that evidence.</p>
+    <p><strong>Understand → Retrieve → Apply → Interleave → Space → Master.</strong> Today teaches one micro-topic properly; Active Recall makes you retrieve it from memory; Practise applies it to questions; mixed sets interleave related and previously studied topics so you learn to tell them apart; Revise spaces the next encounter; mastery is judged from that evidence.</p>
     <ul>
-      <li><strong>Daily Learning</strong> — today’s lesson, recall and questions.</li>
-      <li><strong>Daily Practice</strong> — today’s PYQs plus an interleaved mixed set.</li>
-      <li><strong>Quick Learn</strong> — short distinctions from studied and high-yield topics.</li>
-      <li><strong>Active Recall</strong> — write from memory, reveal, rate yourself; a missed recall brings revision closer.</li>
-      <li><strong>Revision</strong> — schedule revision, see what revision is due, mark revision completed. Miss a revision by more than 5 days and it resets to the 7-day stage; miss by more than 8 days and it resets to the 14-day stage, because the spacing benefit has decayed.</li>
+      <li><strong>Today</strong> — the day’s lesson, recall and questions in one plan.</li>
+      <li><strong>Practise</strong> — today’s PYQs, topic practice, mixed sets and the PYQ bank.</li>
+      <li><strong>Revise</strong> — what is due, Active Recall (write from memory, reveal, rate yourself; a missed recall brings revision closer), and quick distinctions. Miss a revision by more than 5 days and it resets to the 7-day stage; miss by more than 8 days and it resets to the 14-day stage, because the spacing benefit has decayed.</li>
     </ul>
     <h2>Mastery, provisionally</h2>
     <p>The agreed mastery criteria are still being finalised, so the site shows a <strong>provisional</strong> judgement from evidence only: lesson completed, active recall completed, practice accuracy, and revision completed. Reading or marking a lesson understood never counts as mastery on its own. A failed recall moves the next revision closer instead of letting the schedule drift.</p>
     <h2>Paper 1</h2>
-    <p>Paper 1 is not yet built. It will be a separate area with its own structure; nothing for it is shown until its content exists and has been reviewed.</p>
+    <p>Paper 1 is coming later. It will be a separate area with its own structure; nothing for it is shown until its content exists and has been reviewed.</p>
     <h2>Beta limits, stated plainly</h2>
     <ul>
       <li>463 micro-topics have core notes but no full lesson yet. They are labelled “Lesson pending” — nothing is padded out to look finished.</li>
@@ -1842,8 +1859,9 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
 
   <!-- DAILY PRACTICE -->
   <div class="view" id="view-dailypractice"><div class="wrap">
-    <div class="page-head"><h1>Daily Practice</h1>
-    <p>Apply today’s learning: the day’s PYQs, then an interleaved set that mixes related and previously studied topics.</p></div>
+    <div class="page-head"><h1>Practise today</h1>
+    <p>Apply today’s learning: the day’s PYQs, then a mixed set that brings related and previously studied topics together.</p></div>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice" aria-current="page">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
     <div id="dailyPracticeBody"></div>
   </div></div>
 
@@ -1851,13 +1869,15 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
   <div class="view" id="view-recall"><div class="wrap">
     <div class="page-head"><h1>Active Recall</h1>
     <p>Retrieve before you re-read. Write what you remember, reveal the reference answer, then rate yourself honestly.</p></div>
+    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision">Due</button><button type="button" data-nav="recall" aria-current="page">Active Recall</button><button type="button" data-nav="quicklearn">Quick distinctions</button></nav>
     <div id="recallBody"></div>
   </div></div>
 
   <!-- QUICK LEARN -->
   <div class="view" id="view-quicklearn"><div class="wrap">
-    <div class="page-head"><h1>Quick Learn</h1>
-    <p>Short distinctions and one-liners drawn from topics you have studied and the highest-yield micro-topics — reinforcement, not random trivia.</p></div>
+    <div class="page-head"><h1>Quick distinctions</h1>
+    <p>Short distinctions and one-liners drawn from topics you have studied and the most-asked micro-topics — reinforcement, not random trivia.</p></div>
+    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision">Due</button><button type="button" data-nav="recall">Active Recall</button><button type="button" data-nav="quicklearn" aria-current="page">Quick distinctions</button></nav>
     <div id="quickLearnBody"></div>
   </div></div>
 
@@ -1866,8 +1886,8 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
     <div class="page-head"><h1>Paper 1</h1></div>
     <p><strong>Not yet built.</strong> Paper 1 will live here as its own area, with its own units, topics and micro-topics. It is deliberately not folded into the Paper 2 units, and no placeholder lessons or questions are shown as if they were real content.</p>
     <p>Until its syllabus structure is verified and its content is written and reviewed, this page stays empty rather than padded. Paper 2 is complete enough to study today:</p>
-    <p><button class="btn" type="button" data-nav="paper2">Open Paper 2 units</button>
-    <button class="btn ghost" type="button" data-nav="today">Daily Learning</button></p>
+    <p><button class="btn" type="button" data-nav="chapters">Open Paper 2 chapters</button>
+    <button class="btn ghost" type="button" data-nav="today">Today’s plan</button></p>
   </div></div>
 </main>
 
@@ -1878,19 +1898,21 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
       <p class="foot-tag">Free lessons, practice and revision — saved only on your device.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
-      <span class="foot-label">Learn</span>
+      <span class="foot-label">Today</span>
       <button data-nav="home">Home</button>
-      <button data-nav="paper2">Paper 2 chapters</button>
-      <button data-nav="today">Daily Learning</button>
-      <button data-nav="quicklearn">Quick Learn</button>
-      <button data-nav="paper1">Paper 1</button>
+      <button data-nav="today">Today’s plan</button>
+      <span class="foot-label">Learn</span>
+      <button data-nav="chapters">Paper 2 chapters</button>
+      <button data-nav="paper1">Paper 1 (coming later)</button>
       <span class="foot-label">Practise</span>
-      <button data-nav="dailypractice">Daily Practice</button>
-      <button data-nav="practice">Practice</button>
+      <button data-nav="dailypractice">Today’s practice</button>
+      <button data-nav="practice">By topic &amp; mixed</button>
       <button data-nav="pyqs">PYQ bank</button>
+      <span class="foot-label">Revise</span>
+      <button data-nav="revision">Due</button>
       <button data-nav="recall">Active Recall</button>
-      <button data-nav="revision">Revision</button>
-      <span class="foot-label">Your study</span>
+      <button data-nav="quicklearn">Quick distinctions</button>
+      <span class="foot-label">Progress</span>
       <button data-nav="progress">Progress</button>
       <button data-nav="mastery">PYQ intelligence</button>
       <button data-nav="settings">Study settings</button>
@@ -4131,12 +4153,15 @@ LESSONS.forEach(function(l){
   l.unit=micro.u;l.topic=micro.tt;l.micro=micro.mt;l.microKey=micro.key;
   l.topicId=micro.t;l.pyq=micro.pyq;l.band=micro.band;
 });
+function bandLabel(band){
+  return {A:"Asked 8+ times",B:"Asked 4–7 times",C:"Asked 2–3 times",D:"Asked once",none:"Not asked yet"}[band]||"Not asked yet";
+}
 function bandChipHTML(pyq,band){
   var showBands=(typeof settings==="undefined"||!settings||settings.showBands);
   var showCounts=(typeof settings==="undefined"||!settings||settings.showPyqCounts);
   if(!showBands)return "";
-  if(!band||band==="none"||!pyq)return '<span class="chip bandnone" data-band-chip="'+(pyq||0)+':none">'+(showCounts?"No PYQs mapped":"No band")+'</span>';
-  return '<span class="chip band'+band+'" data-band-chip="'+pyq+':'+band+'">Band '+band+(showCounts?' · '+pyq+' PYQ'+(pyq===1?"":"s"):"")+'</span>';
+  if(!band||band==="none"||!pyq)return '<span class="chip bandnone" data-band-chip="'+(pyq||0)+':none">Not asked yet</span>';
+  return '<span class="chip band'+band+'" data-band-chip="'+pyq+':'+band+'">'+bandLabel(band)+(showCounts&&pyq>1?' · '+pyq+' PYQs':"")+'</span>';
 }
 function refreshBandChips(){
   $$("[data-band-chip]").forEach(function(el){
@@ -4767,12 +4792,12 @@ function renderPYQFilters(){
   }
   var bandCounts={A:0,B:0,C:0,D:0,none:0};
   PYQS.forEach(function(p){if(p.micro)bandCounts[p.band||"none"]++;});
-  $("#pyqBand").innerHTML=pyqOpt("all","All bands",f.band)
-    +pyqOpt("A","Band A micro-topics ("+bandCounts.A+" PYQs)",f.band)
-    +pyqOpt("B","Band B micro-topics ("+bandCounts.B+" PYQs)",f.band)
-    +pyqOpt("C","Band C micro-topics ("+bandCounts.C+" PYQs)",f.band)
-    +pyqOpt("D","Band D micro-topics ("+bandCounts.D+" PYQs)",f.band)
-    +pyqOpt("none","No PYQs mapped to micro-topic ("+bandCounts.none+" PYQs)",f.band);
+  $("#pyqBand").innerHTML=pyqOpt("all","All micro-topics",f.band)
+    +pyqOpt("A",bandLabel("A")+" ("+bandCounts.A+" PYQs)",f.band)
+    +pyqOpt("B",bandLabel("B")+" ("+bandCounts.B+" PYQs)",f.band)
+    +pyqOpt("C",bandLabel("C")+" ("+bandCounts.C+" PYQs)",f.band)
+    +pyqOpt("D",bandLabel("D")+" ("+bandCounts.D+" PYQs)",f.band)
+    +pyqOpt("none",bandLabel("none")+" ("+bandCounts.none+" PYQs)",f.band);
   var sessCounts={};PYQS.forEach(function(p){sessCounts[p.sessionIdx]=(sessCounts[p.sessionIdx]||0)+1;});
   $("#pyqSession").innerHTML=pyqOpt("all","All papers ("+PYQ_SESSIONS.length+")",f.session)
     +PYQ_SESSIONS.map(function(s,i){return [s,i];}).sort(function(a,b){return sessionChrono(b[0])-sessionChrono(a[0]);}).map(function(x){
@@ -5062,7 +5087,8 @@ function openSessionBank(idx){
 var STORE_KEY="ugcnetpsychology.v1";
 var DEFAULT_SETTINGS={lessonsPerDay:1,pyqsPerDay:10,recall:true,practice:true,
   minutesTarget:45,focusUnit:"all",priority:"bandA",verifiedOnly:true,
-  showBands:true,showPending:true,showPyqCounts:true,pyqBankDefault:"all"};
+  showBands:true,showPending:true,showPyqCounts:true,pyqBankDefault:"all",
+  examDate:"",confidenceLevel:"",onboarded:false,lastExport:""};
 var storageOK=true;
 function cloneJSON(o){return JSON.parse(JSON.stringify(o));}
 function isPlainObj(o){return !!o&&typeof o==="object"&&!Array.isArray(o);}
@@ -5079,6 +5105,10 @@ function sanitizeSettings(raw){
   if(raw.focusUnit==="all"||/^(10|[1-9])$/.test(String(raw.focusUnit)))out.focusUnit=String(raw.focusUnit);
   if(["bandA","syllabus","weakest"].indexOf(raw.priority)>-1)out.priority=raw.priority;
   if(["all","verified","tagged"].indexOf(raw.pyqBankDefault)>-1)out.pyqBankDefault=raw.pyqBankDefault;
+  if(typeof raw.examDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.examDate))out.examDate=raw.examDate;
+  if(["starting","some","final"].indexOf(raw.confidenceLevel)>-1)out.confidenceLevel=raw.confidenceLevel;
+  if(typeof raw.onboarded==="boolean")out.onboarded=raw.onboarded;
+  if(typeof raw.lastExport==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.lastExport))out.lastExport=raw.lastExport;
   return out;
 }
 function validDateKey(k){return typeof k==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(k);}
@@ -5340,8 +5370,8 @@ function emptyHTML(title,body,btnLabel,btnNav){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",results:"paper2",lesson:"paper2",today:"today",dailypractice:"dailypractice",recall:"recall",quicklearn:"quicklearn",practice:"practice",revision:"revision",pyqs:"pyqs",mastery:"progress",progress:"progress",paper1:"paper1",settings:"",about:"",privacy:"",terms:""};
-var VIEW_TITLES={home:"UGC NET Psychology — Lessons and PYQs (Beta)",today:"Daily Learning — UGC NET Psychology",dailypractice:"Daily Practice — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick Learn — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practice — UGC NET Psychology",revision:"Revision — UGC NET Psychology",pyqs:"PYQs — UGC NET Psychology",mastery:"Mastery — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
+var NAV_FOR={home:"today",chapters:"chapters",results:"chapters",lesson:"chapters",today:"today",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",mastery:"progress",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Lessons and PYQs (Beta)",chapters:"Learn — Paper 2 chapters — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — Revise — UGC NET Psychology",quicklearn:"Quick distinctions — Revise — UGC NET Psychology",paper1:"Paper 1 (coming later) — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — Practise — UGC NET Psychology",mastery:"Mastery — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
   if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
@@ -5368,38 +5398,95 @@ function showView(name){
 }
 
 /* ================= Home ================= */
-var SECTIONS=[
- ["Highest-PYQ lessons",["development","perception-of-depth","encoding","intelligence-tests","retrieval","types-of-reasoning","guilford-soi","hypothesis","language-and-thought","conditioning"]],
- ["Foundations and research",["schools","bhagavad-gita","yoga","buddhism","wundt","behaviorism-school","modern-period","types-of-variables","sampling-techniques","research-designs","field-studies","research-problems","hypothesis","grounded-theory","sign-test","t-test","factorial-anova","multiple-regression","intelligence-tests","item-analysis","types-of-reliability","reliability","personality-assessment","wechsler-scales","neurons","specific-sensations","receptors","brain-structures","cerebral-lobes","hunger","conditioning"]],
- ["Mind and cognition",["perception-of-depth","encoding","retrieval","reinforcement-schedules","basic-reinforcement-variables","verbal-learning","types-of-reasoning","guilford-soi","language-and-thought","intelligence-creativity","heuristics-and-biases","memory","perception","info-processing-perception","intelligence","problem-solving-types","attention-consciousness","central-nervous-system"]],
- ["People and development",["personality","rotter-locus","motivation-emotion","development","social-influence","psychoanalytical-approach","neo-freudian-approach","humanistic-approach","social-learning-personality","physiological-correlates-emotion","james-lange-theory","social-identity-theory","group-dynamics","attributions","compliance-techniques","bystander-effect","erikson-psychosocial","language-development","kohlberg-moral","counselling-process","counselling-techniques","gender-psychology"]],
- ["Wellbeing and exam skills",["anxiety-cbt","anxiety-disorders","health-promoting-behaviours","types-of-wellbeing","character-strengths","psychoneuroimmunology","lifestyle-chronic-disease","stress-coping","correlation-stats"]]
-];
+function hasLearnerProgress(){
+  return Object.keys(state.completed).length>0||Object.keys(state.scores).length>0
+    ||Object.keys(state.pyqAttempts).length>0||Object.keys(state.confidence).length>0
+    ||Object.keys(state.revision).length>0||!!state.reading
+    ||Object.keys(store.days).some(function(d){return store.days[d].completed;});
+}
+function renderOnboarding(){
+  var wrap=$("#onboardWrap");if(!wrap)return;
+  if(settings.onboarded||hasLearnerProgress()){wrap.innerHTML="";return;}
+  wrap.innerHTML='<section class="onboard-card" aria-labelledby="onboardH">'
+    +'<h2 id="onboardH">Set up your plan in 30 seconds</h2>'
+    +'<p>Optional, and saved only on this device. Your exam date and daily minutes shape Today’s plan; your starting point decides whether it leads with the most-asked topics or your weakest ones.</p>'
+    +'<form id="onboardForm"><div class="onboard-grid">'
+    +'<label for="onboardExam">Exam date <small>Optional — leave blank if unsure</small>'
+    +'<input type="date" id="onboardExam" value="'+esc(settings.examDate||"")+'"></label>'
+    +'<label for="onboardMinutes">Minutes a day <small>Today’s plan is sized to fit</small>'
+    +'<select id="onboardMinutes">'
+    +[15,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(settings.minutesTarget===m?" selected":"")+'>'+m+' minutes</option>';}).join("")
+    +'</select></label>'
+    +'<label for="onboardConfidence">Where are you starting? <small>Optional self-check</small>'
+    +'<select id="onboardConfidence">'
+    +'<option value="">Prefer not to say</option>'
+    +'<option value="starting"'+(settings.confidenceLevel==="starting"?" selected":"")+'>Just starting</option>'
+    +'<option value="some"'+(settings.confidenceLevel==="some"?" selected":"")+'>Some revision done</option>'
+    +'<option value="final"'+(settings.confidenceLevel==="final"?" selected":"")+'>Final revision</option>'
+    +'</select></label></div>'
+    +'<div class="onboard-actions"><button class="btn" type="submit">Save and size my plan</button>'
+    +'<button class="btn ghost" type="button" data-practice-tab="mixed">Try a 5-question check instead</button>'
+    +'<button class="link-btn" type="button" id="onboardSkip">Skip for now</button></div>'
+    +'<p class="search-error" id="onboardError" role="alert" hidden></p></form></section>';
+  var form=$("#onboardForm");
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var exam=$("#onboardExam").value,mins=Number($("#onboardMinutes").value),
+        conf=$("#onboardConfidence").value,err=$("#onboardError");
+    if(exam&&exam<todayKey()){
+      err.textContent="That exam date is in the past — pick a future date or leave it blank.";
+      err.hidden=false;$("#onboardExam").focus();return;
+    }
+    settings.examDate=exam;settings.minutesTarget=mins;settings.confidenceLevel=conf;
+    settings.pyqsPerDay=mins<=30?5:mins<=45?10:mins<=60?15:20;
+    settings.lessonsPerDay=mins>=60?2:1;
+    if(mins<=15)settings.practice=false;
+    settings.priority=conf==="final"?"weakest":"bandA";
+    settings.onboarded=true;
+    saveStore();regenerateToday();renderHome();
+    showToast("Plan sized to about "+mins+" minutes a day.",{key:"onboarded"});
+    var tc=$("#todayCardWrap .today-card .btn");if(tc)tc.focus();
+  });
+  $("#onboardSkip").addEventListener("click",function(){
+    settings.onboarded=true;saveStore();renderOnboarding();
+  });
+}
 function renderHome(){
   renderTodayCard();
-  function sectionHTML(s){
-    var list=s[1].map(byId).filter(Boolean);
-    return '<section class="band"><div class="sec-head"><h2>'+esc(s[0])+'</h2></div>'+gridHTML(list)+'</section>';
-  }
-  var moreCount=SECTIONS.slice(1).reduce(function(n,s){return n+s[1].length;},0);
-  var highest=LESSONS.slice().sort(function(a,b){
-    return (b.pyq||0)-(a.pyq||0)||a.t.localeCompare(b.t);}).slice(0,6)
-    .map(function(l){return l.id;});
+  /* Returning learners see Today first, above the pitch; new learners
+     see the pitch, then Today, then the optional setup card. */
+  var home=$("#view-home"),hero=home.querySelector(".hero"),
+      todayWrap=$("#todayCardWrap"),continueWrap=$("#continueWrap");
+  var returning=hasLearnerProgress();
+  home.classList.toggle("returning",returning);
+  if(returning){home.insertBefore(todayWrap,hero);home.insertBefore(continueWrap,hero);}
+  else{home.insertBefore(todayWrap,hero.nextSibling);home.insertBefore(continueWrap,todayWrap.nextSibling);}
+  renderOnboarding();
   var cw=$("#continueWrap");if(cw)cw.innerHTML=continueHTML();
-  $("#homeSections").innerHTML=sectionHTML(["Highest-PYQ lessons",highest])
-    +'<details class="home-more"><summary>More lessons by theme ('+moreCount+')</summary>'
-    +SECTIONS.slice(1).map(sectionHTML).join("")+'</details>';
-  $("#unitGrid").innerHTML=UNITS.map(function(u){
+  /* One lesson list on home: the six most-asked. No theme list repeats them. */
+  var planNow=ensureTodayPlan();
+  var shownIds={};planNow.lessonIds.forEach(function(id){shownIds[id]=1;});
+  if(state.reading)shownIds[state.reading.lessonId]=1;
+  var highest=LESSONS.slice().sort(function(a,b){
+    return (b.pyq||0)-(a.pyq||0)||a.t.localeCompare(b.t);})
+    .filter(function(l){return !shownIds[l.id];}).slice(0,6);
+  $("#homeSections").innerHTML='<section class="band"><div class="sec-head"><h2>Most-asked lessons</h2>'
+    +'<span class="sub">Most-asked micro-topics, beyond today’s lesson</span></div>'
+    +gridHTML(highest)+'</section>';
+  renderChapters();
+}
+function renderChapters(){
+  var grid=$("#unitGrid");if(!grid)return;
+  grid.innerHTML=UNITS.map(function(u){
     var lc=lessonCountIn(u.n,null);
     return '<button class="unit-box" data-unit="'+u.n+'"><span class="u">Chapter '+u.n+'</span><span class="t">'+esc(u.t)+'</span>'
       +'<span class="c">'+u.topicCount+' topics · '+u.microCount+' micro-topics · '+u.pyq+' PYQs · '+lc+' lesson'+(lc===1?"":"s")+'</span></button>';
   }).join("");
-  var bandMeta=[["A","8+ PYQs each"],["B","4–7 PYQs each"],["C","2–3 PYQs each"],["D","1 PYQ each"],["none","No PYQs mapped"]];
+  var bandMeta=[["A","8 or more PYQs each"],["B","4–7 PYQs each"],["C","2–3 PYQs each"],["D","1 PYQ each"],["none","No PYQs mapped yet"]];
   $("#bandRow").innerHTML=bandMeta.map(function(b){
     var c=MICRO_INDEX.filter(function(m){return (m.band||"none")===b[0];}).length;
     var lc=LESSONS.filter(function(l){return (l.band||"none")===b[0];}).length;
-    var label=b[0]==="none"?"No PYQs mapped":"Band "+b[0];
-    return '<button data-band="'+b[0]+'">'+label+'<small>'+c+' micro-topics · '+b[1]+' · '+lc+' lesson'+(lc===1?"":"s")+'</small></button>';
+    return '<button data-band="'+b[0]+'">'+bandLabel(b[0])+'<small>'+c+' micro-topics · '+b[1]+' · '+lc+' lesson'+(lc===1?"":"s")+'</small></button>';
   }).join("");
   var letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
   var have={};MICRO_INDEX.forEach(function(m){
@@ -5460,9 +5547,9 @@ function renderBrowse(){
     :"");
   $("#resultsCrumbs").innerHTML=b.crumbs||"";
   var counts=bandFilterCounts(b.micros);
-  var opts=[["all","All bands"],["A","Band A"],["B","Band B"],["C","Band C"],["D","Band D"],["none","No PYQs"]];
-  $("#bandFilter").innerHTML='<div class="band-filter" role="group" aria-label="Filter by PYQ frequency band">'
-    +'<span class="bf-label">PYQ band</span>'
+  var opts=[["all","All"],["A",bandLabel("A")],["B",bandLabel("B")],["C",bandLabel("C")],["D",bandLabel("D")],["none",bandLabel("none")]];
+  $("#bandFilter").innerHTML='<div class="band-filter" role="group" aria-label="Filter by how often asked">'
+    +'<span class="bf-label">How often asked</span>'
     +opts.map(function(o){
         return '<button data-bandfilter="'+o[0]+'" class="'+(b.band===o[0]?"on":"")+'" aria-pressed="'+(b.band===o[0])+'">'
           +o[1]+' ('+counts[o[0]]+')</button>';}).join("")+'</div>';
@@ -5484,7 +5571,7 @@ function renderBrowse(){
       +b.unit.pyq+" PYQs · "+lessons.length+" lesson"+(lessons.length===1?"":"s");
   }else{
     $("#resultsCount").textContent=distinctMicros+" micro-topic"+(distinctMicros===1?"":"s")
-      +(b.band!=="all"?" in "+(b.band==="none"?"the no-PYQs group":"Band "+b.band):"")
+      +(b.band!=="all"?" · "+bandLabel(b.band).toLowerCase():"")
       +(lessons.length?" · "+lessons.length+" with a lesson":"")
       +(hiddenPending?" · "+hiddenPending+" lesson-pending hidden (Study settings)":"");
   }
@@ -5516,7 +5603,7 @@ function renderBrowse(){
   }else if(!lessons.length){
     html+=emptyHTML("Nothing matches",hiddenPending
       ?"Micro-topics without a lesson are hidden by a Study settings display option."
-      :"Try another PYQ band or a broader search.","View all chapters","home");
+      :"Try another how-often-asked group or a broader search.","View all chapters","home");
   }
   if(b.kind==="search"&&b.pyqMatches&&b.pyqMatches.length){
     html+='<section class="search-pyqs"><div class="sec-head"><h2>PYQs mentioning this</h2>'
@@ -5559,7 +5646,7 @@ function doSearch(q,opts,sourceInput){
     return;
   }
   $$(".search-error").forEach(function(error){error.hidden=true;error.textContent="";});
-  ["#heroSearchInput","#drawerSearchInput"].forEach(function(sel){
+  ["#drawerSearchInput"].forEach(function(sel){
     var input=$(sel);if(input)input.removeAttribute("aria-invalid");
   });
   var terms=q.toLowerCase().split(/\s+/);
@@ -5660,7 +5747,7 @@ var TOPIC_INTRO={"1-1": ["Four Eastern traditions read as psychology: Bhagavad G
 "6-8": ["How intelligence and creativity relate: divergent against convergent thinking, fluency, flexibility and originality, and the threshold hypothesis.", "One micro-topic, steadily asked. The threshold claim — modest positive relation up to an IQ around 120, weak beyond — is the centrepiece."],
 "6-9": ["Decision making: types, models and the heuristics and biases that bend judgement — availability, representativeness, anchoring, framing, confirmation bias.", "Heuristics and biases carries the topic and is rising. NET gives a scenario; name the shortcut. Confirmation bias and availability lead."],
 "7-1": ["Where personality comes from: biological determinants — heredity, temperament, physique, brain systems — against socio-cultural determinants — family, culture, socialisation and roles.","Lightly asked. The one mapped question is twin correlations for extraversion: monozygotic twins resemble each other more than dizygotic twins, pointing to heredity. Know the two determinant families and one example of each."],
-"7-2": ["The personality approaches, theorist by theorist: Freud's psychoanalysis, the neo-Freudians (Jung, Adler, Horney, Fromm, Sullivan), social learning, trait and type theories, and the cognitive, humanistic, existential and transpersonal approaches. Allport, Cattell, Eysenck and the Big Five get their own micro-topics.","This topic carries the chapter: 132 of its 314 PYQs. Psychoanalysis alone has 38 mapped questions, neo-Freudians 20. NET matches concepts to owners, sequences stages, and plants one theorist's construct in another's option list. Learn each approach as: owner, core construct, one sequence or list."],
+"7-2": ["The personality approaches, theorist by theorist: Freud's psychoanalysis, the neo-Freudians (Jung, Adler, Horney, Fromm, Sullivan), social learning, trait and type theories, and the cognitive, humanistic, existential and transpersonal approaches. Allport, Cattell, Eysenck and the Big Five get their own micro-topics.","This topic carries the chapter: 132 of its 313 PYQs. Psychoanalysis alone has 39 mapped questions, neo-Freudians 20. NET matches concepts to owners, sequences stages, and plants one theorist's construct in another's option list. Learn each approach as: owner, core construct, one sequence or list."],
 "7-3": ["Rotter's locus of control: the generalised expectancy that reinforcements follow your own actions (internal) or luck, fate and powerful others (external), inside his social learning theory of expectancy and reinforcement value.","One question maps to the micro-topic itself, a concept-to-owner match. The construct earns its keep as a distractor everywhere else — against self-efficacy, attribution style and hardiness — so keep the neighbours apart."],
 "7-4": ["The basic vocabulary of motivation: instincts, needs, drives, arousal, incentives, the motivational cycle, primary against secondary motives, and Maslow's hierarchy of needs.","Second-heaviest topic in the chapter. Maslow's order and the drive–need–incentive distinctions do the work. Sequence questions dominate: needs bottom to top, and the motivational cycle from disequilibrium back to homeostasis."],
 "7-5": ["Four approaches to motivation: psychoanalytic (instincts and their properties), ethological (fixed action patterns and releasers), S-R/cognitive (expectancy, equity, introjected regulation) and humanistic (self-determination theory's autonomy, competence, relatedness).","Asked as construct ownership. Freud's instinct has source, impetus, aim and object; Deci and Ryan's needs are exactly three. Options swap one member of a list — check every member, not the first."],
@@ -6269,11 +6356,11 @@ function showBand(band,opts){
     .sort(function(a,b){return (b.pyq||0)-(a.pyq||0)||a.mt.localeCompare(b.mt);});
   var keys={};micros.forEach(function(m){keys[m.key]=1;});
   var lessons=LESSONS.filter(function(l){return keys[l.microKey];});
-  var ranges={A:"8 or more PYQs each.",B:"4–7 PYQs each.",C:"2–3 PYQs each.",D:"1 PYQ each.",
+  var ranges={A:"8 or more PYQs mapped to each of these micro-topics — start here.",B:"4–7 PYQs mapped to each of these micro-topics.",C:"2–3 PYQs mapped to each of these micro-topics.",D:"1 PYQ mapped to each of these micro-topics.",
     none:"No PYQs mapped to these micro-topics yet."};
   showBrowse({kind:"band",baseBand:band,hashBase:"#band/"+band,
     band:(opts&&opts.band)||band,limit:opts&&opts.limit,
-    title:band==="none"?"No PYQs mapped yet":"Band "+band+" micro-topics",
+    title:bandLabel(band)+" — micro-topics",
     sub:ranges[band],
     micros:micros,lessons:lessons});
 }
@@ -6837,10 +6924,20 @@ function renderProgress(){
   var bandALessons=LESSONS.filter(function(l){return l.band==="A";}).length;
   var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
   function line(label,value){return '<div class="sum-line"><span>'+label+'</span><b>'+value+'</b></div>';}
-  var html='<div class="summary-list">'
+  var firstDay=Object.keys(store.days).sort()[0];
+  var daysStudying=firstDay?Math.round((Date.parse(todayKey())-Date.parse(firstDay))/86400000):0;
+  var exportDue=hasLearnerProgress()&&daysStudying>=7
+    &&(!settings.lastExport||Math.round((Date.parse(todayKey())-Date.parse(settings.lastExport))/86400000)>=30);
+  var html=(exportDue
+    ?'<div class="backup-prompt"><h2>Back up your progress</h2>'
+      +'<p>You have been studying for over a week, and progress lives only in this browser. '
+      +'Export a backup file now so clearing site data or switching devices does not lose it.</p>'
+      +'<button class="btn" type="button" data-admin-action="export">Export backup</button></div>'
+    :"")
+    +'<div class="summary-list">'
     +line("Today",tp.done+" of "+tp.total+" tasks · streak "+streak+" day"+(streak===1?"":"s"))
     +line("Lessons completed",done.length+" of "+total+" available ("+total+" of "+TOTAL_MICROS+" micro-topics)")
-    +line("Band A lessons",bandALessons+" of "+bandAMicros+" micro-topics")
+    +line("Most-asked lessons (asked 8+ times)",bandALessons+" of "+bandAMicros+" micro-topics")
     +line("Average best quiz score",pct==null?"—":pct+"%")
     +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s")
       +(pendingSaved.length?" ("+pendingSaved.length+" lesson-pending saved, not studied)":""))
@@ -6926,8 +7023,27 @@ function syllabusOrder(l){
   var parts=(l.microKey||"0-0-0").split("-");
   return Number(parts[0])*100000+Number(parts[1])*1000+Number(parts[2]);
 }
+function isWeakLesson(l){
+  if(state.confidence[l.id]==="shaky")return true;
+  if(state.recallLog&&state.recallLog[l.id]&&state.recallLog[l.id].result==="missed")return true;
+  var sc=state.scores[l.id];
+  return sc!=null&&l.quiz.length>0&&sc/l.quiz.length<0.5;
+}
+function examDaysLeft(){
+  if(!settings.examDate)return null;
+  var a=todayKey().split("-"),b=settings.examDate.split("-");
+  var ms=Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]);
+  return Math.round(ms/86400000);
+}
 function lessonComparator(a,b){
   if(settings.priority==="syllabus")return syllabusOrder(a)-syllabusOrder(b);
+  /* Weak spots in most-asked topics come first, especially near the exam. */
+  var days=examDaysLeft();
+  if(settings.priority!=="syllabus"){
+    var wa=isWeakLesson(a)&&(a.band==="A"||a.band==="B")?0:1;
+    var wb=isWeakLesson(b)&&(b.band==="A"||b.band==="B")?0:1;
+    if(wa!==wb&&(days==null||days<=90||settings.priority==="weakest"))return wa-wb;
+  }
   if(settings.priority==="weakest"){
     var confRank={shaky:0,getting:1,confident:3};
     var ca=confRank[state.confidence[a.id]]!=null?confRank[state.confidence[a.id]]:2;
@@ -6960,7 +7076,8 @@ function whyChosen(l,kind){
   if(kind==="revision")bits.push("Revision lesson");
   else if(settings.priority==="syllabus")bits.push("Next unstudied lesson in chapter order");
   else if(settings.priority==="weakest")bits.push("Weakest confidence first, then PYQ frequency");
-  else bits.push("Highest-PYQ lesson not yet studied");
+  else if(isWeakLesson(l)&&(l.band==="A"||l.band==="B"))bits.push("Weak spot in a most-asked topic — worth fixing first");
+  else bits.push("Most-asked lesson not yet studied");
   return bits.join(" · ")+".";
 }
 function selectDailyPYQs(lesson){
@@ -7223,7 +7340,8 @@ function renderTodayCard(){
     +'<p>'+esc(whyChosen(primary,plan.lessonKinds[0]))+'</p>'
     +'<p class="tc-meta">'+(plan.completed?"✓ Complete":tp.done+" of "+tp.total+" tasks")
     +' · about '+tp.mins+' min · streak '+streak+' day'+(streak===1?"":"s")
-    +' · '+plan.pyqIds.length+' PYQs'+(settings.verifiedOnly?" (verified answers only)":"")+'</p>'
+    +' · '+plan.pyqIds.length+' PYQs'+(settings.verifiedOnly?" (verified answers only)":"")
+    +(examDaysLeft()!=null&&examDaysLeft()>=0?' · exam in '+examDaysLeft()+' day'+(examDaysLeft()===1?"":"s"):"")+'</p>'
     +'<div class="today-bar" role="progressbar" aria-valuenow="'+tp.pct+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+tp.done+' of '+tp.total+' tasks" aria-label="Today’s tasks completed"><i style="transform:scaleX('+(tp.total?tp.done/tp.total:0)+')"></i></div>'
     +'<div class="tc-actions"><button class="btn" type="button" data-nav="today">'
     +(plan.completed?"Review today’s plan":tp.done?"Continue today’s plan":"Start today’s plan")+'</button>'
@@ -7367,10 +7485,14 @@ function renderAdmin(){
       selectControl("pyqsPerDay",[[5,"5 PYQs"],[10,"10 PYQs"],[15,"15 PYQs"],[20,"20 PYQs"]],"PYQs per day"))
     +settingRow("minutesTarget","Minutes target","Between 10 and 180 minutes. Today’s estimate is shown against this.",
       '<input type="number" id="set-minutesTarget" data-setting="minutesTarget" aria-describedby="help-minutesTarget" min="10" max="180" step="5" value="'+settings.minutesTarget+'">')
+    +settingRow("examDate","Exam date","Optional. Shown as a countdown on Today; weak most-asked topics move first as it nears.",
+      '<input type="date" id="set-examDate" data-setting="examDate" aria-describedby="help-examDate" value="'+esc(settings.examDate||"")+'">')
+    +settingRow("confidenceLevel","Starting point","From setup. Final revision leads Today with your weakest topics.",
+      selectControl("confidenceLevel",[["","Prefer not to say"],["starting","Just starting"],["some","Some revision done"],["final","Final revision"]],"Starting point"))
     +settingRow("focusUnit","Focus chapter","Restrict Today’s lessons to one chapter, or use all chapters.",
       selectControl("focusUnit",[["all","All chapters"]].concat(UNITS.map(function(u){return [String(u.n),"Chapter "+u.n+" · "+u.s];})),"Focus chapter"))
     +settingRow("priority","Priority","How today’s lesson is picked.",
-      selectControl("priority",[["bandA","Band A first (highest PYQs)"],["syllabus","Chapter order"],["weakest","Weakest confidence first"]],"Priority mode"))
+      selectControl("priority",[["bandA","Most-asked first (asked 8+ times)"],["syllabus","Chapter order"],["weakest","Weakest confidence first"]],"Priority mode"))
     +'</div>'
     +'<div role="group" aria-label="Plan steps" style="margin-top:18px">'
     +settingRow("recall","Recall step","3 prompts per lesson.",toggleControl("recall","Recall step"))
@@ -7381,10 +7503,10 @@ function renderAdmin(){
     +'<div>'
     +'<section class="admin-card" aria-labelledby="adminDisplayH"><h2 id="adminDisplayH">Display</h2>'
     +'<div role="group" aria-label="Show or hide">'
-    +settingRow("showBands","PYQ bands","Band labels, the band filter and the band section.",toggleControl("showBands","PYQ bands"))
+    +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels and the how-often-asked filter.",toggleControl("showBands","How-often-asked labels"))
     +settingRow("showPending","Micro-topics without a lesson","Off shows written lessons only in lists.",
       toggleControl("showPending","Micro-topics without a lesson"))
-    +settingRow("showPyqCounts","PYQ counts","PYQ counts on band labels.",toggleControl("showPyqCounts","PYQ counts"))
+    +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
     +'</div></section>'
     +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminBankH"><h2 id="adminBankH">PYQs</h2>'
     +'<div role="group" aria-label="Bank default">'
@@ -7395,10 +7517,13 @@ function renderAdmin(){
     +'<section class="admin-card" aria-labelledby="adminContentH"><h2 id="adminContentH">Content counts</h2>'
     +'<div class="summary-list">'
     +'<div class="sum-line"><span>Structure</span><b>'+UNITS.length+' chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</b></div>'
-    +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · '+Object.keys(BOOK).length+' book-template · '+(LESSONS.length-Object.keys(BOOK).length)+' standard-template · Band A '+bandALessons+' of '+bandAMicros+'</b></div>'
+    +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · '+Object.keys(BOOK).length+' book-template · '+(LESSONS.length-Object.keys(BOOK).length)+' standard-template · asked 8+ times '+bandALessons+' of '+bandAMicros+'</b></div>'
     +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · '+PYQ_NEEDS_NEW+' needs-new-micro-topic · '+verified+' with checked answers · '+PYQ_QUARANTINED+' not scored</b></div>'
+    +'<div class="sum-line"><span>Count check</span><b>'+(validateProseCounts().length
+      ?validateProseCounts().length+' prose count mismatch(es): '+esc(validateProseCounts().join("; "))
+      :'All lesson prose counts match computed PYQ counts ('+LESSONS.length+' lessons)')+'</b></div>'
     +(function(){var cov=coverageData();return '<div class="sum-line"><span>Content coverage</span><b>'
-      +LESSONS.length+' of '+TOTAL_MICROS+' micro-topics with a lesson · Band A '
+      +LESSONS.length+' of '+TOTAL_MICROS+' micro-topics with a lesson · asked 8+ times '
       +(cov.bandATotal-cov.bandAGaps.length)+' of '+cov.bandATotal+' · '
       +cov.zeroLinked.length+' micro-topics with no mapped PYQs · '
       +cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+' topics with no lesson</b></div>';})()
@@ -7416,7 +7541,7 @@ function renderAdmin(){
           +'<span class="num">'+u.topicCount+'<small>topics</small></span>'
           +'<span class="num">'+u.microCount+'<small>micro-topics</small></span>'
           +'<span class="num">'+lessonCountIn(u.n,null)+'<small>lessons</small></span>'
-          +'<span class="num">'+bandA+'<small>Band A</small></span>'
+          +'<span class="num">'+bandA+'<small>Asked 8+ times</small></span>'
           +'<span class="num">'+linked+'<small>mapped PYQs</small></span></div>';
       }).join("")
     +'</div></details>'
@@ -7452,7 +7577,8 @@ function onSettingChange(key,value){
   settings[key]=value;
   saveStore();
   applyDisplaySettings();
-  var dailyKeys=["lessonsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","verifiedOnly"];
+  var dailyKeys=["lessonsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","verifiedOnly","examDate","confidenceLevel"];
+  if(key==="confidenceLevel"&&value==="final")settings.priority="weakest";
   if(dailyKeys.indexOf(key)>-1){
     regenerateToday();
     renderTodayCard();
@@ -7484,7 +7610,9 @@ function exportAdminJSON(){
   a.href=url;a.download="ugc-net-psychology-backup-"+todayKey()+".json";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);adminBusy=false;},1000);
+  settings.lastExport=todayKey();saveStore();
   adminFeedback("Backup exported · "+savedStamp());
+  if($("#view-progress").classList.contains("on"))renderProgress();
 }
 function validateImport(parsed){
   if(!isPlainObj(parsed))return "the file is not a backup";
@@ -7651,14 +7779,17 @@ function routeFromHash(){
   routingFromHash=true;
   try{
     var head=parts[0];
-    if(head==="daily-learning"){goNav("today");return true;}
+    if(head==="daily-learning"||head==="today"){goNav("today");return true;}
+    if(head==="chapters"||head==="learn-chapters"){goNav("chapters");return true;}
+    if(head==="practise"){goNav("practice");return true;}
+    if(head==="revise"){goNav("revision");return true;}
     if(head==="daily-practice"){goNav("dailypractice");return true;}
     if(head==="active-recall"||head==="recall"){
       if(parts[1]&&byId(parts[1])){startRecallFor(parts[1]);return true;}
       goNav("recall");return true;}
     if(head==="quick-learn"){goNav("quicklearn");return true;}
     if(head==="paper-1"||head==="paper1"){goNav("paper1");return true;}
-    if(head==="paper-2"||head==="paper2"){goNav("paper2");return true;}
+    if(head==="paper-2"||head==="paper2"){goNav("chapters");return true;}
     if(head==="coverage"){goNav("settings");return true;}
     if(head==="practice"||head==="revision"){
       var showAll=/(?:^|&)all=1(?:&|$)/.test(query);
@@ -7736,13 +7867,16 @@ window.addEventListener("hashchange",function(){routeFromHash();});
 window.addEventListener("popstate",function(){routeFromHash();});
 
 var pyqBankOpened=false;
+function openPracticeTab(tab){
+  goNav("practice");
+  practiceModeAction(tab);
+}
 function goNav(name){
-  if(name==="paper2"){setHash("#paper-2");renderHome();showView("home");
-    var ch=document.getElementById("chapters");if(ch)ch.scrollIntoView({block:"start"});return;}
+  if(name==="paper2")name="chapters";
   var navHash=name==="home"?"#learn":name==="pyqs"?"#pyqs"
     :name==="dailypractice"?"#daily-practice":name==="recall"?"#active-recall"
     :name==="quicklearn"?"#quick-learn":name==="paper1"?"#paper-1"
-    :name==="today"?"#daily-learning"
+    :name==="today"?"#daily-learning":name==="chapters"?"#chapters"
     :name==="practice"&&practiceLimit>10?"#practice?all=1"
     :name==="revision"&&revisionLimit>10?"#revision?all=1":"#"+name;
   setHash(navHash);
@@ -7757,6 +7891,7 @@ function goNav(name){
   if(name==="progress")renderProgress();
   if(name==="mastery")renderMastery(null);
   if(name==="home")renderHome();
+  if(name==="chapters")renderChapters();
   showView(name);
 }
 
@@ -8034,6 +8169,47 @@ Object.assign(LESSON_SCRIPT_EXTRA,{
 "sensory-processes":"Compute two JNDs from a Weber fraction, then sort hit, miss, false alarm, correct rejection."
 });
 
+/* Single-source counts: every "N mapped PYQs" / opening "N questions" in
+   lesson prose is generated from the computed mapped-PYQ count, so card
+   text, summary, script and badge can never disagree. validateProseCounts
+   re-checks after syncing and is surfaced in Study settings. */
+function syncProseCounts(){
+  LESSONS.forEach(function(l){
+    var n=l.pyq;
+    function fix(t){
+      if(!t)return t;
+      return t.replace(/\d+ mapped PYQs/g,n+" mapped PYQs")
+              .replace(/\b[A-Z][a-z]+(?:-[a-z]+)? mapped PYQs/g,n+" mapped PYQs")
+              .replace(/^(?:[A-Z][a-z]+(?:-[a-z]+)?|\d+) PYQs\b/,n+" PYQs");
+    }
+    l.desc=fix(l.desc);l.sum=fix(l.sum);
+    var script=LESSON_SCRIPTS[l.id];
+    if(script&&script[0]){
+      script[0]=fix(script[0]).replace(/^(?:[A-Z][a-z]+(?:-[a-z]+)?|\d+) questions\b/,n+" questions");
+    }
+  });
+}
+function validateProseCounts(){
+  var bad=[];
+  LESSONS.forEach(function(l){
+    [["description",l.desc],["summary",l.sum],
+     ["script",(LESSON_SCRIPTS[l.id]||[])[0]]].forEach(function(pair){
+      var t=pair[1];if(!t)return;
+      var m,re=/(\d+) mapped PYQs/g;
+      while((m=re.exec(t))){if(Number(m[1])!==l.pyq)bad.push(l.id+" "+pair[0]+": "+m[1]+" vs "+l.pyq);}
+      var opening=t.match(/^(\d+) PYQs\b/);
+      if(opening&&Number(opening[1])!==l.pyq)bad.push(l.id+" "+pair[0]+": "+opening[1]+" vs "+l.pyq);
+      if(pair[0]==="script"){
+        var q=t.match(/^(\d+) questions\b/);
+        if(q&&Number(q[1])!==l.pyq)bad.push(l.id+" script: "+q[1]+" vs "+l.pyq);
+      }
+    });
+  });
+  return bad;
+}
+syncProseCounts();
+if(validateProseCounts().length&&window.console)console.warn("Prose count mismatch",validateProseCounts());
+
 function microCode(m){return "PSY-U"+m.u+"-MT-"+m.t+"-"+m.m;}
 function importanceOf(n){return n>=15?5:n>=8?4:n>=4?3:n>=1?2:1;}
 function importanceText(n){
@@ -8213,13 +8389,13 @@ function coverageData(){
 function coverageHTML(d){
   var cov=coverageData();
   var gapNote=function(x){
-    return "Band A · "+x.n+" mapped PYQs · lesson pending";
+    return "Asked 8+ times · "+x.n+" mapped PYQs · lesson pending";
   };
   return '<section class="band" id="mastery-coverage"><div class="sec-head">'
    +'<h2>Coverage audit</h2></div>'
    +'<p>'+UNITS.length+' chapters, '
    +TOTAL_TOPICS+' topics, '+TOTAL_MICROS+' micro-topics. '+LESSONS.length+' lessons are written, so '
-   +(TOTAL_MICROS-LESSONS.length)+' micro-topics have no lesson yet. Band A coverage is '
+   +(TOTAL_MICROS-LESSONS.length)+' micro-topics have no lesson yet. Coverage of topics asked 8+ times is '
    +(cov.bandATotal-cov.bandAGaps.length)+' of '+cov.bandATotal+'; '
    +cov.zeroLinked.length+' micro-topics have no mapped PYQs; '
    +cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+' topics have no lesson'
@@ -8236,13 +8412,13 @@ function coverageHTML(d){
    +PYQ_NEEDS_NEW+' need a new micro-topic; '+PYQ_QUARANTINED+' are not scored (flawed keys or missing material, shown as stored). '
    +'Six micro-topics were added where questions clustered with no home: Vedas and Upanishads, Jainism, Vedanta and the darshanas, Thurstone scaling, creative process and models, self-determination theory. '
    +'Older Paper-II papers June 2009–December 2011 are in the bank with answers not verified; pre-2012 Paper-III was descriptive and is excluded.</p>'
-   +'<h3>1. Write the remaining Band A lessons ('+cov.bandAGaps.length+' of '
+   +'<h3>1. Write the remaining most-asked lessons (asked 8+ times) ('+cov.bandAGaps.length+' of '
    +cov.bandATotal+')</h3>'
    +'<p>Highest mapped PYQ count first. Each row opens the micro-topic '
    +'and its mapped PYQs.</p>'
    +masteryRows(cov.bandAGaps.slice(0,12),gapNote)
    +'<details class="sibling-details"><summary>All '+cov.bandAGaps.length
-   +' Band A micro-topics without a lesson</summary>'
+   +' micro-topics asked 8+ times without a lesson</summary>'
    +masteryRows(cov.bandAGaps,gapNote)+'</details>'
    +'<h3>2. Topics with no lesson ('+cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+')</h3>'
    +'<p>Largest mapped PYQ count first; the top 12 are shown.</p>'
@@ -8331,26 +8507,26 @@ function renderMastery(section){
   +"<p>The real 80/20 set is not 20%: it takes the top "+d.top80.k+" of "+TOTAL_MICROS
   +" micro-topics ("+pctText(d.top80.k,TOTAL_MICROS)+") to reach "
   +pctText(d.top80.n,d.tagged)+" of micro-mapped PYQs. The top "+d.topHalf.k+" reach "
-  +pctText(d.topHalf.n,d.tagged)+". Band A holds "+d.bandA.length+" micro-topics with "
+  +pctText(d.topHalf.n,d.tagged)+". Topics asked 8+ times: "+d.bandA.length+" micro-topics with "
   +d.bandASum+" mapped PYQs ("+pctText(d.bandASum,d.tagged)+").</p>"
   +"<h3>Chapter-wise micro-syllabus</h3>"
   +'<table class="compare"><caption>Mapped PYQs, micro-topics and written lessons by chapter</caption>'
-  +"<thead><tr><th scope=\"col\">Chapter</th><th scope=\"col\">Micro-topics</th><th scope=\"col\">Band A</th>"
+  +"<thead><tr><th scope=\"col\">Chapter</th><th scope=\"col\">Micro-topics</th><th scope=\"col\">Asked 8+ times</th>"
   +"<th scope=\"col\">Lessons</th><th scope=\"col\">Mapped PYQs</th><th scope=\"col\">Share</th></tr></thead><tbody>"
   +d.units.map(function(ux){
      return '<tr><th scope="row"><button type="button" class="link-btn" data-unit="'+ux.u.n+'">Chapter '
       +ux.u.n+": "+esc(ux.u.t)+'</button></th>'
       +'<td data-label="Micro-topics">'+ux.u.microCount+"</td>"
-      +'<td data-label="Band A">'+ux.bandA+"</td>"
+      +'<td data-label="Asked 8+ times">'+ux.bandA+"</td>"
       +'<td data-label="Lessons">'+ux.lessons+"</td>"
       +'<td data-label="Mapped PYQs">'+ux.n+"</td>"
       +'<td data-label="Share">'+pctText(ux.n,d.total)+"</td></tr>";
    }).join("")+"</tbody></table>"
   +"<h3>High-yield and low-yield</h3>"
-  +"<p>High-yield: the "+d.bandA.length+" Band A micro-topics and the wider top-"+d.top80.k+" set below. "
+  +"<p>High-yield: the "+d.bandA.length+" micro-topics asked 8+ times and the wider top-"+d.top80.k+" set below. "
   +"Low-yield by mapped evidence: "+d.zero.length+" micro-topics with no mapped PYQs (importance 1/5) — "
   +"revise them after the high-yield set.</p>"
-  +'<details class="sibling-details"><summary>Band A micro-topics ('+d.bandA.length+")</summary>"
+  +'<details class="sibling-details"><summary>Micro-topics asked 8+ times ('+d.bandA.length+")</summary>"
   +masteryRows(d.bandA.slice().sort(function(a,b){return b.n-a.n;}))+"</details>"
   +'<details class="sibling-details"><summary>Fast-track revision list — top '+d.topHalf.k+' = '
   +pctText(d.topHalf.n,d.tagged)+' of mapped PYQs</summary>'
@@ -8361,7 +8537,7 @@ function renderMastery(section){
   +masteryRows(d.sorted.slice(0,d.top80.k))+"</details>"
   +'<p><button class="btn ghost" type="button" data-band="none">Browse micro-topics with no PYQs mapped yet</button></p>'
   +"<h3>Beginner teaching sequence</h3>"
-  +"<p>A judgement, not a statistic: concepts before methods, Band A first inside each chapter.</p>"
+  +"<p>A judgement, not a statistic: concepts before methods, most-asked first inside each chapter.</p>"
   +'<ol class="sequence-list">'+BEGINNER_SEQUENCE.map(function(step){
       var ux=d.units[step[0]-1];
       var first=ux.micros.slice().sort(function(a,b){return b.n-a.n;}).slice(0,3);
@@ -8409,7 +8585,7 @@ function renderMastery(section){
   +"reliability vs validity, locus of control vs self-efficacy. Revise the discriminator line, not just the definitions.</p>"
   +"<h3>Smart revision strategy</h3>"
   +"<ol class=\"strategy-list\">"
-  +"<li><b>Daily:</b> follow the Today plan — one Band A lesson, recall, Practice, then PYQs.</li>"
+  +"<li><b>Daily:</b> follow the Today plan — one most-asked lesson, recall, practice, then PYQs.</li>"
   +"<li><b>Weekly:</b> work down the fast-track top "+d.topHalf.k+"; every row opens its lesson or PYQs.</li>"
   +"<li><b>Before the exam:</b> widen to the top-"+d.top80.k+" set, then sit recent papers as timed sets in the year-wise bank.</li>"
   +"<li><b>Always:</b> check confused pairs and traps before re-reading theory.</li></ol>"
@@ -8550,6 +8726,8 @@ document.addEventListener("click",function(e){
       try{target.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});}
       catch(err){target.scrollIntoView();}}
     return;}
+  var ptab=e.target.closest("[data-practice-tab]");
+  if(ptab){openPracticeTab(ptab.getAttribute("data-practice-tab"));return;}
   var nav=e.target.closest("[data-nav]");
   if(nav){goNav(nav.getAttribute("data-nav"));return;}
   var bf=e.target.closest("[data-bandfilter]");
@@ -8750,16 +8928,13 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("click",function(e){
   if(!e.target.closest("header.site"))closeHeaderPanels();
 });
-["#heroSearchInput","#drawerSearchInput"].forEach(function(sel){
+["#drawerSearchInput"].forEach(function(sel){
   var input=$(sel);
   input.addEventListener("input",function(){
     input.removeAttribute("aria-invalid");
     var error=document.getElementById(input.id+"Error");
     if(error){error.hidden=true;error.textContent="";}
   });
-});
-$("#heroSearchForm").addEventListener("submit",function(e){
-  e.preventDefault();doSearch($("#heroSearchInput").value,null,$("#heroSearchInput"));
 });
 $("#drawerSearchForm").addEventListener("submit",function(e){
   e.preventDefault();doSearch($("#drawerSearchInput").value,null,$("#drawerSearchInput"));
@@ -9059,10 +9234,10 @@ function interleavedLessons(limit){
     var related=LESSONS.filter(function(l){return !state.completed[l.id]&&units[l.unit];})
       .sort(function(a,b){return (b.pyq||0)-(a.pyq||0);}).slice(0,6);
     pool=studied.concat(related);
-    why="Mixed from lessons you have studied and related micro-topics in the same units, so you practise telling neighbouring ideas apart — not random questions.";
+    why="Mixed from lessons you have studied and related micro-topics in the same chapters, so you practise telling neighbouring ideas apart — not random questions.";
   }else{
     pool=LESSONS.slice().sort(function(a,b){return (b.pyq||0)-(a.pyq||0);}).slice(0,12);
-    why="You have not studied enough lessons yet for a personal mix, so this interleaves the highest-yield lessons across units. It becomes personal as you study.";
+    why="You have not studied enough lessons yet for a personal mix, so this mixes the most-asked lessons across chapters. It becomes personal as you study.";
   }
   var byUnit={};
   pool.forEach(function(l){(byUnit[l.unit]=byUnit[l.unit]||[]).push(l);});
@@ -9107,10 +9282,10 @@ function renderDailyPractice(){
       +'<p><button class="btn" type="button" data-nav="revision">Open Revision</button></p></div>':"")
    +'<h2>Today’s PYQs ('+ids.length+')</h2>'
    +(ids.length?ids.map(function(i){return pyqCardHTML(PYQS[i]);}).join("")
-      :'<p>No PYQs in today’s plan yet. <button class="link-btn" type="button" data-nav="today">Open Daily Learning</button> to build the plan.</p>')
-   +'<h2>Interleaved mixed set</h2>'+mixedPracticeHTML("daily")
-   +'<p><button class="btn ghost" type="button" data-nav="quicklearn">Quick Learn distinctions</button> '
-   +'<button class="btn ghost" type="button" data-nav="practice">All practice modes</button></p>';
+      :'<p>No PYQs in today’s plan yet. <button class="link-btn" type="button" data-nav="today">Open Today</button> to build the plan.</p>')
+   +'<h2>Mixed set — related topics together</h2>'+mixedPracticeHTML("daily")
+   +'<p><button class="btn ghost" type="button" data-nav="quicklearn">Quick distinctions</button> '
+   +'<button class="btn ghost" type="button" data-nav="practice">By topic &amp; mixed</button></p>';
 }
 /* ---- Quick Learn ---- */
 function renderQuickLearn(){
@@ -9164,12 +9339,12 @@ function renderActiveRecall(){
      +(doneCount?'<div class="recall-stage"><h2>Recall complete</h2><p>You retrieved '
         +doneCount+' micro-topic'+(doneCount===1?"":"s")
         +'. Next revisions are scheduled from how each recall went.</p>'
-        +'<p><button class="btn" type="button" data-nav="dailypractice">Daily Practice</button> '
+        +'<p><button class="btn" type="button" data-nav="dailypractice">Practise today</button> '
         +'<button class="btn ghost" type="button" data-nav="revision">Revision</button> '
         +'<button class="btn ghost" type="button" id="recallRestart">Recall again</button></p></div>'
       :emptyHTML("Nothing to recall yet",
         "Study a lesson first — recall works on material you have already understood. Highest-yield lessons are the best start.",
-        "Open Daily Learning","today"));
+        "Open Today","today"));
     var rb=$("#recallRestart");
     if(rb)rb.addEventListener("click",function(){
       state.recallSession=null;saveStore();renderActiveRecall();});
@@ -9220,18 +9395,26 @@ function rateRecall(result){
 var _renderPractice=renderPractice;
 renderPractice=function(){
   _renderPractice();
-  var modes='<div class="mode-grid">'
-   +'<article class="journey-card"><h3>Topic practice</h3><p>PYQs for one topic, with the lesson beside them.</p>'
-   +'<p><button class="btn ghost" type="button" data-practice-mode="topic">Choose a topic</button></p></article>'
-   +'<article class="journey-card"><h3>Unit practice</h3><p>Work a whole Paper 2 unit, micro-topic by micro-topic.</p>'
-   +'<p><button class="btn ghost" type="button" data-practice-mode="unit">Choose a unit</button></p></article>'
-   +'<article class="journey-card"><h3>Mixed (interleaved)</h3><p>Related and previously studied topics mixed, so you learn to discriminate.</p>'
-   +'<p><button class="btn ghost" type="button" data-practice-mode="mixed">Start mixed set</button></p></article>'
-   +'<article class="journey-card"><h3>Exam-style</h3><p>Whole past papers by year, statements, match and assertion–reason as set.</p>'
-   +'<p><button class="btn ghost" type="button" data-practice-mode="exam">Choose a paper</button></p></article>'
-   +'</div><div id="practiceModeBody"></div><h2>Lesson practice sets</h2>';
-  $("#practiceBody").insertAdjacentHTML("afterbegin",loopStripHTML("apply")+modes);
+  /* Tabs above are the only entry points: Today / By topic / Mixed / PYQ bank.
+     Whole-chapter and whole-paper sets live in the PYQ bank tab. */
+  $("#practiceBody").insertAdjacentHTML("afterbegin",
+    loopStripHTML("apply")
+    +'<div id="practiceModeBody"></div><h2>Lesson practice sets</h2>');
 };
+function practiceModeAction(m){
+  var host=$("#practiceModeBody");
+  if(m==="exam"){openYearBank();showView("pyqs");return;}
+  if(m==="topic"){openTopicBank();showView("pyqs");return;}
+  if(!host)return;
+  if(m==="mixed"){
+    host.innerHTML='<h2>Mixed set — related topics together</h2>'+mixedPracticeHTML("practice");
+    host.scrollIntoView({block:"start"});
+  }
+  $$("#view-practice .hub-tabs button").forEach(function(b){
+    if(b.getAttribute("data-practice-tab")===m)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+}
 var _renderRevision=renderRevision;
 renderRevision=function(){
   applyMissedRevisionRules();
@@ -9265,7 +9448,7 @@ renderRevision=function(){
          :'<p>Nothing upcoming.</p>')
      :emptyHTML("Nothing scheduled",
        "Finish a lesson, then schedule revision — or miss a recall and the next revision is set for tomorrow.",
-       "Open Daily Learning","today"));
+       "Open Today","today"));
 };
 var _renderProgress=renderProgress;
 renderProgress=function(){
@@ -9314,22 +9497,7 @@ document.addEventListener("click",function(e){
     return;
   }
   var mode=e.target.closest("[data-practice-mode]");
-  if(mode){
-    var m=mode.getAttribute("data-practice-mode"),host=$("#practiceModeBody");
-    if(!host)return;
-    if(m==="mixed"){host.innerHTML='<h2>Mixed interleaved set</h2>'+mixedPracticeHTML("practice");}
-    else if(m==="exam"){openYearBank();showView("pyqs");}
-    else if(m==="topic"){openTopicBank();showView("pyqs");}
-    else if(m==="unit"){
-      host.innerHTML='<h2>Choose a unit</h2><div class="unit-grid">'
-       +UNITS.map(function(u){
-          return '<button class="unit-box" type="button" data-unit="'+u.n+'"><span class="u">Unit '
-            +u.n+'</span><span class="t">'+esc(u.t)+'</span><span class="c">'+u.microCount
-            +' micro-topics · '+u.pyq+' PYQs</span></button>';}).join("")+'</div>';
-    }
-    if(m==="mixed"||m==="unit")host.scrollIntoView({block:"start"});
-    return;
-  }
+  if(mode){practiceModeAction(mode.getAttribute("data-practice-mode"));return;}
   var mo=e.target.closest("[data-mixed-opt]");
   if(mo&&mixedState){
     var kv=mo.getAttribute("data-mixed-opt").split(":"),qi=+kv[0],oi=+kv[1];
@@ -9351,7 +9519,7 @@ document.addEventListener("click",function(e){
     var sl=$("#mixedScore");
     if(sl)sl.textContent=mixedState.correct+" / "+mixedState.answered+" correct"
       +(mixedState.answered===mixedState.items.length
-        ?" — set complete. Interleaving feels harder and retains better.":"");
+        ?" — set complete. Mixing topics feels harder and retains better.":"");
     return;
   }
 });
