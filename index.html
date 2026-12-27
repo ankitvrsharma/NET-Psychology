@@ -1504,31 +1504,26 @@ table.matrix th{background:var(--soft)}
   .sum-line b{text-align:left}
 }
 
-/* ---------- Footer (compact) ---------- */
-footer.site{background:var(--theme);margin-top:40px;padding:22px 0 16px}
-.foot-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
-footer.site .brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--white)}
-footer.site .brand .mark{width:26px;height:26px;border-radius:7px;overflow:hidden;flex:none}
+/* ---------- Footer (compact, no repeated nav) ---------- */
+footer.site{background:var(--theme);margin-top:36px;padding:14px 0 10px}
+.foot-top{display:flex;flex-wrap:wrap;align-items:center;gap:1px 14px}
+footer.site .brand{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:600;color:var(--white)}
+footer.site .brand .mark{width:20px;height:20px;border-radius:6px;overflow:hidden;flex:none}
 .foot-beta{background:transparent;border-color:var(--navy-soft);color:var(--navy-accent-ink)}
-.foot-tag{color:var(--footer-muted);font-size:13px;line-height:1.45;margin:0}
-.foot-links{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}
-.foot-label{display:inline-flex;align-items:center;min-height:44px;padding-right:10px;
-  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--footer-muted)}
+.foot-tag{color:var(--footer-muted);font-size:12.5px;line-height:1.25;margin:0}
+.foot-links{display:flex;flex-wrap:wrap;align-items:center;margin-top:3px}
 footer.site .foot-links button,footer.site .foot-links a{display:inline-flex;align-items:center;min-height:44px;
-  padding:4px 16px 4px 0;background:none;border:0;text-align:left;font-size:13.5px;
+  margin:-9px 0;padding:4px 15px 4px 0;background:none;border:0;text-align:left;font-size:13px;
   line-height:1.3;color:var(--footer-ink);text-decoration:none}
 footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(--white);text-decoration:underline}
-.foot-note{border-top:1px solid var(--navy-soft);margin-top:10px;padding-top:10px;
-  font-size:12.5px;line-height:1.5;color:var(--footer-muted);gap:2px 18px}
+.foot-note{border-top:1px solid var(--navy-soft);margin-top:5px;padding-top:6px;
+  font-size:12px;line-height:1.3;color:var(--footer-muted);gap:2px 18px}
 .foot-note a{display:inline-block;padding:8px 0;margin:-8px 0;color:var(--footer-ink)}
 .foot-note a:hover{color:var(--white)}
 @media (max-width:860px){
-  footer.site{margin-top:32px;padding:18px 0 14px}
-  .foot-tag{flex:1 1 100%;font-size:12.5px}
-  .foot-links{margin-top:4px}
-  .foot-label{padding-right:8px}
-  footer.site .foot-links button,footer.site .foot-links a{font-size:13px;padding-right:14px}
-  .foot-note{margin-top:8px;padding-top:9px;font-size:12px}
+  footer.site{margin-top:28px;padding:12px 0 8px}
+  .foot-tag{flex:1 1 100%;font-size:12px}
+  footer.site .foot-links button,footer.site .foot-links a{padding-right:14px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -1898,28 +1893,12 @@ footer.site .foot-links button:hover,footer.site .foot-links a:hover{color:var(-
       <p class="foot-tag">Free lessons, practice and revision — saved only on your device.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
-      <span class="foot-label">Today</span>
-      <button data-nav="home">Home</button>
-      <button data-nav="today">Today’s plan</button>
-      <span class="foot-label">Learn</span>
-      <button data-nav="chapters">Paper 2 chapters</button>
-      <button data-nav="paper1">Paper 1 (coming later)</button>
-      <span class="foot-label">Practise</span>
-      <button data-nav="dailypractice">Today’s practice</button>
-      <button data-nav="practice">By topic &amp; mixed</button>
-      <button data-nav="pyqs">PYQ bank</button>
-      <span class="foot-label">Revise</span>
-      <button data-nav="revision">Due</button>
-      <button data-nav="recall">Active Recall</button>
-      <button data-nav="quicklearn">Quick distinctions</button>
-      <span class="foot-label">Progress</span>
-      <button data-nav="progress">Progress</button>
-      <button data-nav="mastery">PYQ intelligence</button>
-      <button data-nav="settings">Study settings</button>
       <a href="#about">About</a>
       <a href="#privacy">Privacy</a>
       <a href="#terms">Terms</a>
       <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a>
+      <button data-nav="settings">Study settings</button>
+      <button data-nav="paper1">Paper 1 (coming later)</button>
     </nav>
     <div class="foot-note">
       <span><strong>Beta</strong> under review · Independent, not affiliated with NTA/UGC · Verify answers against official keys · <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></span>
