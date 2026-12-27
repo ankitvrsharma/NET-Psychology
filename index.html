@@ -1160,6 +1160,375 @@ table.matrix th:first-child,table.matrix td:first-child{text-align:left;white-sp
 @media(max-width:640px){.mode-grid{grid-template-columns:1fr}}
 .prov-mastery{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0;background:var(--soft)}
 .prov-mastery ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
+
+/* ================================================================
+   Professional polish — one system for every view.
+   Spacing: 4/8 scale. Type: 13/14/16/18/20/24/32, hero 44 max,
+   book text 18/1.72 at 68ch. Radius: control 10, panel 14, pill
+   for chips only. Flat surfaces, 1px borders, no shadows except
+   the nav dropdown and toasts. Navy + one blue; colour otherwise
+   only for state (correct, wrong, due, band).
+   ================================================================ */
+:root{
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --head:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#f8fafd; --ink:#1e2c44; --ink-soft:#35455f; --muted:#52627a;
+  --line:#e2e8f2; --panel-line:#e2e8f2; --control-line:#c3d0e4;
+  --blue:#2f5fd0; --blue-dark:#17335f; --navy:#17335f; --theme:#12284f;
+  --soft:#f2f5fa; --blue-soft:#eaf0fd; --blue-line:#d3def5;
+  --radius:14px; --radius-control:10px; --radius-panel:14px; --radius-card:14px;
+  --shadow:none; --shadow-card:none; --shadow-raised:0 16px 40px rgba(18,40,79,.14);
+}
+body{background:var(--bg);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;padding:0 24px}
+h1,h2,h3,h4{letter-spacing:-.02em;font-weight:700}
+::selection{background:var(--blue-line)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:none}
+
+/* ---------- Header: logo, grouped nav, prominent search ---------- */
+header.site{background:var(--white);border-bottom:1px solid var(--line)}
+.header-in{min-height:64px;gap:20px}
+.wordmark{gap:10px;padding:8px 2px}
+.wordmark .mark{width:36px;height:36px;border-radius:10px}
+.wordmark .name{font-size:17.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+.beta-tag{margin-left:8px;padding:2px 8px;font-size:11px;letter-spacing:.05em}
+nav.main{display:flex;align-items:center;gap:2px;margin-left:auto}
+nav.main>button,nav.main .nav-group-btn{
+  background:none;border:0;font-size:15px;font-weight:600;color:var(--ink-soft);
+  padding:9px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;gap:5px}
+nav.main>button:hover,nav.main .nav-group-btn:hover{background:var(--soft);color:var(--navy)}
+nav.main>button.active,nav.main .nav-group-btn.active{background:var(--blue-soft);color:var(--blue)}
+.nav-group{position:relative}
+.nav-group-btn .chev{transition:transform var(--motion-fast) var(--ease-out)}
+.nav-group.open .nav-group-btn .chev{transform:rotate(180deg)}
+.nav-panel{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:232px;
+  background:var(--white);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-raised);padding:8px;z-index:70}
+.nav-group.open .nav-panel{display:grid;gap:2px}
+.nav-panel button{background:none;border:0;text-align:left;font-size:15px;font-weight:550;
+  color:var(--ink);padding:10px 12px;border-radius:8px;min-height:44px;width:100%}
+.nav-panel button:hover{background:var(--soft);color:var(--navy)}
+.nav-panel button.active{background:var(--blue-soft);color:var(--blue);font-weight:650}
+.search-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;flex:none;
+  border:1px solid var(--control-line);border-radius:999px;background:var(--white);
+  color:var(--navy);font-size:15px;font-weight:600}
+.search-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.search-btn svg{flex:none}
+.menu-btn{display:none;width:44px;height:44px;border-radius:10px}
+.search-drawer{background:var(--soft);border-bottom:1px solid var(--line);padding:20px 0 24px}
+.search-drawer .search-row{max-width:720px}
+.search-row input{height:52px;border-radius:10px 0 0 10px;font-size:16px;padding:0 16px}
+.search-row button{height:52px;border-radius:0 10px 10px 0;padding:0 20px;min-width:0;font-weight:650}
+@media (min-width:901px){
+  nav.main{position:static;flex-direction:row;background:none;border:0;box-shadow:none;padding:0}
+  .menu-btn{display:none}
+}
+@media (max-width:900px){
+  .menu-btn{display:grid}
+  nav.main{display:none;position:absolute;top:64px;left:0;right:0;background:var(--white);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;
+    padding:12px 16px 20px;box-shadow:0 18px 32px rgba(18,40,79,.12);
+    max-height:calc(100dvh - 64px);overflow-y:auto}
+  nav.main.open{display:flex}
+  nav.main>button,nav.main .nav-group-btn{width:100%;justify-content:space-between;
+    text-align:left;padding:12px;font-size:16px}
+  .nav-panel{position:static;box-shadow:none;border:0;border-radius:0;padding:2px 0 8px 16px;min-width:0}
+  .nav-panel button{font-size:15.5px}
+  .header-in{gap:10px}
+}
+@media (max-width:560px){
+  .search-btn{width:44px;padding:0;justify-content:center}
+  .search-btn span{display:none}
+  .wordmark{gap:8px;min-width:0}
+  .wordmark .mark{width:32px;height:32px;border-radius:9px}
+  .wordmark .name{font-size:15px;white-space:nowrap}
+  .beta-tag{margin-left:5px;padding:1px 6px;font-size:10px}
+  .header-in{gap:8px}
+}
+
+/* ---------- Shared components ---------- */
+.btn{border-radius:10px;padding:11px 18px;font-size:15px;font-weight:650;box-shadow:none;min-height:44px}
+.btn:hover{background:var(--navy);border-color:var(--navy)}
+.btn.ghost{background:var(--white);border-color:var(--control-line);color:var(--navy)}
+.btn.ghost:hover{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.btn-lg{padding:13px 24px;font-size:16px;min-height:52px}
+.link-btn{color:var(--blue);font-weight:650}
+.chip{font-size:12.5px;font-weight:600;padding:3px 10px;background:var(--soft)}
+section.band{padding:36px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:0;
+  padding-bottom:0;margin-bottom:16px}
+.sec-head h2{font-size:22px;margin:0}
+.sec-head .sub{color:var(--muted);font-size:14px}
+.page-head{padding:36px 0 8px}
+.page-head h1{font-size:clamp(28px,3.6vw,36px);margin:0 0 8px}
+.page-head p{font-size:17px;color:var(--muted);max-width:46em;line-height:1.6}
+.result-count{color:var(--muted);font-size:14.5px;margin:14px 0}
+.empty{border:1.5px dashed var(--control-line);border-radius:14px;background:var(--white);
+  padding:32px 24px}
+.empty h2{font-size:20px}
+.row-item{border-radius:12px;padding:14px 16px;box-shadow:none;background:var(--white)}
+.row-item:hover{border-color:#b9c9ee;background:var(--white)}
+.list-rows{gap:10px;margin:14px 0 28px}
+.grid,.grid.three{gap:16px}
+.card{border-radius:14px;box-shadow:none;border-color:var(--line)}
+.card:hover{transform:none;box-shadow:none;border-color:#b9c9ee}
+.card .body{padding:18px;gap:8px}
+.card h3{font-size:17px;line-height:1.35}
+.card p{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.card .meta{font-size:13px;margin-top:10px}
+.loop-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 4px;padding:0;list-style:none}
+.loop-strip li{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.loop-strip .stage{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink-soft)}
+.loop-strip li.on .stage{background:var(--navy);color:var(--white);border-color:var(--navy)}
+.loop-strip .arr{color:var(--muted)}
+.journey-grid{gap:14px;margin:18px 0}
+.journey-card,.hub-card{border-radius:14px;box-shadow:none;padding:20px;background:var(--white)}
+.journey-card:hover,.hub-card:hover{border-color:#b9c9ee}
+.journey-card h3{font-size:17px;margin:0 0 6px}
+.journey-card p{font-size:14.5px;color:var(--muted);line-height:1.55}
+.journey-card .j-meta{font-size:13.5px;font-weight:650;color:var(--blue);margin-top:12px}
+.hub-card .k{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--blue)}
+.hub-card h2{font-size:22px;margin:6px 0 8px}
+.mode-grid{gap:14px;margin:18px 0}
+details>summary{min-height:44px}
+
+/* ---------- Home ---------- */
+.hero{padding:48px 24px 8px}
+.hero h1{font-size:clamp(32px,4.4vw,44px);line-height:1.12;letter-spacing:-.025em;
+  margin:0 0 14px;max-width:17em;text-wrap:balance}
+.hero .lede{font-size:18px;line-height:1.6;color:var(--muted);max-width:42em;margin:0}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 16px}
+.hero-counts{font-size:14px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.hero .loop-strip{margin-top:30px}
+.loop-note{font-size:14.5px;color:var(--muted);line-height:1.6;max-width:54em;margin:10px 0 22px}
+.hero .search-row{max-width:560px;margin:0}
+.today-card{border-radius:16px;padding:26px 28px;margin:30px 0 4px;box-shadow:none}
+.today-card .tc-top{font-size:13.5px;font-weight:650;color:var(--navy-accent-ink);margin:0}
+.today-card h2{font-size:clamp(24px,3.2vw,30px);line-height:1.2;margin:8px 0 8px}
+.today-card p{font-size:16px;color:var(--navy-ink-soft);max-width:52em;margin:0 0 8px}
+.today-card .tc-meta{font-size:14px;color:var(--navy-muted);margin:0 0 4px}
+.today-bar{height:6px;margin:14px 0 18px;background:var(--navy-soft)}
+.today-card .tc-actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.today-card .btn{background:var(--white);border-color:var(--white);color:var(--navy);padding:12px 22px}
+.today-card .btn:hover{background:var(--blue-soft);border-color:var(--blue-soft)}
+.tc-swap{background:none;border:0;color:var(--footer-ink);font-size:14.5px;font-weight:600;
+  min-height:44px;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+.tc-swap:hover{color:var(--white)}
+.unit-grid{grid-template-columns:1fr 1fr;gap:12px}
+.unit-box{position:relative;border-radius:14px;box-shadow:none;padding:16px 44px 16px 18px;
+  background:var(--white);min-height:0;text-align:left;width:100%}
+.unit-box:hover{transform:none;border-color:#b9c9ee;background:var(--soft)}
+.unit-box::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-size:22px;line-height:1;color:var(--muted)}
+.unit-box .u{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--blue)}
+.unit-box .t{display:block;font-size:17px;font-weight:700;color:var(--navy);line-height:1.35;margin:4px 0}
+.unit-box .c{font-size:13.5px;color:var(--muted);font-weight:550}
+.browse-more{border-top:1px solid var(--line);padding-top:8px}
+.browse-more>summary{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy);
+  padding:14px 2px;list-style-position:outside}
+.browse-more>summary:hover{color:var(--blue)}
+.browse-sub{font-size:17px;margin:26px 0 12px}
+.band-row{gap:10px}
+.band-row button{border-radius:12px;padding:12px 16px;box-shadow:none;font-size:15px}
+.az{gap:8px}
+.az button{width:44px;height:44px;border-radius:10px;font-size:15px}
+.help-details{border-radius:12px;margin-top:14px}
+.home-more>summary{font-size:18px;padding:14px 2px}
+@media (max-width:760px){
+  .unit-grid{grid-template-columns:1fr}
+  .hero{padding:32px 16px 4px}
+  .today-card{padding:22px 20px}
+  .hero-actions .btn{flex:1 1 auto}
+}
+@media (max-width:640px){.wrap{padding:0 16px}section.band{padding:28px 0 4px}}
+
+/* ---------- Chapter / browse ---------- */
+.crumbs{font-size:13.5px;padding:20px 0 0;gap:6px}
+.chapter-opener{border-radius:14px;box-shadow:none;padding:24px;margin:0 0 24px}
+.chapter-opener h2{font-size:22px}
+.progress-track{height:6px}
+.band-filter{gap:8px;margin:8px 0 20px}
+.band-filter button{border-radius:999px;padding:8px 16px;min-height:44px;font-size:14px}
+.bank-actions{gap:10px;margin:16px 0}
+
+/* ---------- Lesson: reading first ---------- */
+.lesson-grid{grid-template-columns:232px minmax(0,1fr);gap:48px;padding:8px 0 56px}
+.lesson{max-width:780px;min-width:0}
+.toc{top:84px;border-radius:14px;box-shadow:none;padding:16px}
+.toc .toc-title{font-size:14px;margin:0 0 8px}
+.toc button{font-size:14px;padding:7px 8px;min-height:40px}
+.lesson h1,.lesson-title{font-size:clamp(30px,4vw,40px);line-height:1.15;margin:14px 0 12px}
+.lesson .loop-strip{margin:4px 0 18px}
+.pending-head .loop-strip{margin:4px 0 18px}
+.lesson .standfirst{font-size:20px;line-height:1.55;color:var(--ink-soft);margin:0 0 16px;max-width:68ch}
+.lesson-meta{margin-bottom:14px;gap:8px}
+.bookmark-row{gap:10px;margin:0 0 20px}
+.bookmark-row .btn{padding:9px 14px;font-size:14.5px}
+.objectives,.takeaways,.example,.exam-box,.one-minute,.misconception,.worked{
+  border-radius:14px;padding:20px 24px;margin:0 0 24px}
+.objectives{background:var(--white);border:1px solid var(--line)}
+.takeaways{background:var(--blue-soft);border:1px solid var(--blue-line)}
+.example{background:var(--indigo-soft);border:1px solid var(--indigo-line)}
+.exam-box{background:var(--blue-soft);border:1px solid var(--blue-line);color:var(--ink)}
+.one-minute{background:var(--white);border:1px solid var(--indigo-line)}
+.objectives h2,.takeaways h2,.exam-box h2,.one-minute h2{font-size:19px;margin:0 0 10px}
+.example h3{font-size:16px;letter-spacing:0;text-transform:none;color:var(--navy);margin:0 0 8px}
+.lesson-body{font-size:18px;line-height:1.72}
+.lesson-body h2,.deep-h{font-size:24px;margin:36px 0 12px;scroll-margin-top:84px}
+.lesson-body p{margin:0 0 16px;max-width:68ch}
+.lesson-body li{max-width:68ch;margin:6px 0}
+.deep-sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.in-depth p{font-size:18px;line-height:1.72;max-width:68ch;margin:0 0 16px}
+.support-cards{gap:14px;margin:28px 0}
+.support-card{border-radius:14px;padding:18px;background:var(--white)}
+.support-card>h2{font-size:17px;margin:0 0 10px}
+.support-card summary{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  cursor:pointer;min-height:44px;padding:4px 0}
+.support-card summary h2{font-size:17px;margin:0}
+.support-card .open-hint{font-size:13px;color:var(--blue);font-weight:650;flex:none}
+.support-card p,.support-card li{font-size:14.5px;line-height:1.6}
+.def-grid{gap:12px}
+.def-card,.study-card,.eval-box,.recall-item,.quiz-q{
+  border:1px solid var(--line);border-radius:14px;background:var(--white);padding:18px 20px;box-shadow:none}
+.study-grid{gap:12px}
+.eval-grid{gap:14px}
+.compare{border-radius:14px;font-size:14.5px}
+.compare caption{font-size:16px;padding:0 0 10px}
+.compare th,.compare td{padding:12px 14px}
+.compare thead th{background:var(--soft);color:var(--navy)}
+.note{border-radius:12px;padding:16px 18px}
+.mnemonic,.elim-tip,.oneliners{border-radius:12px;padding:16px 18px;margin:16px 0}
+.prov-mastery{border-radius:14px;background:var(--soft);padding:18px 20px;margin:18px 0}
+.framework-list li{border-radius:12px;padding:12px 16px}
+.slide-panel{border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.slide-panel h3{font-size:21px}
+.loop-panel{border:0;padding:0;margin:32px 0;background:none}
+.loop-panel>h2{font-size:24px}
+.step{border-top:1px solid var(--line);padding:20px 0 8px}
+.step-head .n{width:28px;height:28px;background:var(--navy)}
+.step-head h3{font-size:17px}
+.recall-q{font-size:17px;line-height:1.55}
+textarea.recall{border-radius:10px;padding:12px 14px;font-size:16px}
+.choice{border-radius:999px;padding:10px 18px;min-height:44px}
+.connect{border-top:1px solid var(--line);margin-top:40px;padding-top:24px}
+.connect h2{font-size:22px}
+.connect-grid{gap:24px}
+.prev-next{gap:14px;margin:28px 0}
+.prev-next button{border-radius:14px;padding:16px 18px;background:var(--white);font-size:15px;line-height:1.5}
+.prev-next button:hover{border-color:#b9c9ee;background:var(--soft)}
+.prev-next .dir{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--blue)}
+.related{margin-top:32px}
+@media (max-width:980px){
+  .lesson-grid{grid-template-columns:1fr;gap:10px}
+  .toc{display:none}
+  details.toc-mobile{display:block;border:1px solid var(--line);border-radius:12px;
+    padding:6px 16px;margin:14px 0 4px;background:var(--soft)}
+}
+@media (max-width:640px){
+  .lesson-body{font-size:17.5px}
+  .objectives,.takeaways,.example,.exam-box,.one-minute,.misconception,.worked{padding:16px 18px}
+  .support-cards{grid-template-columns:1fr}
+  .connect-grid,.prev-next{grid-template-columns:1fr}
+  .prev-next .next{text-align:left}
+}
+
+/* ---------- Questions: PYQ + practice ---------- */
+.pyq-filters{gap:12px;margin:18px 0 6px}
+.pyq-filters label,.pyq-more-grid label{font-size:14px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--navy)}
+.pyq-filters input,.pyq-filters select,.pyq-more-grid select{
+  height:48px;border-radius:10px;font-size:16px;padding:0 12px}
+.pyq-more-filters summary{font-weight:650;color:var(--navy);padding:12px 0}
+.pyq-toolbar{gap:10px;margin:14px 0 6px}
+.pyq-scorebar{background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  box-shadow:none;padding:12px 16px;gap:6px 28px;font-size:14.5px;color:var(--ink-soft)}
+.pyq-scorebar b{color:var(--navy);font-size:15px}
+.pyq-list{gap:16px;margin:8px 0 24px}
+.pyq-card{border:1px solid var(--line);border-radius:14px;box-shadow:none;background:var(--white)}
+.pyq-head{background:var(--soft);border-bottom:1px solid var(--line);padding:12px 18px;gap:8px}
+.pyq-session{font-size:15px;font-weight:700;color:var(--navy)}
+.pyq-body{padding:18px 20px 20px}
+.pyq-meta{font-size:13.5px;color:var(--muted);margin:0 0 6px;line-height:1.6}
+.pyq-prov{font-size:13px;color:var(--muted);background:none;border:0;padding:0;margin:0 0 14px;line-height:1.55}
+.pyq-passage{border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.65}
+.pyq-passage .plabel{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted)}
+.pyq-stem{font-size:17px;font-weight:600;line-height:1.65;color:var(--navy);margin:0 0 16px}
+.opts{gap:10px}
+.opt{border:1.5px solid var(--control-line);border-radius:10px;padding:14px 16px;
+  font-size:15.5px;line-height:1.55;min-height:52px;align-items:flex-start;background:var(--white)}
+.opt .letter{font-weight:750;color:var(--blue)}
+.opt:hover{border-color:var(--blue);background:var(--soft)}
+.opt.correct{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.feedback{border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.6;margin-top:14px}
+.quiz-q .q{font-size:16.5px;line-height:1.6;margin:0 0 14px}
+.pyq-warn{border-radius:12px;padding:14px 16px}
+.labels-details{border-radius:12px;padding:8px 18px}
+.bank-search input{height:48px;border-radius:10px}
+.year-summary{border-radius:12px;padding:14px 18px}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+table.matrix th{background:var(--soft)}
+@media (max-width:640px){.pyq-body{padding:16px}.pyq-head{padding:11px 16px}.pyq-stem{font-size:16.5px}}
+
+/* ---------- Daily / recall / revision / progress ---------- */
+.today-summary{border:1px solid var(--line);border-radius:14px;background:var(--white);
+  box-shadow:none;padding:20px 22px;margin:18px 0}
+.today-summary h2{font-size:21px;margin:0 0 6px}
+.today-summary .today-bar{background:var(--bar-track)}
+.today-summary .today-bar i{background:var(--blue)}
+.task-list{gap:10px;margin:16px 0 8px}
+.task{border-radius:14px;box-shadow:none;padding:16px 18px;background:var(--white)}
+.task h3{font-size:16.5px;margin:2px 0 4px}
+.task .t-stage{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.task p{font-size:14.5px;color:var(--muted)}
+.complete-banner{border-radius:14px;padding:18px 22px}
+.recall-stage{border-radius:14px;padding:22px;margin:18px 0;background:var(--white)}
+.recall-stage textarea{border-radius:10px;font-size:16px;padding:12px 14px}
+.rate-row{gap:10px;margin-top:16px}
+.summary-list{border:1px solid var(--line);border-radius:14px;background:var(--white);
+  padding:4px 20px;margin:18px 0 4px}
+.sum-line{padding:12px 0}
+.big-bar{height:8px;margin:16px 0}
+.admin-grid{gap:16px;margin:20px 0}
+.admin-card{border-radius:14px;box-shadow:none;padding:20px 22px;background:var(--white)}
+.admin-card h2{font-size:19px}
+.setting{padding:14px 0}
+#practiceBody h2,#revisionBody h2,#dailyPracticeBody h2,#progressBody h2,#quickLearnBody h2{
+  font-size:22px;margin:30px 0 12px}
+#practiceBody .sec-head h2,#progressBody .sec-head h2{margin:0}
+.info-page{max-width:760px}
+.info-page h2{font-size:21px;margin:32px 0 8px}
+.info-page p,.info-page li{line-height:1.72}
+@media (max-width:640px){
+  .today-summary,.recall-stage{padding:18px 16px}
+  .sum-line{flex-direction:column;gap:2px}
+  .sum-line b{text-align:left}
+}
+
+/* ---------- Footer ---------- */
+footer.site{background:var(--theme);margin-top:64px;padding:48px 0 28px}
+.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.2fr;gap:32px;align-items:start}
+footer.site .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:var(--white)}
+footer.site .brand .mark{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none}
+.foot-beta{background:transparent;border-color:var(--navy-soft);color:var(--navy-accent-ink)}
+.foot-tag{color:var(--footer-muted);font-size:14.5px;line-height:1.65;max-width:30em;margin:14px 0 0}
+.foot-col h2{font-size:14px;font-weight:700;color:var(--white);margin:4px 0 10px;letter-spacing:.02em}
+.foot-col button,.foot-col a{display:flex;align-items:center;min-height:40px;padding:6px 0;
+  background:none;border:0;text-align:left;font-size:14.5px;color:var(--footer-ink);text-decoration:none}
+.foot-col button:hover,.foot-col a:hover{color:var(--white);text-decoration:underline}
+.foot-note{border-top:1px solid var(--navy-soft);margin-top:36px;padding-top:18px;
+  font-size:13px;color:var(--footer-muted);gap:6px 24px}
+@media (max-width:860px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .foot-brand{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  header.site,footer.site,.search-drawer{display:none!important}
+  body{background:#fff}
+}
 </style>
 </head>
 <body>
@@ -1172,18 +1541,29 @@ table.matrix th:first-child,table.matrix td:first-child{text-align:left;white-sp
       <span class="name">UGC NET <strong>Psychology</strong><span class="beta-tag">Beta</span></span>
     </button>
     <nav class="main" id="mainNav" aria-label="Main">
-      <button data-nav="home" class="active" aria-current="page">Home</button>
-      <button data-nav="paper2">Paper 2</button>
-      <button data-nav="today">Daily Learning</button>
-      <button data-nav="dailypractice">Daily Practice</button>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn" aria-expanded="false" aria-haspopup="true">Learn<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-panel">
+          <button data-nav="paper2">Paper 2 chapters</button>
+          <button data-nav="today">Daily Learning</button>
+          <button data-nav="quicklearn">Quick Learn</button>
+          <button data-nav="paper1">Paper 1</button>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn" aria-expanded="false" aria-haspopup="true">Practise<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-panel">
+          <button data-nav="dailypractice">Daily Practice</button>
+          <button data-nav="practice">Practice</button>
+          <button data-nav="pyqs">PYQ bank</button>
+        </div>
+      </div>
       <button data-nav="recall">Active Recall</button>
       <button data-nav="revision">Revision</button>
-      <button data-nav="practice">Practice</button>
       <button data-nav="progress">Progress</button>
-      <button data-nav="paper1">Paper 1</button>
     </nav>
-    <button class="icon-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <button class="search-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span>
     </button>
     <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -1204,36 +1584,44 @@ table.matrix th:first-child,table.matrix td:first-child{text-align:left;white-sp
   <!-- HOME -->
   <div class="view on" id="view-home">
     <div class="wrap hero">
-      <h1>Paper 2: lessons and past-paper questions</h1>
-      <p class="lede">Paper 2 · 10 units · 118 topics · 553 micro-topics · 90 lessons · 2,483 PYQs mapped to the syllabus (2009–2026)</p>
+      <h1>Learn UGC NET Psychology, one micro-topic at a time</h1>
+      <p class="lede">Book-style lessons and past-paper questions for Paper 2, organised by chapter, topic and micro-topic — so you always know what to study next.</p>
+      <div class="hero-actions">
+        <button class="btn btn-lg" type="button" data-nav="today">Start today’s plan</button>
+        <button class="btn ghost btn-lg" type="button" data-scroll="chapters">Browse chapters</button>
+      </div>
+      <p class="hero-counts">10 chapters · 118 topics · 553 micro-topics · 90 lessons · 2,483 PYQs mapped to the syllabus (2009–2026)</p>
       <ol class="loop-strip" aria-label="How learning works here"><li><span class="stage">Understand</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Retrieve</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Apply</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Interleave</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Space</span><span class="arr" aria-hidden="true">→</span></li><li><span class="stage">Master</span></li></ol>
-      <p class="row-note">Understand a micro-topic, retrieve it from memory, apply it to questions, mix it with related topics, space the revision, and mastery is judged from that evidence — never from reading alone.</p>
+      <p class="loop-note">Understand a micro-topic, retrieve it from memory, apply it to questions, mix it with related topics, space the revision — mastery is judged from that evidence, never from reading alone.</p>
       <form class="search-row" id="heroSearchForm" role="search">
-        <label class="visually-hidden" for="heroSearchInput">Search chapters, topics and micro-topics</label><input id="heroSearchInput" type="search" placeholder="Try “working memory”" aria-describedby="heroSearchInputError">
+        <label class="visually-hidden" for="heroSearchInput">Search chapters, topics and micro-topics</label><input id="heroSearchInput" type="search" placeholder="Search a topic — try “working memory”" aria-describedby="heroSearchInputError">
         <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search</button>
       </form>
       <p class="search-error" id="heroSearchInputError" role="alert" hidden></p>
     </div>
 
     <div class="wrap" id="todayCardWrap"></div>
-
-    <div class="wrap" id="homeSections"></div>
+    <div class="wrap" id="continueWrap"></div>
 
     <section class="band" id="chapters"><div class="wrap">
-      <div class="sec-head"><h2>Paper 2 units</h2></div>
+      <div class="sec-head"><h2>Paper 2 chapters</h2><span class="sub">Start anywhere — chapters are in syllabus order</span></div>
       <div class="unit-grid" id="unitGrid"></div>
     </div></section>
 
-    <section class="band" id="bandSection"><div class="wrap">
-      <div class="sec-head"><h2>Micro-topics by PYQ band</h2></div>
-      <div class="band-row" id="bandRow" role="group" aria-label="Browse micro-topics by PYQ frequency band"></div>
-      <details class="help-details"><summary>What the bands mean</summary><p>Every PYQ is mapped to a chapter and topic; most are mapped to a specific micro-topic. Band A means 8 or more PYQs mapped to that micro-topic, B means 4–7, C means 2–3, D means 1.</p></details>
-    </div></section>
+    <div class="wrap" id="homeSections"></div>
 
     <section class="band"><div class="wrap">
-      <div class="sec-head"><h2>Micro-topics A–Z</h2></div>
-      <div class="az" id="azRow" role="group" aria-label="Browse topics alphabetically"></div>
-      <div id="azResults" style="margin-top:16px"></div>
+      <details class="browse-more">
+        <summary>Browse another way — PYQ band or A–Z</summary>
+        <div id="bandSection">
+          <h3 class="browse-sub">Micro-topics by PYQ band</h3>
+          <div class="band-row" id="bandRow" role="group" aria-label="Browse micro-topics by PYQ frequency band"></div>
+          <details class="help-details"><summary>What the bands mean</summary><p>Every PYQ is mapped to a chapter and topic; most are mapped to a specific micro-topic. Band A means 8 or more PYQs mapped to that micro-topic, B means 4–7, C means 2–3, D means 1.</p></details>
+        </div>
+        <h3 class="browse-sub">Micro-topics A–Z</h3>
+        <div class="az" id="azRow" role="group" aria-label="Browse topics alphabetically"></div>
+        <div id="azResults" style="margin-top:16px"></div>
+      </details>
     </div></section>
   </div>
 
@@ -1476,21 +1864,31 @@ table.matrix th:first-child,table.matrix td:first-child{text-align:left;white-sp
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot-top">
-      <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#213b69"/><text x="32" y="44" text-anchor="middle" font-family="Georgia,ui-serif,serif" font-size="36" fill="#ffffff">Ψ</text></svg></span><span>UGC NET <strong>Psychology</strong></span></div>
-      <nav class="foot-nav" aria-label="Footer">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#213b69"/><text x="32" y="44" text-anchor="middle" font-family="Georgia,ui-serif,serif" font-size="36" fill="#ffffff">Ψ</text></svg></span><span>UGC NET <strong>Psychology</strong></span><span class="beta-tag foot-beta">Beta</span></div>
+        <p class="foot-tag">Lessons, recall, practice and revision for the NTA UGC NET Psychology paper — free, and saved only on your device.</p>
+      </div>
+      <nav class="foot-col" aria-label="Learn">
+        <h2>Learn</h2>
         <button data-nav="home">Home</button>
-        <button data-nav="paper2">Paper 2</button>
+        <button data-nav="paper2">Paper 2 chapters</button>
         <button data-nav="today">Daily Learning</button>
+        <button data-nav="quicklearn">Quick Learn</button>
+        <button data-nav="paper1">Paper 1</button>
+      </nav>
+      <nav class="foot-col" aria-label="Practise">
+        <h2>Practise</h2>
         <button data-nav="dailypractice">Daily Practice</button>
+        <button data-nav="practice">Practice</button>
+        <button data-nav="pyqs">PYQ bank</button>
         <button data-nav="recall">Active Recall</button>
         <button data-nav="revision">Revision</button>
-        <button data-nav="practice">Practice</button>
+      </nav>
+      <nav class="foot-col" aria-label="Your study and about">
+        <h2>Your study</h2>
         <button data-nav="progress">Progress</button>
-        <button data-nav="paper1">Paper 1</button>
-        <button data-nav="pyqs">PYQ bank</button>
         <button data-nav="mastery">PYQ intelligence</button>
-        <button data-nav="quicklearn">Quick Learn</button>
         <button data-nav="settings">Study settings</button>
         <a href="#about">About</a>
         <a href="#privacy">Privacy</a>
@@ -4906,7 +5304,15 @@ function setMenuOpen(open,focusToggle){
   btn.setAttribute("aria-label",open?"Close menu":"Open menu");
   if(!open&&focusToggle)btn.focus();
 }
-function closeHeaderPanels(){setSearchOpen(false,false);setMenuOpen(false,false);}
+function closeNavGroups(except){
+  $$("#mainNav .nav-group").forEach(function(g){
+    if(g===except)return;
+    g.classList.remove("open");
+    var b=g.querySelector(".nav-group-btn");
+    if(b)b.setAttribute("aria-expanded","false");
+  });
+}
+function closeHeaderPanels(){setSearchOpen(false,false);setMenuOpen(false,false);closeNavGroups(null);}
 function clearToasts(){
   var region=$("#toastRegion");
   if(region)region.innerHTML="";
@@ -4935,7 +5341,7 @@ function emptyHTML(title,body,btnLabel,btnNav){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",results:"home",lesson:"paper2",today:"today",dailypractice:"dailypractice",recall:"recall",quicklearn:"quicklearn",practice:"practice",revision:"revision",pyqs:"practice",mastery:"progress",progress:"progress",paper1:"paper1",settings:"",about:"",privacy:"",terms:""};
+var NAV_FOR={home:"home",results:"paper2",lesson:"paper2",today:"today",dailypractice:"dailypractice",recall:"recall",quicklearn:"quicklearn",practice:"practice",revision:"revision",pyqs:"pyqs",mastery:"progress",progress:"progress",paper1:"paper1",settings:"",about:"",privacy:"",terms:""};
 var VIEW_TITLES={home:"UGC NET Psychology — Lessons and PYQs (Beta)",today:"Daily Learning — UGC NET Psychology",dailypractice:"Daily Practice — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick Learn — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practice — UGC NET Psychology",revision:"Revision — UGC NET Psychology",pyqs:"PYQs — UGC NET Psychology",mastery:"Mastery — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
@@ -4943,10 +5349,15 @@ function showView(name){
   $$(".view").forEach(function(v){v.classList.remove("on");});
   var view=$("#view-"+name);
   view.classList.add("on");
-  $$("#mainNav button").forEach(function(b){
+  $$("#mainNav button[data-nav]").forEach(function(b){
     var current=b.getAttribute("data-nav")===NAV_FOR[name];
     b.classList.toggle("active",current);
     if(current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
+  $$("#mainNav .nav-group").forEach(function(g){
+    var on=!!g.querySelector(".nav-panel button.active");
+    var btn=g.querySelector(".nav-group-btn");
+    if(btn)btn.classList.toggle("active",on);
   });
   closeHeaderPanels();
   try{window.scrollTo({top:0,left:0,behavior:"instant"});}catch(e){window.scrollTo(0,0);}
@@ -4973,9 +5384,10 @@ function renderHome(){
   }
   var moreCount=SECTIONS.slice(1).reduce(function(n,s){return n+s[1].length;},0);
   var highest=LESSONS.slice().sort(function(a,b){
-    return (b.pyq||0)-(a.pyq||0)||a.t.localeCompare(b.t);}).slice(0,10)
+    return (b.pyq||0)-(a.pyq||0)||a.t.localeCompare(b.t);}).slice(0,6)
     .map(function(l){return l.id;});
-  $("#homeSections").innerHTML=continueHTML()+sectionHTML(["Highest-PYQ lessons",highest])
+  var cw=$("#continueWrap");if(cw)cw.innerHTML=continueHTML();
+  $("#homeSections").innerHTML=sectionHTML(["Highest-PYQ lessons",highest])
     +'<details class="home-more"><summary>More lessons by theme ('+moreCount+')</summary>'
     +SECTIONS.slice(1).map(sectionHTML).join("")+'</details>';
   $("#unitGrid").innerHTML=UNITS.map(function(u){
@@ -6048,10 +6460,8 @@ function chapterOpenerHTML(u){
   var cont=(reading&&reading.unit===u.n)?reading:null;
   var first=lessons.filter(function(l){return !state.completed[l.id];})[0]||lessons[0];
   return '<section class="chapter-opener"><h2>Chapter '+u.n+' contents and progress</h2>'
-    +"<p>"+esc(u.desc)+"</p>"
-    +'<p class="row-note">'+u.topicCount+" topics · "+u.microCount+" micro-topics · "
-    +u.pyq+" mapped PYQs · "+lessons.length+" lessons · "+done+" completed · "
-    +attempted+" PYQs attempted in this chapter</p>"
+    +'<p class="row-note">'+done+" of "+lessons.length+" lessons completed · "
+    +attempted+" of "+u.pyq+" PYQs attempted in this chapter</p>"
     +'<div class="progress-track" role="img" aria-label="'+pct+' percent of chapter lessons completed"><i style="width:'+pct+'%"></i></div>'
     +'<div class="continue-row">'
     +(cont?'<button class="btn" type="button" data-continue="1">Continue: '+esc(cont.t)+"</button>"
@@ -6818,8 +7228,7 @@ function renderTodayCard(){
     +'<div class="today-bar" role="progressbar" aria-valuenow="'+tp.pct+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+tp.done+' of '+tp.total+' tasks" aria-label="Today’s tasks completed"><i style="transform:scaleX('+(tp.total?tp.done/tp.total:0)+')"></i></div>'
     +'<div class="tc-actions"><button class="btn" type="button" data-nav="today">'
     +(plan.completed?"Review today’s plan":tp.done?"Continue today’s plan":"Start today’s plan")+'</button>'
-    +'<button class="btn ghost" type="button" data-scroll="chapters">Browse chapters</button>'
-    +'<button class="btn ghost" type="button" data-swap-slot="0">Swap lesson</button></div>'
+    +'<button class="tc-swap" type="button" data-swap-slot="0">Swap lesson</button></div>'
     +'</section>';
 }
 function refreshTodayUI(){
@@ -8319,9 +8728,24 @@ $("#menuToggle").addEventListener("click",function(){
   setSearchOpen(false,false);
   setMenuOpen(open,!open);
 });
+$$("#mainNav .nav-group-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var group=btn.closest(".nav-group");
+    var open=!group.classList.contains("open");
+    closeNavGroups(group);
+    group.classList.toggle("open",open);
+    btn.setAttribute("aria-expanded",String(open));
+  });
+});
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
-  if($("#searchDrawer").classList.contains("open"))setSearchOpen(false,true);
+  var openGroup=$("#mainNav .nav-group.open");
+  if(openGroup){
+    closeNavGroups(null);
+    var gb=openGroup.querySelector(".nav-group-btn");
+    if(gb)gb.focus();
+  }
+  else if($("#searchDrawer").classList.contains("open"))setSearchOpen(false,true);
   else if($("#mainNav").classList.contains("open"))setMenuOpen(false,true);
 });
 document.addEventListener("click",function(e){
@@ -8870,34 +9294,6 @@ renderAdmin=function(){
     +'<section class="admin-card"><h2>Content management</h2><p>This page is learner settings only — '
     +'there is no admin in the learner interface. Content is managed as structured files in the '
     +'project repository with validation before release.</p></section>');
-};
-var _renderHome=renderHome;
-renderHome=function(){
-  _renderHome();
-  var due=dueItemsToday().length;
-  var studied=Object.keys(state.completed).length;
-  var journeys='<section class="band"><div class="sec-head"><h2>Your journeys</h2></div>'
-   +'<div class="journey-grid">'
-   +'<button class="journey-card" type="button" data-nav="today"><h3>Daily Learning</h3>'
-   +'<p>Understand today’s micro-topic properly, then retrieve and apply it.</p>'
-   +'<span class="j-meta">Start today’s plan →</span></button>'
-   +'<button class="journey-card" type="button" data-nav="dailypractice"><h3>Daily Practice</h3>'
-   +'<p>Today’s PYQs plus an interleaved set across related topics.</p>'
-   +'<span class="j-meta">Apply →</span></button>'
-   +'<button class="journey-card" type="button" data-nav="recall"><h3>Active Recall</h3>'
-   +'<p>Retrieve from memory before re-reading. Misses reschedule revision.</p>'
-   +'<span class="j-meta">'+studied+' lesson'+(studied===1?"":"s")+' studied →</span></button>'
-   +'<button class="journey-card" type="button" data-nav="quicklearn"><h3>Quick Learn</h3>'
-   +'<p>Short distinctions from studied and high-yield topics.</p>'
-   +'<span class="j-meta">Reinforce →</span></button>'
-   +'<button class="journey-card" type="button" data-nav="revision"><h3>Revision</h3>'
-   +'<p>Spaced revision guidance, integrated when due.</p>'
-   +'<span class="j-meta">'+(due?due+" revision due":"Nothing due today")+' →</span></button>'
-   +'<button class="journey-card" type="button" data-nav="practice"><h3>Practice</h3>'
-   +'<p>Topic, unit, mixed and exam-style practice.</p>'
-   +'<span class="j-meta">Practise →</span></button>'
-   +'</div></section>';
-  $("#homeSections").insertAdjacentHTML("afterbegin",journeys);
 };
 /* ---- Delegated actions for the plan layer ---- */
 document.addEventListener("click",function(e){
