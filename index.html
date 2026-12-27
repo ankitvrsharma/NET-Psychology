@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#12284f">
 <meta name="description" content="UGC NET Psychology study resource (beta): 90 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the syllabus by chapter, topic and year.">
 <link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 <!-- Analytics: none is active on this site. Owner: to enable analytics, add the provider
      script here with a real measurement ID (never a placeholder ID), and update the
      Privacy view (#privacy) first so it states what is collected. -->
-<title>UGC NET Psychology — Lessons and PYQs</title>
+<title>UGC NET Psychology — Home</title>
 <style>
 /* UGC NET Psychology — shell rebuilt 2026-12-27.
    One system: white surfaces, ink text, one blue action colour,
@@ -548,28 +548,369 @@ footer .brand .mark svg{width:26px;height:26px}
   .row-item .chips{flex-basis:100%;max-width:none;justify-content:flex-start;margin-top:8px}
   .row-item>.row-note{max-width:34%;font-size:13px}
 }
+
+/* ================================================================
+   Repository home page, brought in exact from
+   ankitvrsharma/NET-Psychology (main, HEAD): the topbar, hero,
+   exam-readiness countdown, daily-learning rows and Quick Learn
+   card below use the repository's own markup, classes and CSS
+   (style.css rules first, then home.css verbatim). The rest of
+   the site is built around this design language. No repository
+   code is fetched at runtime.
+   ================================================================ */
+:root{--navy:#17335f;--blue:#3f67d9;--indigo:#6a5bd4;--bg:#f7f8ff;--surface:#fff;--ink:#24324a;--muted:#556377;--line:#e5e9f2;--green:#18805d;--amber:#b66a00;--red:#bd3c45;--primary:var(--blue);--soft:#f4f7fb;--shadow:0 8px 24px rgba(37,57,100,.06);--focus:0 0 0 3px rgba(63,103,217,.22);--radius-sm:9px;--radius-md:12px;--radius-lg:16px}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;background:var(--bg);color:var(--ink);overflow-x:hidden}
+.topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);background:rgba(255,255,255,.97);border-bottom-color:#e9edf5}
+.nav-wrap{max-width:1180px;margin:auto;min-height:68px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:700;white-space:nowrap}
+.brand-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:21px;background:#213b69}
+.brand b{font-weight:800}
+.nav-wrap nav{display:flex;gap:4px;align-items:center}
+.nav-wrap nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:9px;font-size:14px;font-weight:650}
+.nav-wrap nav a:hover,.nav-wrap nav a.active{color:var(--navy);background:#eef2fb}
+.nav-link{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:11px;font-size:14px;font-weight:700}
+.nav-link:hover,.nav-link.active{color:var(--navy);background:#eef2ff}
+.menu-toggle{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-size:18px;cursor:pointer;position:relative;z-index:30;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.menu-toggle:focus-visible,.nav-link:focus-visible{outline-offset:2px}
+.shell{max-width:1180px;margin:auto;padding:34px 22px 72px}
+.hero{padding:48px 0 30px;max-width:850px}
+.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--blue);text-transform:uppercase}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.04em;margin:10px 0 16px;color:var(--navy)}
+.hero p{font-size:18px;color:var(--muted);max-width:720px;margin:0 0 24px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;color:var(--navy);text-decoration:none;padding:10px 15px;font-weight:750;cursor:pointer;border-radius:12px;box-shadow:none;min-height:44px}
+.btn.primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+.btn:hover{transform:translateY(-1px)}
+.stat-card,.panel,.card,.topic-card,.micro-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card{padding:21px;text-decoration:none;color:inherit;display:block}
+.card,.panel,.topic-card,.micro-card,.measure,.revision-item,.study-focus{box-shadow:var(--shadow);border-color:#e7ebf3}
+.study-focus{display:flex;justify-content:space-between;align-items:center;gap:28px;background:#fff;border:1px solid var(--line);padding:24px 26px;border-radius:18px}
+.study-focus h2{margin:3px 0 5px;color:var(--navy);font-size:22px;letter-spacing:-.02em}
+.study-focus p{margin:0;color:var(--muted);font-size:14px}
+.study-focus-enhanced{display:grid;grid-template-columns:1fr;align-items:stretch;gap:20px;padding:26px 30px;border-radius:20px}
+.study-focus-main h2{font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:5px 0 8px}
+.study-focus-main>p{max-width:720px;line-height:1.55}
+.study-focus-actions{display:flex;flex-direction:column;gap:10px}
+.today-section{margin:18px 0 0}
+/* Countdown pace bar on Home */
+.countdown-pace-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;padding:14px 24px;border-top:1px solid var(--line);background:#fbfcff}
+.countdown-pace-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted)}
+.countdown-pace-info b{color:var(--navy)}
+.adaptive-pace-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.adaptive-pace-pill.behind{background:#ffdbcf;color:#7f2500}
+.adaptive-pace-pill.on-track{background:rgba(21,128,61,.12);color:#15803d}
+.adaptive-pace-segmented{display:inline-flex;align-items:center;justify-self:start;gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.adaptive-pace-btn{border:0;background:transparent;color:var(--muted);padding:7px 12px;min-height:36px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease}
+.adaptive-pace-btn:hover{color:var(--navy)}
+.adaptive-pace-btn.active{background:#1d4ed8;color:#fff}
+footer.repo-footer{border-top:1px solid var(--line);background:#fff;color:var(--muted);text-align:center;padding:20px 15px;font-size:12px}
+@media(max-width:1100px){
+  .study-focus-enhanced{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .menu-toggle{display:grid;place-items:center;width:48px;height:44px;padding:0;border-radius:12px;font-size:0;position:relative;z-index:102;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .menu-toggle:before{content:'☰';font-size:25px;line-height:1}
+  .nav-wrap{flex-wrap:wrap;min-height:68px;padding:10px 16px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:101}
+  .nav-wrap nav{display:none;width:100%;flex-direction:column;padding:8px 0 4px;position:relative;z-index:101}
+  .menu-open .nav-wrap nav{display:flex}
+  .nav-link{width:100%;padding:11px 12px}
+  .study-focus{align-items:flex-start;flex-direction:column;gap:15px}
+  .study-focus-enhanced{align-items:stretch;gap:20px;padding:22px}
+  .study-focus-actions{width:100%}
+  .brand{gap:10px;font-size:16px}
+  .brand-mark{width:40px;height:40px;border-radius:12px;font-size:22px}
+  .shell{padding:18px 16px 52px}
+  .countdown-pace-row{padding:14px 16px}
+}
+@media(max-width:620px){
+  .daily-focus-actions{grid-template-columns:1fr}
+  .daily-focus-card{min-height:68px}
+  .shell{padding-left:16px;padding-right:16px}
+}
+@media(max-width:520px){
+  .brand{font-size:15px}
+  .brand-mark{width:38px;height:38px}
+}
+@media(max-width:420px){
+  .nav-wrap{padding-left:14px;padding-right:14px}
+  .shell{padding-left:14px;padding-right:14px}
+}
+
+/* home.css, verbatim from the repository */
+/* Homepage-specific styles for index.html */
+body[data-page="home"] .hero{position:relative;text-align:center;max-width:none;padding:clamp(28px,4.5vw,58px) 0 clamp(26px,3.5vw,42px)}
+body[data-page="home"] .hero h1{max-width:1240px;margin:0 auto 22px;font-size:clamp(44px,5.9vw,82px);line-height:.99;letter-spacing:-.052em;text-wrap:balance}
+body[data-page="home"] .hero p{max-width:900px;margin:0 auto 28px;font-size:clamp(15px,1.5vw,19px);line-height:1.5}
+body[data-page="home"] .section{margin-top:52px}
+body[data-page="home"] .unit-card{display:block;position:relative;min-height:0;padding:20px 21px 18px;border:1px solid #e4e8f1;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(37,57,100,.045);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+body[data-page="home"] .unit-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(37,57,100,.07);border-color:#d7dff0}
+body[data-page="home"] .section-head{align-items:end;gap:28px}
+body[data-page="home"] .section-head>div{max-width:650px}
+body[data-page="home"] .search{width:min(330px,100%);margin-bottom:2px}
+body[data-page="home"] .unit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+body[data-page="home"] .unit-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+body[data-page="home"] .unit-card .unit-num{margin:0}
+body[data-page="home"] .unit-card .unit-arrow{color:var(--blue);font-size:20px;line-height:1}
+body[data-page="home"] .unit-card h3{margin:0 0 8px;font-size:20px;line-height:1.25}
+body[data-page="home"] .unit-card p{margin:0 0 15px;font-size:14px;line-height:1.55;color:#778398}
+body[data-page="home"] .unit-card .unit-meta{display:flex;gap:15px;color:#4f5f78;font-size:13px}
+body[data-page="home"] .unit-card .unit-meta span+span{position:relative;padding-left:15px}
+body[data-page="home"] .unit-card .unit-meta span+span:before{content:"";position:absolute;left:0;top:4px;width:4px;height:4px;border-radius:50%;background:#b5bfd0}
+body[data-page="home"] .hero-actions .btn.primary{padding:13px 20px;font-size:14px;min-height:46px;box-shadow:0 7px 18px rgba(63,103,217,.16)}
+body[data-page="home"] .study-focus-enhanced{gap:18px;padding:25px 28px}
+body[data-page="home"] .study-focus-main>p{margin:0;max-width:760px;color:var(--muted)}
+body[data-page="home"] .daily-focus-actions{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-page="home"] .daily-focus-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--navy);text-decoration:none;box-shadow:0 3px 10px rgba(37,57,100,.035);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;min-height:62px}
+body[data-page="home"] .daily-focus-card:hover{transform:translateY(-1px);border-color:#ccd6e8;box-shadow:0 6px 16px rgba(37,57,100,.065)}
+body[data-page="home"] .daily-focus-card strong{font-size:12px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body[data-page="home"] .daily-focus-card span{color:var(--blue);font-size:17px;line-height:1}
+body[data-page="home"] .daily-focus-card:focus-visible{outline:3px solid rgba(63,103,217,.28);outline-offset:3px}
+\n\n body[data-page="home"] .net-countdown{margin:8px 0 24px;padding:0;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+body[data-page="home"] .net-countdown-inner{display:grid;align-items:stretch;gap:0;padding:0;position:relative;overflow:hidden;grid-template-columns:1fr 1fr;padding-top:42px}
+body[data-page="home"] .net-countdown-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;background:#eef2ff;color:var(--blue);font-size:22px}
+body[data-page="home"] .net-countdown-copy{flex:1;min-width:0;padding:24px 28px 25px}
+body[data-page="home"] .net-countdown-copy strong{display:block;color:var(--navy);line-height:1.05;font-size:clamp(34px,4.2vw,48px);letter-spacing:-.04em;margin:4px 0 4px}
+body[data-page="home"] .net-countdown-copy strong span{color:var(--blue);vertical-align:middle;font-size:13px;letter-spacing:.08em}
+body[data-page="home"] .net-countdown-copy p{color:var(--muted);line-height:1.45;margin:5px 0 0;font-size:12px}
+body[data-page="home"] .net-countdown-source{flex:0 0 auto;color:var(--blue);font-size:11px;font-weight:800;text-decoration:none}
+body[data-page="home"] .net-countdown{margin:4px 0 26px;border-radius:20px;box-shadow:0 12px 30px rgba(18,40,79,.10);margin-top:0}
+body[data-page="home"] .syllabus-coverage{display:flex;flex-direction:column;justify-content:center;background:#f7f9ff;padding:22px 26px;border-left:1px solid var(--line)}
+body[data-page="home"] .syllabus-coverage strong{color:var(--navy);font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:3px 0 8px}
+body[data-page="home"] .syllabus-coverage span{color:var(--muted);font-size:11px;margin-top:2px}
+body[data-page="home"] .coverage-bar{height:8px;background:#e4e9f3;border-radius:99px;overflow:hidden}
+body[data-page="home"] .coverage-bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:inherit;transition:width .25s ease}
+body[data-page="home"] .today-section{margin-top:20px}
+body[data-page="home"] .study-focus-main{max-width:850px}
+body[data-page="home"] .learning-approach{margin-top:54px!important}
+body[data-page="home"] .quick-learn-section{margin-top:24px}
+body[data-page="home"] .quick-learn-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);display:grid;column-gap:28px;padding:22px 26px 23px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;row-gap:12px;min-height:210px}
+body[data-page="home"] .quick-learn-label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.06em}
+body[data-page="home"] .quick-learn-content h3{margin:2px 0 5px;color:var(--navy);font-size:22px;line-height:1.2}
+body[data-page="home"] .quick-learn-content p{margin:0;color:var(--ink);font-size:14px;line-height:1.6;max-width:850px}
+body[data-page="home"] .quick-learn-link{display:inline-flex;color:var(--blue);font-size:12px;font-weight:850;text-decoration:none;white-space:nowrap;grid-column:1;grid-row:3;justify-self:end;align-self:end;margin-top:4px}
+body[data-page="home"] .shell{padding-top:14px}
+body[data-page="home"] .exam-status-head{position:absolute;inset:0 0 auto 0;height:42px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9ff;border-bottom:1px solid var(--line)}
+body[data-page="home"] .exam-status-head span{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em}
+body[data-page="home"] .quick-learn-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+body[data-page="home"] .quick-learn-top{gap:12px;margin-bottom:2px;grid-column:1;display:flex;align-items:center;justify-content:space-between}
+body[data-page="home"] .quick-learn-type{padding:5px 9px;border-radius:999px;background:#eef2ff;color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.08em}
+body[data-page="home"] .quick-learn-body{max-width:none;grid-column:1;align-self:start}
+body[data-page="home"] .quick-learn-body h3{margin:0 0 8px;color:var(--navy);font-size:clamp(22px,3vw,29px);line-height:1.15;letter-spacing:-.025em}
+body[data-page="home"] .quick-learn-body p{margin:0;color:var(--ink);font-size:15px;line-height:1.65}
+body[data-page="home"] .quick-learn-body .quick-learn-secondary{margin-top:8px;color:var(--muted);font-size:13px}
+body[data-page="home"] .net-countdown-copy,body[data-page="home"] .syllabus-coverage{background:transparent}
+body[data-page="home"] .hero-kicker{margin-bottom:10px}
+body[data-page="home"] .hero-actions{display:flex;justify-content:center;margin-top:0}
+body[data-page="home"] .hero-cta{display:flex;align-items:center;gap:24px;border:1px solid var(--blue);background:var(--blue);color:#fff;text-decoration:none;box-shadow:0 18px 34px rgba(63,103,217,.22);transition:transform .16s ease,box-shadow .16s ease,background .16s ease;width:min(100%,1280px);min-height:92px;justify-content:center;padding:22px 30px;border-radius:20px}
+body[data-page="home"] .hero-cta span{font-weight:900;font-size:clamp(18px,1.8vw,27px);letter-spacing:.01em}
+body[data-page="home"] .hero-cta b{width:48px;height:48px;place-items:center;flex:0 0 48px;border-radius:14px;background:rgba(255,255,255,.16);font-size:24px;line-height:1;display:none}
+body[data-page="home"] .hero-cta:hover{transform:translateY(-2px);box-shadow:0 22px 40px rgba(63,103,217,.27)}
+body[data-page="home"] .hero-cta:active{transform:translateY(0)}
+body[data-page="home"] .hero-cta:focus-visible{outline:3px solid rgba(63,103,217,.28);outline-offset:4px}
+body[data-page="home"] .hero .eyebrow{display:inline-block}
+body[data-page="home"] .hero h1,body[data-page="home"] .hero p{margin-left:auto;margin-right:auto}
+body[data-page="home"] .quick-learn-bank-count{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.08em}
+body[data-page="home"] .quick-learn-angle{margin-bottom:6px;color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.07em}
+body[data-page="home"] .quick-visual{margin-top:14px;display:grid;gap:8px}
+body[data-page="home"] .quick-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-page="home"] .quick-table>div{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f8faff}
+body[data-page="home"] .quick-table b{display:block;margin-bottom:4px;color:var(--blue);font-size:9px;letter-spacing:.08em}
+body[data-page="home"] .quick-table span{display:block;color:var(--ink);font-size:11px;line-height:1.45}
+body[data-page="home"] .quick-flow{display:flex;align-items:stretch;gap:6px}
+body[data-page="home"] .quick-flow>div{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#f8faff}
+body[data-page="home"] .quick-flow>div b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:#eef2ff;color:var(--blue);font-size:10px}
+body[data-page="home"] .quick-flow>div span{font-size:10px;line-height:1.35;color:var(--ink)}
+body[data-page="home"] .quick-flow>i{align-self:center;color:var(--blue);font-style:normal;font-weight:900}
+body[data-page="home"] .hero .hero-kicker{display:block;margin-bottom:10px}
+body[data-page="home"] .daily-focus-card small{display:inline-flex;align-items:center;padding:3px 6px;border-radius:999px;background:#eef2ff;color:#405fbb;font-size:9px;font-weight:850;letter-spacing:.04em}
+body[data-page="home"] .daily-focus-revision{border-color:#d9e2f6}
+@media(min-width:721px) and (max-width:1100px) and (orientation:landscape){
+  body[data-page="home"] .shell{padding:18px 28px 58px}
+  body[data-page="home"] .net-countdown{margin-bottom:20px}
+  body[data-page="home"] .net-countdown-copy{padding:20px 24px}
+  body[data-page="home"] .syllabus-coverage{padding:20px 22px}
+  body[data-page="home"] .quick-learn-card{min-height:190px;padding:19px 22px 20px}
+  body[data-page="home"] .quick-learn-body h3{font-size:24px}
+  body[data-page="home"] .quick-learn-body p{font-size:14px}
+}
+@media(min-width:721px) and (max-width:900px){
+  body[data-page="home"] .learning-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:721px) and (orientation:landscape) and (max-height:800px){
+  body[data-page="home"] .shell{padding-top:10px;padding-bottom:48px}
+  body[data-page="home"] .net-countdown{margin-bottom:18px}
+  body[data-page="home"] .net-countdown-copy{padding:18px 22px}
+  body[data-page="home"] .net-countdown-copy strong{font-size:clamp(30px,3.5vw,40px)}
+  body[data-page="home"] .syllabus-coverage{padding:18px 22px}
+  body[data-page="home"] .syllabus-coverage strong{font-size:30px}
+  body[data-page="home"] .quick-learn-card{min-height:176px;padding:18px 22px}
+  body[data-page="home"] .quick-learn-body h3{font-size:23px}
+  body[data-page="home"] .learning-approach{margin-top:42px!important;padding-top:20px}
+}
+@media(min-width:821px) and (max-width:1180px){
+  body[data-page="home"] .today-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-page="home"] .learning-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:821px) and (max-height:800px) and (orientation:landscape){
+  body[data-page="home"] .hero{padding:24px 0 22px}
+  body[data-page="home"] .hero h1{max-width:1220px;font-size:clamp(44px,5.2vw,68px);margin-bottom:17px}
+  body[data-page="home"] .hero p{margin-bottom:20px}
+  body[data-page="home"] .hero-cta{min-height:76px}
+}
+@media(max-width:820px){
+  body[data-page="home"] .shell{padding-top:14px}
+  body[data-page="home"] .net-countdown{margin-top:4px}
+  body[data-page="home"] .net-countdown-inner{grid-template-columns:1fr;padding-top:42px;border-radius:18px}
+  body[data-page="home"] .exam-status-head{height:42px;padding:0 18px}
+  body[data-page="home"] .net-countdown-copy{padding:20px 18px 18px}
+  body[data-page="home"] .net-countdown-copy strong{font-size:clamp(32px,8vw,42px);line-height:1.05}
+  body[data-page="home"] .net-countdown-copy strong span{font-size:.5em;letter-spacing:.04em}
+  body[data-page="home"] .net-countdown-copy p{font-size:14px;line-height:1.5;margin:8px 0 0}
+  body[data-page="home"] .syllabus-coverage{padding:18px;border-left:0;border-top:1px solid var(--line)}
+  body[data-page="home"] .syllabus-coverage strong{font-size:36px}
+  body[data-page="home"] .today-section{margin-top:18px}
+  body[data-page="home"] .study-focus-enhanced{padding:19px 18px;border-radius:18px}
+  body[data-page="home"] .study-focus-main{max-width:none}
+  body[data-page="home"] .study-focus-main p{font-size:14px;line-height:1.55;margin:7px 0 0}
+  body[data-page="home"] .daily-focus-actions{display:grid;gap:8px;width:100%;margin-top:14px}
+  body[data-page="home"] .daily-focus-card{min-height:56px;padding:11px 10px;border-radius:12px;justify-content:space-between}
+  body[data-page="home"] .daily-focus-card strong{font-size:11px;letter-spacing:.03em}
+  body[data-page="home"] .daily-focus-card span{font-size:15px}
+  body[data-page="home"] .quick-learn-section{margin-top:22px}
+  body[data-page="home"] .quick-learn-card{min-height:0;padding:19px 18px 20px;border-radius:18px;grid-template-columns:1fr;grid-template-rows:auto auto auto;row-gap:9px}
+  body[data-page="home"] .quick-learn-top{grid-column:1}
+  body[data-page="home"] .quick-learn-body{grid-column:1;align-self:auto}
+  body[data-page="home"] .quick-learn-angle{margin-bottom:5px}
+  body[data-page="home"] .quick-learn-body h3{font-size:22px;line-height:1.2;margin:3px 0 8px}
+  body[data-page="home"] .quick-learn-body p{font-size:14px;line-height:1.58;margin:0}
+  body[data-page="home"] .quick-learn-link{grid-column:1;grid-row:3;justify-self:start;margin-top:4px;font-size:13px}
+  body[data-page="home"] .learning-approach{margin-top:42px!important;padding-top:10px}
+  body[data-page="home"] .learning-approach-head{margin-bottom:17px}
+  body[data-page="home"] .learning-approach-head h2{font-size:32px;line-height:1.08}
+  body[data-page="home"] .learning-approach-head p{font-size:15px;line-height:1.55}
+  body[data-page="home"] .learning-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  body[data-page="home"] .learning-steps>div{min-height:118px;padding:15px;border-radius:14px}
+  body[data-page="home"] .learning-steps b{font-size:16px}
+  body[data-page="home"] .learning-steps span{font-size:12px;line-height:1.45}
+  body[data-page="home"] .hero{text-align:center;padding:27px 0 26px}
+  body[data-page="home"] .hero h1{max-width:720px;font-size:clamp(38px,8vw,58px);line-height:1.0;margin-bottom:17px}
+  body[data-page="home"] .hero p{max-width:680px;font-size:15px;margin-bottom:22px}
+  body[data-page="home"] .hero-actions{justify-content:center}
+  body[data-page="home"] .hero-cta{width:100%;min-height:72px;border-radius:16px;padding:18px 20px}
+  body[data-page="home"] .hero-cta span{font-size:19px}
+}
+@media(max-width:760px){
+  body[data-page="home"] .unit-grid{grid-template-columns:1fr}
+  body[data-page="home"] .section-head{align-items:stretch;gap:16px}
+  body[data-page="home"] .search{width:100%}
+  body[data-page="home"] .daily-focus-actions{grid-template-columns:1fr}
+  body[data-page="home"] .daily-focus-card{min-height:58px}
+}
+@media(max-width:720px){
+  body[data-page="home"] .quick-learn-body,body[data-page="home"] .quick-learn-link{grid-column:1}
+  body[data-page="home"] .hero-cta b{width:42px;height:42px;flex-basis:42px;border-radius:12px}
+}
+@media(max-width:620px){
+  body[data-page="home"] .net-countdown-source{display:none}
+  body[data-page="home"] .quick-learn-label{align-items:flex-start;flex-direction:column;gap:3px}
+  body[data-page="home"] .quick-learn-content h3{font-size:19px}
+  body[data-page="home"] .quick-table{grid-template-columns:1fr}
+  body[data-page="home"] .quick-flow{display:grid;grid-template-columns:1fr;gap:7px}
+  body[data-page="home"] .quick-flow>i{display:none}
+  body[data-page="home"] .quick-flow>div{display:block}
+}
+@media(max-width:520px){
+  body[data-page="home"] .quick-learn-type{font-size:9px}
+  body[data-page="home"] .daily-focus-card strong{font-size:10px}
+  body[data-page="home"] .learning-approach-head h2{font-size:29px}
+  body[data-page="home"] .learning-steps{grid-template-columns:1fr}
+  body[data-page="home"] .hero{padding:25px 0 23px}
+  body[data-page="home"] .hero .hero-kicker{margin-bottom:8px}
+  body[data-page="home"] .hero h1{max-width:430px;font-size:clamp(34px,10.5vw,46px);line-height:1.02;margin-bottom:14px}
+  body[data-page="home"] .hero p{font-size:14px;line-height:1.5;margin-bottom:19px}
+  body[data-page="home"] .hero-cta{min-height:64px;padding:16px 18px;border-radius:15px}
+}
+
+
+/* ---- Build-around adaptations: the same design language for the
+   rest of the site, plus the few joins the single-page shell needs
+   (search in the topbar, hash-routed views, compact footer off
+   the home page). ---- */
+/* home.css as published contains a literal "\n\n" before its
+   .net-countdown rule, which drops that rule in the browser;
+   repeat its declarations under the intended selector so the
+   card renders as designed (white, clipped corners). */
+body[data-page="home"] .net-countdown{padding:0;border:1px solid var(--line);background:#fff;overflow:hidden}
+body[data-page="home"] .coverage-bar{margin:0}
+body[data-page="home"] main{padding:0}
+body[data-page="home"] footer.site{display:none}
+body:not([data-page="home"]) footer.repo-footer{display:none}
+footer.repo-footer{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer.site{padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer.site .brand-mark{width:28px;height:28px;border-radius:9px;font-size:16px}
+.hero h1{font-family:var(--sans);font-weight:800}
+.nav-wrap{gap:16px}
+.nav-wrap nav{margin-left:auto}
+.search-btn{margin-left:0;flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:14px;font-weight:650;color:var(--muted);min-height:44px}
+.search-btn:hover{border-color:var(--line);color:var(--navy);background:#eef2ff}
+.menu-toggle{flex:none}
+.wrap{max-width:1180px;padding:0 22px}
+main{padding:34px 0 72px}
+h1,h2,h3,h4{color:var(--navy)}
+.page-head h1{font-family:var(--sans);font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.08;letter-spacing:-.035em;margin-bottom:10px}
+.page-head p{font-size:17px}
+.btn{background:var(--blue);border-color:var(--blue);color:#fff;font-size:15px}
+.btn:hover{background:#3559c6;border-color:#3559c6}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{background:#eef2ff;border-color:var(--line);color:var(--navy)}
+.btn.danger{background:#fff;color:var(--bad);border-color:#eec3ca}
+.btn.danger:hover{background:var(--bad-bg);border-color:#eec3ca}
+.btn.danger-solid{background:var(--bad);border-color:var(--bad);color:#fff}
+input[type="search"],input[type="text"],input[type="date"],input[type="number"],select,textarea{border-color:var(--line);border-radius:12px}
+.hub-tabs{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px}
+.hub-tabs button{border-radius:9px;font-weight:650}
+.hub-tabs button[aria-current="page"]{background:#1d4ed8;color:#fff;box-shadow:none}
+.unit-grid{border-top:0;max-width:none;display:grid;gap:14px 18px}
+@media(min-width:761px){.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.unit-box{border:1px solid #e4e8f1;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(37,57,100,.045);padding:20px 21px 18px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.unit-box:hover{background:#fff;transform:translateY(-2px);box-shadow:0 9px 22px rgba(37,57,100,.07);border-color:#d7dff0}
+.unit-box .u{width:40px;height:40px;border:0;border-radius:12px;background:#213b69;color:#fff;font-family:var(--sans);font-size:17px;font-weight:800}
+.unit-box .t{color:var(--navy)}
+.card{border-color:#e7ebf3}
+.card h3{color:var(--navy)}
+.empty,.today-summary,.recall-stage,.admin-card,.onboard-card{border-color:#e7ebf3;border-radius:20px;box-shadow:var(--shadow)}
+.quiz-q,.pyq-card,.task{border-color:#e7ebf3;border-radius:16px;box-shadow:var(--shadow)}
+.lesson-title{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.lesson-body h2,.deep-h{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.today-summary h2,.recall-stage h2{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.onboard-card{margin-top:24px;padding:26px 30px}
+@media(min-width:560px){.onboard-grid{grid-template-columns:1fr 1fr}}
+.exam-date-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.exam-date-form input[type="date"]{flex:1 1 170px;max-width:240px;width:auto}
+.exam-date-error{width:100%;color:var(--bad);font-size:14px;margin:0}
+body[data-page="home"] .net-countdown-copy strong.set-date{font-size:clamp(28px,3.4vw,38px)}
+.toast-region{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:820px){
+  body{padding-bottom:0}
+  main{padding:22px 0 52px}
+  body[data-page="home"] main{padding:0}
+  .wrap{padding:0 16px}
+  .nav-wrap{gap:10px}
+  .brand{min-width:0}
+  .search-btn{margin-left:auto;padding:9px;border-radius:12px}
+  .nav-wrap nav{order:3;flex:1 1 100%}
+  .onboard-card{padding:22px}
+}
+@media(max-width:420px){.wrap{padding:0 14px}}
+@media print{
+  header.topbar,footer.repo-footer{display:none!important}
+}
 </style>
 </head>
-<body>
+<body data-page="home">
 <a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="site">
-  <div class="wrap header-in">
-    <button class="wordmark" data-nav="home" aria-label="UGC NET Psychology home">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17233b"/><text x="32" y="44" text-anchor="middle" font-family="Georgia,ui-serif,serif" font-size="36" fill="#ffffff">Ψ</text></svg></span>
-      <span>UGC NET <strong>Psychology</strong><span class="beta-tag">Beta</span></span>
-    </button>
-    <nav class="main" id="mainNav" aria-label="Main">
-      <button data-nav="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</button>
-      <button data-nav="chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Learn</button>
-      <button data-nav="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Practise</button>
-      <button data-nav="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Revise</button>
-      <button data-nav="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
-    </nav>
-    <button class="search-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span>
-    </button>
-  </div>
+<header class="topbar"><div class="nav-wrap"><a class="brand" href="#learn" data-nav="home"><span class="brand-mark">Ψ</span><span>UGC NET <b>Psychology</b></span></a><button class="search-btn" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchDrawer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button><button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-navigation">☰</button><nav id="site-navigation"><a class="nav-link" data-nav="home" href="#learn">Home</a><a class="nav-link" data-nav="chapters" href="#chapters">Learn</a><a class="nav-link" data-nav="practice" href="#practice">Practice</a><a class="nav-link" data-nav="revision" href="#revision">Revision</a><a class="nav-link" data-nav="progress" href="#progress">Progress</a></nav></div>
   <div class="search-drawer" id="searchDrawer">
     <div class="wrap">
       <form class="search-row" id="drawerSearchForm" role="search">
@@ -582,19 +923,9 @@ footer .brand .mark svg{width:26px;height:26px}
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- HOME -->
+  <!-- HOME: repository structure (index.html, main HEAD) -->
   <div class="view on" id="view-home">
-    <div class="wrap hero">
-      <p class="hero-eyebrow">Your next step</p>
-      <h1>Keep building knowledge you can recall.</h1>
-      <p class="lede">Learn at your own pace, strengthen recall, revise at the right time, and practise what you know.</p>
-      <div class="hero-actions"><button class="btn" type="button" id="heroCta" data-nav="today">Start today’s plan</button></div>
-      <p class="hero-counts">Paper 2 · 10 chapters · 553 micro-topics · 90 lessons · 2,483 PYQs (2009–2026)</p>
-    </div>
-    <div class="wrap"><div class="home-col" id="onboardWrap"></div></div>
-    <div class="wrap"><div class="home-col" id="readinessWrap"></div></div>
-    <div class="wrap"><div class="home-col" id="dailyWrap"></div></div>
-    <div class="wrap"><div class="home-col" id="quickWrap"></div></div>
+    <div class="shell"><section id="homeHero" class="hero"></section><section id="netCountdown" class="net-countdown" aria-live="polite"></section><section id="today" class="today-section"></section><section id="quickLearn" class="quick-learn-section"></section><div id="onboardWrap"></div></div>
   </div>
 
   <!-- LEARN: CHAPTERS -->
@@ -838,10 +1169,11 @@ footer .brand .mark svg{width:26px;height:26px}
   </div></div>
 </main>
 
+<footer class="repo-footer">UGC NET Psychology · Learn · Recall · Revise · Practice</footer>
 <footer class="site">
   <div class="wrap">
     <div class="foot-top">
-      <span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17233b"/><text x="32" y="44" text-anchor="middle" font-family="Georgia,ui-serif,serif" font-size="36" fill="#ffffff">Ψ</text></svg></span><span>UGC NET <strong>Psychology</strong></span><span class="beta-tag">Beta</span></span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">Ψ</span><span>UGC NET <b>Psychology</b></span><span class="beta-tag">Beta</span></span>
       <p class="foot-tag">Free lessons, practice and revision — saved only on your device.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
@@ -4296,7 +4628,41 @@ function setSearchOpen(open,focusToggle){
   if(open)$("#drawerSearchInput").focus();
   else if(focusToggle)btn.focus();
 }
-function closeHeaderPanels(){setSearchOpen(false,false);}
+function closeHeaderPanels(){setSearchOpen(false,false);setMenuOpen(false,false);}
+function setMenuOpen(open,focusToggle){
+  var toggle=$(".menu-toggle");if(!toggle)return;
+  document.body.classList.toggle("menu-open",open);
+  toggle.setAttribute("aria-expanded",String(open));
+  toggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+  if(!open&&focusToggle)toggle.focus();
+}
+/* Mobile navigation, from the repository's app/mobile-nav.js:
+   toggle, link, outside-click, Escape and resize stay in sync. */
+function initMobileNavigation(){
+  var toggle=document.querySelector(".menu-toggle");
+  var nav=document.querySelector("#site-navigation");
+  if(!toggle||!nav||toggle.dataset.menuReady==="1")return;
+  toggle.dataset.menuReady="1";
+  setMenuOpen(false,false);
+  toggle.addEventListener("click",function(){
+    setMenuOpen(!document.body.classList.contains("menu-open"),false);
+  });
+  nav.addEventListener("click",function(event){
+    if(event.target&&event.target.closest("a"))setMenuOpen(false,false);
+  });
+  document.addEventListener("click",function(event){
+    if(!document.body.classList.contains("menu-open"))return;
+    if(!toggle.contains(event.target)&&!nav.contains(event.target))setMenuOpen(false,false);
+  });
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"&&document.body.classList.contains("menu-open")){
+      setMenuOpen(false,true);
+    }
+  });
+  window.addEventListener("resize",function(){
+    if(window.innerWidth>820)setMenuOpen(false,false);
+  },{passive:true});
+}
 function clearToasts(){
   var region=$("#toastRegion");
   if(region)region.innerHTML="";
@@ -4325,15 +4691,16 @@ function emptyHTML(title,body,btnLabel,btnNav){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"today",chapters:"chapters",results:"chapters",lesson:"chapters",today:"today",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
-var VIEW_TITLES={home:"UGC NET Psychology — Lessons and PYQs",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
+var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
   if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
   $$(".view").forEach(function(v){v.classList.remove("on");});
   var view=$("#view-"+name);
   view.classList.add("on");
-  $$("#mainNav button[data-nav]").forEach(function(b){
+  document.body.setAttribute("data-page",name);
+  $$("#site-navigation .nav-link").forEach(function(b){
     var current=b.getAttribute("data-nav")===NAV_FOR[name];
     b.classList.toggle("active",current);
     if(current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
@@ -4359,10 +4726,8 @@ function renderOnboarding(){
   if(settings.onboarded||hasLearnerProgress()){wrap.innerHTML="";return;}
   wrap.innerHTML='<section class="onboard-card" aria-labelledby="onboardH">'
     +'<h2 id="onboardH">Set up your plan</h2>'
-    +'<p>Optional, and saved only on this device. Your exam date and daily minutes shape Today’s plan; your starting point decides whether it leads with the most-asked topics or your weakest ones.</p>'
+    +'<p>Optional, and saved only on this device. Your daily minutes size Today’s plan; your starting point decides whether it leads with the most-asked topics or your weakest ones. Set your exam date in Exam readiness above.</p>'
     +'<form id="onboardForm"><div class="onboard-grid">'
-    +'<label for="onboardExam">Exam date <small>Optional — leave blank if unsure</small>'
-    +'<input type="date" id="onboardExam" value="'+esc(settings.examDate||"")+'"></label>'
     +'<label for="onboardMinutes">Minutes a day <small>Today’s plan is sized to fit</small>'
     +'<select id="onboardMinutes">'
     +[15,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(settings.minutesTarget===m?" selected":"")+'>'+m+' minutes</option>';}).join("")
@@ -4376,18 +4741,13 @@ function renderOnboarding(){
     +'</select></label></div>'
     +'<div class="onboard-actions"><button class="btn" type="submit">Save and size my plan</button>'
     +'<button class="btn ghost" type="button" data-practice-tab="mixed">Try a 5-question check instead</button>'
-    +'<button class="link-btn" type="button" id="onboardSkip">Skip for now</button></div>'
-    +'<p class="search-error" id="onboardError" role="alert" hidden></p></form></section>';
+    +'<button class="link-btn" type="button" id="onboardSkip">Skip for now</button></div></form></section>';
   var form=$("#onboardForm");
   form.addEventListener("submit",function(e){
     e.preventDefault();
-    var exam=$("#onboardExam").value,mins=Number($("#onboardMinutes").value),
-        conf=$("#onboardConfidence").value,err=$("#onboardError");
-    if(exam&&exam<todayKey()){
-      err.textContent="That exam date is in the past — pick a future date or leave it blank.";
-      err.hidden=false;$("#onboardExam").focus();return;
-    }
-    settings.examDate=exam;settings.minutesTarget=mins;settings.confidenceLevel=conf;
+    var mins=Number($("#onboardMinutes").value),
+        conf=$("#onboardConfidence").value;
+    settings.minutesTarget=mins;settings.confidenceLevel=conf;
     settings.pyqsPerDay=mins<=30?5:mins<=45?10:mins<=60?15:20;
     settings.lessonsPerDay=mins>=60?2:1;
     if(mins<=15)settings.practice=false;
@@ -4395,7 +4755,7 @@ function renderOnboarding(){
     settings.onboarded=true;
     saveStore();regenerateToday();renderHome();
     showToast("Plan sized to about "+mins+" minutes a day.",{key:"onboarded"});
-    var tc=$("#heroCta");if(tc)tc.focus();
+    var cta=$("#homeHero .hero-cta");if(cta)cta.focus();
   });
   $("#onboardSkip").addEventListener("click",function(){
     settings.onboarded=true;saveStore();renderOnboarding();
@@ -4415,109 +4775,106 @@ function startedMicroCount(){
   });
   return Object.keys(seen).filter(function(k){return MICRO_BY_KEY[k];}).length;
 }
-function renderReadiness(){
-  var wrap=$("#readinessWrap");if(!wrap)return;
+function formatDateLong(key){
+  var parts=key.split("-"),d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+}
+/* Exam readiness, repository renderNetCountdown structure. The
+   repository counts down to a configured cycle date; here the
+   date is the learner's own setting, prompted for when unset —
+   no exam date is invented. Coverage is started micro-topics
+   out of the verified 553. */
+function renderNetCountdown(){
+  var root=$("#netCountdown");if(!root)return;
   var started=startedMicroCount(),total=TOTAL_MICROS;
   var remaining=Math.max(0,total-started);
-  var pct=total?Math.round(started/total*100):0;
+  var coverage=total?Math.round(started/total*100):0;
   var days=examDaysLeft();
   var pace=[3,5,8].indexOf(settings.conceptsPerDay)>-1?settings.conceptsPerDay:3;
-  var examHTML;
+  var copyHTML;
   if(days!=null&&days>=0){
-    examHTML='<p class="card-eyebrow" style="margin-top:14px">Your exam date</p>'
-      +'<p class="readiness-big">'+days+' <span class="unit">day'+(days===1?"":"s")+' to go</span></p>'
-      +'<p class="readiness-sub">'+esc(formatDateKey(settings.examDate))
+    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
+      +'<strong>'+days+' <span>DAYS TO GO</span></strong>'
+      +'<p>Your exam date: '+esc(formatDateLong(settings.examDate))
       +' · <button class="link-btn" type="button" data-nav="settings">Change date</button></p>';
-  }else if(days!=null&&days<0){
-    examHTML='<p class="card-eyebrow" style="margin-top:14px">Your exam date</p>'
-      +'<p class="readiness-big">Date passed</p>'
-      +'<p class="readiness-sub">'+esc(formatDateKey(settings.examDate))
-      +' has passed. <button class="link-btn" type="button" data-nav="settings">Set a new date</button></p>';
-  }else if(!settings.onboarded&&!hasLearnerProgress()){
-    /* The setup card above already asks for the exam date. */
-    examHTML='<p class="readiness-sub" style="margin-top:12px">Set your exam date in the setup card above and this card works out the pace you need.</p>';
   }else{
-    examHTML='<p class="card-eyebrow" style="margin-top:14px">Your exam date</p>'
-      +'<p class="readiness-big">Set your exam date</p>'
-      +'<p class="readiness-sub">Add it once and this card works out the pace you need.</p>'
-      +'<p style="margin:10px 0 2px"><button class="btn" type="button" id="setExamBtn">Set exam date</button></p>';
+    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
+      +'<strong class="set-date">Set your exam date</strong>'
+      +'<p>'+(days!=null
+          ?esc(formatDateLong(settings.examDate))+' has passed. Add your next exam date and this card works out the pace you need.'
+          :'Add it once and this card works out the pace you need.')
+      +'</p>'
+      +'<form class="exam-date-form" id="examDateForm">'
+      +'<label class="visually-hidden" for="homeExamDate">Exam date</label>'
+      +'<input type="date" id="homeExamDate" min="'+todayKey()+'">'
+      +'<button class="btn primary" type="submit">Save date</button>'
+      +'<p class="exam-date-error" id="examDateError" role="alert" hidden></p></form>';
   }
-  var paceHTML;
+  var paceInfo;
   if(!remaining){
-    paceHTML='<p class="pace-line">Every micro-topic started. Keep revising what is due.</p>';
+    paceInfo='<span>Pace needed: <b>0 concepts/day</b> (every micro-topic started)</span>'
+      +'<span class="adaptive-pace-pill on-track">All started</span>';
   }else if(days!=null&&days>0){
     var needed=Math.ceil(remaining/days);
-    var finishDays=Math.ceil(remaining/pace);
-    paceHTML='<p class="pace-line">Pace needed: <strong>'+needed+' concept'+(needed===1?"":"s")+'/day</strong>'
-      +' ('+remaining+' not started yet)</p>'
-      +(pace>=needed
-        ?'<span class="pace-chip on">On track at '+pace+'/day</span>'
-        :'<span class="pace-chip behind">Behind pace at '+pace+'/day — you need '+needed+'/day</span>')
-      +'<p class="readiness-sub">At '+pace+'/day you start the last one in about '
-      +finishDays+' days ('+esc(formatDateKey(addDaysKey(todayKey(),finishDays)))+').</p>';
+    paceInfo='<span>Pace needed: <b>'+needed+' concept'+(needed===1?"":"s")+'/day</b> ('+remaining+' not started yet)</span>'
+      +'<span class="adaptive-pace-pill '+(pace>=needed?"on-track":"behind")+'">'
+      +(pace>=needed?"On track at "+pace+"/day":"Behind at "+pace+"/day")+'</span>';
+  }else if(days===0){
+    paceInfo='<span>Exam day — revise what is due.</span>';
   }else{
-    var finishDays2=Math.ceil(remaining/pace);
-    paceHTML='<p class="pace-line">At <strong>'+pace+' concepts/day</strong>, the '
-      +remaining+' micro-topics not started yet take about '+finishDays2+' days.</p>'
-      +'<p class="readiness-sub">Set an exam date to check whether that pace is enough.</p>';
+    paceInfo='<span>At <b>'+pace+' concepts/day</b>, the '+remaining
+      +' micro-topics not started yet take about '+Math.ceil(remaining/pace)+' days.</span>'
+      +'<span class="adaptive-pace-pill behind">Set a date to check pace</span>';
   }
-  wrap.innerHTML='<section class="home-card" aria-label="Exam readiness">'
-    +'<div class="card-head"><p class="card-eyebrow">Exam readiness</p>'
-    +'<span class="side">UGC NET Psychology</span></div>'
-    +examHTML
-    +'<div class="readiness-sec"><p class="card-eyebrow">Syllabus coverage</p>'
-    +'<p class="readiness-big">'+pct+'%</p>'
-    +'<div class="coverage-bar" role="progressbar" aria-valuenow="'+pct
-    +'" aria-valuemin="0" aria-valuemax="100" aria-label="Syllabus coverage"><i style="width:'
-    +Math.max(pct,started?1:0)+'%"></i></div>'
-    +'<p class="readiness-sub">'+started+' of '+total+' micro-topics started</p>'
-    +paceHTML
-    +'<div class="pace-select" role="group" aria-label="Concepts per day">'
+  root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div>'
+    +'<div class="net-countdown-copy">'+copyHTML+'</div>'
+    +'<div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong>'
+    +'<div class="coverage-bar" role="progressbar" aria-valuenow="'+coverage+'" aria-valuemin="0" aria-valuemax="100" aria-label="Syllabus coverage"><i style="width:'+coverage+'%"></i></div>'
+    +'<span>'+started+' of '+total+' micro-topics started</span></div>'
+    +'<div class="countdown-pace-row"><div class="countdown-pace-info">'+paceInfo+'</div>'
+    +'<div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'
     +[3,5,8].map(function(n){
-        return '<button type="button" data-pace="'+n+'" aria-pressed="'+(pace===n)+'">'+n+' / day</button>';
+        return '<button type="button" class="adaptive-pace-btn'+(pace===n?" active":"")+'" data-countdown-pace="'+n+'" aria-pressed="'+(pace===n)+'">'+n+' / day</button>';
       }).join("")
-    +'</div></div></section>';
-  var setBtn=$("#setExamBtn");
-  if(setBtn)setBtn.addEventListener("click",function(){
-    var input=$("#onboardExam");
-    if(input){input.scrollIntoView({block:"center"});input.focus();}
-    else goNav("settings");
-  });
-  $$("#readinessWrap [data-pace]").forEach(function(btn){
+    +'</div></div></div>';
+  $$("#netCountdown [data-countdown-pace]").forEach(function(btn){
     btn.addEventListener("click",function(){
-      settings.conceptsPerDay=Number(btn.getAttribute("data-pace"));
-      saveStore();renderReadiness();
-      var fresh=$('#readinessWrap [data-pace="'+settings.conceptsPerDay+'"]');
+      settings.conceptsPerDay=Number(btn.getAttribute("data-countdown-pace"));
+      saveStore();renderNetCountdown();
+      var fresh=$('#netCountdown [data-countdown-pace="'+settings.conceptsPerDay+'"]');
       if(fresh)fresh.focus();
     });
   });
+  var dateForm=$("#examDateForm");
+  if(dateForm)dateForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var value=$("#homeExamDate").value,err=$("#examDateError");
+    if(!value||value<todayKey()){
+      err.textContent="Pick your exam date — today or later.";
+      err.hidden=false;$("#homeExamDate").focus();return;
+    }
+    settings.examDate=value;saveStore();regenerateToday();renderHome();
+    showToast("Exam date saved: "+formatDateLong(value)+".",{key:"exam-date"});
+  });
 }
+/* Your daily learning, repository cards and order. Learn opens
+   today's plan, Revise the due queue, Practice today's set. */
 function renderDailyLearning(){
-  var wrap=$("#dailyWrap");if(!wrap)return;
-  var plan=ensureTodayPlan();
-  var primary=plan.lessonIds.map(byId).filter(Boolean)[0];
-  var due=dueItemsToday().length;
-  wrap.innerHTML='<section class="home-card" aria-label="Your daily learning">'
-    +'<p class="card-eyebrow">Your daily learning</p>'
-    +'<p class="readiness-sub" style="margin-top:8px">Choose the next useful action: learn something new, revisit what is due, or test what you know.</p>'
-    +'<div class="daily-rows">'
-    +(primary
-      ?'<button class="daily-row" type="button" data-lesson="'+primary.id+'"><span class="grow">'
-        +'<span class="name">Learn</span><span class="sub">'+esc(lessonShortTitle(primary))
-        +' · Chapter '+primary.unit+'</span></span><span class="arrow" aria-hidden="true">→</span></button>'
-      :'')
-    +'<button class="daily-row" type="button" data-nav="revision"><span class="grow">'
-    +'<span class="name">Revise</span>'
-    +(due?'<span class="due-badge">'+due+' due</span>':"")
-    +'<span class="sub">'+(due?due+' item'+(due===1?"":"s")+' due today':"Nothing due — recall a lesson instead")
-    +'</span></span><span class="arrow" aria-hidden="true">→</span></button>'
-    +'<button class="daily-row" type="button" data-nav="practice"><span class="grow">'
-    +'<span class="name">Practice</span><span class="sub">'+plan.pyqIds.length
-    +' PYQs in today’s plan</span></span><span class="arrow" aria-hidden="true">→</span></button>'
-    +'</div></section>';
+  var wrap=$("#today");if(!wrap)return;
+  var dueCount=dueItemsToday().length;
+  var cards={
+    learn:'<a class="daily-focus-card" href="#daily-learning" data-nav="today"><strong>LEARN</strong><span>→</span></a>',
+    practice:'<a class="daily-focus-card" href="#daily-practice" data-nav="dailypractice"><strong>PRACTICE</strong><span>→</span></a>',
+    revision:'<a class="daily-focus-card daily-focus-revision" href="#revision" data-nav="revision" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'
+  };
+  var sequence=[cards.learn,cards.revision,cards.practice];
+  wrap.innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join("")+'</div></section>';
 }
+/* Quick Learn, repository card. The concept comes from the
+   verified core notes for a most-asked micro-topic, rotating
+   by day; wording is the note's own. */
 function renderHomeQuickLearn(){
-  var wrap=$("#quickWrap");if(!wrap)return;
+  var wrap=$("#quickLearn");if(!wrap)return;
   var pool=MICRO_INDEX.filter(function(m){
     return (m.band==="A"||m.band==="B")&&typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key];
   });
@@ -4527,33 +4884,38 @@ function renderHomeQuickLearn(){
     Number(todayKey().slice(8,10)))/86400000);
   var m=pool[((dayNum%pool.length)+pool.length)%pool.length];
   var note=CORE_NOTES[m.key];
-  wrap.innerHTML='<section class="home-card quick-card" aria-label="Quick Learn">'
-    +'<div class="card-head"><p class="card-eyebrow">Quick Learn</p>'
-    +'<span class="side">Chapter '+m.u+' · '+esc(shortTaxonomyTitle(m.tt))+'</span></div>'
-    +'<h3>'+esc(shortTaxonomyTitle(m.mt))+'</h3>'
-    +'<p>'+esc(note[0])+'</p>'
-    +(note.length>1?'<p class="remember"><strong>Remember:</strong> '+esc(note[note.length-1])+'</p>':"")
-    +'<button class="quick-explore" type="button" data-micro="'+m.key+'">Explore this concept →</button>'
-    +'</section>';
+  var title=shortTaxonomyTitle(m.mt);
+  var copy=String(note[0]||"");
+  [title,m.mt].forEach(function(prefix){
+    if(prefix&&copy.toLowerCase().indexOf(prefix.toLowerCase()+":")===0)
+      copy=copy.slice(prefix.length+1).trim();
+    if(copy)copy=copy.charAt(0).toUpperCase()+copy.slice(1);
+  });
+  wrap.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div>'
+    +'<span class="quick-learn-type">CHAPTER '+m.u+'</span></div>'
+    +'<div class="quick-learn-body"><h3>'+esc(title)+'</h3>'
+    +'<p>'+esc(copy)+'</p>'
+    +(note.length>1?'<p class="quick-learn-secondary"><strong>Remember:</strong> '+esc(note[note.length-1])+'</p>':"")
+    +'</div>'
+    +'<a class="quick-learn-link" href="#micro/'+encodeURIComponent(m.key)+'" data-micro="'+m.key+'">Explore this concept →</a></section>';
 }
+/* Home, repository render: hero states verbatim, then exam
+   readiness, daily learning and Quick Learn. Continue resumes
+   the saved reading place when there is one, else today's plan. */
 function renderHome(){
-  renderOnboarding();
-  renderReadiness();
-  renderDailyLearning();
-  renderHomeQuickLearn();
-  /* Hero CTA: resume reading if there is a place saved, else today. */
-  var cta=$("#heroCta");
-  if(cta){
-    var plan=ensureTodayPlan(),tp=todayProgress(plan);
-    if(state.reading&&byId(state.reading.lessonId)){
-      cta.textContent="Continue learning";
-      cta.removeAttribute("data-nav");cta.setAttribute("data-continue","1");
+  var hero=$("#homeHero");
+  if(hero){
+    if(hasLearnerProgress()){
+      var resume=state.reading&&byId(state.reading.lessonId);
+      hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">YOUR NEXT STEP</div></div><h1>KEEP BUILDING KNOWLEDGE YOU CAN RECALL.</h1><p>Learn at your own pace, strengthen recall, revise at the right time, and practice what you know.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" '+(resume?'data-continue="1"':'data-nav="today"')+'><span>CONTINUE LEARNING</span><b>→</b></a></div>';
     }else{
-      cta.textContent=plan.completed?"Review today’s plan"
-        :(tp.done?"Continue learning":"Start today’s plan");
-      cta.removeAttribute("data-continue");cta.setAttribute("data-nav","today");
+      hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" data-nav="today"><span>START LEARNING</span></a></div>';
     }
   }
+  renderNetCountdown();
+  renderDailyLearning();
+  renderHomeQuickLearn();
+  renderOnboarding();
   renderChapters();
 }
 function renderChapters(){
@@ -7689,7 +8051,7 @@ document.addEventListener("click",function(e){
   var ptab=e.target.closest("[data-practice-tab]");
   if(ptab){openPracticeTab(ptab.getAttribute("data-practice-tab"));return;}
   var nav=e.target.closest("[data-nav]");
-  if(nav){goNav(nav.getAttribute("data-nav"));return;}
+  if(nav){e.preventDefault();goNav(nav.getAttribute("data-nav"));return;}
   var bf=e.target.closest("[data-bandfilter]");
   if(bf&&currentBrowse){
     currentBrowse.band=bf.getAttribute("data-bandfilter");
@@ -7750,13 +8112,13 @@ document.addEventListener("click",function(e){
   var sessionMore=e.target.closest("[data-session-more]");
   if(sessionMore){bankSessionLimit+=25;renderSessionBank();return;}
   var micro=e.target.closest("[data-micro]");
-  if(micro){openMicro(micro.getAttribute("data-micro"));return;}
+  if(micro){e.preventDefault();openMicro(micro.getAttribute("data-micro"));return;}
   var topic=e.target.closest("[data-topic]");
   if(topic){var parts=topic.getAttribute("data-topic").split("-");showTopic(Number(parts[0]),Number(parts[1]));return;}
   var band=e.target.closest("[data-band]");
   if(band){showBand(band.getAttribute("data-band"));return;}
   var les=e.target.closest("[data-lesson]");
-  if(les){openLesson(les.getAttribute("data-lesson"),les.getAttribute("data-scrollto"));return;}
+  if(les){e.preventDefault();openLesson(les.getAttribute("data-lesson"),les.getAttribute("data-scrollto"));return;}
   var un=e.target.closest("[data-unit]");
   if(un){showUnit(Number(un.getAttribute("data-unit")));return;}
   var az=e.target.closest("[data-az]");
@@ -7829,11 +8191,11 @@ document.addEventListener("click",function(e){
     var on=!!state.bookmarks[bk];
     bm.setAttribute("aria-pressed",String(on));
     bm.textContent=on?"★ Bookmarked":"☆ Bookmark";
-    showToast(on?"Bookmarked. It is on the home page under Continue reading.":"Bookmark removed.",{key:"bookmark"});
+    showToast(on?"Bookmarked.":"Bookmark removed.",{key:"bookmark"});
     return;
   }
   var cont=e.target.closest("[data-continue]");
-  if(cont&&state.reading){openLesson(state.reading.lessonId,state.reading.section);return;}
+  if(cont&&state.reading){e.preventDefault();openLesson(state.reading.lessonId,state.reading.section);return;}
   var pyqSearch=e.target.closest("[data-pyq-search]");
   if(pyqSearch){openPYQBank({q:pyqSearch.getAttribute("data-pyq-search")});return;}
   var tr=e.target.closest("[data-try]");
@@ -7851,7 +8213,7 @@ document.addEventListener("keydown",function(e){
   if($("#searchDrawer").classList.contains("open"))setSearchOpen(false,true);
 });
 document.addEventListener("click",function(e){
-  if(!e.target.closest("header.site"))closeHeaderPanels();
+  if(!e.target.closest("header.topbar"))closeHeaderPanels();
 });
 ["#drawerSearchInput"].forEach(function(sel){
   var input=$(sel);
@@ -8449,6 +8811,7 @@ try{
 applyMissedRevisionRules();
 
 
+initMobileNavigation();
 applyDisplaySettings();
 ensureTodayPlan();
 renderHome();
