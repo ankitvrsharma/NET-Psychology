@@ -1037,7 +1037,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
       <ul>
         <li>Answers to all <strong>2,471 scored PYQs</strong> are verified, and every attempt counts in one PYQ score.</li>
         <li><strong>12 questions are not scored</strong> because the question itself is flawed as printed — duplicated or missing options, a missing passage or formula, no correct option, or more than one correct option. Each one shows the reason.</li>
-        <li>“Asked 8+ times” means 8 or more PYQs mapped to that micro-topic; the other labels are 4–7 times, 2–3 times, and once. <span data-topic-level-count>69</span> questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
+        <li>“Asked 8+ times” means 8 or more PYQs mapped to that micro-topic across all papers (2009–2026); the other labels are 4–7 times, 2–3 times, and once. Each label also shows how many of those came in the last 5 papers (<span data-recent-range>the five most recent papers</span>), so a topic asked long ago does not look as current as one NET asks now. <span data-topic-level-count>69</span> questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
         <li>Print artifacts were removed from question text; wording and answer keys were not changed. Answer verification is separate from explanation checking: every explanation here is marked “checked” (<span data-checked-count>2,483</span> of <span data-pyq-total>2,483</span>), meaning it has had that second check against the stem, options and key.</li>
       </ul>
     </details>
@@ -1058,7 +1058,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
         <div class="pyq-more-grid">
           <label>Topic<select id="pyqTopic"></select></label>
           <label>Micro-topic<select id="pyqMicro"></select></label>
-          <label>How often asked<select id="pyqBand"></select></label>
+          <label>How often asked (all-time)<select id="pyqBand"></select></label>
           <label>Paper<select id="pyqSession"></select></label>
           <label>Question type<select id="pyqKind"></select></label>
         </div>
@@ -1110,7 +1110,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <h2>How to use it</h2>
     <ul>
       <li><strong>Today</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
-      <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
+      <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them — all-time counts with the last 5 papers shown and weighted, so recently asked topics come first.</li>
       <li><strong>Practise</strong> has four tabs: today’s set, by topic, mixed topics, and the full PYQ bank, which filters by chapter, topic, micro-topic, how often asked, or paper. Questions you get wrong collect in the wrong-question notebook (in the bank’s “Show” filter), where you can re-attempt them; your first attempt still counts for your PYQ score.</li>
       <li><strong>Revise</strong> holds what is due, Active Recall, and quick distinctions.</li>
       <li><strong>Search</strong> covers lessons, core notes, theorists and question text.</li>
@@ -1218,7 +1218,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- QUICK LEARN -->
   <div class="view" id="view-quicklearn"><div class="wrap">
     <div class="page-head"><h1>Quick distinctions</h1>
-    <p>Short distinctions and one-liners drawn from topics you have studied and the most-asked micro-topics — reinforcement, not random trivia.</p></div>
+    <p>Short distinctions and one-liners drawn from topics you have studied and the highest-priority micro-topics — reinforcement, not random trivia.</p></div>
     <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision">Due</button><button type="button" data-nav="recall">Active Recall</button><button type="button" data-nav="quicklearn" aria-current="page">Quick distinctions</button></nav>
     <div id="quickLearnBody"></div>
   </div></div>
@@ -1278,7 +1278,7 @@ function unitOf(n){return UNITS[n-1];}
 function topicOf(unitId,topicId){
   var u=unitOf(unitId);if(!u)return null;
   for(var i=0;i<u.topics.length;i++){var t=u.topics[i];
-    if(t[0]===topicId)return {id:t[0],title:t[1],expl:t[2],pyq:t[3],band:t[4],micros:t[5],unit:u};}
+    if(t[0]===topicId)return {id:t[0],title:t[1],expl:t[2],pyq:t[3],band:t[4],recent:t.recent||0,micros:t[5],unit:u};}
   return null;
 }
 
@@ -3526,17 +3526,26 @@ LESSONS.forEach(function(l){
 function bandLabel(band){
   return {A:"Asked 8+ times",B:"Asked 4–7 times",C:"Asked 2–3 times",D:"Asked once",none:"Not asked yet"}[band]||"Not asked yet";
 }
-function bandChipHTML(pyq,band){
+/* Frequency label: the band and count are all-time (2009-2026); the
+   recency part states the recent window in plain language so a stale
+   topic never reads as current. recent=null (legacy callers) omits it;
+   recent=0 is stated plainly ("none in last 5 papers") wherever the
+   label guides priority. */
+function bandChipHTML(pyq,band,recent){
   var showBands=(typeof settings==="undefined"||!settings||settings.showBands);
   var showCounts=(typeof settings==="undefined"||!settings||settings.showPyqCounts);
   if(!showBands)return "";
   if(!band||band==="none"||!pyq)return '<span class="chip bandnone" data-band-chip="'+(pyq||0)+':none">Not asked yet</span>';
-  return '<span class="chip band'+band+'" data-band-chip="'+pyq+':'+band+'">'+bandLabel(band)+(showCounts&&pyq>1?' · '+pyq+' PYQs':"")+'</span>';
+  var counts="";
+  if(showCounts&&pyq>1)counts=' · '+pyq+' all-time';
+  if(showCounts&&recent!=null)counts+=' · '+(recent>0?recent+' in last '+RECENT_PAPERS+' papers'
+    :'none in last '+RECENT_PAPERS+' papers');
+  return '<span class="chip band'+band+'" data-band-chip="'+pyq+':'+band+':'+(recent==null?"":recent)+'">'+bandLabel(band)+counts+'</span>';
 }
 function refreshBandChips(){
   $$("[data-band-chip]").forEach(function(el){
     var parts=el.getAttribute("data-band-chip").split(":");
-    var tmp=document.createElement("span");tmp.innerHTML=bandChipHTML(Number(parts[0]),parts[1]);
+    var tmp=document.createElement("span");tmp.innerHTML=bandChipHTML(Number(parts[0]),parts[1],parts[2]==null||parts[2]===""?null:Number(parts[2]));
     if(tmp.firstChild)el.replaceWith(tmp.firstChild);else el.remove();
   });
 }
@@ -3661,16 +3670,56 @@ Object.keys(PYQ_BY_MICRO).forEach(function(k){
 });
 /* Counts and bands are recomputed from the full mapped bank so every
    view agrees after older papers are added. Band: A 8+, B 4-7, C 2-3,
-   D 1, none 0. Topic/chapter counts include topic-level mappings. */
+   D 1, none 0. Topic/chapter counts include topic-level mappings.
+   Bands stay all-time and are labelled as such; recency is computed
+   alongside from the same data. "Recent" = the last 5 papers in the
+   bank, chronologically (currently August 2024-June 2026) - the same
+   window the mastery card already used, now single-sourced here.
+   Five papers is about two and a half exam cycles: long enough that
+   one paper cannot swing a topic, short enough to show what NET asks
+   now. Every surface states the window ("1 in last 5 papers"). */
+var RECENT_PAPERS=5;
+var RECENT_SESSIONS=PYQ_SESSIONS.slice()
+  .sort(function(a,b){return sessionChrono(b)-sessionChrono(a);})
+  .slice(0,RECENT_PAPERS);
+var RECENT_FROM=sessionChrono(RECENT_SESSIONS[RECENT_SESSIONS.length-1]);
+var RECENT_RANGE=RECENT_SESSIONS[RECENT_SESSIONS.length-1]+" to "+RECENT_SESSIONS[0];
+function isRecentPaper(p){return p.chrono>=RECENT_FROM;}
+function recentCountOf(list){
+  var n=0;list.forEach(function(p){if(isRecentPaper(p))n++;});return n;
+}
+function freqText(pyq,recent){
+  if(!pyq)return "Not asked yet";
+  return pyq+" all-time · "+(recent>0?recent+" in last "+RECENT_PAPERS+" papers"
+    :"none in last "+RECENT_PAPERS+" papers");
+}
+/* Priority score for ordering wherever frequency guides what to study
+   next (Today, chapter Start, band lists, search tie-breaks, mixed
+   sets): all-time count plus double weight for each question in the
+   last 5 papers. A stale band-A topic (12 all-time, none recent = 12)
+   no longer outranks a currently-hot one (8 all-time, 5 recent = 18),
+   while a heavy all-time topic still beats a light recent one
+   (30 + 0 = 30 over 4 + 2x4 = 12). Reusable for any {pyq,recent}
+   record - lessons, micro-topics, topics, chapters - so later Today
+   work (core-note micros, exam triage) scores the same way. */
+function priorityScore(pyq,recent){return (pyq||0)+2*(recent||0);}
+function priorityOf(x){return priorityScore(x.pyq,x.recent);}
+function byPriority(a,b){
+  return priorityOf(b)-priorityOf(a)||(b.recent||0)-(a.recent||0)
+    ||(b.pyq||0)-(a.pyq||0);
+}
 function bandForCount(n){return n>=8?"A":n>=4?"B":n>=2?"C":n===1?"D":"none";}
 MICRO_INDEX.forEach(function(m){
-  m.pyq=(PYQ_BY_MICRO[m.key]||[]).length;m.band=bandForCount(m.pyq);
+  var list=PYQ_BY_MICRO[m.key]||[];
+  m.pyq=list.length;m.band=bandForCount(m.pyq);m.recent=recentCountOf(list);
 });
 SYLLABUS.forEach(function(u){
   var unitTotal=0;
   u[5].forEach(function(t){
-    var topicTotal=PYQS.filter(function(p){return p.unit===u[0]&&p.topic===t[0];}).length;
-    t[3]=topicTotal;t[4]=bandForCount(topicTotal);unitTotal+=topicTotal;
+    var topicList=PYQS.filter(function(p){return p.unit===u[0]&&p.topic===t[0];});
+    var topicTotal=topicList.length;
+    t[3]=topicTotal;t[4]=bandForCount(topicTotal);t.recent=recentCountOf(topicList);
+    unitTotal+=topicTotal;
     t[5].forEach(function(m){
       var n=(PYQ_BY_MICRO[u[0]+"-"+t[0]+"-"+m[0]]||[]).length;
       m[2]=n;m[3]=bandForCount(n);
@@ -3680,13 +3729,14 @@ SYLLABUS.forEach(function(u){
 });
 UNITS.forEach(function(u){
   var sy=SYLLABUS.filter(function(x){return x[0]===u.n;})[0];
-  if(sy){u.pyq=sy[3];u.band=sy[4];u.topics=sy[5];}
+  if(sy){u.pyq=sy[3];u.band=sy[4];u.topics=sy[5];u.recent=recentCountOf(unitPYQs(u.n));}
 });
 LESSONS.forEach(function(l){
   var micro=l.microKey?MICRO_BY_KEY[l.microKey]:null;
-  if(micro){l.pyq=micro.pyq;l.band=micro.band;}
+  if(micro){l.pyq=micro.pyq;l.band=micro.band;l.recent=micro.recent;}
 });
 PYQS.forEach(function(p){p.band=p.micro?p.micro.band:null;});
+document.querySelectorAll('[data-recent-range]').forEach(function(el){el.textContent=RECENT_RANGE;});
 function pyqCountFor(key){return (PYQ_BY_MICRO[key]||[]).length;}
 function topicPYQs(unitId,topicId){return PYQ_BY_TOPIC[unitId+"-"+topicId]||[];}
 function unitPYQs(unitId){return PYQS.filter(function(p){return p.unit===unitId;});}
@@ -3790,7 +3840,7 @@ function pyqCardHTML(p,mode){
   var head='<div class="pyq-head">'
     +'<span class="pyq-session">'+esc(p.session)+" · Q"+p.qnum+"</span>"
     +'<span class="row-note">'+esc(PYQ_KIND_LABEL[p.kind])+"</span>"
-    +(p.mapStatus===0?bandChipHTML(p.micro.pyq,p.micro.band):"")
+    +(p.mapStatus===0?bandChipHTML(p.micro.pyq,p.micro.band,p.micro.recent):"")
     +(notebook?(pyqNotebookFixed(p)
       ?'<span class="chip done">Fixed on re-attempt</span>'
       :'<span class="chip bandB">Still to fix</span>'):"")
@@ -4031,7 +4081,7 @@ function searchAll(qtoks){
   }).filter(function(r){return r.matched===qtoks.length;});
   if(lessons.some(function(r){return r.strong>=1;}))
     lessons=lessons.filter(function(r){return r.strong>=1;});
-  lessons.sort(function(a,b){return b.score-a.score||(b.item.pyq||0)-(a.item.pyq||0);});
+  lessons.sort(function(a,b){return b.score-a.score||byPriority(a.item,b.item);});
 
   var micros=MICRO_INDEX.map(function(m){
     var core=(typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key])?JSON.stringify(CORE_NOTES[m.key]):"";
@@ -4046,7 +4096,7 @@ function searchAll(qtoks){
   }).filter(function(r){return r.matched===qtoks.length&&r.strong>=1;});
   if(micros.some(function(r){return r.titled>=1;}))
     micros=micros.filter(function(r){return r.titled>=1;});
-  micros.sort(function(a,b){return b.score-a.score||(b.item.pyq||0)-(a.item.pyq||0)
+  micros.sort(function(a,b){return b.score-a.score||byPriority(a.item,b.item)
     ||a.item.mt.localeCompare(b.item.mt);});
 
   var pyqMatches=PYQS.filter(function(p){
@@ -4292,14 +4342,14 @@ function renderPYQList(){
 function renderPYQTop(){
   var top=Object.keys(PYQ_BY_MICRO).map(function(k){return MICRO_BY_KEY[k];})
     .filter(Boolean)
-    .sort(function(a,b){return pyqCountFor(b.key)-pyqCountFor(a.key)||a.mt.localeCompare(b.mt);})
+    .sort(function(a,b){return byPriority(a,b)||a.mt.localeCompare(b.mt);})
     .slice(0,10);
-  $("#pyqTop").innerHTML='<details class="pyq-top-details"><summary>Micro-topics with most mapped PYQs</summary>'
+  $("#pyqTop").innerHTML='<details class="pyq-top-details"><summary>Highest-priority micro-topics</summary>'
+    +'<p class="plain-note">Ordered by all-time PYQs with the last '+RECENT_PAPERS+' papers counted double, so topics NET asks now rank above topics it asked long ago.</p>'
     +'<div class="list-rows">'+top.map(function(m){
         return '<button class="row-item" type="button" data-pyq-all="'+m.key+'">'
           +'<span class="grow"><b>'+esc(m.mt)+"</b><small>Chapter "+m.u+" · "+esc(m.ut)+" › "+esc(m.tt)+"</small></span>"
-          +'<span class="chips">'+bandChipHTML(m.pyq,m.band)
-          +'<span class="row-note pyq-count">'+pyqCountFor(m.key)+" mapped PYQs</span>"
+          +'<span class="chips">'+bandChipHTML(m.pyq,m.band,m.recent)
           +lessonStatusHTML(m)
           +'</span>'+chevHTML()+'</button>';
       }).join("")+"</div></details>";
@@ -4390,13 +4440,13 @@ function renderTopicBank(){
           var list=unitPYQs(u.n);
           return '<button class="row-item" type="button" data-bank-chapter="'+u.n+'">'
             +'<span class="grow"><b>Chapter '+u.n+': '+esc(u.t)+'</b><small>'+u.topicCount+' topics · '
-            +u.microCount+' micro-topics · '+yearSpanText(list)+'</small></span>'
+            +u.microCount+' micro-topics · '+yearSpanText(list)+' · '+u.recent+' in last '+RECENT_PAPERS+' papers</small></span>'
             +'<span class="chips"><span class="chip">'+list.length+' PYQs</span></span>'+chevHTML()+'</button>';
         }).join("")+'</div>';
   }else if(bankTopic==null){
     var u=unitOf(bankChapter),list=unitPYQs(u.n);
     html+='<div class="sec-head" style="margin-top:22px"><h2>Chapter '+u.n+': '+esc(u.t)+'</h2></div>'
-      +'<p class="plain-note">'+list.length+' PYQs · '+yearSpanText(list)+' · '+lessonCountIn(u.n,null)
+      +'<p class="plain-note">'+freqText(list.length,u.recent)+' · '+yearSpanText(list)+' · '+lessonCountIn(u.n,null)
       +' lesson'+(lessonCountIn(u.n,null)===1?"":"s")+' written in this chapter.</p>'
       +'<div class="bank-actions"><button class="btn" type="button" data-bank-chapterset="'+u.n+'">Attempt all '+list.length+' Chapter '+u.n+' PYQs</button>'
       +'<button class="btn ghost" type="button" data-unit="'+u.n+'">Open chapter in Learn</button></div>'
@@ -4408,15 +4458,15 @@ function renderTopicBank(){
           var tl=topicPYQs(u.n,t[0]);
           return '<button class="row-item" type="button" data-bank-topic="'+u.n+'-'+t[0]+'">'
             +'<span class="grow"><b>'+esc(t[1])+'</b><small>'+t[5].length+' micro-topics · '
-            +yearSpanText(tl)+' · '+lessonCountIn(u.n,t[0])+' lesson'+(lessonCountIn(u.n,t[0])===1?"":"s")+'</small></span>'
-            +'<span class="chips"><span class="chip">'+tl.length+' PYQs</span></span>'+chevHTML()+'</button>';
+            +yearSpanText(tl)+' · '+(t.recent||0)+' in last '+RECENT_PAPERS+' papers · '+lessonCountIn(u.n,t[0])+' lesson'+(lessonCountIn(u.n,t[0])===1?"":"s")+'</small></span>'
+            +'<span class="chips"><span class="chip">'+tl.length+' PYQs · '+t.recent+' recent</span></span>'+chevHTML()+'</button>';
         }).join("")+'</div>';
   }else{
     var t=topicOf(bankChapter,bankTopic),tl=topicPYQs(bankChapter,bankTopic);
     var topicLevel=tl.filter(function(p){return p.mapStatus!==0;}).length;
     var micros=MICRO_INDEX.filter(function(m){return m.u===bankChapter&&m.t===bankTopic;});
     html+='<div class="sec-head" style="margin-top:22px"><h2>'+esc(t.title)+'</h2></div>'
-      +'<p class="plain-note">Chapter '+bankChapter+' · '+tl.length+' PYQs · '+yearSpanText(tl)
+      +'<p class="plain-note">Chapter '+bankChapter+' · '+freqText(tl.length,t.recent)+' · '+yearSpanText(tl)
       +(topicLevel?' · '+topicLevel+' mapped at topic level':"")+'.</p>'
       +'<div class="bank-actions"><button class="btn" type="button" data-bank-topicset="'+bankChapter+'-'+bankTopic+'">Attempt all '+tl.length+' topic PYQs</button>'
       +'<button class="btn ghost" type="button" data-topic="'+bankChapter+'-'+bankTopic+'">Open topic in Learn</button></div>'
@@ -4426,8 +4476,8 @@ function renderTopicBank(){
           var n=pyqCountFor(m.key);
           return '<button class="row-item" type="button" data-bank-micro="'+m.key+'"'+(n?"":" disabled")+'>'
             +'<span class="grow"><b>'+esc(m.mt)+'</b><small>'+yearsAskedText(m.key)+'</small></span>'
-            +'<span class="chips">'+lessonStatusHTML(m)+bandChipHTML(m.pyq,m.band)
-            +'<span class="chip">'+n+' PYQ'+(n===1?"":"s")+'</span></span>'+chevHTML()+'</button>';
+            +'<span class="chips">'+lessonStatusHTML(m)+bandChipHTML(m.pyq,m.band,m.recent)
+            +'</span>'+chevHTML()+'</button>';
         }).join("")+'</div>';
   }
   $("#pyqBank").innerHTML=html;
@@ -5782,7 +5832,7 @@ function cardHTML(l){
   return '<button class="card" data-lesson="'+l.id+'">'
    +'<span class="body"><h3>'+esc(lessonShortTitle(l))+'</h3><p>'+esc(l.desc)+'</p>'
    +'<span class="meta"><span>Chapter '+l.unit+' · '+esc(shortTaxonomyTitle(l.topic))+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" › "+esc(l.micro))+' · '+l.mins+' min</span>'
-   +bandChipHTML(l.pyq,l.band)
+   +bandChipHTML(l.pyq,l.band,l.recent)
    +(done?'<span class="chip done">✓ Completed</span>':'')
    +'</span></span></button>';
 }
@@ -5828,7 +5878,7 @@ function renderOnboarding(){
   if(settings.onboarded||hasLearnerProgress()){wrap.innerHTML="";return;}
   wrap.innerHTML='<section class="onboard-card" aria-labelledby="onboardH">'
     +'<h2 id="onboardH">Set up your plan</h2>'
-    +'<p>Optional, and saved only on this device. Your daily minutes size Today’s plan; your starting point decides whether it leads with the most-asked topics or your weakest ones. Set your exam date in Exam readiness above.</p>'
+    +'<p>Optional, and saved only on this device. Your daily minutes size Today’s plan; your starting point decides whether it leads with the highest-priority topics (all-time counts, recent papers weighted) or your weakest ones. Set your exam date in Exam readiness above.</p>'
     +'<form id="onboardForm"><div class="onboard-grid">'
     +'<label for="onboardMinutes">Minutes a day <small>Today’s plan is sized to fit</small>'
     +'<select id="onboardMinutes">'
@@ -6038,7 +6088,7 @@ function renderChapters(){
     var st=started[u.n]||0;
     return '<button class="unit-box" data-unit="'+u.n+'"><span class="u" aria-hidden="true">'+u.n+'</span>'
       +'<span class="grow"><span class="t">'+esc(u.s)+'</span>'
-      +'<span class="c">'+u.topicCount+' topics · '+u.microCount+' micro-topics · '+u.pyq+' PYQs · '
+      +'<span class="c">'+u.topicCount+' topics · '+u.microCount+' micro-topics · '+u.pyq+' PYQs ('+u.recent+' in last '+RECENT_PAPERS+' papers) · '
       +lc+' lesson'+(lc===1?"":"s")+(st?' · '+st+' started':"")+'</span></span>'
       +'<span class="row-chev" aria-hidden="true">›</span></button>';
   }).join("");
@@ -6053,7 +6103,7 @@ function microRowHTML(m,rightText,hidePath){
    +(hidePath?"":'<small>Chapter '+m.u+' · '+esc(m.ut)+' › '+esc(shortTaxonomyTitle(m.tt))+'</small>')+'</span>'
    +'<span class="chips">'
    +lessonStatusHTML(m)
-   +bandChipHTML(m.pyq,m.band)
+   +bandChipHTML(m.pyq,m.band,m.recent)
    +(l&&state.completed[l.id]?'<span class="chip done">✓ Completed</span>':'')
    +(queued?'<span class="row-note">In revision queue</span>':'')
    +(rightText?'<span class="row-note">'+esc(rightText)+'</span>':'')
@@ -6064,9 +6114,9 @@ function topicRowHTML(u,tRaw){
   var tl=topicPYQs(u.n,t.id);
   return '<button class="row-item" data-topic="'+u.n+'-'+t.id+'">'
    +'<span class="grow"><b>'+esc(shortTaxonomyTitle(t.title))+'</b><small>'+t.micros.length+' micro-topic'+(t.micros.length===1?"":"s")
-   +' · '+tl.length+' PYQs · '+yearSpanText(tl)+' · '
+   +' · '+freqText(tl.length,t.recent)+' · '+yearSpanText(tl)+' · '
    +lc+' lesson'+(lc===1?"":"s")+'</small></span>'
-   +'<span class="chips"><span class="chip">'+tl.length+' PYQs</span></span>'
+   +'<span class="chips"><span class="chip">'+tl.length+' PYQs · '+t.recent+' recent</span></span>'
    +''+chevHTML()+'</button>';
 }
 var currentBrowse=null;
@@ -6087,12 +6137,12 @@ function renderBrowse(){
   var counts=bandFilterCounts(b.micros);
   var opts=[["all","All"],["A",bandLabel("A")],["B",bandLabel("B")],["C",bandLabel("C")],["D",bandLabel("D")],["none",bandLabel("none")]];
   $("#bandFilter").innerHTML='<div class="band-filter" role="group" aria-label="Filter by how often asked">'
-    +'<span class="bf-label">How often asked</span>'
+    +'<span class="bf-label">How often asked (all-time)</span>'
     +opts.map(function(o){
         return '<button data-bandfilter="'+o[0]+'" class="'+(b.band===o[0]?"on":"")+'" aria-pressed="'+(b.band===o[0])+'">'
           +o[1]+' ('+counts[o[0]]+')</button>';}).join("")+'</div>';
   var micros=b.micros.filter(function(m){return b.band==="all"||(m.band||"none")===b.band;});
-  if(b.band!=="all")micros=micros.slice().sort(function(x,y){return (y.pyq||0)-(x.pyq||0)||x.mt.localeCompare(y.mt);});
+  if(b.band!=="all")micros=micros.slice().sort(function(x,y){return byPriority(x,y)||x.mt.localeCompare(y.mt);});
   var lessons=(b.lessons||[]).filter(function(l){return b.band==="all"||(l.band||"none")===b.band;});
   var lessonKeys={};lessons.forEach(function(l){lessonKeys[l.microKey]=1;});
   var microKeys={};micros.forEach(function(m){microKeys[m.key]=1;});
@@ -6106,7 +6156,7 @@ function renderBrowse(){
   var isUnitTopics=b.kind==="unit"&&b.band==="all";
   if(isUnitTopics){
     $("#resultsCount").textContent=b.unit.topicCount+" topics · "+b.unit.microCount+" micro-topics · "
-      +b.unit.pyq+" PYQs · "+lessons.length+" lesson"+(lessons.length===1?"":"s");
+      +b.unit.pyq+" PYQs ("+b.unit.recent+" in last "+RECENT_PAPERS+" papers) · "+lessons.length+" lesson"+(lessons.length===1?"":"s");
   }else{
     $("#resultsCount").textContent=distinctMicros+" micro-topic"+(distinctMicros===1?"":"s")
       +(b.band!=="all"?" · "+bandLabel(b.band).toLowerCase():"")
@@ -6830,7 +6880,7 @@ function topicIntroHTML(unitId,topicId){
   var intro=TOPIC_INTRO[unitId+"-"+topicId];if(!intro)return null;
   var list=topicPYQs(unitId,topicId);
   var weight=list.length
-    ? list.length+" mapped PYQs · asked "+yearSpanText(list)
+    ? freqText(list.length,recentCountOf(list))+" · asked "+yearSpanText(list)
     : "No PYQs mapped to this topic yet";
   return "<p>"+esc(intro[0])+"</p><p>"+esc(intro[1])+"</p>"
     +'<p class="row-note">'+esc(weight)+"</p>";
@@ -6893,10 +6943,16 @@ function showAZ(ch,opts){
 function showBand(band,opts){
 
   var micros=MICRO_INDEX.filter(function(m){return (m.band||"none")===band;})
-    .sort(function(a,b){return (b.pyq||0)-(a.pyq||0)||a.mt.localeCompare(b.mt);});
+    .sort(function(a,b){return byPriority(a,b)||a.mt.localeCompare(b.mt);});
   var keys={};micros.forEach(function(m){keys[m.key]=1;});
-  var lessons=LESSONS.filter(function(l){return keys[l.microKey];});
-  var ranges={A:"8 or more PYQs mapped to each of these micro-topics — start here.",B:"4–7 PYQs mapped to each of these micro-topics.",C:"2–3 PYQs mapped to each of these micro-topics.",D:"1 PYQ mapped to each of these micro-topics.",
+  var lessons=LESSONS.filter(function(l){return keys[l.microKey];})
+    .sort(function(a,b){return byPriority(a,b)||lessonShortTitle(a).localeCompare(lessonShortTitle(b));});
+  var recentNote=" Counts are all-time; each row also shows the last "+RECENT_PAPERS
+    +" papers, and rows are ordered with recent papers weighted, so currently-asked topics come first.";
+  var ranges={A:"8 or more PYQs mapped to each of these micro-topics."+recentNote,
+    B:"4–7 PYQs mapped to each of these micro-topics."+recentNote,
+    C:"2–3 PYQs mapped to each of these micro-topics."+recentNote,
+    D:"1 PYQ mapped to each of these micro-topics."+recentNote,
     none:"No PYQs mapped to these micro-topics yet."};
   showBrowse({kind:"band",baseBand:band,hashBase:"#band/"+band,
     band:(opts&&opts.band)||band,limit:opts&&opts.limit,
@@ -6926,7 +6982,7 @@ function openPending(m){
    +'<div class="pending-head">'
    +'<h1 class="lesson-title">'+esc(shortTaxonomyTitle(m.mt))+'</h1>'
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
-   +'<div class="lesson-meta"><span class="chip pending">Lesson pending</span>'+bandChipHTML(m.pyq,m.band)+'</div>'
+   +'<div class="lesson-meta"><span class="chip pending">Lesson pending</span>'+bandChipHTML(m.pyq,m.band,m.recent)+'</div>'
    +'<p class="plain-note">No lesson has been written for this micro-topic yet. The core note and mapped PYQs below are the study route today.</p>'
    +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)
    +'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQ set</button>'
@@ -7057,7 +7113,7 @@ function conceptLinksHTML(l){
   if(!list.length)return "";
   return "<h3>Connected concepts in other chapters</h3>"
     +'<div class="list-rows">'+list.map(function(x){
-        return rowHTML(x,"Chapter "+x.unit+" · "+x.pyq+" PYQs","Open");
+        return rowHTML(x,"Chapter "+x.unit+" · "+freqText(x.pyq,x.recent),"Open");
       }).join("")+"</div>";
 }
 function connectHTML(l){
@@ -7087,11 +7143,13 @@ function chapterOpenerHTML(u){
   var reading=state.reading&&byId(state.reading.lessonId);
   var cont=(reading&&reading.unit===u.n)?reading:null;
   var first=lessons.filter(function(l){return !state.completed[l.id];})
-    .sort(function(a,b){return (b.pyq||0)-(a.pyq||0);})[0]||lessons[0];
+    .sort(function(a,b){return byPriority(a,b)||syllabusOrder(a)-syllabusOrder(b);})[0]||lessons[0];
   return '<section class="chapter-opener"><h2>Chapter '+u.n+' contents and progress</h2>'
     +'<p class="row-note">'+done+" of "+lessons.length+" lessons completed · "
     +attempted+" of "+u.pyq+" PYQs attempted in this chapter</p>"
     +'<div class="progress-track" role="img" aria-label="'+pct+' percent of chapter lessons completed"><i style="width:'+pct+'%"></i></div>'
+    +(!cont&&first?'<p class="row-note">Start pick: '+freqText(first.pyq,first.recent)
+      +' — recent papers weighted, so a topic NET asks now beats one it asked long ago.</p>':"")
     +'<div class="continue-row">'
     +(cont?'<button class="btn" type="button" data-continue="1">Continue: '+esc(lessonShortTitle(cont))+"</button>"
           :(first?'<button class="btn" type="button" data-lesson="'+first.id+'">'
@@ -7183,7 +7241,7 @@ function openLesson(id,scrollTo){
    +'<p class="standfirst">'+esc(l.sum)+'</p>'
    +'<div class="lesson-meta"><span class="row-note">Chapter '+l.unit+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" · "+esc(l.micro))+' · '+l.mins+' min'
    +(state.scores[id]!=null?' · best quiz '+state.scores[id]+'/'+l.quiz.length:'')+'</span>'
-   +bandChipHTML(l.pyq,l.band)
+   +bandChipHTML(l.pyq,l.band,l.recent)
    +(state.completed[id]?'<span class="chip done">✓ Completed</span>':'')
    +(BOOK[l.id]?'<span class="book-badge">Book chapter</span>':'')
    +'</div>'
@@ -7615,7 +7673,11 @@ function lessonComparator(a,b){
     var cb=confRank[state.confidence[b.id]]!=null?confRank[state.confidence[b.id]]:2;
     if(ca!==cb)return ca-cb;
   }
-  return bandRank(a.band)-bandRank(b.band)||(b.pyq||0)-(a.pyq||0)||syllabusOrder(a)-syllabusOrder(b);
+  /* Priority score (all-time + 2x last-5-papers) replaces band-then-
+     all-time, so a stale band-A lesson no longer outranks a hot one.
+     Weak-spot and confidence gates above are unchanged; saved plans
+     are not rebuilt, only new picks use this order. */
+  return byPriority(a,b)||syllabusOrder(a)-syllabusOrder(b);
 }
 function candidateSequence(){
   var sorted=LESSONS.slice().sort(lessonComparator);
@@ -7640,9 +7702,9 @@ function whyChosen(l,kind){
   var bits=[];
   if(kind==="revision")bits.push("Revision lesson");
   else if(settings.priority==="syllabus")bits.push("Next unstudied lesson in chapter order");
-  else if(settings.priority==="weakest")bits.push("Weakest confidence first, then PYQ frequency");
-  else if(isWeakLesson(l)&&(l.band==="A"||l.band==="B"))bits.push("Weak spot in a most-asked topic — worth fixing first");
-  else bits.push("Most-asked lesson not yet studied");
+  else if(settings.priority==="weakest")bits.push("Weakest confidence first, then PYQ frequency ("+freqText(l.pyq,l.recent)+")");
+  else if(isWeakLesson(l)&&(l.band==="A"||l.band==="B"))bits.push("Weak spot in a most-asked topic — worth fixing first ("+freqText(l.pyq,l.recent)+")");
+  else bits.push("Highest-priority lesson not yet studied — "+freqText(l.pyq,l.recent)+", recent papers weighted");
   return bits.join(" · ")+".";
 }
 function pyqNoteFor(ids,lesson){
@@ -8033,7 +8095,7 @@ function renderToday(){
     +lessons.map(function(l,slot){
         return '<p><strong>'+(plan.lessonKinds[slot]==="revision"?"Revision lesson":"Today\'s lesson")+(lessons.length>1?" "+(slot+1):"")+':</strong> '
           +esc(lessonShortTitle(l))+' — Chapter '+l.unit+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" · "+esc(l.micro))+' '
-          +bandChipHTML(l.pyq,l.band)+' '
+          +bandChipHTML(l.pyq,l.band,l.recent)+' '
           +'<button class="btn ghost" type="button" data-swap-slot="'+slot+'" style="padding:7px 14px;font-size:13.5px">Swap lesson</button></p>';
       }).join("")
     +'<p class="row-note">Tasks tick as you finish them. You can also tick them yourself.</p>'
@@ -8131,7 +8193,7 @@ function renderAdmin(){
     +settingRow("focusUnit","Focus chapter","Restrict Today’s lessons to one chapter, or use all chapters.",
       selectControl("focusUnit",[["all","All chapters"]].concat(UNITS.map(function(u){return [String(u.n),"Chapter "+u.n+" · "+u.s];})),"Focus chapter"))
     +settingRow("priority","Priority","How today’s lesson is picked.",
-      selectControl("priority",[["bandA","Most-asked first (asked 8+ times)"],["syllabus","Chapter order"],["weakest","Weakest confidence first"]],"Priority mode"))
+      selectControl("priority",[["bandA","Highest priority first (all-time + recent papers)"],["syllabus","Chapter order"],["weakest","Weakest confidence first"]],"Priority mode"))
     +'</div>'
     +'<div role="group" aria-label="Plan steps" style="margin-top:18px">'
     +settingRow("recall","Recall step","3 prompts per lesson.",toggleControl("recall","Recall step"))
@@ -8143,7 +8205,7 @@ function renderAdmin(){
     +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels and the how-often-asked filter.",toggleControl("showBands","How-often-asked labels"))
     +settingRow("showPending","Micro-topics without a lesson","Off shows written lessons only in lists.",
       toggleControl("showPending","Micro-topics without a lesson"))
-    +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
+    +settingRow("showPyqCounts","PYQ counts","All-time and last-"+RECENT_PAPERS+"-papers counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
     +'</div></section>'
     +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminBankH"><h2 id="adminBankH">PYQs</h2>'
     +'<div role="group" aria-label="Bank default">'
@@ -8773,7 +8835,7 @@ Object.assign(LESSON_SCRIPT_EXTRA,{"levels-of-measurement":"Sequence items list 
 var MASTERY_CAVEAT="Counts use the full mapped bank: 2,483 PYQs from June 2009 to June 2026. "
  +"Micro-topic counts include the questions mapped to that micro-topic; a small number mapped at "
  +"topic level count toward their chapter and topic. Treat predictions as evidence from past papers, not guarantees.";
-var IMPORTANCE_RULE="Importance is scored from mapped PYQs: 15 or more = 5/5, 8–14 = 4/5, 4–7 = 3/5, 1–3 = 2/5, none mapped = 1/5.";
+var IMPORTANCE_RULE="Importance is scored from all-time mapped PYQs: 15 or more = 5/5, 8–14 = 4/5, 4–7 = 3/5, 1–3 = 2/5, none mapped = 1/5. Labels also show the last "+RECENT_PAPERS+" papers ("+RECENT_RANGE+") so recent weight is visible beside the all-time score.";
 /* Phase 3 scripts for the ten new lessons (assigned after LESSON_SCRIPTS). */
 Object.assign(LESSON_SCRIPTS,{
 "types-of-validity":["Twelve questions, three evidence families, one argument.","Content asks whether items cover the domain. Criterion asks whether scores agree with an outside standard — now for concurrent, later for predictive. Construct asks whether scores behave as theory predicts: high with similar measures, low with unrelated ones. Face validity is appearance, not evidence.","Trap: timing. Same-week criterion is concurrent however impressive the correlation.","Content covers, criterion agrees, construct behaves."],
@@ -8852,8 +8914,7 @@ var MASTERY=null;
 function masteryData(){
  if(MASTERY)return MASTERY;
  var tagged=PYQS.filter(function(p){return p.mapStatus===0;});
- var sessionChronos=PYQ_SESSIONS.map(sessionChrono).sort(function(a,b){return b-a;});
- var recentFrom=sessionChronos[Math.min(4,sessionChronos.length-1)]; /* last five sessions, chronologically */
+ var recentFrom=RECENT_FROM; /* last 5 papers, single-sourced with the labels */
  var micros=MICRO_INDEX.map(function(m){
    var ps=PYQ_BY_MICRO[m.key]||[];
    var years={},kinds={},last=-1,lastChrono=-1,recent=0;
@@ -8876,9 +8937,9 @@ function masteryData(){
  var topicMap={};
  PYQS.forEach(function(p){
    var k=p.unit+"-"+p.topic;
-   if(!topicMap[k])topicMap[k]={key:k,unit:p.unit,topic:p.topic,n:0,
+   if(!topicMap[k])topicMap[k]={key:k,unit:p.unit,topic:p.topic,n:0,recent:0,
      title:(MICRO_BY_KEY[p.key]||{}).tt||"",unitTitle:(MICRO_BY_KEY[p.key]||{}).ut||""};
-   topicMap[k].n++;
+   topicMap[k].n++;if(isRecentPaper(p))topicMap[k].recent++;
  });
  var topics=Object.keys(topicMap).map(function(k){return topicMap[k];})
    .sort(function(a,b){return b.n-a.n;});
@@ -8906,7 +8967,7 @@ function masteryData(){
 }
 function masteryNote(x,extra){
  return x.n+" mapped PYQ"+(x.n===1?"":"s")+" · "+pctText(x.n,masteryData().tagged)
-   +(x.last>=0?" · last "+PYQ_SESSIONS[x.last]:" · none mapped")
+   +(x.last>=0?" · last "+PYQ_SESSIONS[x.last]+" · "+(x.recent>0?x.recent+" in last "+RECENT_PAPERS+" papers":"none in last "+RECENT_PAPERS+" papers"):" · none mapped")
    +(extra?" · "+extra:"");
 }
 function masteryRows(list,extraFn){
@@ -8954,16 +9015,16 @@ function conceptMapHTML(d){
  return '<ul class="concept-map">'+topUnits.map(function(ux){
    var uTopics=d.topics.filter(function(t){return t.unit===ux.u.n;}).slice(0,3);
    return '<li><div class="cm-unit"><button type="button" class="link-btn" data-unit="'+ux.u.n+'">Chapter '
-    +ux.u.n+": "+esc(ux.u.t)+'</button><span class="row-note">'+ux.n+" mapped PYQs · "
+    +ux.u.n+": "+esc(ux.u.t)+'</button><span class="row-note">'+freqText(ux.n,ux.u.recent)+" · "
     +pctText(ux.n,d.tagged)+'</span></div>'
     +'<span class="mbar" aria-hidden="true"><i style="width:'+Math.round(ux.n/max*100)+'%"></i></span>'
     +'<ul>'+uTopics.map(function(t){
         var topMicros=d.sorted.filter(function(x){return x.m.u===t.unit&&x.m.t===t.topic;}).slice(0,2);
         return '<li><button type="button" class="link-btn" data-topic="'+t.unit+"-"+t.topic+'">'
-         +esc(t.title)+'</button> <span class="row-note">'+t.n+" mapped PYQs</span>"
+         +esc(t.title)+'</button> <span class="row-note">'+freqText(t.n,t.recent)+"</span>"
          +'<ul>'+topMicros.map(function(x){
              return '<li><button type="button" class="link-btn" data-micro="'+x.key+'">'
-              +esc(x.m.mt)+'</button> <span class="row-note">'+x.n+" mapped PYQs · "
+              +esc(x.m.mt)+'</button> <span class="row-note">'+freqText(x.n,x.recent)+" · "
               +microCode(x.m)+"</span></li>";
            }).join("")+"</ul></li>";
       }).join("")+"</ul></li>";
@@ -8990,16 +9051,16 @@ function topicPathHTML(m){
 function coverageData(){
   var d=masteryData();
   var bandAGaps=d.bandA.filter(function(x){return !x.m.lessonId;})
-    .sort(function(a,b){return b.m.pyq-a.m.pyq||b.n-a.n;});
+    .sort(function(a,b){return byPriority(a.m,b.m);});
   var topicsNoLesson=[];
   UNITS.forEach(function(u){
     u.topics.forEach(function(t){
       if(lessonCountIn(u.n,t[0])===0)
-        topicsNoLesson.push({unit:u.n,topic:t[0],title:t[1],pyq:t[3],band:t[4],
+        topicsNoLesson.push({unit:u.n,topic:t[0],title:t[1],pyq:t[3],band:t[4],recent:t.recent||0,
           micros:t[5].length,unitTitle:u.t});
     });
   });
-  topicsNoLesson.sort(function(a,b){return b.pyq-a.pyq;});
+  topicsNoLesson.sort(function(a,b){return byPriority(a,b);});
   var zeroByUnit=UNITS.map(function(u){
     return {u:u,n:d.zero.filter(function(x){return x.m.u===u.n;}).length};
   });
@@ -9010,7 +9071,7 @@ function coverageData(){
 function coverageHTML(d){
   var cov=coverageData();
   var gapNote=function(x){
-    return "Asked 8+ times · "+x.n+" mapped PYQs · lesson pending";
+    return "Asked 8+ times · "+freqText(x.n,x.recent)+" · lesson pending";
   };
   return '<section class="band" id="mastery-coverage"><div class="sec-head">'
    +'<h2>Coverage audit</h2></div>'
@@ -9035,20 +9096,19 @@ function coverageHTML(d){
    +'Older Paper-II papers June 2009–December 2011 are in the bank; pre-2012 Paper-III was descriptive and is excluded.</p>'
    +'<h3>1. Write the remaining most-asked lessons (asked 8+ times) ('+cov.bandAGaps.length+' of '
    +cov.bandATotal+')</h3>'
-   +'<p>Highest mapped PYQ count first. Each row opens the micro-topic '
+   +'<p>Priority order: all-time count with the last '+RECENT_PAPERS+' papers weighted. Each row opens the micro-topic '
    +'and its mapped PYQs.</p>'
    +masteryRows(cov.bandAGaps.slice(0,12),gapNote)
    +'<details class="sibling-details"><summary>All '+cov.bandAGaps.length
    +' micro-topics asked 8+ times without a lesson</summary>'
    +masteryRows(cov.bandAGaps,gapNote)+'</details>'
    +'<h3>2. Topics with no lesson ('+cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+')</h3>'
-   +'<p>Largest mapped PYQ count first; the top 12 are shown.</p>'
+   +'<p>Priority order: all-time count with the last '+RECENT_PAPERS+' papers weighted; the top 12 are shown.</p>'
    +'<div class="list-rows">'+cov.topicsNoLesson.slice(0,12).map(function(t){
        return '<button class="row-item" type="button" data-topic="'+t.unit+"-"+t.topic+'">'
         +'<span class="grow"><b>'+esc(t.title)+'</b><small>Chapter '+t.unit+" · "
         +esc(t.unitTitle)+'</small></span><span class="row-note">'+t.micros
-        +' micro-topics · '+t.pyq+' mapped PYQs · Band '
-        +(t.band==="none"?"none mapped":t.band)+' · no lesson</span>'
+        +' micro-topics · '+freqText(t.pyq,t.recent)+' · no lesson</span>'
         +chevHTML()+'</button>';
      }).join("")+'</div>'
    +'<h3>3. Mapping audit and low-yield micro-topics</h3>'
@@ -9081,7 +9141,7 @@ function pyqMappingHTML(x){
  var kinds=Object.keys(x.kinds).sort(function(a,b){return x.kinds[b]-x.kinds[a];});
  return "<p><b>"+x.n+" mapped PYQ"+(x.n===1?"":"s")+"</b> · "+pctText(x.n,d.tagged)
   +" of all mapped PYQs · last asked "+esc(PYQ_SESSIONS[x.last])+" · "+x.recent
-  +" in the last five sessions.</p>"
+  +" in the last "+RECENT_PAPERS+" papers ("+RECENT_RANGE+").</p>"
   +"<p><b>Papers:</b> "+sessions.map(function(s){return esc(s)+" ("+x.years[s]+")";}).join(" · ")+"</p>"
   +"<p><b>Question types:</b> "+kinds.map(function(k){
       return esc(PYQ_KIND_LABEL[k])+" "+x.kinds[k];}).join(" · ")+"</p>";
@@ -9089,10 +9149,10 @@ function pyqMappingHTML(x){
 function relatedMicrosHTML(m){
  var d=masteryData();
  var rel=d.micros.filter(function(x){return x.m.u===m.u&&x.m.t===m.t&&x.key!==m.key;})
-   .sort(function(a,b){return b.n-a.n;}).slice(0,5);
+   .sort(function(a,b){return byPriority(a.m,b.m);}).slice(0,5);
  if(!rel.length){
    rel=d.micros.filter(function(x){return x.m.u===m.u&&x.key!==m.key;})
-     .sort(function(a,b){return b.n-a.n;}).slice(0,5);
+     .sort(function(a,b){return byPriority(a.m,b.m);}).slice(0,5);
  }
  if(!rel.length)return "";
  return "<h3>Related micro-topics</h3>"+masteryRows(rel);
@@ -9673,12 +9733,12 @@ function interleavedLessons(limit){
   if(studied.length>=2){
     var units={};studied.forEach(function(l){units[l.unit]=1;});
     var related=LESSONS.filter(function(l){return !state.completed[l.id]&&units[l.unit];})
-      .sort(function(a,b){return (b.pyq||0)-(a.pyq||0);}).slice(0,6);
+      .sort(function(a,b){return byPriority(a,b);}).slice(0,6);
     pool=studied.concat(related);
     why="Mixed from lessons you have studied and related micro-topics in the same chapters, so you practise telling neighbouring ideas apart — not random questions.";
   }else{
-    pool=LESSONS.slice().sort(function(a,b){return (b.pyq||0)-(a.pyq||0);}).slice(0,12);
-    why="You have not studied enough lessons yet for a personal mix, so this mixes the most-asked lessons across chapters. It becomes personal as you study.";
+    pool=LESSONS.slice().sort(function(a,b){return byPriority(a,b);}).slice(0,12);
+    why="You have not studied enough lessons yet for a personal mix, so this mixes the highest-priority lessons across chapters (all-time counts, recent papers weighted). It becomes personal as you study.";
   }
   var byUnit={};
   pool.forEach(function(l){(byUnit[l.unit]=byUnit[l.unit]||[]).push(l);});
@@ -9731,7 +9791,7 @@ function renderDailyPractice(){
 /* ---- Quick Learn ---- */
 function renderQuickLearn(){
   var studied=LESSONS.filter(function(l){return state.completed[l.id];});
-  var highYield=LESSONS.slice().sort(function(a,b){return (b.pyq||0)-(a.pyq||0);});
+  var highYield=LESSONS.slice().sort(function(a,b){return byPriority(a,b);});
   var pool=[],seen={};
   studied.concat(highYield).forEach(function(l){
     if(!seen[l.id]&&l.deep&&l.deep.compare){seen[l.id]=1;pool.push(l);}});

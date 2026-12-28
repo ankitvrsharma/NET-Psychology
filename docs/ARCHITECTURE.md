@@ -20,6 +20,11 @@ Missed by more than 5 days: reset to the 7-day stage. Missed by more than 8 days
 ## Mastery
 The plan references agreed four criteria that were not supplied. Until the owner confirms them, mastery is provisional and evidence-based (lesson, recall, practice accuracy, revision); reading alone never confers mastery.
 
+## PYQ frequency and recency
+Frequency bands ("Asked 8+ times" = 8+, 4-7, 2-3, once, not asked yet) are all-time counts over every paper in the bank (2009-2026) and are labelled all-time wherever they guide priority. Beside every band/count label the site also shows the recent count: questions in the last 5 papers in the bank, chronologically (currently August 2024 to June 2026), stated in plain language ("12 all-time · none in last 5 papers"). Five papers is about two and a half exam cycles: long enough that one paper cannot swing a topic, short enough to show what NET asks now. All counts (all-time and recent, micro-topic/topic/chapter/lesson) are computed at runtime from the mapped PYQ data, single-sourced where bands are recomputed; the window (`RECENT_PAPERS`, `RECENT_FROM`, `RECENT_RANGE`) is defined once there and reused by the mastery card.
+
+Ordering that guides what to study next uses a priority score: all-time count + 2 x recent count (`priorityScore`/`byPriority`, any `{pyq, recent}` record, so core-note micro-topics and exam triage can reuse it). It applies to Today lesson selection (weak-spot and confidence gates unchanged; saved plans are not rebuilt, only new picks use the new order), chapter Start picks, band-filtered and band-page lists, search tie-breaks, the PYQ hub highest-priority list, mixed/quick-learn pools, related micro-topics and the coverage audit. A stale band-A topic (12 all-time, none recent = 12) no longer outranks a currently-hot one (8 all-time, 5 recent = 18), while a heavy all-time topic still beats a light recent one (30 + 0 = 30 over 4 + 2x4 = 12). Pure statistics (top-10 share, half/80% coverage) stay all-time and are labelled as mapped counts.
+
 ## Data and privacy
 Static GitHub Pages, local-first. Guests keep progress/settings/bookmarks in browser storage on the device, with export/import/reset; no tracking analytics active, no source books shown in the frontend.
 
