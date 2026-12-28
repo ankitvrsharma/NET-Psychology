@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ankitvrsharma.github.io/NET-Psychology/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/1-emergence-of-psychology/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/4-biological-basis-of-behavior/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/6-thinking-intelligence-and-creativity/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/7-personality-motivation-emotion-stress-and-coping/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/8-social-psychology/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/9-human-development-and-interventions/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/chapters/10-emerging-areas/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/sitemap/</loc></url>
 </urlset>
