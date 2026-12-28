@@ -353,6 +353,11 @@ summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .nb-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:14px 16px;margin:16px 0;max-width:900px}
 .nb-strip p{margin:0;font-size:15px}
 .nb-info{color:var(--muted);font-size:13.5px;margin:8px 0 12px}
+.fmt-controls{grid-template-columns:1fr 1fr}
+@media (min-width:720px){.fmt-controls{grid-template-columns:1fr 1fr 1fr 1fr auto}}
+.fmt-controls .fmt-start{align-self:end}
+.fmt-pos{color:var(--muted);font-size:13px;font-weight:650;margin:22px 0 6px}
+.fmt-counts{margin:0;max-width:900px}
 .bank-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .bank-search{max-width:480px;margin:14px 0}
 .year-summary{display:grid;gap:4px}
@@ -1013,7 +1018,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <div class="view" id="view-practice"><div class="wrap">
     <div class="page-head"><h1>Practise</h1>
     <p>Apply what you studied: today’s set, by topic, mixed across related topics, or the full PYQ bank.</p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic" aria-current="page">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic" aria-current="page">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="formats">Formats</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
     <div id="practiceBody"></div>
   </div></div>
 
@@ -1029,7 +1034,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <div class="view" id="view-pyqs"><div class="wrap">
     <div class="page-head"><h1>PYQ bank</h1>
     <p>2,483 questions from June 2009 to June 2026, every one mapped to a chapter and topic in the syllabus. Answers to all 2,471 scored questions are verified; 12 questions that are flawed as printed are not scored.</p><p class="report-row">Spotted an error in a question or answer? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs" aria-current="page">PYQ bank</button></nav>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="formats">Formats</button><button type="button" data-nav="pyqs" aria-current="page">PYQ bank</button></nav>
     <div id="pyqHub"></div>
     <div id="pyqBank"></div>
     <div id="pyqAll">
@@ -1203,8 +1208,16 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <div class="view" id="view-dailypractice"><div class="wrap">
     <div class="page-head"><h1>Practise today</h1>
     <p>Apply today’s learning: the day’s PYQs, then a mixed set that brings related and previously studied topics together.</p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice" aria-current="page">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice" aria-current="page">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="formats">Formats</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
     <div id="dailyPracticeBody"></div>
+  </div></div>
+
+  <!-- FORMAT PRACTICE -->
+  <div class="view" id="view-formats"><div class="wrap">
+    <div class="page-head"><h1>Format practice</h1>
+    <p id="formatsSub">Real statement-set and match-the-following PYQs, drawn from the bank.</p></div>
+    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-nav="formats" aria-current="page">Formats</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
+    <div id="formatsBody"></div>
   </div></div>
 
   <!-- ACTIVE RECALL -->
@@ -3929,6 +3942,7 @@ function answerPYQ(idx,chosen,cardEl){
   var tbar=$("#todayScoreBar");
   if(tbar)tbar.innerHTML=pyqScoreBarHTML();
   syncTodayPYQs();
+  refreshFormatBars();
 }
 /* Re-attempt from the notebook. Never touches pyqAttempts, so the
    PYQ score cannot change; only the separate re-attempt record and
@@ -3959,6 +3973,7 @@ function reattemptPYQ(idx,chosen,cardEl){
   }
   var bar=$("#pyqScoreBar");
   if(bar)bar.innerHTML=pyqScoreBarHTML();
+  refreshFormatBars();
 }
 /* PYQ section embedded on lesson and lesson-pending pages */
 function pyqSectionHTML(microKey,limit){
@@ -5885,8 +5900,8 @@ function emptyHTML(title,body,btnLabel,btnNav){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
-var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
+var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",formats:"practice",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",formats:"Format practice — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
   if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
@@ -6214,6 +6229,8 @@ function renderBrowse(){
   }
   var html="";
   if(b.kind==="unit"&&b.band==="all")html+=chapterOpenerHTML(b.unit);
+  if(b.kind==="unit"&&b.band==="all")html+=formatStripHTML(b.unit.n,"","this chapter");
+  if(b.kind==="topic")html+=formatStripHTML(b.unitId,b.topicId,"this topic");
   if(lessons.length){
     var shownLessons=b.lessonLimit?lessons.slice(0,b.lessonLimit):lessons;
     html+='<div class="sec-head"><h2>Lessons</h2>'
@@ -8802,6 +8819,19 @@ function routeFromHash(){
     if(head==="mastery"){goNav("progress");return true;}
     if(head==="sources"){goNav("home");try{history.replaceState(null,"","#learn");}catch(e){}return true;}
     if(head==="learn"||head==="home"){goNav("home");return true;}
+    if(head==="formats"||head==="format-practice"){
+      var fsel={format:"mixed",unit:"",topic:"",size:10},fset=null;
+      query.split("&").forEach(function(pair){
+        if(!pair)return;var kv=pair.split("="),k=kv[0],v=safeDecode(kv.slice(1).join("=")||"");
+        if(k==="format"&&FORMAT_KINDS[v])fsel.format=v;
+        if(k==="unit"&&unitOf(Number(v)))fsel.unit=Number(v);
+        if(k==="topic")fsel.topic=Number(v)||"";
+        if(k==="size"&&[5,10,15,25].indexOf(Number(v))>-1)fsel.size=Number(v);
+        if(k==="set")fset=v.split(",").map(Number);
+      });
+      if(!fsel.unit||!topicOf(fsel.unit,fsel.topic))fsel.topic="";
+      openFormats(fsel,validFormatSetIds(fset,fsel));return true;
+    }
     if(head==="pyqs"){
       if(parts[1]==="topic"){
         var ch=parts[2]!=null?Number(parts[2]):null;
@@ -8876,6 +8906,7 @@ function goNav(name){
     :name==="dailypractice"?"#daily-practice":name==="recall"?"#active-recall"
     :name==="quicklearn"?"#quick-learn":name==="paper1"?"#paper-1"
     :name==="today"?"#daily-learning":name==="chapters"?"#chapters"
+    :name==="formats"?formatHash()
     :name==="practice"&&practiceLimit>10?"#practice?all=1"
     :name==="revision"&&revisionLimit>10?"#revision?all=1":"#"+name;
   setHash(navHash);
@@ -8887,6 +8918,7 @@ function goNav(name){
   if(name==="practice")renderPractice();
   if(name==="revision")renderRevision();
   if(name==="pyqs"){renderPYQHub();}
+  if(name==="formats")renderFormats();
   if(name==="progress")renderProgress();
   if(name==="home")renderHome();
   if(name==="chapters")renderChapters();
@@ -10221,6 +10253,7 @@ renderPractice=function(){
     +(nb.total?nb.toFix+" to fix · "+nb.fixed+" fixed. Re-attempts don’t change your PYQ score."
               :"No wrong answers yet. Questions you get wrong collect here.")
     +'</p><button class="btn ghost" type="button" data-open-notebook="1">Open notebook</button></div>'
+    +formatStripHTML("","","all chapters")
     +'<div id="practiceModeBody"></div><h2>Lesson practice sets</h2>');
 };
 function practiceModeAction(m){
@@ -10295,6 +10328,326 @@ renderAdmin=function(){
   _renderAdmin();
   $("#adminBody").insertAdjacentHTML("beforeend",masteryDocHTML());
 };
+/* ---- Format practice: statement-set and match-the-following PYQs ----
+   Lesson quizzes carry none of these formats, yet they are a large
+   share of recent papers, so sets are drawn from the real bank by the
+   recorded question type (p.kind) and labelled PYQs throughout; no
+   generated questions. Only scored questions are served (the flawed,
+   not-scored ones stay in the bank with their reasons). Selection
+   prefers unattempted questions, then wrong-first ones still to fix,
+   then wrong-first ones already fixed on re-attempt; questions already
+   correct on first attempt are not re-served, because the card would
+   show the answer. Within each tier, recent papers come first, then
+   newest paper first. Wrong-first questions render as notebook
+   re-attempts, so the first attempt and the PYQ score never change;
+   unattempted ones count in the PYQ score exactly as in the bank.
+   No new saved state: attempts are the shared bank/notebook records,
+   and the drawn set travels in the hash, so a link or refresh restores
+   the same set. */
+var FORMAT_KINDS={statement:["statement-set"],match:["match"],
+  mixed:["statement-set","match"]};
+var FORMAT_LABEL={statement:"Statement sets",match:"Match the following",
+  mixed:"Mixed formats"};
+var formatSel={format:"mixed",unit:"",topic:"",size:10};
+var formatSet=null; /* {ids,format,unit,topic,size} session-only */
+function formatPool(format,unit,topic){
+  var kinds=FORMAT_KINDS[format]||FORMAT_KINDS.mixed;
+  return PYQS.filter(function(p){
+    return !p.quarantine&&kinds.indexOf(p.kind)>-1
+      &&(!unit||p.unit===Number(unit))
+      &&(!topic||p.topic===Number(topic));
+  });
+}
+function formatTier(p){
+  var c=state.pyqAttempts[p.idx];
+  if(c==null)return 0;                 /* unattempted */
+  if(c===p.answer)return 3;            /* correct first time */
+  return pyqNotebookFixed(p)?2:1;      /* wrong first: fixed / to fix */
+}
+function formatCounts(format,unit,topic){
+  var pool=formatPool(format,unit,topic);
+  var out={pool:pool,total:pool.length,recent:recentCountOf(pool),
+    unattempted:0,toFix:0,fixed:0,correct:0,byKind:{}};
+  pool.forEach(function(p){
+    var t=formatTier(p);
+    if(t===0)out.unattempted++;else if(t===1)out.toFix++;
+    else if(t===2)out.fixed++;else out.correct++;
+    out.byKind[p.kind]=(out.byKind[p.kind]||0)+1;
+  });
+  out.servable=out.total-out.correct;
+  return out;
+}
+function formatRanked(list){
+  return list.slice().sort(function(a,b){
+    return formatTier(a)-formatTier(b)
+      ||(isRecentPaper(b)?1:0)-(isRecentPaper(a)?1:0)
+      ||b.chrono-a.chrono||a.qnum-b.qnum;
+  });
+}
+function drawFormatIds(sel,excludeIds){
+  var pool=formatPool(sel.format,sel.unit,sel.topic)
+    .filter(function(p){return formatTier(p)<3;});
+  var excluded={};
+  (excludeIds||[]).forEach(function(id){excluded[id]=1;});
+  var fresh=pool.filter(function(p){return !excluded[p.idx];});
+  /* A new set avoids the set on screen while enough others remain. */
+  if(fresh.length>=Math.min(sel.size,pool.length))pool=fresh;
+  var kinds=FORMAT_KINDS[sel.format]||FORMAT_KINDS.mixed;
+  var queues=kinds.map(function(k){
+    return formatRanked(pool.filter(function(p){return p.kind===k;}));
+  });
+  var out=[],seen={};
+  /* Round-robin across formats inside each tier, so mixed sets stay
+     mixed without letting a wrong question jump an unattempted one. */
+  for(var tier=0;tier<3&&out.length<sel.size;tier++){
+    var progressed=true;
+    while(progressed&&out.length<sel.size){
+      progressed=false;
+      for(var qi=0;qi<queues.length&&out.length<sel.size;qi++){
+        var q=queues[qi];
+        while(q.length&&formatTier(q[0])<tier)q.shift();
+        if(q.length&&formatTier(q[0])===tier&&!seen[q[0].idx]){
+          seen[q[0].idx]=1;out.push(q.shift().idx);progressed=true;
+        }
+      }
+    }
+  }
+  return out;
+}
+function validFormatSetIds(ids,sel){
+  if(!ids||!ids.length)return null;
+  var kinds=FORMAT_KINDS[sel.format]||FORMAT_KINDS.mixed,seen={},out=[];
+  for(var i=0;i<ids.length&&out.length<25;i++){
+    var p=PYQS[ids[i]];
+    if(!p||seen[p.idx]||p.quarantine||kinds.indexOf(p.kind)===-1
+      ||(sel.unit&&p.unit!==Number(sel.unit))
+      ||(sel.topic&&p.topic!==Number(sel.topic)))return null;
+    seen[p.idx]=1;out.push(p.idx);
+  }
+  return out.length?out:null;
+}
+function formatHash(){
+  var parts=["format="+formatSel.format];
+  if(formatSel.unit)parts.push("unit="+formatSel.unit);
+  if(formatSel.topic)parts.push("topic="+formatSel.topic);
+  parts.push("size="+formatSel.size);
+  if(formatSet&&formatSet.ids.length)parts.push("set="+formatSet.ids.join(","));
+  return "#formats?"+parts.join("&");
+}
+function formatScopeLabel(unit,topic){
+  if(unit&&topic){
+    var t=topicOf(Number(unit),Number(topic));
+    return "Chapter "+unit+" › "+(t?shortTaxonomyTitle(t.title):"topic");
+  }
+  if(unit){
+    var u=unitOf(Number(unit));
+    return "Chapter "+unit+(u?": "+u.s:"");
+  }
+  return "All chapters";
+}
+function formatCountsText(c,format){
+  var kindBit=format==="mixed"
+    ?(c.byKind["statement-set"]||0)+" statement-set · "
+      +(c.byKind["match"]||0)+" match"
+    :c.total+" "+(format==="statement"?"statement-set":"match")+" PYQs";
+  return kindBit+" · "+c.recent+" in last "+RECENT_PAPERS+" papers"
+    +" · "+c.unattempted+" not attempted"
+    +(c.toFix?" · "+c.toFix+" wrong, to fix":"")
+    +(c.fixed?" · "+c.fixed+" fixed on re-attempt":"")
+    +(c.correct?" · "+c.correct+" already correct (not re-served)":"");
+}
+function formatStripHTML(unit,topic,scopeWords){
+  var c=formatCounts("mixed",unit,topic);
+  if(!c.total)return "";
+  return '<div class="nb-strip"><p><b>Format practice</b> · '
+    +(c.byKind["statement-set"]||0)+" statement-set and "
+    +(c.byKind["match"]||0)+" match-the-following PYQs in "+scopeWords
+    +" · "+c.unattempted+" not attempted yet.</p>"
+    +'<button class="btn ghost" type="button" data-format-open="'
+    +(unit||"")+":"+(topic||"")+'">Practise formats</button></div>';
+}
+function formatTopicOptions(unit,topic){
+  var html='<option value="">All topics</option>';
+  var u=unit?unitOf(Number(unit)):null;
+  if(u)u.topics.forEach(function(t){
+    html+='<option value="'+t[0]+'"'
+      +(Number(topic)===t[0]?" selected":"")+">"+esc(shortTaxonomyTitle(t[1]))
+      +"</option>";
+  });
+  return html;
+}
+function renderFormats(){
+  var recentAll=PYQS.filter(function(p){return isRecentPaper(p);});
+  var recentFmt=formatCounts("mixed","","").recent;
+  var sub=$("#formatsSub");
+  if(sub)sub.textContent="Statement-set and match-the-following questions "
+    +"were "+recentFmt+" of the "+recentAll.length+" questions in the last "
+    +RECENT_PAPERS+" papers ("+RECENT_RANGE+"). These sets draw the real "
+    +"PYQs from the bank — first attempts count in your PYQ score, and "
+    +"questions you got wrong before return as notebook re-attempts.";
+  var c=formatCounts(formatSel.format,formatSel.unit,formatSel.topic);
+  var html='<div class="pyq-filters fmt-controls" role="group" '
+    +'aria-label="Choose a format set">'
+    +'<label>Format<select id="fmtFormat">'
+    +["statement","match","mixed"].map(function(f){
+        return '<option value="'+f+'"'
+          +(formatSel.format===f?" selected":"")+">"+FORMAT_LABEL[f]+"</option>";
+      }).join("")+"</select></label>"
+    +'<label>Chapter<select id="fmtUnit"><option value="">All chapters</option>'
+    +UNITS.map(function(u){
+        return '<option value="'+u.n+'"'
+          +(Number(formatSel.unit)===u.n?" selected":"")+">Chapter "+u.n+": "
+          +esc(u.s)+"</option>";
+      }).join("")+"</select></label>"
+    +'<label>Topic<select id="fmtTopic"'+(formatSel.unit?"":" disabled")+">"
+    +formatTopicOptions(formatSel.unit,formatSel.topic)+"</select></label>"
+    +'<label>Set size<select id="fmtSize">'
+    +[5,10,15,25].map(function(n){
+        return '<option value="'+n+'"'
+          +(formatSel.size===n?" selected":"")+">"+n+" questions</option>";
+      }).join("")+"</select></label>"
+    +'<button class="btn fmt-start" type="button" id="fmtStart"'
+    +(c.servable?"":" disabled")+">Start set</button></div>"
+    +'<p class="result-count fmt-counts" id="fmtCounts" role="status">'
+    +esc(formatScopeLabel(formatSel.unit,formatSel.topic))+" — "
+    +esc(formatCountsText(c,formatSel.format))+".</p>"
+    +'<div id="fmtSet"></div>';
+  $("#formatsBody").innerHTML=html;
+  ["fmtFormat","fmtUnit","fmtTopic","fmtSize"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener("change",onFormatControlChange);
+  });
+  var start=document.getElementById("fmtStart");
+  if(start)start.addEventListener("click",function(){startFormatSet(false);});
+  renderFormatSet();
+}
+function onFormatControlChange(){
+  formatSel.format=$("#fmtFormat").value;
+  var unit=$("#fmtUnit").value;
+  if(String(formatSel.unit)!==String(unit)){
+    formatSel.unit=unit?Number(unit):"";formatSel.topic="";
+    var topicEl=$("#fmtTopic");
+    topicEl.innerHTML=formatTopicOptions(formatSel.unit,"");
+    topicEl.disabled=!formatSel.unit;
+  }else{
+    var tv=$("#fmtTopic").value;
+    formatSel.topic=tv?Number(tv):"";
+  }
+  formatSel.size=Number($("#fmtSize").value)||10;
+  var c=formatCounts(formatSel.format,formatSel.unit,formatSel.topic);
+  $("#fmtCounts").textContent=formatScopeLabel(formatSel.unit,formatSel.topic)
+    +" — "+formatCountsText(c,formatSel.format)+".";
+  $("#fmtStart").disabled=!c.servable;
+  if(formatSet&&(formatSet.format!==formatSel.format
+    ||String(formatSet.unit)!==String(formatSel.unit)
+    ||String(formatSet.topic)!==String(formatSel.topic))){
+    formatSet=null;renderFormatSet();
+  }
+  setHash(formatHash(),true);
+}
+function startFormatSet(isNew){
+  var prev=isNew&&formatSet?formatSet.ids:[];
+  var ids=drawFormatIds(formatSel,prev);
+  formatSet={ids:ids,format:formatSel.format,unit:formatSel.unit,
+    topic:formatSel.topic,size:formatSel.size};
+  setHash(formatHash());
+  renderFormatSet();
+  var head=$("#fmtSetHead");
+  if(head)focusElement(head);
+}
+function formatSetProgressHTML(){
+  if(!formatSet||!formatSet.ids.length)return "";
+  var answered=0,correct=0,reattempted=0,refixed=0;
+  formatSet.ids.forEach(function(id){
+    var p=PYQS[id],chosen=state.pyqAttempts[id];
+    if(chosen!=null){answered++;if(chosen===p.answer)correct++;}
+    if(pyqIsWrongFirst(p)&&pyqReattempt(p)){
+      reattempted++;if(pyqNotebookFixed(p))refixed++;
+    }
+  });
+  return '<div class="pyq-scorebar"><span>Set progress <b>'+answered+" / "
+    +formatSet.ids.length+' answered</b></span><span>Correct on first '
+    +"attempt <b>"+correct+"</b></span>"
+    +(reattempted?"<span>Notebook re-attempts fixed <b>"+refixed+" / "
+      +reattempted+"</b></span>":"")+"</div>";
+}
+function refreshFormatBars(){
+  var bar=$("#formatScoreBar");
+  if(bar)bar.innerHTML=pyqScoreBarHTML();
+  var prog=$("#formatSetBar");
+  if(prog)prog.innerHTML=formatSetProgressHTML();
+}
+function renderFormatSet(){
+  var host=$("#fmtSet");if(!host)return;
+  pyqHidePath=false;
+  if(!formatSet){
+    var c=formatCounts(formatSel.format,formatSel.unit,formatSel.topic);
+    host.innerHTML=c.total===0
+      ?emptyHTML("No such PYQs here",
+        "No scored "+(formatSel.format==="mixed"
+          ?"statement-set or match":FORMAT_LABEL[formatSel.format].toLowerCase())
+          +" PYQs are mapped to this scope yet. Widen the chapter or topic, "
+          +"or choose the other format.",
+        "All chapters","formats")
+      .replace('data-nav="formats"','data-format-open="::keep"')
+      :(c.servable===0
+        ?emptyHTML("All already correct",
+          "You have answered every one of these "+c.total
+          +" PYQs correctly on first attempt, so there is nothing new to "
+          +"serve here. Widen the scope for fresh questions.",
+          "PYQ bank","pyqs")
+        :'<p class="row-note">Unattempted questions come first, recent '
+          +"papers before older ones; wrong answers from before return as "
+          +"notebook re-attempts and do not change your PYQ score.</p>");
+    return;
+  }
+  var c2=formatCounts(formatSet.format,formatSet.unit,formatSet.topic);
+  var short=formatSet.ids.length<formatSet.size;
+  host.innerHTML='<h2 id="fmtSetHead" tabindex="-1">'
+    +esc(FORMAT_LABEL[formatSet.format])+" — "
+    +esc(formatScopeLabel(formatSet.unit,formatSet.topic))+"</h2>"
+    +'<p class="row-note">'+formatSet.ids.length+" question"
+    +(formatSet.ids.length===1?"":"s")
+    +(short?" — fewer than the "+formatSet.size+" asked for, because only "
+      +c2.servable+" in this scope are still to attempt or fix":"")
+    +". First attempts count in your PYQ score; wrong ones join the "
+    +"wrong-question notebook.</p>"
+    +'<div id="formatScoreBar">'+pyqScoreBarHTML()+"</div>"
+    +'<div id="formatSetBar">'+formatSetProgressHTML()+"</div>"
+    +formatSet.ids.map(function(id,i){
+        var p=PYQS[id];
+        return '<p class="fmt-pos">Question '+(i+1)+" of "
+          +formatSet.ids.length+"</p>"
+          +pyqCardHTML(p,pyqIsWrongFirst(p)?"notebook":undefined);
+      }).join("")
+    +'<p style="margin-top:20px"><button class="btn" type="button" '
+    +'id="fmtNew">New set</button> '
+    +'<button class="btn ghost" type="button" data-nav="progress">'
+    +"See Progress</button></p>";
+  var nb=document.getElementById("fmtNew");
+  if(nb)nb.addEventListener("click",function(){startFormatSet(true);});
+}
+function openFormats(sel,ids){
+  formatSel={format:sel.format||"mixed",unit:sel.unit||"",
+    topic:sel.topic||"",size:sel.size||10};
+  formatSet=ids&&ids.length
+    ?{ids:ids,format:formatSel.format,unit:formatSel.unit,
+      topic:formatSel.topic,size:formatSel.size}
+    :null;
+  renderFormats();
+  showView("formats");
+  setHash(formatHash());
+}
+document.addEventListener("click",function(e){
+  var open=e.target.closest("[data-format-open]");
+  if(open){
+    var parts=open.getAttribute("data-format-open").split(":");
+    openFormats({format:parts[2]==="keep"?formatSel.format:"mixed",
+      unit:parts[0]?Number(parts[0]):"",
+      topic:parts[1]?Number(parts[1]):"",
+      size:parts[2]==="keep"?formatSel.size:10},null);
+  }
+});
 /* ---- Delegated actions for the plan layer ---- */
 document.addEventListener("click",function(e){
   var rl=e.target.closest("[data-recall-lesson]");
