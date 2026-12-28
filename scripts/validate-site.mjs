@@ -9,7 +9,8 @@ const checks = [
   ['canonical https', /rel="canonical" href="https:\/\//], ['favicon', /rel="icon"/],
   ['og image', /property="og:image"/], ['manifest link', /rel="manifest"/],
   ['privacy route', /privacy/], ['terms route', /terms/], ['about route', /about/],
-  ['no obvious secrets', /^(?!.*(ghp_|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})).*$/s],
+  ['no obvious secrets', /^(?!.*(ghp_|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sb_secret_|service_role)).*$/s],
+  ['account sync present', /NETPSY_ACCOUNT/],
 ];
 for (const [name, re] of checks) { if (!re.test(html)) { console.error('failed check', name); fail++; } }
 console.log(fail ? `validation failed: ${fail}` : 'validation passed');

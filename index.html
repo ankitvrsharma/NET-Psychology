@@ -392,6 +392,17 @@ summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .backup-prompt{background:var(--amber-bg);border:1px solid #ecd9b4;border-radius:var(--radius);
   padding:18px 20px;margin-bottom:20px;max-width:760px}
 .backup-prompt h2{font-size:18px;margin-bottom:6px}
+.account-card{max-width:760px;margin-bottom:20px}
+.account-card h2{font-size:18px;margin-bottom:6px}
+.account-field{margin:12px 0}
+.account-field label{display:block;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.account-field input{width:100%;max-width:420px;min-height:44px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--surface);color:var(--ink)}
+.account-field input:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+.account-msg{margin:12px 0;font-size:15px}
+.account-msg.err{color:#b3261e}
+.account-status{font-weight:600;color:var(--ink)}
+.account-card .data-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .admin-grid{display:grid;gap:16px;max-width:900px}
 .admin-card{margin-bottom:16px;min-width:0}
 @media (min-width:820px){.admin-grid{grid-template-columns:1fr 1fr}}
@@ -1113,8 +1124,8 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <ul>
       <li>430 micro-topics have core notes but no full lesson yet. They are labelled “Lesson pending” — nothing is padded out to look finished.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
-      <li>12 PYQs are flawed as printed and are not scored; each shows why. Most PYQ explanations use standard wording and were not separately checked, even though the answers are verified.</li>
-      <li>Progress is saved only in this browser, on this device. See <a href="#privacy">Privacy</a>.</li>
+      <li>12 PYQs are flawed as printed and are not scored; each shows why. Explanations for 2,060 PYQs have been separately checked; the rest are real explanations that have not had that second check yet.</li>
+      <li>Progress is saved in this browser. Signing in (optional, in Progress or Study settings) syncs it across devices. See <a href="#privacy">Privacy</a>.</li>
     </ul>
     <h2>Contact</h2>
     <p>Found an error, or have a suggestion? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Open an issue on GitHub</a> — that is the contact route for this site. There is no contact form and no email address is collected here.</p>
@@ -1128,19 +1139,21 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- PRIVACY -->
   <div class="view" id="view-privacy"><div class="wrap info-page">
     <div class="page-head"><h1>Privacy</h1></div>
-    <p class="info-meta">Last updated 27 December 2026.</p>
-    <p>This site has no accounts and collects nothing about you. Your study data stays in your own browser.</p>
+    <p class="info-meta">Last updated 28 December 2026.</p>
+    <p>Accounts are optional. Without one, your study data stays in your own browser and nothing is sent anywhere. If you sign in, your progress syncs to your account so it follows you across devices.</p>
     <h2>What is stored, and where</h2>
-    <p>To make the daily plan, revision queue and progress work, the site saves the following in this browser’s local storage, on this device only:</p>
+    <p>To make the daily plan, revision queue and progress work, the site saves the following in this browser’s local storage:</p>
     <ul>
       <li>Study settings (lessons and PYQs per day, minutes target, filters).</li>
       <li>Progress: completed lessons, practice scores, confidence ratings, PYQ attempts.</li>
       <li>Bookmarks, reading position, revision schedule and daily plans.</li>
     </ul>
-    <p>None of it is sent anywhere. There is no server behind this site to send it to.</p>
+    <h2>If you sign in</h2>
+    <p>Sign-in is handled by Supabase, our account provider. Your email address and password go to Supabase for authentication; this site never sees or stores your password. When you are signed in, the study data listed above is also stored in your account on Supabase so it can sync across devices. Progress already on a device merges into your account when you sign in. Signing out keeps progress saved on that device.</p>
+    <p>If you never sign in, none of your study data is sent anywhere.</p>
     <h2>What is not collected</h2>
     <ul>
-      <li>No accounts, names, email addresses or passwords.</li>
+      <li>No names or email addresses unless you create an account, and then only for sign-in and sync.</li>
       <li>No analytics or tracking scripts are active, and no tracking cookies are set — so there is no cookie banner to dismiss.</li>
       <li>No advertising.</li>
     </ul>
@@ -1148,7 +1161,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <h2>Your controls</h2>
     <ul>
       <li><strong>Export a backup</strong> or <strong>reset progress</strong> any time in <button class="link-btn" type="button" data-nav="settings">Study settings</button>. The exported file is yours; keep it somewhere safe, because clearing this browser’s site data removes the saved copy.</li>
-      <li>Clearing site data for this site in your browser deletes everything listed above.</li>
+      <li>Clearing site data for this site in your browser deletes the copy on this device. If you have an account, the synced copy stays in your account until you ask for it to be removed via GitHub issues.</li>
     </ul>
     <h2>External links</h2>
     <p>Report and contact links open GitHub issues. That site has its own privacy policy; anything you post in a GitHub issue is public there.</p>
@@ -1159,7 +1172,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- TERMS -->
   <div class="view" id="view-terms"><div class="wrap info-page">
     <div class="page-head"><h1>Terms</h1></div>
-    <p class="info-meta">Last updated 27 December 2026.</p>
+    <p class="info-meta">Last updated 28 December 2026.</p>
     <h2>What this site is</h2>
     <p>A free, independent study resource for UGC NET Psychology, currently in <strong>beta</strong>. It is not affiliated with, endorsed by, or connected to NTA or UGC.</p>
     <h2>Accuracy</h2>
@@ -1173,7 +1186,8 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
       <li>Use the site for your own exam preparation.</li>
       <li>Past-paper questions remain the property of their respective owners and are reproduced here for study.</li>
       <li>The educational content about disorders and interventions is for exam preparation, not medical advice.</li>
-      <li>The site may change or be unavailable at any time while it is in beta; your saved progress lives in your browser (see <a href="#privacy">Privacy</a>), so export a backup from Study settings if it matters to you.</li>
+      <li>The site may change or be unavailable at any time while it is in beta. Progress lives in your browser and, if you sign in, syncs to your account (see <a href="#privacy">Privacy</a>); export a backup from Study settings if it matters to you.</li>
+      <li>Accounts are optional and free. Keep your password to yourself; you are responsible for activity under your account.</li>
     </ul>
     <h2>Errors and contact</h2>
     <p>Spotted a mistake? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report it on GitHub</a> and it will be checked. See also <a href="#about">About</a>.</p>
@@ -3754,6 +3768,8 @@ function answerPYQ(idx,chosen,cardEl){
   var p=PYQS[idx];
   if(!p||p.quarantine||state.pyqAttempts[idx]!=null)return;
   state.pyqAttempts[idx]=chosen;
+  state.pyqAttemptAt=state.pyqAttemptAt||{};
+  state.pyqAttemptAt[idx]=new Date().toISOString();
   saveStore();
   if(cardEl){
     var fresh=document.createElement("div");
@@ -4358,7 +4374,7 @@ function sanitizeRevisionMap(raw,validKey){
   return out;
 }
 function sanitizeProgress(raw){
-  var out={completed:{},scores:{},confidence:{},revision:{},interest:{},pyqAttempts:{},bookmarks:{},reading:null,recallLog:{},revisionDone:{},recallSession:null};
+  var out={completed:{},scores:{},confidence:{},revision:{},interest:{},pyqAttempts:{},pyqAttemptAt:{},bookmarks:{},reading:null,recallLog:{},revisionDone:{},recallSession:null};
   if(!isPlainObj(raw))return out;
   var lessonIds={};LESSONS.forEach(function(l){lessonIds[l.id]=l;});
   if(isPlainObj(raw.completed))Object.keys(raw.completed).forEach(function(id){
@@ -4402,8 +4418,11 @@ function sanitizeProgress(raw){
   }
   if(isPlainObj(raw.pyqAttempts))Object.keys(raw.pyqAttempts).forEach(function(k){
     var idx=Number(k),v=raw.pyqAttempts[k];
-    if(String(idx)===k&&PYQS[idx]&&!PYQS[idx].quarantine&&[0,1,2,3].indexOf(v)>-1)
+    if(String(idx)===k&&PYQS[idx]&&!PYQS[idx].quarantine&&[0,1,2,3].indexOf(v)>-1){
       out.pyqAttempts[idx]=v;
+      var at=isPlainObj(raw.pyqAttemptAt)?raw.pyqAttemptAt[k]:null;
+      if(typeof at==="string"&&!isNaN(Date.parse(at)))out.pyqAttemptAt[idx]=at;
+    }
   });
   return out;
 }
@@ -4448,14 +4467,15 @@ function sanitizeDays(raw){
 }
 function loadStore(){
   var fallback={version:1,settings:cloneJSON(DEFAULT_SETTINGS),
-    progress:sanitizeProgress(null),days:{}};
+    progress:sanitizeProgress(null),days:{},meta:null};
   try{
     var raw=window.localStorage.getItem(STORE_KEY);
     if(!raw)return fallback;
     var parsed=JSON.parse(raw);
     if(!isPlainObj(parsed)||parsed.version!==1)return fallback;
     return {version:1,settings:sanitizeSettings(parsed.settings),
-      progress:sanitizeProgress(parsed.progress),days:sanitizeDays(parsed.days)};
+      progress:sanitizeProgress(parsed.progress),days:sanitizeDays(parsed.days),
+      meta:typeof sanitizeMeta==="function"?sanitizeMeta(parsed.meta):null};
   }catch(e){storageOK=false;return fallback;}
 }
 var store=loadStore();
@@ -4466,6 +4486,7 @@ function saveStore(){
     store.progress={completed:state.completed,scores:state.scores,
       confidence:state.confidence,revision:state.revision,
       interest:state.interest,pyqAttempts:state.pyqAttempts,
+      pyqAttemptAt:state.pyqAttemptAt||{},
       bookmarks:state.bookmarks||{},reading:state.reading||null,
       recallLog:state.recallLog||{},revisionDone:state.revisionDone||{},
       recallSession:state.recallSession||null};
@@ -4487,8 +4508,884 @@ var state={completed:store.progress.completed,scores:store.progress.scores,
   bookmarks:store.progress.bookmarks||{},reading:store.progress.reading||null,
   recallLog:store.progress.recallLog||{},revisionDone:store.progress.revisionDone||{},
   recallSession:store.progress.recallSession||null,
-  pyqAttempts:store.progress.pyqAttempts,pyqFilter:pyqFilterDefault()};
+  pyqAttempts:store.progress.pyqAttempts,pyqAttemptAt:store.progress.pyqAttemptAt||{},
+  pyqFilter:pyqFilterDefault()};
 function byId(id){for(var i=0;i<LESSONS.length;i++)if(LESSONS[i].id===id)return LESSONS[i];return null;}
+
+/* ================= Optional account + cross-device sync =================
+   Embedded, dependency-free Supabase REST client (same project, publishable
+   key and session storage key as the live site, so existing accounts and
+   signed-in sessions carry over). Guests are unaffected: everything works
+   locally exactly as before.
+   Remote layout: learning_state.state keeps the live site's old progress
+   object at its root, untouched. Beta state lives under state._beta
+   ({version,updatedAt,store}) so the two sites cannot corrupt each other
+   while a learner alternates between them; every beta push is a
+   read-modify-write that preserves the root keys.
+   Merge rules (union/max, so sync never deletes progress):
+   - completed lessons, bookmarks, PYQ attempts, daily-task ticks: union.
+     A PYQ attempt conflict keeps the earliest timestamped attempt, else
+     the account's existing attempt.
+   - quiz scores: highest. Revision/interest: the record with more
+     completions, then later completion, then earlier due date.
+   - recall/revision-done: highest count, latest date.
+   - confidence, reading position, recall session: latest store wins.
+   - settings: latest settings change wins; untouched defaults never
+     overwrite a customised set. Daily plans merge per date.
+   Legacy migration converts the old site's netPsychProgress records
+   (keyed unit-topic-micro, same taxonomy ids) and pathway keys into beta
+   state. Old keys and the remote root object are never deleted; fields
+   with no beta equivalent (practice history correctness, recall notes,
+   diagnostic profile, pathway queues) stay preserved there. */
+var ACCOUNT_CONFIG={url:"https://ncndgskqkczfurfiycng.supabase.co",
+  publishableKey:"sb_publishable_pVq8mMHAbVnSfBma08tqvw_l_bAD3w0"};
+var ACCOUNT_SESSION_KEY="netPsychSupabaseSession";
+var ACCOUNT_PENDING_KEY="ugcnetpsychology.syncPending";
+var LEGACY_STATE_KEY="netPsychProgress";
+var LEGACY_PATHWAY_KEYS=["netPsychDaily3","netPsychDailyLearning",
+  "netPsychDailyPractice","netPsychPracticeSeen","netPsychQuickLearnCycle"];
+var accountUser=null,accountProfile=null,accountSession=null;
+var accountStatus="guest"; /* guest|checking|syncing|synced|offline|error */
+var accountMessage="",accountMode="signin",accountBusy=false,accountSyncing=false;
+var accountLastSyncedAt=null,accountSyncTimer=null,accountRetryTimer=null;
+var accountRetryDelay=5000,accountApplyingRemote=false,accountLastPullAt=0;
+var accountNeedsConfirmation=false;
+
+function accountClone(o){return o==null?o:JSON.parse(JSON.stringify(o));}
+function accountHash(str){
+  var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return h.toString(36)+":"+str.length;
+}
+function accountDateKey(iso){
+  if(!iso)return null;
+  var d=new Date(iso);if(isNaN(d.getTime()))return null;
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+}
+function sanitizeMeta(raw){
+  var out={updatedAt:null,settingsUpdatedAt:null,legacyHashes:[]};
+  if(!isPlainObj(raw))return out;
+  if(typeof raw.updatedAt==="string")out.updatedAt=raw.updatedAt;
+  if(typeof raw.settingsUpdatedAt==="string")out.settingsUpdatedAt=raw.settingsUpdatedAt;
+  if(Array.isArray(raw.legacyHashes))
+    out.legacyHashes=raw.legacyHashes.filter(function(x){return typeof x==="string";}).slice(-8);
+  return out;
+}
+function accountSnapshot(){
+  saveStoreSnapshotOnly();
+  return {settings:accountClone(settings),
+    progress:accountClone(store.progress),days:accountClone(store.days),
+    meta:accountClone(store.meta||sanitizeMeta(null))};
+}
+function saveStoreSnapshotOnly(){
+  store.settings=settings;
+  store.progress={completed:state.completed,scores:state.scores,
+    confidence:state.confidence,revision:state.revision,
+    interest:state.interest,pyqAttempts:state.pyqAttempts,
+    pyqAttemptAt:state.pyqAttemptAt||{},
+    bookmarks:state.bookmarks||{},reading:state.reading||null,
+    recallLog:state.recallLog||{},revisionDone:state.revisionDone||{},
+    recallSession:state.recallSession||null};
+}
+function sanitizeStore(raw){
+  if(!isPlainObj(raw))return null;
+  return {settings:sanitizeSettings(raw.settings),
+    progress:sanitizeProgress(raw.progress),days:sanitizeDays(raw.days),
+    meta:sanitizeMeta(raw.meta)};
+}
+function accountIsDefaultSettings(s){
+  return JSON.stringify(sanitizeSettings(s))===JSON.stringify(DEFAULT_SETTINGS);
+}
+function accountPickRevision(a,b){
+  if(!a)return b;if(!b)return a;
+  var ca=a.completedCount||0,cb=b.completedCount||0;
+  if(ca!==cb)return ca>cb?a:b;
+  var la=a.lastCompleted||"",lb=b.lastCompleted||"";
+  if(la!==lb)return la>lb?a:b;
+  var sa=a.stage||0,sb=b.stage||0;
+  if(sa!==sb)return sa>sb?a:b;
+  var da=a.due||"9999-99-99",db=b.due||"9999-99-99";
+  return da<=db?a:b;
+}
+function mergeBetaStores(localRaw,remoteRaw){
+  var local=sanitizeStore(localRaw)||sanitizeStore({});
+  var remote=sanitizeStore(remoteRaw)||sanitizeStore({});
+  var out={settings:null,progress:sanitizeProgress(null),days:{},meta:sanitizeMeta(null)};
+  /* Settings: defaults never overwrite customised; else latest change. */
+  var lDef=accountIsDefaultSettings(local.settings),
+      rDef=accountIsDefaultSettings(remote.settings);
+  var settingsWinner;
+  if(lDef&&!rDef)settingsWinner="remote";
+  else if(rDef&&!lDef)settingsWinner="local";
+  else{
+    var lt=local.meta.settingsUpdatedAt||"",rt=remote.meta.settingsUpdatedAt||"";
+    settingsWinner=rt>lt?"remote":"local";
+  }
+  out.settings=accountClone(settingsWinner==="remote"?remote.settings:local.settings);
+  out.meta.settingsUpdatedAt=settingsWinner==="remote"
+    ?remote.meta.settingsUpdatedAt:local.meta.settingsUpdatedAt;
+  out.meta.updatedAt=[local.meta.updatedAt||"",remote.meta.updatedAt||""].sort().pop()||null;
+  var hashes={};
+  local.meta.legacyHashes.concat(remote.meta.legacyHashes).forEach(function(h){hashes[h]=1;});
+  out.meta.legacyHashes=Object.keys(hashes).slice(-8);
+  var lp=local.progress,rp=remote.progress,op=out.progress;
+  var latestWinner=(remote.meta.updatedAt||"")>(local.meta.updatedAt||"")?rp:lp;
+  Object.keys(lp.completed).concat(Object.keys(rp.completed)).forEach(function(id){
+    var a=lp.completed[id],b=rp.completed[id];
+    if(a&&b)op.completed[id]=(validDateKey(a)&&validDateKey(b))?(a<b?a:b):(validDateKey(a)?a:b);
+    else op.completed[id]=a||b;
+  });
+  Object.keys(lp.scores).concat(Object.keys(rp.scores)).forEach(function(id){
+    op.scores[id]=Math.max(lp.scores[id]||0,rp.scores[id]||0);
+  });
+  Object.keys(lp.confidence).concat(Object.keys(rp.confidence)).forEach(function(id){
+    op.confidence[id]=latestWinner.confidence[id]||lp.confidence[id]||rp.confidence[id];
+  });
+  ["revision","interest"].forEach(function(map){
+    var keys={};
+    Object.keys(lp[map]).concat(Object.keys(rp[map])).forEach(function(k){keys[k]=1;});
+    Object.keys(keys).forEach(function(k){
+      op[map][k]=accountClone(accountPickRevision(lp[map][k],rp[map][k]));
+    });
+  });
+  Object.keys(lp.bookmarks).concat(Object.keys(rp.bookmarks)).forEach(function(k){
+    op.bookmarks[k]=true;
+  });
+  op.reading=accountClone(latestWinner.reading||lp.reading||rp.reading||null);
+  Object.keys(lp.recallLog).concat(Object.keys(rp.recallLog)).forEach(function(id){
+    var a=lp.recallLog[id],b=rp.recallLog[id];
+    if(!a||!b){op.recallLog[id]=accountClone(a||b);return;}
+    var winner=(b.at||"")>(a.at||"")?b:a;
+    op.recallLog[id]={result:winner.result,at:winner.at||a.at||b.at,
+      count:Math.max(a.count||1,b.count||1)};
+  });
+  Object.keys(lp.revisionDone).concat(Object.keys(rp.revisionDone)).forEach(function(k){
+    var a=lp.revisionDone[k],b=rp.revisionDone[k];
+    if(!a||!b){op.revisionDone[k]=accountClone(a||b);return;}
+    op.revisionDone[k]={at:[a.at||"",b.at||""].sort().pop()||null,
+      count:Math.max(a.count||1,b.count||1)};
+  });
+  var sessA=lp.recallSession,sessB=rp.recallSession;
+  op.recallSession=accountClone(!sessA?sessB:!sessB?sessA:
+    ((sessB.date||"")>(sessA.date||"")?sessB:sessA));
+  var attemptKeys={};
+  Object.keys(lp.pyqAttempts).concat(Object.keys(rp.pyqAttempts)).forEach(function(k){
+    attemptKeys[k]=1;
+  });
+  Object.keys(attemptKeys).forEach(function(k){
+    var a=lp.pyqAttempts[k],b=rp.pyqAttempts[k];
+    var atA=(lp.pyqAttemptAt||{})[k],atB=(rp.pyqAttemptAt||{})[k];
+    if(a==null){op.pyqAttempts[k]=b;if(atB)op.pyqAttemptAt[k]=atB;return;}
+    if(b==null||a===b){
+      op.pyqAttempts[k]=a;
+      var at=[atA||"",atB||""].filter(Boolean).sort()[0];
+      if(at)op.pyqAttemptAt[k]=at;
+      return;
+    }
+    /* Conflict: earliest timestamped first attempt wins; with no
+       timestamps the account's existing attempt stands. */
+    if(atA&&atB&&atA!==atB){
+      if(atA<atB){op.pyqAttempts[k]=a;op.pyqAttemptAt[k]=atA;}
+      else{op.pyqAttempts[k]=b;op.pyqAttemptAt[k]=atB;}
+    }else{
+      op.pyqAttempts[k]=b;if(atB||atA)op.pyqAttemptAt[k]=atB||atA;
+    }
+  });
+  var dates={};
+  Object.keys(local.days).concat(Object.keys(remote.days)).forEach(function(d){dates[d]=1;});
+  Object.keys(dates).forEach(function(date){
+    var a=local.days[date],b=remote.days[date];
+    if(!a||!b){out.days[date]=accountClone(a||b);return;}
+    var winner=(b.tasks||[]).length>(a.tasks||[]).length?b:a;
+    var merged=accountClone(winner);
+    var taskById={};
+    (a.tasks||[]).concat(b.tasks||[]).forEach(function(t){
+      if(!taskById[t.id])taskById[t.id]=accountClone(t);
+      else if(t.done)taskById[t.id].done=true;
+    });
+    merged.tasks=Object.keys(taskById).map(function(id){return taskById[id];});
+    merged.doneArchive={};
+    [a.doneArchive||{},b.doneArchive||{}].forEach(function(arc){
+      Object.keys(arc).forEach(function(k){if(arc[k])merged.doneArchive[k]=true;});
+    });
+    merged.tasks.forEach(function(t){if(t.done)merged.doneArchive[t.id]=true;});
+    var pyqIds={};
+    (a.pyqIds||[]).concat(b.pyqIds||[]).forEach(function(i){pyqIds[i]=1;});
+    merged.pyqIds=Object.keys(pyqIds).map(Number).slice(0,20);
+    var excluded={};
+    (a.excluded||[]).concat(b.excluded||[]).forEach(function(id){excluded[id]=1;});
+    merged.excluded=Object.keys(excluded);
+    var visited={};
+    (a.visitedDue||[]).concat(b.visitedDue||[]).forEach(function(x){visited[x]=1;});
+    merged.visitedDue=Object.keys(visited).slice(0,50);
+    merged.completed=!!(a.completed||b.completed);
+    out.days[date]=merged;
+  });
+  return sanitizeStore(out);
+}
+function convertLegacyProgress(root,pathway){
+  var progress=sanitizeProgress(null);
+  var settingsPatch={};
+  var stats={micros:0,completed:0,revision:0,recall:0};
+  if(!isPlainObj(root))root={};
+  Object.keys(root).forEach(function(key){
+    if(!/^\d+-\d+-\d+$/.test(key))return;
+    var rec=root[key],micro=MICRO_BY_KEY[key];
+    if(!micro||!isPlainObj(rec))return;
+    stats.micros++;
+    var lessonId=micro.lessonId||null;
+    var learned=accountDateKey(rec.learnedAt)||accountDateKey(rec.recallCompletedAt);
+    if(lessonId&&(learned||rec.status==="RETENTION"||rec.status==="MASTERED")){
+      progress.completed[lessonId]=learned||true;stats.completed++;
+    }
+    if(lessonId&&rec.lastConfidence){
+      var conf={low:"shaky",medium:"getting",high:"confident"}[rec.lastConfidence];
+      if(conf)progress.confidence[lessonId]=conf;
+    }
+    var revCount=Math.max(0,Math.round(Number(rec.revisionCount)||0));
+    var lastRev=accountDateKey(rec.lastRevision);
+    if(revCount>0||rec.status==="MASTERED"){
+      var doneKey=lessonId||key;
+      progress.revisionDone[doneKey]={at:lastRev,
+        count:Math.max(revCount,rec.status==="MASTERED"?2:1)};
+    }
+    if(rec.next&&rec.status!=="MASTERED"){
+      var due=accountDateKey(rec.next);
+      if(due){
+        var interval=Number(rec.nextInterval);
+        if(!isFinite(interval)||interval<1)
+          interval=Math.max(1,Math.ceil((new Date(rec.next)-Date.now())/86400000));
+        var stages=[1,3,7,14,30],days=30;
+        for(var i=0;i<stages.length;i++)if(interval<=stages[i]){days=stages[i];break;}
+        var entry={days:days,stage:stages.indexOf(days),
+          label:days===1?"tomorrow":days===7?"in 1 week":
+            days===14?"in 2 weeks":"in "+days+" days",
+          due:due,completedCount:revCount,lastCompleted:lastRev};
+        if(lessonId)progress.revision[lessonId]=entry;
+        else progress.interest[key]=entry;
+        stats.revision++;
+      }
+    }
+    if(lessonId&&rec.recallCompletedAt){
+      var rating=rec.lastRating||rec.rating;
+      progress.recallLog[lessonId]={
+        result:rating==="again"?"missed":rating==="hard"?"partly":"got",
+        at:accountDateKey(rec.recallCompletedAt),
+        count:Math.max(1,Array.isArray(rec.revisionHistory)?rec.revisionHistory.length:1)};
+      stats.recall++;
+    }
+  });
+  var profile=isPlainObj(root._adaptiveProfile)?root._adaptiveProfile:null;
+  if(profile){
+    if(typeof profile.targetExamDate==="string"&&
+       /^\d{4}-\d{2}-\d{2}$/.test(profile.targetExamDate))
+      settingsPatch.examDate=profile.targetExamDate;
+    if([3,5,8].indexOf(Number(profile.dailyTarget))>-1)
+      settingsPatch.conceptsPerDay=Number(profile.dailyTarget);
+  }
+  return {progress:progress,settingsPatch:settingsPatch,stats:stats,
+    pathwayKeys:isPlainObj(pathway)?Object.keys(pathway):[]};
+}
+function readLegacyLocal(){
+  var root=null,pathway={};
+  try{root=JSON.parse(window.localStorage.getItem(LEGACY_STATE_KEY)||"null");}catch(e){}
+  LEGACY_PATHWAY_KEYS.forEach(function(k){
+    try{
+      var v=JSON.parse(window.localStorage.getItem(k)||"null");
+      if(v!=null)pathway[k]=v;
+    }catch(e){}
+  });
+  if(isPlainObj(root)&&isPlainObj(root._pathway)){
+    LEGACY_PATHWAY_KEYS.forEach(function(k){
+      if(pathway[k]==null&&root._pathway[k]!=null)pathway[k]=root._pathway[k];
+    });
+  }
+  return {root:isPlainObj(root)?root:null,pathway:pathway};
+}
+function migrateLegacy(root,pathway){
+  if(!isPlainObj(root)&&!Object.keys(pathway||{}).length)return null;
+  var hash=accountHash(JSON.stringify({root:root,pathway:pathway}));
+  store.meta=store.meta||sanitizeMeta(null);
+  if(store.meta.legacyHashes.indexOf(hash)>-1)return null;
+  var converted=convertLegacyProgress(root,pathway);
+  var current=accountSnapshot();
+  var incoming={settings:accountClone(current.settings),
+    progress:converted.progress,days:{},meta:sanitizeMeta(null)};
+  var merged=mergeBetaStores(current,incoming);
+  /* Fill-only settings from the old profile; never overwrite beta choices. */
+  if(!merged.settings.examDate&&converted.settingsPatch.examDate)
+    merged.settings.examDate=converted.settingsPatch.examDate;
+  if(merged.settings.conceptsPerDay===3&&converted.settingsPatch.conceptsPerDay)
+    merged.settings.conceptsPerDay=converted.settingsPatch.conceptsPerDay;
+  merged.meta.legacyHashes=(merged.meta.legacyHashes||[]).concat([hash]).slice(-8);
+  applyBetaStore(merged);
+  return converted.stats;
+}
+function applyBetaStore(next){
+  var clean=sanitizeStore(next);if(!clean)return;
+  accountApplyingRemote=true;
+  try{
+    settings=clean.settings;
+    store.settings=settings;store.days=clean.days;store.meta=clean.meta;
+    state.completed=clean.progress.completed;state.scores=clean.progress.scores;
+    state.confidence=clean.progress.confidence;state.revision=clean.progress.revision;
+    state.interest=clean.progress.interest;state.pyqAttempts=clean.progress.pyqAttempts;
+    state.pyqAttemptAt=clean.progress.pyqAttemptAt||{};
+    state.bookmarks=clean.progress.bookmarks;state.reading=clean.progress.reading;
+    state.recallLog=clean.progress.recallLog;state.revisionDone=clean.progress.revisionDone;
+    state.recallSession=clean.progress.recallSession;
+    saveStoreSnapshotOnly();
+    try{window.localStorage.setItem(STORE_KEY,JSON.stringify(store));}
+    catch(e){storageOK=false;}
+  }finally{accountApplyingRemote=false;}
+  accountLastSnapshotHash=accountHash(JSON.stringify(
+    {s:store.settings,p:store.progress,d:store.days}));
+  accountLastSettingsHash=accountHash(JSON.stringify(store.settings));
+}
+function accountRerender(){
+  try{applyDisplaySettings();}catch(e){}
+  try{ensureTodayPlan();}catch(e){}
+  try{renderHome();}catch(e){}
+  var active=document.activeElement;
+  var typing=active&&/INPUT|TEXTAREA|SELECT/.test(active.tagName||"");
+  if(!typing){
+    if($("#view-progress")&&$("#view-progress").classList.contains("on"))
+      try{renderProgress();}catch(e){}
+    if($("#view-settings")&&$("#view-settings").classList.contains("on"))
+      try{renderAdmin();}catch(e){}
+    if($("#view-today")&&$("#view-today").classList.contains("on"))
+      try{renderToday();}catch(e){}
+    if($("#view-revision")&&$("#view-revision").classList.contains("on"))
+      try{renderRevision();}catch(e){}
+  }
+  updateAccountCards();
+}
+/* ---- Supabase REST (same endpoints the live site uses) ---- */
+function accountPlainError(err){
+  var msg=String((err&&err.message)||err||"");
+  if(/invalid login credentials/i.test(msg))
+    return "Email or password is incorrect. Check both and try again.";
+  if(/email not confirmed/i.test(msg))
+    return "Your email is not confirmed yet. Use the confirmation link we sent, or resend it below.";
+  if(/already registered|already exists/i.test(msg))
+    return "An account with this email already exists. Sign in instead.";
+  if(/password.*(least|short|weak)|weak password/i.test(msg))
+    return "Choose a longer password (at least 6 characters).";
+  if(/rate limit|too many/i.test(msg))
+    return "Too many attempts. Wait a few minutes, then try again.";
+  if(/failed to fetch|network|load failed|abort/i.test(msg))
+    return "Could not reach the account service. Check your connection and try again.";
+  if(/invalid email/i.test(msg))return "Enter a valid email address.";
+  return msg||"Something went wrong. Try again.";
+}
+function accountRequest(path,options,retried){
+  options=options||{};
+  var token=options.token||(accountSession&&accountSession.access_token);
+  var headers={apikey:ACCOUNT_CONFIG.publishableKey,
+    Authorization:"Bearer "+(token||ACCOUNT_CONFIG.publishableKey),
+    "Content-Type":"application/json"};
+  if(options.headers)Object.keys(options.headers).forEach(function(k){
+    headers[k]=options.headers[k];
+  });
+  var controller=typeof AbortController!=="undefined"?new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort();},15000):null;
+  return fetch(ACCOUNT_CONFIG.url+path,{
+    method:options.method||"GET",headers:headers,body:options.body,
+    signal:controller?controller.signal:undefined,
+    keepalive:!!options.keepalive
+  }).then(function(r){
+    if(timer)clearTimeout(timer);
+    return r.text().then(function(text){
+      var data=null;try{data=text?JSON.parse(text):null;}catch(e){data=text;}
+      if(r.status===401&&!retried&&accountSession&&accountSession.refresh_token&&
+         path.indexOf("/auth/v1/token")!==0){
+        return accountRefreshSession().then(function(ok){
+          if(!ok)throw new Error("Session expired. Sign in again.");
+          return accountRequest(path,options,true);
+        });
+      }
+      if(!r.ok){
+        var err=new Error((data&&(data.msg||data.message||data.error_description||
+          data.error))||("Request failed ("+r.status+")"));
+        err.status=r.status;throw err;
+      }
+      return data;
+    });
+  },function(err){
+    if(timer)clearTimeout(timer);
+    err.isNetwork=true;throw err;
+  });
+}
+function accountSaveSession(session){
+  accountSession=session;accountUser=session&&session.user||null;
+  try{
+    if(session)window.localStorage.setItem(ACCOUNT_SESSION_KEY,JSON.stringify(session));
+    else window.localStorage.removeItem(ACCOUNT_SESSION_KEY);
+  }catch(e){}
+}
+function accountRefreshSession(){
+  if(!accountSession||!accountSession.refresh_token)return Promise.resolve(false);
+  return accountRequest("/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",token:ACCOUNT_CONFIG.publishableKey,
+    body:JSON.stringify({refresh_token:accountSession.refresh_token})
+  },true).then(function(data){
+    if(data&&data.access_token){accountSaveSession(data);return true;}
+    return false;
+  }).catch(function(){return false;});
+}
+function accountLoadProfile(){
+  if(!accountUser)return Promise.resolve(null);
+  return accountRequest("/rest/v1/profiles?select=id,email,display_name,role&id=eq."+
+    encodeURIComponent(accountUser.id)+"&limit=1")
+    .then(function(rows){accountProfile=(rows&&rows[0])||null;return accountProfile;})
+    .catch(function(){return null;});
+}
+function accountFetchRemote(){
+  return accountRequest("/rest/v1/learning_state?select=state,updated_at&user_id=eq."+
+    encodeURIComponent(accountUser.id)+"&limit=1")
+    .then(function(rows){return (rows&&rows[0]&&rows[0].state)||null;});
+}
+function accountSetStatus(status,message){
+  accountStatus=status;
+  if(message!=null)accountMessage=message;
+  updateAccountCards();
+}
+function accountMarkPending(pending){
+  try{
+    if(pending)window.localStorage.setItem(ACCOUNT_PENDING_KEY,"1");
+    else window.localStorage.removeItem(ACCOUNT_PENDING_KEY);
+  }catch(e){}
+}
+function accountHasPending(){
+  try{return window.localStorage.getItem(ACCOUNT_PENDING_KEY)==="1";}
+  catch(e){return false;}
+}
+/* Pull remote, merge legacy root + beta namespace into local, then push
+   the merged result back preserving every root key. */
+function accountSyncNow(reason){
+  if(!accountUser)return Promise.resolve(false);
+  if(accountSyncing)return Promise.resolve(false);
+  accountSyncing=true;
+  accountSetStatus("syncing","");
+  var uid=accountUser.id;
+  return accountFetchRemote().then(function(remote){
+    if(!accountUser||accountUser.id!==uid)throw new Error("signed-out");
+    var root=isPlainObj(remote)?accountClone(remote):{};
+    var pathway=isPlainObj(root._pathway)?root._pathway:{};
+    migrateLegacy(root,pathway);
+    var remoteBeta=isPlainObj(root._beta)&&isPlainObj(root._beta.store)
+      ?root._beta.store:null;
+    if(remoteBeta){
+      var merged=mergeBetaStores(accountSnapshot(),remoteBeta);
+      applyBetaStore(merged);
+    }
+    var payload=accountClone(root);
+    payload._beta={version:1,updatedAt:new Date().toISOString(),
+      store:accountSnapshot()};
+    return accountRequest("/rest/v1/learning_state?on_conflict=user_id",{
+      method:"POST",
+      headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({user_id:uid,state:payload,
+        updated_at:new Date().toISOString()})
+    }).then(function(){
+      accountSyncing=false;accountRetryDelay=5000;
+      accountLastSyncedAt=new Date();accountLastPullAt=Date.now();
+      accountMarkPending(false);
+      accountSetStatus("synced","");
+      accountRerender();
+      return true;
+    });
+  }).catch(function(err){
+    accountSyncing=false;
+    if(err&&err.message==="signed-out")return false;
+    accountMarkPending(true);
+    var offline=!navigator.onLine||(err&&err.isNetwork);
+    accountSetStatus(offline?"offline":"error",
+      offline?"You are offline. Progress is saved on this device and will sync when you reconnect."
+        :"Sync did not finish. Progress is saved on this device; retry when ready.");
+    accountScheduleRetry();
+    return false;
+  });
+}
+function accountScheduleRetry(){
+  clearTimeout(accountRetryTimer);
+  accountRetryTimer=setTimeout(function(){
+    if(accountUser&&accountHasPending())accountSyncNow("retry");
+  },accountRetryDelay);
+  accountRetryDelay=Math.min(60000,accountRetryDelay*3);
+}
+function scheduleAccountSync(){
+  if(!accountUser||accountApplyingRemote)return;
+  accountMarkPending(true);
+  clearTimeout(accountSyncTimer);
+  accountSyncTimer=setTimeout(function(){accountSyncNow("change");},1500);
+}
+var _saveStoreOriginal=saveStore;
+var accountLastSnapshotHash=null,accountLastSettingsHash=null;
+saveStore=function(){
+  _saveStoreOriginal();
+  if(accountApplyingRemote)return;
+  store.meta=store.meta||sanitizeMeta(null);
+  var snapHash=accountHash(JSON.stringify(
+    {s:store.settings,p:store.progress,d:store.days}));
+  var settingsHash=accountHash(JSON.stringify(store.settings));
+  if(snapHash!==accountLastSnapshotHash){
+    accountLastSnapshotHash=snapHash;
+    store.meta.updatedAt=new Date().toISOString();
+    if(settingsHash!==accountLastSettingsHash){
+      accountLastSettingsHash=settingsHash;
+      store.meta.settingsUpdatedAt=store.meta.updatedAt;
+    }
+    try{window.localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}
+    scheduleAccountSync();
+  }
+};
+function accountRedirectTo(){
+  return location.origin+location.pathname+"?confirmed=1#progress";
+}
+function accountSignIn(email,password){
+  return accountRequest("/auth/v1/token?grant_type=password",{
+    method:"POST",token:ACCOUNT_CONFIG.publishableKey,
+    body:JSON.stringify({email:email,password:password})
+  }).then(function(data){
+    accountSaveSession(data);
+    accountNeedsConfirmation=false;
+    return accountLoadProfile().then(function(){
+      accountSetStatus("syncing","");
+      return accountSyncNow("signin");
+    }).then(function(){return accountUser;});
+  });
+}
+function accountSignUp(email,password,name){
+  return accountRequest("/auth/v1/signup",{
+    method:"POST",token:ACCOUNT_CONFIG.publishableKey,
+    body:JSON.stringify({email:email,password:password,
+      data:{display_name:name||""},
+      options:{email_redirect_to:accountRedirectTo()}})
+  }).then(function(data){
+    if(data&&data.access_token){
+      accountSaveSession(data);accountNeedsConfirmation=false;
+      return accountLoadProfile().then(function(){
+        return accountSyncNow("signup");
+      }).then(function(){return {session:true};});
+    }
+    accountNeedsConfirmation=true;
+    return {session:false};
+  });
+}
+function accountResend(email){
+  return accountRequest("/auth/v1/resend",{
+    method:"POST",token:ACCOUNT_CONFIG.publishableKey,
+    body:JSON.stringify({type:"signup",email:email,
+      options:{email_redirect_to:accountRedirectTo()}})
+  });
+}
+function accountRecover(email){
+  return accountRequest("/auth/v1/recover",{
+    method:"POST",token:ACCOUNT_CONFIG.publishableKey,
+    body:JSON.stringify({email:email,
+      options:{redirect_to:accountRedirectTo()}})
+  });
+}
+function accountSignOut(){
+  clearTimeout(accountSyncTimer);clearTimeout(accountRetryTimer);
+  var token=accountSession&&accountSession.access_token;
+  accountSaveSession(null);accountProfile=null;
+  accountSetStatus("guest","Signed out. Progress stays saved on this device.");
+  renderAccountCards();
+  if(token)accountRequest("/auth/v1/logout",{method:"POST",token:token},true)
+    .catch(function(){});
+  return Promise.resolve(true);
+}
+/* ---- Account card UI (Progress + Study settings) ---- */
+function accountStatusText(){
+  if(!accountUser)return "";
+  if(accountStatus==="syncing"||accountStatus==="checking")return "Syncing…";
+  if(accountStatus==="synced")
+    return "Synced"+(accountLastSyncedAt?" · "+
+      accountLastSyncedAt.toLocaleTimeString("en-GB",
+        {hour:"numeric",minute:"2-digit"}):"");
+  if(accountStatus==="offline")return "Offline — will sync when you reconnect";
+  if(accountStatus==="error")return "Sync needs a retry";
+  return "";
+}
+function accountCardHTML(prefix){
+  var html='<section class="admin-card account-card" data-account-card="'+prefix+
+    '" aria-labelledby="'+prefix+'-accountH">';
+  if(accountUser){
+    var name=(accountProfile&&accountProfile.display_name)||"";
+    html+='<h2 id="'+prefix+'-accountH">Account</h2>'
+      +'<p>Signed in as <b>'+esc(accountUser.email||"")+'</b>'+
+        (name?" ("+esc(name)+")":"")+'.</p>'
+      +'<p class="account-status" data-account-status role="status" aria-live="polite">'+
+        esc(accountStatusText())+'</p>'
+      +(accountMessage?'<p class="account-msg" role="status">'+esc(accountMessage)+'</p>':"")
+      +'<div class="data-tools">'
+      +'<button class="btn ghost" type="button" data-account-action="sync">Sync now</button>'
+      +'<button class="btn ghost" type="button" data-account-action="signout">Sign out</button>'
+      +'</div>'
+      +'<p class="row-note">Progress syncs to your account and follows you across devices. '+
+        'Signing out keeps progress saved on this device.</p>';
+  }else if(accountMode==="reset"){
+    html+='<h2 id="'+prefix+'-accountH">Set a new password</h2>'
+      +'<form data-account-form="reset" novalidate>'
+      +'<div class="account-field"><label for="'+prefix+'-newpass">New password</label>'
+      +'<input id="'+prefix+'-newpass" name="password" type="password" '+
+        'autocomplete="new-password" required minlength="6"></div>'
+      +(accountMessage?'<p class="account-msg err" role="alert">'+esc(accountMessage)+'</p>':"")
+      +'<div class="data-tools"><button class="btn" type="submit" '+
+        (accountBusy?"disabled":"")+'>Set password</button></div></form>';
+  }else{
+    var signup=accountMode==="signup";
+    html+='<h2 id="'+prefix+'-accountH">Sync across devices</h2>'
+      +'<p>Optional. Everything works without an account; sign in only if you '+
+        'want progress to follow you across devices.</p>'
+      +'<form data-account-form="'+(signup?"signup":"signin")+'" novalidate>'
+      +(signup?'<div class="account-field"><label for="'+prefix+'-name">Name (optional)</label>'
+        +'<input id="'+prefix+'-name" name="name" type="text" autocomplete="name"></div>':"")
+      +'<div class="account-field"><label for="'+prefix+'-email">Email</label>'
+      +'<input id="'+prefix+'-email" name="email" type="email" '+
+        'autocomplete="email" required></div>'
+      +'<div class="account-field"><label for="'+prefix+'-pass">Password</label>'
+      +'<input id="'+prefix+'-pass" name="password" type="password" '+
+        'autocomplete="'+(signup?"new-password":"current-password")+'" required '+
+        'minlength="6"></div>'
+      +(accountMessage?'<p class="account-msg'+(accountStatus==="error"?" err":"")+
+        '" role="'+(accountStatus==="error"?"alert":"status")+'">'+
+        esc(accountMessage)+'</p>':"")
+      +'<div class="data-tools">'
+      +'<button class="btn" type="submit" '+(accountBusy?"disabled":"")+'>'+
+        (signup?"Create account":"Sign in")+'</button>'
+      +'<button class="btn ghost" type="button" data-account-action="toggle">'+
+        (signup?"I already have an account":"Create an account")+'</button>'
+      +(accountNeedsConfirmation?
+        '<button class="btn ghost" type="button" data-account-action="resend">'+
+        'Resend confirmation email</button>':"")
+      +(!signup?'<button class="link-btn" type="button" data-account-action="recover">'+
+        'Forgot password?</button>':"")
+      +'</div></form>'
+      +'<p class="row-note">Progress already on this device merges into your '+
+        'account when you sign in — it is not overwritten.</p>';
+  }
+  return html+'</section>';
+}
+function renderAccountCards(){
+  $$("[data-account-card]").forEach(function(el){
+    var prefix=el.getAttribute("data-account-card");
+    var tmp=document.createElement("div");
+    tmp.innerHTML=accountCardHTML(prefix);
+    el.replaceWith(tmp.firstChild);
+  });
+}
+function updateAccountCards(){
+  $$("[data-account-status]").forEach(function(el){
+    el.textContent=accountStatusText();
+  });
+  var note=$("#progressSaveNote");
+  if(note){
+    note.textContent=!storageOK
+      ?"This browser cannot save progress, so changes last for this session only."
+      :accountUser
+        ?"Signed in as "+(accountUser.email||"")+" · "+accountStatusText()+
+          ". Export a backup any time in Study settings."
+        :"Saved on this device. Sign in below to sync across devices, or export a backup in Study settings.";
+  }
+}
+var _renderProgressAccount=renderProgress;
+renderProgress=function(){
+  _renderProgressAccount();
+  var body=$("#progressBody");
+  if(body)body.insertAdjacentHTML("afterbegin",accountCardHTML("progress"));
+  updateAccountCards();
+};
+var _renderAdminAccount=renderAdmin;
+renderAdmin=function(){
+  _renderAdminAccount();
+  var body=$("#adminBody");
+  if(body)body.insertAdjacentHTML("afterbegin",accountCardHTML("settings"));
+};
+document.addEventListener("submit",function(e){
+  var form=e.target.closest&&e.target.closest("[data-account-form]");
+  if(!form)return;
+  e.preventDefault();
+  var kind=form.getAttribute("data-account-form");
+  var email=(form.querySelector('[name="email"]')||{}).value||"";
+  var password=(form.querySelector('[name="password"]')||{}).value||"";
+  var name=(form.querySelector('[name="name"]')||{}).value||"";
+  email=email.trim();
+  if(kind!=="reset"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    accountSetStatus("error","Enter a valid email address.");
+    renderAccountCards();
+    var em=form.querySelector('[name="email"]');
+    var fresh=document.querySelector('[data-account-form] [name="email"]');
+    if(fresh){fresh.value=email;fresh.focus();}
+    return;
+  }
+  if(password.length<6){
+    accountSetStatus("error","Password must be at least 6 characters.");
+    renderAccountCards();
+    return;
+  }
+  accountBusy=true;accountMessage="Working…";renderAccountCards();
+  var done=function(msg){
+    accountBusy=false;accountMessage=msg||"";renderAccountCards();updateAccountCards();
+  };
+  var fail=function(err){
+    accountBusy=false;
+    var plain=accountPlainError(err);
+    if(/not confirmed/i.test(plain))accountNeedsConfirmation=true;
+    accountSetStatus("error",plain);
+    renderAccountCards();
+    var freshEmail=document.querySelector('[data-account-form] [name="email"]');
+    if(freshEmail&&email)freshEmail.value=email;
+  };
+  if(kind==="signin"){
+    accountSignIn(email,password).then(function(){
+      done("Signed in. Your progress is synced.");
+    }).catch(fail);
+  }else if(kind==="signup"){
+    accountSignUp(email,password,name.trim()).then(function(r){
+      if(r.session)done("Account created. Your progress is synced.");
+      else{
+        accountStatus="guest";
+        done("Account created. Check your email to confirm, then sign in.");
+      }
+    }).catch(fail);
+  }else if(kind==="reset"){
+    accountRequest("/auth/v1/user",{method:"PUT",
+      body:JSON.stringify({password:password})}).then(function(){
+      accountMode="signin";
+      return accountLoadProfile().then(function(){
+        return accountSyncNow("reset");
+      });
+    }).then(function(){
+      done("Password updated. You are signed in and synced.");
+    }).catch(fail);
+  }
+});
+document.addEventListener("click",function(e){
+  var btn=e.target.closest&&e.target.closest("[data-account-action]");
+  if(!btn)return;
+  var action=btn.getAttribute("data-account-action");
+  if(action==="toggle"){
+    accountMode=accountMode==="signup"?"signin":"signup";
+    accountMessage="";accountStatus=accountUser?accountStatus:"guest";
+    renderAccountCards();
+  }else if(action==="signout"){
+    accountSignOut();
+  }else if(action==="sync"){
+    accountSyncNow("manual");
+  }else if(action==="resend"||action==="recover"){
+    var form=btn.closest("[data-account-card]");
+    var input=form?form.querySelector('[name="email"]'):null;
+    var email=input?input.value.trim():"";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      accountSetStatus("error","Enter your email first.");
+      renderAccountCards();
+      return;
+    }
+    accountBusy=true;accountMessage="Sending…";renderAccountCards();
+    var p=action==="resend"?accountResend(email):accountRecover(email);
+    p.then(function(){
+      accountBusy=false;accountStatus="guest";
+      accountMessage=action==="resend"
+        ?"Confirmation email sent. Use the newest link in your inbox."
+        :"Password reset email sent. Use the link in your inbox.";
+      renderAccountCards();
+      var fresh=document.querySelector('[data-account-form] [name="email"]');
+      if(fresh)fresh.value=email;
+    }).catch(function(err){
+      accountBusy=false;
+      accountSetStatus("error",accountPlainError(err));
+      renderAccountCards();
+      var fresh=document.querySelector('[data-account-form] [name="email"]');
+      if(fresh)fresh.value=email;
+    });
+  }
+});
+window.addEventListener("online",function(){
+  if(accountUser&&accountHasPending())accountSyncNow("online");
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(accountUser&&accountHasPending())accountSyncNow("hide");
+  }else if(accountUser&&Date.now()-accountLastPullAt>60000){
+    accountSyncNow("visible");
+  }
+});
+/* Confirmation / recovery links return tokens in the URL hash, which is
+   also this site's router — consume them before routing runs. */
+function accountConsumeAuthHash(){
+  var hash=location.hash||"";
+  if(hash.indexOf("access_token=")<0)return false;
+  var params={};
+  hash.replace(/^#/,"").split("&").forEach(function(pair){
+    var i=pair.indexOf("=");
+    if(i>0)params[decodeURIComponent(pair.slice(0,i))]=
+      decodeURIComponent(pair.slice(i+1).replace(/\+/g," "));
+  });
+  if(!params.access_token)return false;
+  accountSaveSession({access_token:params.access_token,
+    refresh_token:params.refresh_token||null,
+    expires_in:Number(params.expires_in)||3600,
+    token_type:params.token_type||"bearer",user:null});
+  if(params.type==="recovery")accountMode="reset";
+  try{history.replaceState(null,"",location.pathname+location.search+"#progress");}
+  catch(e){location.hash="#progress";}
+  return true;
+}
+function accountInit(){
+  store.meta=store.meta||sanitizeMeta(null);
+  /* Existing live-site progress on this device migrates first, guest or not. */
+  var legacy=readLegacyLocal();
+  migrateLegacy(legacy.root,legacy.pathway);
+  accountLastSnapshotHash=accountHash(JSON.stringify(
+    {s:store.settings,p:store.progress,d:store.days}));
+  accountLastSettingsHash=accountHash(JSON.stringify(store.settings));
+  var fromLink=accountConsumeAuthHash();
+  if(new URLSearchParams(location.search).get("confirmed")==="1"&&!fromLink)
+    accountMessage="Email confirmed. Sign in to sync your progress.";
+  var raw=null;
+  try{raw=window.localStorage.getItem(ACCOUNT_SESSION_KEY);}catch(e){}
+  if(!raw&&!accountSession){accountSetStatus("guest");return;}
+  if(!accountSession){
+    try{accountSession=JSON.parse(raw);}catch(e){accountSession=null;}
+  }
+  if(!accountSession||!accountSession.access_token){
+    accountSaveSession(null);accountSetStatus("guest");return;
+  }
+  accountUser=accountSession.user||null;
+  accountSetStatus("checking","");
+  accountRequest("/auth/v1/user").then(function(user){
+    accountUser=user;accountSession.user=user;
+    accountSaveSession(accountSession);
+    return accountLoadProfile();
+  }).then(function(){
+    if(accountMode!=="reset")return accountSyncNow("load");
+    accountSetStatus("synced","");
+    renderAccountCards();
+  }).catch(function(err){
+    if(err&&err.status===401){
+      accountSaveSession(null);accountProfile=null;
+      accountSetStatus("guest","Your session expired. Sign in again to sync.");
+      renderAccountCards();
+    }else{
+      /* Keep the cached session; progress stays local and retries. */
+      accountSetStatus((!navigator.onLine||(err&&err.isNetwork))?"offline":"error",
+        "Could not check your account. Progress is saved on this device.");
+      if(accountUser)accountScheduleRetry();
+      renderAccountCards();
+    }
+  });
+}
+window.NETPSY_ACCOUNT={signIn:accountSignIn,signUp:accountSignUp,
+  signOut:accountSignOut,syncNow:accountSyncNow,
+  getUser:function(){return accountUser;},
+  getStatus:function(){return accountStatus;},
+  mergeStores:mergeBetaStores,convertLegacy:convertLegacyProgress,
+  migrateLegacy:migrateLegacy};
+accountInit();
+
 /* Short, crisp display titles. A lesson's stored title keeps its
    subtitle ("Item Analysis: Difficulty, Discrimination, Distractors");
    screens show the short name only, the subtitle sits under the lesson
@@ -6316,7 +7213,8 @@ function renderRevision(){
 function renderProgress(){
   var saveNote=$("#progressSaveNote");
   if(saveNote)saveNote.textContent=storageOK
-    ?"Saved on this device. Use Study settings to export a backup."
+    ?(accountUser?"Signed in as "+(accountUser.email||"")+" · "+accountStatusText()+". Export a backup any time in Study settings."
+      :"Saved on this device. Sign in below to sync across devices, or export a backup in Study settings.")
     :"This browser cannot save progress, so changes last for this session only.";
   var done=Object.keys(state.completed),total=LESSONS.length;
   var scoreIds=Object.keys(state.scores);
@@ -6330,7 +7228,7 @@ function renderProgress(){
   function line(label,value){return '<div class="sum-line"><span>'+label+'</span><b>'+value+'</b></div>';}
   var firstDay=Object.keys(store.days).sort()[0];
   var daysStudying=firstDay?Math.round((Date.parse(todayKey())-Date.parse(firstDay))/86400000):0;
-  var exportDue=hasLearnerProgress()&&daysStudying>=7
+  var exportDue=!accountUser&&hasLearnerProgress()&&daysStudying>=7
     &&(!settings.lastExport||Math.round((Date.parse(todayKey())-Date.parse(settings.lastExport))/86400000)>=30);
   var html=(exportDue
     ?'<div class="backup-prompt"><h2>Back up your progress</h2>'
@@ -6970,7 +7868,7 @@ function renderAdmin(){
   var bandALessons=LESSONS.filter(function(l){return l.band==="A";}).length;
   var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
   var linkedMicros=Object.keys(PYQ_BY_MICRO).length;
-  var html='<p class="plain-note">Settings are saved on this device only.'+(storageOK?"":" This browser cannot save them, so changes last for this session only.")+'</p>'
+  var html='<p class="plain-note">'+(accountUser?"Settings sync to your account ("+esc(accountUser.email||"")+").":"Settings are saved on this device only. Sign in below to sync them.")+(storageOK?"":" This browser cannot save them, so changes last for this session only.")+'</p>'
     +'<p class="saved-feedback" id="adminSaved" role="status" aria-live="polite"></p>'
     +'<div class="admin-grid">'
     +'<section class="admin-card" aria-labelledby="adminDailyH"><h2 id="adminDailyH">Daily task</h2>'
@@ -7081,7 +7979,7 @@ function exportAdminJSON(){
   adminBusy=true;
   saveStore();
   var payload={app:"ugc-net-psychology",version:1,exportedAt:new Date().toISOString(),
-    settings:settings,progress:store.progress,days:store.days};
+    settings:settings,progress:store.progress,days:store.days,meta:store.meta||null};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var url=URL.createObjectURL(blob);
   var a=document.createElement("a");
@@ -7145,6 +8043,7 @@ function importAdminJSON(file){
     state.completed=progress.completed;state.scores=progress.scores;
     state.confidence=progress.confidence;state.revision=progress.revision;
     state.interest=progress.interest;state.pyqAttempts=progress.pyqAttempts;
+    state.pyqAttemptAt=progress.pyqAttemptAt||{};
     store.days=sanitizeDays(parsed.days);
     state.pyqFilter=pyqFilterDefault();
     saveStore();
@@ -7194,7 +8093,7 @@ function doAdminConfirm(kind){
   $$("[data-admin-confirm]").forEach(function(b){b.disabled=true;});
   if(kind==="reset-progress"){
     state.completed={};state.scores={};state.confidence={};
-    state.revision={};state.interest={};state.pyqAttempts={};
+    state.revision={};state.interest={};state.pyqAttempts={};state.pyqAttemptAt={};
     store.days={};
     state.pyqFilter=pyqFilterDefault();
     saveStore();

@@ -4,7 +4,7 @@
 // being pinned to a stale cached shell; the cache is only the
 // offline fallback. Static assets use stale-while-revalidate.
 // Bump CACHE on every release that changes the shell files.
-const CACHE = 'net-psychology-v2';
+const CACHE = 'net-psychology-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './assets/icons/icon.svg', './assets/og-image.svg'];
 
 self.addEventListener('install', (event) => {
