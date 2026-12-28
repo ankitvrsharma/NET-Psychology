@@ -27,4 +27,4 @@ Static GitHub Pages, local-first. Progress/settings/bookmarks stay in browser st
 Branch + draft pull request, owner review, merge only after explicit approval. Never merge without approval.
 
 ## Known limits (beta)
-463 micro-topics have core notes but no full lesson; 91 PYQs mapped at topic level; 600 answers verified (others labelled stored/derived); 12 flawed questions not scored; Paper 1 content pending; mastery criteria provisional; analytics pending owner ID.
+430 micro-topics have core notes but no full lesson (123 lessons written); 91 PYQs mapped at topic level; answers to all 2,471 scored PYQs are verified (owner-verified) and count in one PYQ score; 12 questions flawed as printed are not scored, each with its flaw reason; most PYQ explanations use standard wording and were not separately checked (15 marked checked); Paper 1 content pending; mastery criteria provisional; analytics pending owner ID.
