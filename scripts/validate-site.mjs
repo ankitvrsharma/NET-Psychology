@@ -11,6 +11,7 @@ const checks = [
   ['privacy route', /privacy/], ['terms route', /terms/], ['about route', /about/],
   ['no obvious secrets', /^(?!.*(ghp_|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sb_secret_|service_role)).*$/s],
   ['account sync present', /NETPSY_ACCOUNT/],
+  ['wrong-question notebook', /pyqReattempts/],
 ];
 for (const [name, re] of checks) { if (!re.test(html)) { console.error('failed check', name); fail++; } }
 console.log(fail ? `validation failed: ${fail}` : 'validation passed');
