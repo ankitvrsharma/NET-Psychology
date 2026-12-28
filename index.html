@@ -4618,7 +4618,7 @@ function sanitizeRevisionMap(raw,validKey){
   return out;
 }
 function sanitizeProgress(raw){
-  var out={completed:{},scores:{},confidence:{},revision:{},interest:{},pyqAttempts:{},pyqAttemptAt:{},pyqReattempts:{},bookmarks:{},reading:null,recallLog:{},revisionDone:{},recallSession:null};
+  var out={completed:{},scores:{},confidence:{},revision:{},interest:{},coreDone:{},pyqAttempts:{},pyqAttemptAt:{},pyqReattempts:{},bookmarks:{},reading:null,recallLog:{},revisionDone:{},recallSession:null};
   if(!isPlainObj(raw))return out;
   var lessonIds={};LESSONS.forEach(function(l){lessonIds[l.id]=l;});
   if(isPlainObj(raw.completed))Object.keys(raw.completed).forEach(function(id){
@@ -4635,6 +4635,15 @@ function sanitizeProgress(raw){
   });
   out.revision=sanitizeRevisionMap(raw.revision,function(k){return !!lessonIds[k];});
   out.interest=sanitizeRevisionMap(raw.interest,function(k){return !!MICRO_BY_KEY[k];});
+  /* Core-note study (store v3; absent in v1/v2 state and old backups,
+     which migrate to none studied). Keyed by micro-topic, value is
+     the date studied, mirroring completed lessons. Kept for any
+     micro-topic, even one that later gains a lesson, so coverage
+     history is never lost. */
+  if(isPlainObj(raw.coreDone))Object.keys(raw.coreDone).forEach(function(k){
+    var v=raw.coreDone[k];
+    if(MICRO_BY_KEY[k]&&(v===true||validDateKey(v)))out.coreDone[k]=v;
+  });
   if(isPlainObj(raw.bookmarks))Object.keys(raw.bookmarks).forEach(function(k){
     if(raw.bookmarks[k]===true&&(lessonIds[k.slice(7)]||MICRO_BY_KEY[k.slice(6)]))out.bookmarks[k]=true;
   });
@@ -4691,12 +4700,18 @@ function sanitizeDays(raw){
     var d=raw[date];
     if(!validDateKey(date)||!isPlainObj(d))return;
     var lessonList=Array.isArray(d.lessonIds)?d.lessonIds.filter(function(id){return lessonIds[id];}).slice(0,3):[];
-    if(!lessonList.length)return;
+    var coreList=Array.isArray(d.coreKeys)?d.coreKeys.filter(function(k){
+      return MICRO_BY_KEY[k]&&!MICRO_BY_KEY[k].lessonId;}).slice(0,8):[];
+    /* A sprint day can be core-notes-only, so a plan with no lesson
+       is still a plan. Legacy plans (no coreKeys field) keep shape 1
+       and load exactly as saved; new plans carry shape 2. */
+    if(!lessonList.length&&!coreList.length)return;
     var tasks=Array.isArray(d.tasks)?d.tasks.filter(function(t){
       return isPlainObj(t)&&typeof t.id==="string"&&typeof t.type==="string";
     }).map(function(t){
       return {id:t.id,type:t.type,slot:typeof t.slot==="number"?t.slot:0,
         lessonId:lessonIds[t.lessonId]?t.lessonId:null,
+        microKey:MICRO_BY_KEY[t.microKey]?t.microKey:null,
         title:typeof t.title==="string"?t.title.slice(0,160):"",
         detail:typeof t.detail==="string"?t.detail.slice(0,400):"",
         stage:typeof t.stage==="string"?t.stage.slice(0,40):"",
@@ -4708,7 +4723,13 @@ function sanitizeDays(raw){
       if(d.doneArchive[k]===true)archive[k]=true;
     });
     tasks.forEach(function(t){if(t.done)archive[t.id]=true;});
-    out[date]={date:date,lessonIds:lessonList,
+    out[date]={date:date,shape:d.shape===2?2:1,
+      mode:["balanced","focus","sprint"].indexOf(d.mode)>-1?d.mode:"balanced",
+      examDays:typeof d.examDays==="number"&&isFinite(d.examDays)?Math.round(d.examDays):null,
+      conceptTarget:typeof d.conceptTarget==="number"&&d.conceptTarget>=1&&d.conceptTarget<=8?Math.round(d.conceptTarget):null,
+      coreKeys:coreList,
+      coreExcluded:Array.isArray(d.coreExcluded)?d.coreExcluded.filter(function(k){return MICRO_BY_KEY[k];}).slice(0,60):[],
+      lessonIds:lessonList,
       lessonKinds:Array.isArray(d.lessonKinds)?d.lessonKinds.slice(0,3).map(function(k){return k==="revision"?"revision":"new";}):lessonList.map(function(){return "new";}),
       excluded:Array.isArray(d.excluded)?d.excluded.filter(function(id){return lessonIds[id];}):[],
       pyqIds:Array.isArray(d.pyqIds)?d.pyqIds.filter(function(i){return PYQS[i]&&!PYQS[i].quarantine;}).slice(0,20):[],
@@ -4723,17 +4744,19 @@ function sanitizeDays(raw){
   return out;
 }
 function loadStore(){
-  /* Store v2 adds progress.pyqReattempts (wrong-question notebook).
-     v1 state migrates in place: sanitizeProgress defaults the new
-     field to {} and everything else is carried over unchanged. */
-  var fallback={version:2,settings:cloneJSON(DEFAULT_SETTINGS),
+  /* Store v2 added progress.pyqReattempts (wrong-question notebook);
+     v3 adds progress.coreDone (core-note study) and core-note slots
+     in daily plans. v1/v2 state migrates in place: sanitizeProgress
+     defaults the new field to {}, sanitizeDays marks saved plans
+     shape 1 (loaded unchanged), everything else carried over. */
+  var fallback={version:3,settings:cloneJSON(DEFAULT_SETTINGS),
     progress:sanitizeProgress(null),days:{},meta:null};
   try{
     var raw=window.localStorage.getItem(STORE_KEY);
     if(!raw)return fallback;
     var parsed=JSON.parse(raw);
-    if(!isPlainObj(parsed)||(parsed.version!==1&&parsed.version!==2))return fallback;
-    return {version:2,settings:sanitizeSettings(parsed.settings),
+    if(!isPlainObj(parsed)||[1,2,3].indexOf(parsed.version)<0)return fallback;
+    return {version:3,settings:sanitizeSettings(parsed.settings),
       progress:sanitizeProgress(parsed.progress),days:sanitizeDays(parsed.days),
       meta:typeof sanitizeMeta==="function"?sanitizeMeta(parsed.meta):null};
   }catch(e){storageOK=false;return fallback;}
@@ -4745,7 +4768,8 @@ function saveStore(){
   if(typeof state!=="undefined"&&state){
     store.progress={completed:state.completed,scores:state.scores,
       confidence:state.confidence,revision:state.revision,
-      interest:state.interest,pyqAttempts:state.pyqAttempts,
+      interest:state.interest,coreDone:state.coreDone||{},
+      pyqAttempts:state.pyqAttempts,
       pyqAttemptAt:state.pyqAttemptAt||{},
       pyqReattempts:state.pyqReattempts||{},
       bookmarks:state.bookmarks||{},reading:state.reading||null,
@@ -4765,7 +4789,7 @@ function saveStore(){
 /* ================= State (restored from the device-local store) ================= */
 var state={completed:store.progress.completed,scores:store.progress.scores,
   confidence:store.progress.confidence,revision:store.progress.revision,
-  interest:store.progress.interest,current:null,
+  interest:store.progress.interest,coreDone:store.progress.coreDone||{},current:null,
   bookmarks:store.progress.bookmarks||{},reading:store.progress.reading||null,
   recallLog:store.progress.recallLog||{},revisionDone:store.progress.revisionDone||{},
   recallSession:store.progress.recallSession||null,
@@ -4785,7 +4809,8 @@ function byId(id){for(var i=0;i<LESSONS.length;i++)if(LESSONS[i].id===id)return 
    while a learner alternates between them; every beta push is a
    read-modify-write that preserves the root keys.
    Merge rules (union/max, so sync never deletes progress):
-   - completed lessons, bookmarks, PYQ attempts, daily-task ticks: union.
+   - completed lessons, core-note study, bookmarks, PYQ attempts,
+     daily-task ticks: union (earliest studied date kept).
      A PYQ attempt conflict keeps the earliest timestamped attempt, else
      the account's existing attempt.
    - notebook re-attempts: union per question; count is the max of the
@@ -4850,7 +4875,8 @@ function saveStoreSnapshotOnly(){
   store.settings=settings;
   store.progress={completed:state.completed,scores:state.scores,
     confidence:state.confidence,revision:state.revision,
-    interest:state.interest,pyqAttempts:state.pyqAttempts,
+    interest:state.interest,coreDone:state.coreDone||{},
+    pyqAttempts:state.pyqAttempts,
     pyqAttemptAt:state.pyqAttemptAt||{},
     pyqReattempts:state.pyqReattempts||{},
     bookmarks:state.bookmarks||{},reading:state.reading||null,
@@ -4904,6 +4930,11 @@ function mergeBetaStores(localRaw,remoteRaw){
     var a=lp.completed[id],b=rp.completed[id];
     if(a&&b)op.completed[id]=(validDateKey(a)&&validDateKey(b))?(a<b?a:b):(validDateKey(a)?a:b);
     else op.completed[id]=a||b;
+  });
+  Object.keys(lp.coreDone||{}).concat(Object.keys(rp.coreDone||{})).forEach(function(k){
+    var a=(lp.coreDone||{})[k],b=(rp.coreDone||{})[k];
+    if(a&&b)op.coreDone[k]=(validDateKey(a)&&validDateKey(b))?(a<b?a:b):(validDateKey(a)?a:b);
+    else op.coreDone[k]=a||b;
   });
   Object.keys(lp.scores).concat(Object.keys(rp.scores)).forEach(function(id){
     op.scores[id]=Math.max(lp.scores[id]||0,rp.scores[id]||0);
@@ -4995,6 +5026,13 @@ function mergeBetaStores(localRaw,remoteRaw){
     var excluded={};
     (a.excluded||[]).concat(b.excluded||[]).forEach(function(id){excluded[id]=1;});
     merged.excluded=Object.keys(excluded);
+    var coreUnion={};
+    (a.coreKeys||[]).concat(b.coreKeys||[]).forEach(function(k){coreUnion[k]=1;});
+    merged.coreKeys=Object.keys(coreUnion).slice(0,8);
+    var coreEx={};
+    (a.coreExcluded||[]).concat(b.coreExcluded||[]).forEach(function(k){coreEx[k]=1;});
+    merged.coreExcluded=Object.keys(coreEx).slice(0,60);
+    merged.shape=Math.max(a.shape||1,b.shape||1);
     var visited={};
     (a.visitedDue||[]).concat(b.visitedDue||[]).forEach(function(x){visited[x]=1;});
     merged.visitedDue=Object.keys(visited).slice(0,50);
@@ -5017,6 +5055,9 @@ function convertLegacyProgress(root,pathway){
     var learned=accountDateKey(rec.learnedAt)||accountDateKey(rec.recallCompletedAt);
     if(lessonId&&(learned||rec.status==="RETENTION"||rec.status==="MASTERED")){
       progress.completed[lessonId]=learned||true;stats.completed++;
+    }
+    if(!lessonId&&(learned||rec.status==="RETENTION"||rec.status==="MASTERED")){
+      progress.coreDone[key]=learned||true;stats.completed++;
     }
     if(lessonId&&rec.lastConfidence){
       var conf={low:"shaky",medium:"getting",high:"confident"}[rec.lastConfidence];
@@ -5109,7 +5150,8 @@ function applyBetaStore(next){
     store.settings=settings;store.days=clean.days;store.meta=clean.meta;
     state.completed=clean.progress.completed;state.scores=clean.progress.scores;
     state.confidence=clean.progress.confidence;state.revision=clean.progress.revision;
-    state.interest=clean.progress.interest;state.pyqAttempts=clean.progress.pyqAttempts;
+    state.interest=clean.progress.interest;state.coreDone=clean.progress.coreDone||{};
+    state.pyqAttempts=clean.progress.pyqAttempts;
     state.pyqAttemptAt=clean.progress.pyqAttemptAt||{};
     state.pyqReattempts=clean.progress.pyqReattempts||{};
     state.bookmarks=clean.progress.bookmarks;state.reading=clean.progress.reading;
@@ -5267,7 +5309,7 @@ function accountSyncNow(reason){
       applyBetaStore(merged);
     }
     var payload=accountClone(root);
-    payload._beta={version:2,updatedAt:new Date().toISOString(),
+    payload._beta={version:3,updatedAt:new Date().toISOString(),
       store:accountSnapshot()};
     return accountRequest("/rest/v1/learning_state?on_conflict=user_id",{
       method:"POST",
@@ -5870,7 +5912,8 @@ function showView(name){
 function hasLearnerProgress(){
   return Object.keys(state.completed).length>0||Object.keys(state.scores).length>0
     ||Object.keys(state.pyqAttempts).length>0||Object.keys(state.confidence).length>0
-    ||Object.keys(state.revision).length>0||!!state.reading
+    ||Object.keys(state.revision).length>0||Object.keys(state.coreDone||{}).length>0
+    ||Object.keys(state.interest||{}).length>0||!!state.reading
     ||Object.keys(store.days).some(function(d){return store.days[d].completed;});
 }
 function renderOnboarding(){
@@ -5922,6 +5965,7 @@ function startedMicroCount(){
   Object.keys(state.recallLog||{}).forEach(addLesson);
   Object.keys(state.revision||{}).forEach(addLesson);
   Object.keys(state.interest||{}).forEach(function(k){seen[k]=1;});
+  Object.keys(state.coreDone||{}).forEach(function(k){seen[k]=1;});
   Object.keys(state.pyqAttempts||{}).forEach(function(i){
     var q=PYQS[Number(i)];if(q&&q.key)seen[q.key]=1;
   });
@@ -5963,6 +6007,9 @@ function renderNetCountdown(){
       +'<p class="exam-date-error" id="examDateError" role="alert" hidden></p></form>';
   }
   var paceInfo;
+  var modeNow=typeof examMode==="function"?examMode(days):"balanced";
+  var modeTag=modeNow==="sprint"?' <span class="adaptive-pace-pill behind">Final stretch</span>'
+    :modeNow==="focus"?' <span class="adaptive-pace-pill behind">Focus mode</span>':"";
   if(!remaining){
     paceInfo='<span>Pace needed: <b>0 concepts/day</b> (every micro-topic started)</span>'
       +'<span class="adaptive-pace-pill on-track">All started</span>';
@@ -5970,7 +6017,7 @@ function renderNetCountdown(){
     var needed=Math.ceil(remaining/days);
     paceInfo='<span>Pace needed: <b>'+needed+' concept'+(needed===1?"":"s")+'/day</b> ('+remaining+' not started yet)</span>'
       +'<span class="adaptive-pace-pill '+(pace>=needed?"on-track":"behind")+'">'
-      +(pace>=needed?"On track at "+pace+"/day":"Behind at "+pace+"/day")+'</span>';
+      +(pace>=needed?"On track at "+pace+"/day":"Behind at "+pace+"/day")+'</span>'+modeTag;
   }else if(days===0){
     paceInfo='<span>Exam day — revise what is due.</span>';
   }else{
@@ -5992,7 +6039,7 @@ function renderNetCountdown(){
   $$("#netCountdown [data-countdown-pace]").forEach(function(btn){
     btn.addEventListener("click",function(){
       settings.conceptsPerDay=Number(btn.getAttribute("data-countdown-pace"));
-      saveStore();renderNetCountdown();
+      saveStore();regenerateToday();renderNetCountdown();
       var fresh=$('#netCountdown [data-countdown-pace="'+settings.conceptsPerDay+'"]');
       if(fresh)fresh.focus();
     });
@@ -6080,6 +6127,7 @@ function renderChapters(){
   Object.keys(state.confidence||{}).forEach(addLesson);
   Object.keys(state.revision||{}).forEach(addLesson);
   Object.keys(state.interest||{}).forEach(function(k){seen[k]=1;});
+  Object.keys(state.coreDone||{}).forEach(function(k){seen[k]=1;});
   Object.keys(seen).forEach(function(k){
     var m=MICRO_BY_KEY[k];if(m)started[m.u]=(started[m.u]||0)+1;
   });
@@ -6105,6 +6153,7 @@ function microRowHTML(m,rightText,hidePath){
    +lessonStatusHTML(m)
    +bandChipHTML(m.pyq,m.band,m.recent)
    +(l&&state.completed[l.id]?'<span class="chip done">✓ Completed</span>':'')
+   +(!l&&state.coreDone&&state.coreDone[m.key]?'<span class="chip done">✓ Core note studied</span>':'')
    +(queued?'<span class="row-note">In revision queue</span>':'')
    +(rightText?'<span class="row-note">'+esc(rightText)+'</span>':'')
    +'</span>'+chevHTML()+'</button>';
@@ -6984,6 +7033,9 @@ function openPending(m){
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
    +'<div class="lesson-meta"><span class="chip pending">Lesson pending</span>'+bandChipHTML(m.pyq,m.band,m.recent)+'</div>'
    +'<p class="plain-note">No lesson has been written for this micro-topic yet. The core note and mapped PYQs below are the study route today.</p>'
+   +(state.coreDone&&state.coreDone[m.key]
+     ?'<p><span class="chip done">✓ Core note studied'+(validDateKey(state.coreDone[m.key])?" · "+formatDateKey(state.coreDone[m.key]):"")+'</span></p>'
+     :'<p><button class="btn ghost" type="button" id="coreStudiedBtn">Mark core note studied</button></p>')
    +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)
    +'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQ set</button>'
    +'<button class="btn ghost" type="button" data-nav="today">Today’s plan</button></div>'
@@ -7007,6 +7059,12 @@ function openPending(m){
    +'<button class="btn ghost" data-nav="home">View all chapters</button></p>';
   showView("lesson");
   document.title=shortTaxonomyTitle(m.mt)+" — UGC NET Psychology";
+  var coreBtn=$("#coreStudiedBtn");
+  if(coreBtn)coreBtn.addEventListener("click",function(){
+    markCoreStudied(m.key);
+    showToast("Core note marked studied. Revision scheduled in 3 days.",{key:"core-studied"});
+    openPending(m);
+  });
   $$("[data-pending-rev]").forEach(function(b){
     b.addEventListener("click",function(){
       var label=b.getAttribute("data-revlabel").replace(/^Revise /,"");
@@ -7534,10 +7592,12 @@ function renderProgress(){
     +'<div class="summary-list">'
     +line("Today",tp.done+" of "+tp.total+" tasks · streak "+streak+" day"+(streak===1?"":"s"))
     +line("Lessons completed",done.length+" of "+total+" available ("+total+" of "+TOTAL_MICROS+" micro-topics)")
+    +line("Micro-topics started",startedMicroCount()+" of "+TOTAL_MICROS)
+    +line("Core notes studied",Object.keys(state.coreDone||{}).filter(function(k){return MICRO_BY_KEY[k]&&!MICRO_BY_KEY[k].lessonId;}).length+" of "+(TOTAL_MICROS-total)+" without a lesson")
     +line("Most-asked lessons (asked 8+ times)",bandALessons+" of "+bandAMicros+" micro-topics")
     +line("Average best quiz score",pct==null?"—":pct+"%")
     +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s")
-      +(pendingSaved.length?" ("+pendingSaved.length+" lesson-pending saved, not studied)":""))
+      +(pendingSaved.length?" ("+pendingSaved.filter(function(k){return !(state.coreDone&&state.coreDone[k]);}).length+" lesson-pending saved, not studied)":""))
     +line("PYQ score",ps.attempted?ps.correct+" / "+ps.attempted+" ("+Math.round(ps.correct/ps.attempted*100)+"%)":"—")
     +line("PYQs attempted",ps.attempted+" of "+PYQS.length+" · "+ps.paperCount+" of "+PYQ_SESSIONS.length+" papers")
     +(function(){var nb=pyqNotebookCounts();
@@ -7573,7 +7633,7 @@ function renderProgress(){
       }).join("");
     rows+=pendingSaved.map(function(key){
         var m=microByKey(key);
-        return m?microRowHTML(m,"Saved · "+dueLabel(state.interest[key].due||null)):"";
+        return m?microRowHTML(m,(state.coreDone&&state.coreDone[key]?"Studied · revise ":"Saved · ")+dueLabel(state.interest[key].due||null)):"";
       }).join("");
     html+=(idList.length||pendingSaved.length)?'<div class="list-rows">'+rows+'</div>'
       :'<p class="row-note">Rate confidence in a lesson to see it here.</p>';
@@ -7658,8 +7718,34 @@ function examDaysLeft(){
   var ms=Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]);
   return Math.round(ms/86400000);
 }
+/* Exam-proximity triage. Thresholds: over 60 days (or no date) is
+   balanced coverage — at the default 3 concepts/day, 60 days still
+   covers 180 new micro-topics, so breadth wins. At 31-60 days
+   (focus) the remaining syllabus no longer fits at a comfortable
+   pace for most learners, so most-asked topics go first and the
+   concept target rises toward the pace actually needed. At 30
+   days or fewer (sprint/final stretch) a new low-yield lesson
+   (priority score under 8, roughly band C or below) costs about
+   five core notes, so the lesson slot converts to core-note
+   coverage, PYQs and revision unless the next lesson is itself
+   most-asked. A past exam date is balanced again: the pace card
+   prompts for the next date. */
+function examMode(days){
+  if(days==null||days<0||days>60)return "balanced";
+  return days<=30?"sprint":"focus";
+}
+function remainingMicros(){
+  return Math.max(0,TOTAL_MICROS-startedMicroCount());
+}
+function conceptTargetFor(mode,days){
+  var base=[3,5,8].indexOf(settings.conceptsPerDay)>-1?settings.conceptsPerDay:3;
+  if(mode==="balanced"||!days||days<=0)return base;
+  var needed=Math.ceil(remainingMicros()/days);
+  return Math.max(base,Math.min(needed,8));
+}
 function lessonComparator(a,b){
-  if(settings.priority==="syllabus")return syllabusOrder(a)-syllabusOrder(b);
+  if(settings.priority==="syllabus"&&examMode(examDaysLeft())==="balanced")
+    return syllabusOrder(a)-syllabusOrder(b);
   /* Weak spots in most-asked topics come first, especially near the exam. */
   var days=examDaysLeft();
   if(settings.priority!=="syllabus"){
@@ -7704,8 +7790,71 @@ function whyChosen(l,kind){
   else if(settings.priority==="syllabus")bits.push("Next unstudied lesson in chapter order");
   else if(settings.priority==="weakest")bits.push("Weakest confidence first, then PYQ frequency ("+freqText(l.pyq,l.recent)+")");
   else if(isWeakLesson(l)&&(l.band==="A"||l.band==="B"))bits.push("Weak spot in a most-asked topic — worth fixing first ("+freqText(l.pyq,l.recent)+")");
+  else if(examMode(examDaysLeft())!=="balanced")
+    bits.push("Most-asked first — exam in "+examDaysLeft()+" days ("+freqText(l.pyq,l.recent)+", recent papers weighted)");
   else bits.push("Highest-priority lesson not yet studied — "+freqText(l.pyq,l.recent)+", recent papers weighted");
   return bits.join(" · ")+".";
+}
+/* Core-note rotation: the 430 lesson-less micro-topics join Today
+   beside the lesson, so a diligent day covers new concepts at the
+   pace the exam card promises (concepts/day), not lessons alone.
+   Candidates are lesson-less micros with a core note, not yet
+   studied (coreDone) and not already queued for revision
+   (interest) — queued micros surface through the revision task
+   instead of being re-served as new. Balanced days interleave
+   chapters; focus/sprint days take strict priority order
+   (all-time + 2x last-5-papers). A focus chapter restricts core
+   notes too, widening only when it runs out. */
+var CORE_MINS=4;
+function coreCandidates(){
+  var pool=MICRO_INDEX.filter(function(m){
+    return !m.lessonId&&typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key]
+      &&!(state.coreDone&&state.coreDone[m.key])&&!state.interest[m.key];
+  });
+  if(settings.priority==="syllabus"&&examMode(examDaysLeft())==="balanced")
+    pool.sort(function(a,b){return a.u-b.u||a.t-b.t||a.m-b.m;});
+  else pool.sort(function(a,b){return byPriority(a,b)||a.u-b.u||a.t-b.t||a.m-b.m;});
+  var focus=settings.focusUnit!=="all"?Number(settings.focusUnit):null;
+  if(focus){
+    var inFocus=pool.filter(function(m){return m.u===focus;});
+    if(inFocus.length)pool=inFocus.concat(pool.filter(function(m){return m.u!==focus;}));
+  }
+  return pool;
+}
+function pickCoreKeys(wanted,mode,exclude,usedChapters){
+  var pool=coreCandidates(),picked=[],chapters=(usedChapters||[]).slice();
+  var interleave=mode==="balanced"&&settings.priority!=="syllabus"&&settings.focusUnit==="all";
+  while(picked.length<wanted){
+    var avail=pool.filter(function(m){
+      return picked.indexOf(m.key)<0&&exclude.indexOf(m.key)<0;});
+    if(!avail.length)break;
+    var next=null;
+    if(interleave)
+      next=avail.filter(function(m){return chapters.indexOf(m.u)<0;})[0]||null;
+    if(!next)next=avail[0];
+    picked.push(next.key);chapters.push(next.u);
+  }
+  return picked;
+}
+function markCoreStudied(key,skipTick){
+  var m=MICRO_BY_KEY[key];if(!m)return;
+  state.coreDone=state.coreDone||{};
+  if(!state.coreDone[key])state.coreDone[key]=todayKey();
+  if(!state.interest[key])
+    state.interest[key]={days:3,label:"in 3 days",due:addDaysKey(todayKey(),3)};
+  saveStore();
+  if(!skipTick)tickTodayCore(key);
+  try{renderHome();}catch(e){}
+}
+function tickTodayCore(key){
+  var plan=store.days[todayKey()];if(!plan)return;
+  var changed=false;
+  plan.tasks.forEach(function(t){
+    if(t.type==="core"&&t.microKey===key&&!t.done){
+      t.done=true;t.source="auto";plan.doneArchive[t.id]=true;changed=true;
+    }
+  });
+  if(changed){updateDayCompletion(plan);saveStore();refreshTodayUI();}
 }
 function pyqNoteFor(ids,lesson){
   var comp={micro:0,topic:0,unit:0,bank:0,alreadyAttempted:0};
@@ -7764,42 +7913,58 @@ function lessonSlotMins(l,includeRecall,includePractice){
     +(includeRecall?recallPromptsOf(l).length*2:0)
     +(includePractice?l.quiz.length:0);
 }
-function sizedPlanShape(lessonIds,doneArchive){
+function sizedPlanShape(lessonIds,coreWanted,doneArchive,mode){
   var budget=planBudgetMins();
   var includeRecall=settings.recall,includePractice=settings.practice;
   var due=dueItemsToday();
   var revisionMins=due.length?Math.min(15,due.length*3):0;
-  var ids=lessonIds.slice();
+  var ids=lessonIds.slice(),core=Math.max(0,coreWanted||0);
   function slotsMins(list,rec,prac){
     return list.reduce(function(a,id){
       var l=byId(id);return a+(l?lessonSlotMins(l,rec,prac):0);
     },0);
   }
-  function total(list,pyqN,rec,prac){
-    return slotsMins(list,rec,prac)+revisionMins+Math.round(pyqN*1.5);
+  function total(list,coreN,pyqN,rec,prac){
+    return slotsMins(list,rec,prac)+coreN*CORE_MINS+revisionMins
+      +Math.round(pyqN*1.5);
   }
-  while(ids.length>1&&total(ids,5,includeRecall,includePractice)>budget
+  while(ids.length>1&&total(ids,core,5,includeRecall,includePractice)>budget
         &&!(doneArchive&&doneArchive["learn-"+(ids.length-1)]))
     ids.pop();
-  if(total(ids,5,includeRecall,includePractice)>budget&&includePractice)
+  if(mode==="balanced"){
+    /* The concept target is the pace promise, so the PYQ set
+       shrinks toward five before a core note drops; recall and
+       practice yield last. The mode line says when minutes, not
+       the concept target, set today's count. */
+    while(core>1&&total(ids,core,5,includeRecall,includePractice)>budget)
+      core--;
+  }else{
+    /* Triage trades site-written practice, then core breadth above
+       two, then recall, before the PYQ set shrinks below five. */
+    if(total(ids,core,5,includeRecall,includePractice)>budget&&includePractice)
+      includePractice=false;
+    while(core>2&&total(ids,core,5,includeRecall,includePractice)>budget)core--;
+    if(total(ids,core,5,includeRecall,includePractice)>budget&&includeRecall)
+      includeRecall=false;
+    while(core>1&&total(ids,core,5,includeRecall,includePractice)>budget)core--;
+  }
+  if(total(ids,core,5,includeRecall,includePractice)>budget&&includePractice)
     includePractice=false;
-  if(total(ids,5,includeRecall,includePractice)>budget&&includeRecall)
+  if(total(ids,core,5,includeRecall,includePractice)>budget&&includeRecall)
     includeRecall=false;
-  var room=budget-slotsMins(ids,includeRecall,includePractice)-revisionMins;
-  var pyqCount=5;
-  [20,15,10,5].forEach(function(step){
-    if(step<=settings.pyqsPerDay&&Math.round(step*1.5)<=room&&step>pyqCount)
-      pyqCount=step;
-  });
-  if(settings.pyqsPerDay<pyqCount)pyqCount=settings.pyqsPerDay;
-  /* A 15-minute day cannot hold a lesson plus 5 PYQs; shrink the
-     set rather than pretend the estimate fits. */
-  if(total(ids,pyqCount,includeRecall,includePractice)>budget)
-    pyqCount=Math.max(2,Math.floor(room/1.5));
-  return {lessonIds:ids,pyqCount:pyqCount,
+  while(core>0&&total(ids,core,5,includeRecall,includePractice)>budget
+        &&!(doneArchive&&doneArchive["core-"+(core-1)]))
+    core--;
+  var room=budget-slotsMins(ids,includeRecall,includePractice)
+    -core*CORE_MINS-revisionMins;
+  var pyqCount=Math.min(settings.pyqsPerDay,Math.floor(room/1.5));
+  if(pyqCount<5)pyqCount=Math.max(2,Math.floor(room/1.5));
+  if(pyqCount>settings.pyqsPerDay)pyqCount=settings.pyqsPerDay;
+  return {lessonIds:ids,coreCount:core,pyqCount:pyqCount,
     includeRecall:includeRecall,includePractice:includePractice,
-    estMins:total(ids,pyqCount,includeRecall,includePractice),budget:budget};
+    estMins:total(ids,core,pyqCount,includeRecall,includePractice),budget:budget};
 }
+
 function buildTasks(plan,doneArchive){
   var tasks=[];
   plan.lessonIds.forEach(function(id,slot){
@@ -7808,6 +7973,16 @@ function buildTasks(plan,doneArchive){
       title:(plan.lessonKinds[slot]==="revision"?"Revise: ":"Learn: ")+lessonShortTitle(l),
       detail:whyChosen(l,plan.lessonKinds[slot]),
       mins:l.mins||8});
+  });
+  (plan.coreKeys||[]).forEach(function(key,slot){
+    var m=MICRO_BY_KEY[key];if(!m)return;
+    tasks.push({id:"core-"+slot,type:"core",slot:slot,lessonId:null,microKey:key,
+      stage:"Understand · Core note",
+      title:"Core note: "+shortTaxonomyTitle(m.mt),
+      detail:"No full lesson yet — core note plus its PYQs. Chapter "+m.u+" · "
+        +shortTaxonomyTitle(m.tt)+" · "+freqText(m.pyq,m.recent)
+        +". Tick when studied; revision is scheduled in 3 days.",
+      mins:CORE_MINS});
   });
   if(plan.includeRecall!=null?plan.includeRecall:settings.recall)plan.lessonIds.forEach(function(id,slot){
     var l=byId(id);if(!l)return;
@@ -7830,13 +8005,15 @@ function buildTasks(plan,doneArchive){
       mins:l.quiz.length});
   });
   var attempted=plan.pyqIds.filter(function(i){return state.pyqAttempts[i]!=null;}).length;
-  tasks.push({id:"pyqs",type:"pyqs",slot:0,lessonId:plan.lessonIds[0]||null,stage:"Apply · PYQs",
+  tasks.push({id:"pyqs",type:"pyqs",slot:0,lessonId:plan.lessonIds[0]||null,
+    microKey:(plan.coreKeys||[])[0]||null,stage:"Apply · PYQs",
     title:"PYQs — "+plan.pyqIds.length+" questions",
     detail:"Attempted "+attempted+" of "+plan.pyqIds.length+".",
     mins:Math.round(plan.pyqIds.length*1.5)});
   tasks.forEach(function(t){
     t.done=!!doneArchive[t.id];t.source=t.done?"kept":"";
     if(t.type==="learn"&&state.completed[t.lessonId]===todayKey()&&!t.done){t.done=true;t.source="auto";}
+    if(t.type==="core"&&state.coreDone&&state.coreDone[t.microKey]===todayKey()&&!t.done){t.done=true;t.source="auto";}
     if(t.type==="pyqs"&&plan.pyqIds.length&&attempted>=plan.pyqIds.length&&!t.done){t.done=true;t.source="auto";}
   });
   return tasks;
@@ -7854,9 +8031,13 @@ function buildTodayPlan(old){
     (old.tasks||[]).forEach(function(t){if(t.done)doneArchive[t.id]=true;});
   }
   var excluded=old?(old.excluded||[]).slice():[];
+  var coreExcluded=old?(old.coreExcluded||[]).slice():[];
+  var days=examDaysLeft(),mode=examMode(days);
+  var target=conceptTargetFor(mode,days);
   var cand=candidateSequence();
   var lessonIds=[],lessonKinds=[];
-  for(var slot=0;slot<settings.lessonsPerDay;slot++){
+  var slotsWanted=mode==="sprint"?1:settings.lessonsPerDay;
+  for(var slot=0;slot<slotsWanted;slot++){
     var keepId=null;
     if(old&&old.lessonIds[slot]&&doneArchive["learn-"+slot]&&byId(old.lessonIds[slot])
        &&lessonIds.indexOf(old.lessonIds[slot])<0)keepId=old.lessonIds[slot];
@@ -7872,18 +8053,51 @@ function buildTodayPlan(old){
       if(next)lessonIds.push(next.id);
     }
   }
-  var shape=sizedPlanShape(lessonIds,doneArchive);
+  /* Sprint gate: a new low-yield lesson converts to core-note
+     coverage while unstudied core notes remain. A ticked lesson
+     is never taken away. */
+  var gated=false;
+  if(mode==="sprint"&&lessonIds.length&&!doneArchive["learn-0"]){
+    var primary0=byId(lessonIds[0]);
+    if(primary0&&priorityOf(primary0)<8&&coreCandidates().length){
+      lessonIds=[];gated=true;
+    }
+  }
+  var coreAvail=coreCandidates().length;
+  var coreWanted=coreAvail?Math.min(8,Math.max(1,target-lessonIds.length)):0;
+  var shape=sizedPlanShape(lessonIds,coreWanted,doneArchive,mode);
   lessonIds=shape.lessonIds;
   lessonKinds=lessonIds.map(function(id){return state.completed[id]?"revision":"new";});
+  /* Ticked core slots survive a regenerate, in their slots. */
+  var keptCore=[];
+  if(old&&old.coreKeys)old.coreKeys.forEach(function(key,slot){
+    if(doneArchive["core-"+slot]&&MICRO_BY_KEY[key]&&keptCore.indexOf(key)<0)
+      keptCore.push(key);
+  });
+  var coreCount=Math.max(shape.coreCount,keptCore.length);
+  var usedChapters=lessonIds.map(function(id){return byId(id).unit;})
+    .concat(keptCore.map(function(k){return MICRO_BY_KEY[k].u;}));
+  var coreKeys=keptCore.concat(pickCoreKeys(
+    Math.max(0,coreCount-keptCore.length),mode,
+    coreExcluded.concat(keptCore),usedChapters));
   var primary=byId(lessonIds[0]);
+  var anchor=primary;
+  if(!anchor&&coreKeys.length){
+    var am=MICRO_BY_KEY[coreKeys[0]];
+    anchor={id:am.key,microKey:am.key,unit:am.u,topicId:am.t,micro:am.mt,topic:am.tt};
+  }
+  if(!anchor)anchor=LESSONS[0];
   var pyqSel;
   if(old&&doneArchive["pyqs"]&&old.pyqIds&&old.pyqIds.length){
     pyqSel={ids:old.pyqIds.slice(),note:old.pyqNote};
   }else{
-    pyqSel=selectDailyPYQs(primary,shape.pyqCount);
+    pyqSel=selectDailyPYQs(anchor,shape.pyqCount);
   }
-  var plan={date:date,lessonIds:lessonIds,lessonKinds:lessonKinds,excluded:excluded,
-    pyqIds:pyqSel.ids,pyqNote:pyqSel.note,lessonNote:cand.note,
+  var plan={date:date,shape:2,mode:mode,examDays:days,conceptTarget:target,
+    lessonIds:lessonIds,lessonKinds:lessonKinds,excluded:excluded,
+    coreKeys:coreKeys,coreExcluded:coreExcluded,
+    pyqIds:pyqSel.ids,pyqNote:pyqSel.note,
+    lessonNote:cand.note+(gated?" No new lesson today: the next one is low-yield this close to the exam, so core notes and PYQs carry the day.":""),
     includeRecall:shape.includeRecall,includePractice:shape.includePractice,
     tasks:[],doneArchive:doneArchive,
     visitedDue:old?(old.visitedDue||[]).slice():[],completed:false};
@@ -7893,6 +8107,7 @@ function buildTodayPlan(old){
   saveStore();
   return plan;
 }
+
 function ensureTodayPlan(){
   var date=todayKey(),plan=store.days[date];
   if(!plan||!plan.lessonIds||!plan.lessonIds.length)return buildTodayPlan(null);
@@ -7900,6 +8115,11 @@ function ensureTodayPlan(){
      task names, and rebuild an oversized plan nobody has started. */
   var titlesChanged=false;
   (plan.tasks||[]).forEach(function(t){
+    if(t.type==="core"&&t.microKey&&MICRO_BY_KEY[t.microKey]){
+      var freshCore="Core note: "+shortTaxonomyTitle(MICRO_BY_KEY[t.microKey].mt);
+      if(t.title!==freshCore){t.title=freshCore;titlesChanged=true;}
+      return;
+    }
     var l=t.lessonId?byId(t.lessonId):null;if(!l)return;
     var fresh=null;
     if(t.type==="learn")fresh=((plan.lessonKinds[t.slot]==="revision")?"Revise: ":"Learn: ")+lessonShortTitle(l);
@@ -7926,7 +8146,10 @@ function ensureTodayPlan(){
   var started=(plan.tasks||[]).some(function(t){
     return t.done&&t.source!=="auto-none"&&t.source!=="auto";});
   var estMins=(plan.tasks||[]).reduce(function(a,t){return a+(t.mins||0);},0);
-  if(!started&&estMins>planBudgetMins()+5)return buildTodayPlan(plan);
+  /* Legacy (shape 1) plans stay exactly as saved today, started or
+     not; the core-note rotation starts with the next plan. Only
+     new-shape unstarted oversized plans rebuild. */
+  if(plan.shape===2&&!started&&estMins>planBudgetMins()+5)return buildTodayPlan(plan);
   /* Keep the revision task honest if due items appear/disappear during the day. */
   var due=dueItemsToday();
   var revTask=null;
@@ -7972,15 +8195,24 @@ function currentStreak(){
   return streak;
 }
 function setTaskDone(plan,taskId,done,source){
-  var changed=false;
+  var changed=false,coreTask=null;
   plan.tasks.forEach(function(t){
-    if(t.id===taskId&&t.done!==done){t.done=done;t.source=source||"manual";changed=true;}
+    if(t.id===taskId){
+      if(t.done!==done){t.done=done;t.source=source||"manual";changed=true;}
+      if(t.type==="core")coreTask=t;
+    }
   });
   if(done)plan.doneArchive[taskId]=true;else delete plan.doneArchive[taskId];
+  if(changed&&coreTask&&coreTask.microKey){
+    if(done)markCoreStudied(coreTask.microKey,true);
+    else if(state.coreDone&&state.coreDone[coreTask.microKey]===todayKey())
+      delete state.coreDone[coreTask.microKey];
+  }
   updateDayCompletion(plan);
   saveStore();
   return changed;
 }
+
 function tickTodayTask(type,lessonId){
   var plan=ensureTodayPlan(),changed=false;
   plan.tasks.forEach(function(t){
@@ -8037,7 +8269,39 @@ function swapLesson(slot){
   if(swapBtn)swapBtn.focus();
   showToast("Lesson swapped to "+lessonShortTitle(next)+".",{key:"lesson-swapped"});
 }
+function swapCore(slot){
+  var plan=ensureTodayPlan();
+  var oldKey=(plan.coreKeys||[])[slot];
+  if(!oldKey)return;
+  plan.coreExcluded=plan.coreExcluded||[];
+  if(plan.coreExcluded.indexOf(oldKey)<0)plan.coreExcluded.push(oldKey);
+  var usedChapters=plan.lessonIds.map(function(id){var l=byId(id);return l?l.unit:null;})
+    .concat(plan.coreKeys.filter(function(k,i){return i!==slot;})
+      .map(function(k){return MICRO_BY_KEY[k].u;}));
+  var next=pickCoreKeys(1,plan.mode||"balanced",
+    plan.coreExcluded.concat(plan.coreKeys),usedChapters)[0];
+  if(!next){
+    plan.coreExcluded=[];
+    next=pickCoreKeys(1,plan.mode||"balanced",plan.coreKeys,usedChapters)[0];
+  }
+  if(!next)return;
+  plan.coreKeys[slot]=next;
+  var archive={};
+  Object.keys(plan.doneArchive).forEach(function(k){archive[k]=true;});
+  plan.tasks.forEach(function(t){if(t.done)archive[t.id]=true;});
+  plan.doneArchive=archive;
+  plan.tasks=buildTasks(plan,archive);
+  updateDayCompletion(plan);
+  store.days[plan.date]=plan;
+  saveStore();
+  if($("#view-today").classList.contains("on"))renderToday();
+  var swapBtn=$('[data-swap-core="'+slot+'"]');
+  if(swapBtn)swapBtn.focus();
+  showToast("Core note swapped to "+shortTaxonomyTitle(MICRO_BY_KEY[next].mt)+".",{key:"core-swapped"});
+}
 function taskActionHTML(t){
+  if(t.type==="core")
+    return '<button class="btn" type="button" data-micro="'+t.microKey+'">Open core note</button>';
   if(t.type==="learn")
     return '<button class="btn" type="button" data-lesson="'+t.lessonId+'">Open lesson</button>';
   if(t.type==="recall")
@@ -8081,6 +8345,36 @@ function completeBannerHTML(plan){
   return '<div class="complete-banner"><h2>Today complete ✓</h2>'
     +'<p>Streak: '+streak+' day'+(streak===1?"":"s")+'. New plan after midnight.</p></div>';
 }
+function modeLineHTML(plan){
+  if(plan.shape!==2)
+    return '<p class="row-note">Saved plan from before core-note rotation — the new rotation starts with your next plan.</p>';
+  var parts=[];
+  if(plan.lessonIds.length)parts.push(plan.lessonIds.length+" lesson"+(plan.lessonIds.length===1?"":"s"));
+  if((plan.coreKeys||[]).length)parts.push(plan.coreKeys.length+" core note"+(plan.coreKeys.length===1?"":"s"));
+  if(plan.pyqIds.length)parts.push(plan.pyqIds.length+" PYQs");
+  var comp=parts.join(" + ");
+  var started=startedMicroCount(),remaining=remainingMicros();
+  var concepts=plan.lessonIds.length+(plan.coreKeys||[]).length;
+  var days=plan.examDays;
+  var needed=days&&days>0?Math.ceil(remaining/days):null;
+  var line;
+  if(plan.mode==="sprint")
+    line="Exam in "+days+" day"+(days===1?"":"s")+" — final stretch: most-asked core notes, PYQs and revision first. Today: "+comp+".";
+  else if(plan.mode==="focus")
+    line="Exam in "+days+" days — focus mode: most-asked topics first. Today: "+comp+".";
+  else if(days==null)
+    line="No exam date set — balanced coverage. Today: "+comp+".";
+  else
+    line="Exam in "+days+" days — balanced coverage. Today: "+comp+".";
+  line+=" "+started+" of "+TOTAL_MICROS+" micro-topics started.";
+  if(needed!=null&&plan.mode!=="balanced")
+    line+=" Pace needed "+needed+" concepts/day; today fits "+concepts
+      +" in "+settings.minutesTarget+" minutes.";
+  else if(plan.conceptTarget&&concepts<plan.conceptTarget)
+    line+=" Target "+plan.conceptTarget+" concepts/day; your "
+      +settings.minutesTarget+"-minute budget fits "+concepts+" today.";
+  return '<p>'+esc(line)+'</p>';
+}
 function renderToday(){
   var plan=ensureTodayPlan(),tp=todayProgress(plan),streak=currentStreak();
   var lessons=plan.lessonIds.map(byId).filter(Boolean);
@@ -8091,12 +8385,23 @@ function renderToday(){
     +'<div class="today-bar" id="todayBar" role="progressbar" aria-valuenow="'+tp.pct+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+tp.done+' of '+tp.total+' tasks" aria-label="Today\'s tasks completed" style="background:var(--bar-track)"><i id="todayBarFill" style="transform:scaleX('+(tp.total?tp.done/tp.total:0)+');background:var(--blue)"></i></div>'
     +(tp.mins>settings.minutesTarget
       ?'<p>Over your '+settings.minutesTarget+'-minute target — reduce plan size in <button class="link-btn" type="button" data-nav="settings">Study settings</button>.</p>':"")
+    +modeLineHTML(plan)
     +(plan.lessonNote?'<p>'+esc(plan.lessonNote)+'</p>':"")
     +lessons.map(function(l,slot){
         return '<p><strong>'+(plan.lessonKinds[slot]==="revision"?"Revision lesson":"Today\'s lesson")+(lessons.length>1?" "+(slot+1):"")+':</strong> '
           +esc(lessonShortTitle(l))+' — Chapter '+l.unit+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" · "+esc(l.micro))+' '
           +bandChipHTML(l.pyq,l.band,l.recent)+' '
           +'<button class="btn ghost" type="button" data-swap-slot="'+slot+'" style="padding:7px 14px;font-size:13.5px">Swap lesson</button></p>';
+      }).join("")
+    +(plan.coreKeys||[]).map(function(key,slot){
+        var m=MICRO_BY_KEY[key];if(!m)return "";
+        var coreTask=plan.tasks.filter(function(t){return t.id==="core-"+slot;})[0];
+        return '<p><strong>Core note'+((plan.coreKeys.length>1)?" "+(slot+1):"")+':</strong> '
+          +esc(shortTaxonomyTitle(m.mt))+' — Chapter '+m.u+' · '+esc(shortTaxonomyTitle(m.tt))+' '
+          +bandChipHTML(m.pyq,m.band,m.recent)+' '
+          +(!(coreTask&&coreTask.done)
+            ?'<button class="btn ghost" type="button" data-swap-core="'+slot+'" style="padding:7px 14px;font-size:13.5px">Swap</button>':"")
+          +'</p>';
       }).join("")
     +'<p class="row-note">Tasks tick as you finish them. You can also tick them yourself.</p>'
     +'</div>'
@@ -8186,7 +8491,9 @@ function renderAdmin(){
       selectControl("pyqsPerDay",[[5,"5 PYQs"],[10,"10 PYQs"],[15,"15 PYQs"],[20,"20 PYQs"]],"PYQs per day"))
     +settingRow("minutesTarget","Minutes target","Between 10 and 180 minutes. Today’s estimate is shown against this.",
       '<input type="number" id="set-minutesTarget" data-setting="minutesTarget" aria-describedby="help-minutesTarget" min="10" max="180" step="5" value="'+settings.minutesTarget+'">')
-    +settingRow("examDate","Exam date","Optional. Shown as a countdown on Today; weak most-asked topics move first as it nears.",
+    +settingRow("conceptsPerDay","New concepts per day","Lessons plus core notes. Minutes cap what fits; the plan says when they bind.",
+      selectControl("conceptsPerDay",[[3,"3 concepts"],[5,"5 concepts"],[8,"8 concepts"]],"New concepts per day"))
+    +settingRow("examDate","Exam date","Optional. Within 60 days Today focuses on most-asked topics; within 30, core notes, PYQs and revision come first.",
       '<input type="date" id="set-examDate" data-setting="examDate" aria-describedby="help-examDate" value="'+esc(settings.examDate||"")+'">')
     +settingRow("confidenceLevel","Starting point","From setup. Final revision leads Today with your weakest topics.",
       selectControl("confidenceLevel",[["","Prefer not to say"],["starting","Just starting"],["some","Some revision done"],["final","Final revision"]],"Starting point"))
@@ -8262,7 +8569,7 @@ function onSettingChange(key,value){
   settings[key]=value;
   saveStore();
   applyDisplaySettings();
-  var dailyKeys=["lessonsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","examDate","confidenceLevel","minutesTarget"];
+  var dailyKeys=["lessonsPerDay","pyqsPerDay","conceptsPerDay","recall","practice","focusUnit","priority","examDate","confidenceLevel","minutesTarget"];
   if(key==="confidenceLevel"&&value==="final")settings.priority="weakest";
   if(dailyKeys.indexOf(key)>-1){
     regenerateToday();
@@ -8284,7 +8591,7 @@ function exportAdminJSON(){
   if(adminBusy)return;
   adminBusy=true;
   saveStore();
-  var payload={app:"ugc-net-psychology",version:2,exportedAt:new Date().toISOString(),
+  var payload={app:"ugc-net-psychology",version:3,exportedAt:new Date().toISOString(),
     settings:settings,progress:store.progress,days:store.days,meta:store.meta||null};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var url=URL.createObjectURL(blob);
@@ -8299,7 +8606,7 @@ function exportAdminJSON(){
 function validateImport(parsed){
   if(!isPlainObj(parsed))return "the file is not a backup";
   if(parsed.app!=="ugc-net-psychology")return "it is not a UGC NET Psychology backup";
-  if(parsed.version!==1&&parsed.version!==2)return "this backup version is not supported"; /* v1 backups predate the notebook and import with empty re-attempt history */
+  if([1,2,3].indexOf(parsed.version)<0)return "this backup version is not supported"; /* v1 predates the notebook, v2 predates core-note study; both import with those histories empty */
   if(!isPlainObj(parsed.settings))return "settings are missing";
   var st=parsed.settings;
   if(st.lessonsPerDay!=null&&[1,2,3].indexOf(st.lessonsPerDay)<0)return "lessons per day must be 1, 2 or 3";
@@ -8348,7 +8655,8 @@ function importAdminJSON(file){
     var progress=sanitizeProgress(parsed.progress);
     state.completed=progress.completed;state.scores=progress.scores;
     state.confidence=progress.confidence;state.revision=progress.revision;
-    state.interest=progress.interest;state.pyqAttempts=progress.pyqAttempts;
+    state.interest=progress.interest;state.coreDone=progress.coreDone||{};
+    state.pyqAttempts=progress.pyqAttempts;
     state.pyqAttemptAt=progress.pyqAttemptAt||{};
     state.pyqReattempts=progress.pyqReattempts||{};
     state.bookmarks=progress.bookmarks;state.reading=progress.reading;
@@ -8404,7 +8712,8 @@ function doAdminConfirm(kind){
   $$("[data-admin-confirm]").forEach(function(b){b.disabled=true;});
   if(kind==="reset-progress"){
     state.completed={};state.scores={};state.confidence={};
-    state.revision={};state.interest={};state.pyqAttempts={};state.pyqAttemptAt={};
+    state.revision={};state.interest={};state.coreDone={};
+    state.pyqAttempts={};state.pyqAttemptAt={};
     state.pyqReattempts={};notebookReveal={};
     store.days={};
     state.pyqFilter=pyqFilterDefault();
@@ -9344,6 +9653,13 @@ document.addEventListener("click",function(e){
   if(un){showUnit(Number(un.getAttribute("data-unit")));return;}
   var az=e.target.closest("[data-az]");
   if(az){showAZ(az.getAttribute("data-az"));return;}
+  var swapCoreBtn=e.target.closest("[data-swap-core]");
+  if(swapCoreBtn){
+    if(swapCoreBtn.disabled)return;
+    swapCoreBtn.disabled=true;
+    swapCore(Number(swapCoreBtn.getAttribute("data-swap-core")));
+    return;
+  }
   var swap=e.target.closest("[data-swap-slot]");
   if(swap){
     if(swap.disabled)return;
@@ -9461,7 +9777,7 @@ document.addEventListener("change",function(e){
   if(setting){
     var key=setting.getAttribute("data-setting"),value;
     if(setting.type==="checkbox")value=setting.checked;
-    else if(key==="lessonsPerDay"||key==="pyqsPerDay")value=Number(setting.value);
+    else if(key==="lessonsPerDay"||key==="pyqsPerDay"||key==="conceptsPerDay")value=Number(setting.value);
     else if(key==="minutesTarget"){
       value=Number(setting.value);
       if(!isFinite(value)||value<10||value>180){

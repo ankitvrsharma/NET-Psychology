@@ -14,6 +14,8 @@ const checks = [
   ['wrong-question notebook', /pyqReattempts/],
   ['recency honesty', /RECENT_PAPERS=5/],
   ['priority score', /function priorityScore/],
+  ['core-note rotation', /progress\.coreDone|coreDone/],
+  ['exam triage', /function examMode/],
 ];
 for (const [name, re] of checks) { if (!re.test(html)) { console.error('failed check', name); fail++; } }
 console.log(fail ? `validation failed: ${fail}` : 'validation passed');
