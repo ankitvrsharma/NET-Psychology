@@ -1,4 +1,5 @@
-// Static-HTML generator: Batch 0 chapter hubs + Batch 1 lesson pages.
+// Static-HTML generator: Batch 0 chapter hubs + Batch 1 lesson pages +
+// Batch 2 micro-topic pages (remaining micro-topics without a lesson).
 // Reads the single source of truth (SYLLABUS, LESSONS, DEEP, BOOK,
 // LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES in the app's index.html) and
 // writes complete no-JS pages + sitemaps alongside the app.
@@ -70,6 +71,7 @@ const BOOK = applyMerges('BOOK', extractVar('BOOK'));
 const LESSON_MAP = applyMerges('LESSON_MAP', extractVar('LESSON_MAP'));
 const CONCEPT_LINKS = applyMerges('CONCEPT_LINKS', extractVar('CONCEPT_LINKS'));
 const SHORT_TITLES = extractVar('SHORT_TITLES');
+const CORE_NOTES = applyMerges('CORE_NOTES', extractVar('CORE_NOTES'));
 
 const esc = s => String(s).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -79,10 +81,13 @@ const bandLabel = b => ({A:'Asked 8+ times',B:'Asked 4–7 times',C:'Asked 2–3
 
 // Taxonomy lookup: micro key "chapter-topic-micro" -> context
 const microByKey = new Map();
+const allMicros = [];
 for (const [n, title, , , , topics] of SYLLABUS)
-  for (const [tid, ttitle, , , , tmicros] of topics)
-    for (const [mid, mtitle, mpyq, mband] of tmicros)
-      microByKey.set(`${n}-${tid}-${mid}`, {chapter: n, chapterTitle: title, topicId: tid, topicTitle: ttitle, microTitle: mtitle, pyq: mpyq, band: mband});
+  for (const [tid, ttitle, texpl, , , tmicros] of topics)
+    for (const [mid, mtitle, mpyq, mband] of tmicros) {
+      const m = {key: `${n}-${tid}-${mid}`, chapter: n, chapterTitle: title, topicId: tid, topicTitle: ttitle, topicExpl: texpl, microId: mid, microTitle: mtitle, pyq: mpyq, band: mband};
+      microByKey.set(m.key, m); allMicros.push(m);
+    }
 
 const lessonById = new Map(LESSONS.map(l => [l.id, l]));
 const conceptOf = l => (SHORT_TITLES[l.id] && SHORT_TITLES[l.id][0]) || l.t.split(':')[0].trim();
@@ -107,6 +112,38 @@ for (const l of ordered) {
   byChapter.get(l._ctx.chapter).push(l);
 }
 const lessonByMicroKey = new Map(LESSONS.map(l => [LESSON_MAP[l.id].join('-'), l]));
+
+// Batch 2: remaining micro-topics without a full lesson. One canonical page
+// per concept: where a lesson exists the lesson page is canonical and no
+// micro-topic page is generated.
+const microPages = allMicros.filter(m => !lessonByMicroKey.has(m.key));
+for (const m of microPages)
+  if (!CORE_NOTES[m.key] || CORE_NOTES[m.key].length < 3)
+    throw new Error('micro-topic missing/thin core note: ' + m.key + ' ' + m.microTitle);
+{ // slugs: title slug, disambiguated by topic on collision, then by key
+  const counts = {};
+  for (const m of microPages) counts[slug(m.microTitle)] = (counts[slug(m.microTitle)] || 0) + 1;
+  const used = new Set();
+  for (const m of microPages) {
+    let s = slug(m.microTitle);
+    if (counts[s] > 1) s = slug(m.microTitle + ' ' + (slug(m.topicTitle) === s ? m.chapterTitle : m.topicTitle));
+    if (used.has(s)) s = s + '-' + m.key;
+    if (used.has(s)) throw new Error('micro slug collision: ' + s);
+    used.add(s); m.slug = s; m.titleCollision = counts[slug(m.microTitle)] > 1;
+  }
+}
+const microByKeyPage = new Map(microPages.map(m => [m.key, m]));
+// Canonical static href (site-root relative) for any micro-topic
+const canonicalHrefFor = key => {
+  const l = lessonByMicroKey.get(key);
+  if (l) return lessonHref(l);
+  const m = microByKeyPage.get(key);
+  return m ? `micro-topics/${m.slug}/` : null;
+};
+const canonicalNameFor = key => {
+  const l = lessonByMicroKey.get(key);
+  return l ? conceptOf(l) : microByKey.get(key).microTitle;
+};
 
 const CSS = `body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
@@ -149,7 +186,7 @@ ${body}
 const ul = items => `<ul>\n${items.map(i => `<li>${esc(i)}</li>`).join('\n')}\n</ul>`;
 const paras = items => items.map(p => `<p>${esc(p)}</p>`).join('\n');
 
-for (const d of ['chapters', 'sitemap', 'lessons']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
+for (const d of ['chapters', 'sitemap', 'lessons', 'micro-topics']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
 const urls = [`${SITE}/`];
 let topicTotal = 0, microTotal = 0;
 const chapterLinks = [];
@@ -171,8 +208,9 @@ for (const [n, title, desc, pyq, band, topics] of SYLLABUS) {
 <p>${esc(texpl)}</p>
 <ul>
 ${tmicros.map(([mid, mtitle, mpyq]) => {
-    const l = lessonByMicroKey.get(`${n}-${tid}-${mid}`);
-    const name = l ? `<a href="../../${lessonHref(l)}">${esc(mtitle)}</a>` : esc(mtitle);
+    const key = `${n}-${tid}-${mid}`;
+    const l = lessonByMicroKey.get(key);
+    const name = `<a href="../../${canonicalHrefFor(key)}">${esc(mtitle)}</a>`;
     return `<li>${name}${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}${l ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
   }).join('\n')}
 </ul>
@@ -284,34 +322,133 @@ ${related.length ? `<h2>Related lessons</h2>\n<ul>\n${related.map(r => `<li><a h
   lessonBytes += Buffer.byteLength(html);
 }
 
-// Human HTML sitemap: chapters with their lessons nested
+
+// --- Micro-topic pages (Batch 2: remaining micro-topics, core notes) ---
+let microBytes = 0;
+const microsByTopic = new Map();
+for (const m of allMicros) {
+  const k = m.chapter + '-' + m.topicId;
+  if (!microsByTopic.has(k)) microsByTopic.set(k, []);
+  microsByTopic.get(k).push(m);
+}
+for (const m of microPages) {
+  const note = CORE_NOTES[m.key];
+  const canonical = `${SITE}/micro-topics/${m.slug}/`;
+  urls.push(canonical);
+  const lessonTitleClash = LESSONS.some(l => conceptOf(l).toLowerCase() === m.microTitle.toLowerCase());
+  const displayTitle = (m.titleCollision || lessonTitleClash) ? `${m.microTitle} (${m.topicTitle})` : m.microTitle;
+  const title = `${displayTitle} — UGC NET Psychology | Notes & PYQs`;
+  const desc = trunc(`${note[0]} ${m.pyq ? `${m.pyq} mapped PYQs. ` : 'No mapped PYQs yet. '}Chapter ${m.chapter}: ${m.chapterTitle} — ${m.topicTitle}.`, 300);
+  const siblings = microsByTopic.get(m.chapter + '-' + m.topicId);
+  const pos = siblings.findIndex(x => x.key === m.key);
+  const prev = siblings[pos - 1], next = siblings[pos + 1];
+  let related = siblings.filter(x => x.key !== m.key);
+  if (!related.length)
+    related = allMicros.filter(x => x.chapter === m.chapter && x.key !== m.key)
+      .sort((a, b) => b.pyq - a.pyq).slice(0, 6);
+  const topicLessons = siblings.filter(x => lessonByMicroKey.has(x.key));
+
+  const bullets = note.slice(1, -2);
+  const trap = note[note.length - 2];
+  const oneLine = note[note.length - 1];
+  const body = `<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../${chapterHref(m.chapter, m.chapterTitle)}">Chapter ${m.chapter}: ${esc(m.chapterTitle)}</a> &rsaquo; ${esc(m.topicTitle)} &rsaquo; ${esc(m.microTitle)}</p>
+<h1>${esc(m.microTitle)}</h1>
+<p class="meta">Chapter ${m.chapter} &middot; ${esc(m.topicTitle)} &middot; ${m.pyq} mapped PYQs (${bandLabel(m.band).toLowerCase()})</p>
+<p><a class="cta" href="../../#micro/${esc(m.key)}">Open this concept in the app</a><a class="cta" href="../../#micro/${esc(m.key)}">Practise its ${m.pyq} PYQs</a></p>
+<h2>Core note</h2>
+<p>${esc(note[0])}</p>
+${bullets.length ? ul(bullets) : ''}
+<h2>How NET asks this</h2>
+<p>${esc(trap)}</p>
+<h2>One-line revision</h2>
+<p>${esc(oneLine)}</p>
+<h2>Where this sits</h2>
+<p>${esc(m.topicTitle)} is part of Chapter ${m.chapter}: ${esc(m.chapterTitle)}. ${esc(m.topicExpl || '')}</p>
+${topicLessons.length ? `<h2>Lessons in this topic</h2>\n<ul>\n${topicLessons.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(canonicalNameFor(x.key))}</a>${x.pyq ? ` <span class="pyq">(${x.pyq} PYQs)</span>` : ''}</li>`).join('\n')}\n</ul>` : ''}
+${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(x.microTitle)}</a>${x.pyq ? ` <span class="pyq">(${x.pyq} PYQs)</span>` : ''}${lessonByMicroKey.has(x.key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`).join('\n')}\n</ul>` : ''}
+<nav class="prevnext">
+<span>${prev ? `&larr; <a href="../../${canonicalHrefFor(prev.key)}">${esc(prev.microTitle)}</a>` : ''}</span>
+<span>${next ? `<a href="../../${canonicalHrefFor(next.key)}">${esc(next.microTitle)}</a> &rarr;` : ''}</span>
+</nav>`;
+
+  const html = page({
+    title, desc, canonical, body, ogType: 'article',
+    jsonld: [
+      {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+        {'@type':'ListItem',position:1,name:'UGC NET Psychology',item:`${SITE}/`},
+        {'@type':'ListItem',position:2,name:`Chapter ${m.chapter}: ${m.chapterTitle}`,item:`${SITE}/${chapterHref(m.chapter, m.chapterTitle)}`},
+        {'@type':'ListItem',position:3,name:m.topicTitle,item:`${SITE}/${chapterHref(m.chapter, m.chapterTitle)}`},
+        {'@type':'ListItem',position:4,name:m.microTitle,item:canonical}]},
+      {'@context':'https://schema.org','@type':'Article',headline:m.microTitle,description:desc,
+        mainEntityOfPage:canonical,url:canonical,
+        about:{'@type':'Thing',name:m.microTitle},
+        author:{'@type':'Organization',name:'UGC NET Psychology'},
+        publisher:{'@type':'Organization',name:'UGC NET Psychology'}}
+    ]
+  });
+  const dir = path.join(outDir, 'micro-topics', m.slug);
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(path.join(dir, 'index.html'), html);
+  microBytes += Buffer.byteLength(html);
+}
+
+// Human HTML sitemap: chapters with topics and every micro-topic nested
 const smDir = path.join(outDir, 'sitemap');
 fs.mkdirSync(smDir, {recursive: true});
 urls.push(`${SITE}/sitemap/`);
 fs.writeFileSync(path.join(smDir, 'index.html'), page({
   title: 'Sitemap — UGC NET Psychology',
-  desc: `Every chapter hub and all ${ordered.length} lesson pages on UGC NET Psychology, linked in one place.`,
+  desc: `Every chapter hub, all ${ordered.length} lesson pages and ${microPages.length} micro-topic pages on UGC NET Psychology, linked in one place.`,
   canonical: `${SITE}/sitemap/`,
   body: `<p class="crumb"><a href="../">Home</a> &rsaquo; Sitemap</p>
 <h1>Sitemap</h1>
-${chapterLinks.map(c => `<h2><a href="${c.href}">Chapter ${c.n}: ${esc(c.title)}</a> <span class="pyq">(${c.topics} topics, ${c.micros} micro-topics, ${c.lessons.length} lessons, ${c.pyq} PYQs)</span></h2>
+${SYLLABUS.map(([n, title, , pyq, , topics]) => {
+    const lessons = byChapter.get(n) || [];
+    const micros = topics.reduce((a, t) => a + t[5].length, 0);
+    return `<h2><a href="../${chapterHref(n, title)}">Chapter ${n}: ${esc(title)}</a> <span class="pyq">(${topics.length} topics, ${micros} micro-topics, ${lessons.length} lessons, ${pyq} PYQs)</span></h2>
+${topics.map(([tid, ttitle, , , , tmicros]) => `<h3>${esc(ttitle)}</h3>
 <ul>
-${c.lessons.map(l => `<li><a href="../${lessonHref(l)}">${esc(conceptOf(l))}</a>${l._ctx.pyq ? ` <span class="pyq">(${l._ctx.pyq} PYQs)</span>` : ''}</li>`).join('\n')}
-</ul>`).join('\n')}`,
+${tmicros.map(([mid, mtitle, mpyq]) => {
+      const key = `${n}-${tid}-${mid}`;
+      return `<li><a href="../${canonicalHrefFor(key)}">${esc(mtitle)}</a>${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}${lessonByMicroKey.has(key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
+    }).join('\n')}
+</ul>`).join('\n')}`;
+  }).join('\n')}`,
   base: '../',
   jsonld: {'@context':'https://schema.org','@type':'WebPage',name:'Sitemap',url:`${SITE}/sitemap/`}
 }));
 
-// XML sitemap (135 URLs — one file, well under the 50,000 limit; split later if needed)
-fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
-`<?xml version="1.0" encoding="UTF-8"?>
+// XML sitemap: single file up to 700 URLs, otherwise a sitemap index
+// pointing at per-section files (chapters / lessons / micro-topics).
+const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
-${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
+${list.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
 </urlset>
+`;
+let sitemapFiles = ['sitemap.xml'];
+if (urls.length <= 700) {
+  fs.writeFileSync(path.join(outDir, 'sitemap.xml'), urlset(urls));
+} else {
+  const sections = {
+    'sitemap-chapters.xml': urls.filter(u => u === `${SITE}/` || u.includes('/chapters/') || u === `${SITE}/sitemap/`),
+    'sitemap-lessons.xml': urls.filter(u => u.includes('/lessons/')),
+    'sitemap-micro-topics.xml': urls.filter(u => u.includes('/micro-topics/')),
+  };
+  for (const [file, list] of Object.entries(sections))
+    fs.writeFileSync(path.join(outDir, file), urlset(list));
+  fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
+`<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
+${Object.keys(sections).map(f => `  <sitemap><loc>${SITE}/${f}</loc></sitemap>`).join('\n')}
+</sitemapindex>
 `);
+  sitemapFiles = ['sitemap.xml', ...Object.keys(sections)];
+}
 
 console.log(JSON.stringify({
   chapters: SYLLABUS.length, topics: topicTotal, micros: microTotal,
-  lessons: ordered.length, urls: urls.length,
-  lessonBytes, avgLessonBytes: Math.round(lessonBytes / ordered.length), outDir
+  lessons: ordered.length, microPages: microPages.length, urls: urls.length,
+  lessonBytes, avgLessonBytes: Math.round(lessonBytes / ordered.length),
+  microBytes, avgMicroBytes: Math.round(microBytes / microPages.length),
+  sitemapFiles, outDir
 }, null, 2));
