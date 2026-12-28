@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factorial ANOVA — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 12 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="Factorial ANOVA — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 12 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Factorial ANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Factorial ANOVA","description":"Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 12 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","keywords":"factorial ANOVA interaction main effect cells degrees of freedom mean square F ratio two way balanced","about":{"@type":"Thing","name":"Factorial ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Factorial ANOVA</p>
+<h1>Factorial ANOVA</h1>
+<p class="meta">Main Effects and Interaction</p>
+<p class="meta">Chapter 2 &middot; ANOVA &middot; Factorial ANOVA &middot; 11 min lesson &middot; 12 mapped PYQs (asked 8+ times)</p>
+<p>Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything.</p>
+<p><a class="cta" href="../../#lesson/factorial-anova">Open this lesson in the app</a><a class="cta" href="../../#lesson/factorial-anova">Practise its 12 PYQs</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Read main effects and interaction from cell means and line graphs.</li>
+<li>State degrees of freedom for a factorial design.</li>
+<li>Explain why interaction qualifies main-effect interpretation.</li>
+</ul>
+<h2>Summary</h2>
+<p>Factorial ANOVA crosses two or more independent variables so every level of one combines with every level of the others. It tests each factor&#39;s main effect and, crucially, their interaction — whether one factor&#39;s effect depends on the other&#39;s level. Fourteen mapped PYQs, many with printed tables, make the df and mean-square arithmetic worth drilling.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>Cells = product of levels: a 2×3 design has 6 cells; N = cells × n per cell.</li>
+<li>df for a factor = levels − 1; interaction df = product of the factor dfs; error df = N − cells.</li>
+<li>MS = SS/df for every source; each F = MS_effect/MS_error.</li>
+<li>A significant interaction qualifies the main effects — interpret simple effects, not just averages.</li>
+</ul>
+<h2>In depth</h2>
+<p>Factorial ANOVA crosses two or more independent variables so every level of one combines with every level of the other. Main effects average over the other factor; interaction means the effect of one factor depends on the level of the other — lines on a graph that are not parallel. A significant interaction qualifies main effects: reporting &#39;method A is better&#39; is misleading if A wins only for one group.</p>
+<p>Degrees of freedom follow the structure: for a 2×3 design, main effects carry 1 and 2 df, interaction carries 2. NET items give cell means and ask pattern naming — main effect only, interaction only, both — which is read off marginal means and line parallelism before any F value.</p>
+<h2>Design language first</h2>
+<p>A factor is an independent variable; its levels are the values it takes. Crossing factors creates cells, one for every combination. A 4×3 design has 12 cells. Balanced designs have equal n per cell; unbalanced designs do not, and their sums of squares need more care.</p>
+<p>Factorial refers to multiple independent variables. Multiple dependent variables would be MANOVA — the single most planted swap in this topic.</p>
+<h2>Degrees of freedom and F, worked</h2>
+<p>For each factor, df = levels − 1. Interaction df multiplies: in a 4×3 design, df_A = 3, df_B = 2, df_A×B = 6. Error df = N − number of cells. Mean square is SS divided by its df, and every effect is tested against the same error mean square.</p>
+<p>NET&#39;s own style: in a 4×3 design SS_A = 42 and MS_error = 5. MS_A = 42/3 = 14, so F_A = 14/5 = 2.8. Three moves — df, MS, F — answer most table items.</p>
+<h2>Main effects versus interaction</h2>
+<p>A main effect averages a factor&#39;s effect over all levels of the other factor. An interaction means the effect changes across those levels: non-parallel lines in the plot of cell means. Crossing lines can produce a strong interaction with no main effects at all, because opposite effects cancel in the averages.</p>
+<p>When the interaction is significant, main-effect statements like &#39;method A is better&#39; may be true at one level and false at another. Report simple effects: the effect of one factor at each level of the other.</p>
+<h2>Key definitions</h2>
+<dl>
+<dt>Factor / level / cell</dt><dd>Factor: an IV. Level: a value it takes. Cell: one combination of levels across factors.</dd>
+<dt>Main effect</dt><dd>A factor&#39;s effect averaged over all levels of the other factor(s).</dd>
+<dt>Interaction</dt><dd>One factor&#39;s effect differs across levels of another; non-parallel lines in the means plot.</dd>
+<dt>Mean square (MS)</dt><dd>SS divided by its df; F = MS_effect/MS_error for each source.</dd>
+<dt>Error df</dt><dd>N − number of cells in an independent-groups factorial design.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Worked example: 2×2 table</h3>
+<p><strong>Aim:</strong> Compute every df and F in a factorial ANOVA.</p>
+<p><strong>Method:</strong> Method × class size, n = 10 per cell, N = 40.</p>
+<p><strong>Finding:</strong> df: A = 1, B = 1, A×B = 1, error = 36, total = 39; each F uses MS_error as denominator.</p>
+<p><strong>Conclusion:</strong> One error term serves all three tests — the design&#39;s economy.</p>
+<h3>Interaction plot reading</h3>
+<p><strong>Aim:</strong> Decide main effects and interaction from cell means.</p>
+<p><strong>Method:</strong> Discussion better in small classes, lecture better in large; lines cross.</p>
+<p><strong>Finding:</strong> Strong interaction, main effects cancel in the averages.</p>
+<p><strong>Conclusion:</strong> Averaged statements would hide the finding; simple effects reveal it.</p>
+<h2>Distinctions: Main effect vs interaction</h2>
+<table>
+<thead><tr><th>Feature</th><th>Main effect</th><th>Interaction</th></tr></thead>
+<tbody>
+<tr><td>Question</td><td>Does this factor matter on average?</td><td>Does its effect change across the other factor?</td></tr>
+<tr><td>Plot sign</td><td>Separated marginal means</td><td>Non-parallel or crossing lines</td></tr>
+<tr><td>df</td><td>Levels − 1</td><td>Product of the factor dfs</td></tr>
+<tr><td>Interpretation</td><td>Overall statement about the factor</td><td>Qualifies main effects; use simple effects</td></tr>
+</tbody>
+</table>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Tests interactions that one-factor-at-a-time designs cannot even detect.</li>
+<li>More efficient: every participant informs both factors&#39; tests.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Cell counts multiply fast; higher-order interactions are hard to interpret.</li>
+<li>Unbalanced cells and violated homogeneity complicate the F tests.</li>
+</ul>
+<p>Elimination cue: in table items compute df before looking at options — most distractors are SS/MS_error without the df step, or total df dressed as error df.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Table items: df for error, mean square for a factor, F from SS and MS_error.</li>
+<li>Design labelling: name the design (2×3 factorial) and count cells or participants.</li>
+<li>Statement sets: factorial means multiple IVs; interaction can exist without main effects.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Calling factorial ANOVA a multiple-DV technique; that is MANOVA. Factorial = multiple IVs.</li>
+<li>Computing F as SS/MS_error without first dividing SS by its df to get MS.</li>
+<li>Assuming a significant interaction requires significant main effects; crossing effects cancel.</li>
+<li>Error df as N − 1 (that is total df) instead of N − cells.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Method A beats B for novices, B beats A for experts, averages equal: pure crossover interaction, no main effect of method. Graph lines cross; conclusion must be conditional.</p>
+<h3>Example</h3>
+<p>Teaching method (lecture vs discussion) crossed with class size (small vs large): discussion wins in small classes, lecture wins in large ones. Averaged over class size the methods tie — no main effect — but the interaction is the finding: the best method depends on class size.</p>
+<h2>Common misconception</h2>
+<p>Interaction is not &#39;both variables matter&#39;; it is non-additivity — the combined effect differs from the sum of separate effects.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>Cells multiply: 2×3 = 6 cells.</li>
+<li>Interaction df = product of factor dfs.</li>
+<li>MS = SS/df; F = MS_effect/MS_error.</li>
+<li>Non-parallel lines: interaction present.</li>
+<li>Significant interaction → interpret simple effects.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Cells multiply, interaction dfs multiply, every F shares one error term.</p>
+<h2>Go further</h2>
+<p>Effect size in ANOVA is eta-squared, SS_effect/SS_total, or partial eta-squared against effect-plus-error. A significant F with tiny eta-squared is the significance-versus-importance trap in factorial dress.</p>
+<h2>Active recall</h2>
+<details><summary>A 2×3 factorial design has 8 participants per cell. Give N and the error df.</summary><p>Cells = 6, N = 48, error df = 48 − 6 = 42. Factor dfs are 1 and 2; interaction df = 2.</p></details>
+<details><summary>A 2×2 design with 15 per cell: error df?</summary><p>N = 60, cells = 4, error df = 56.</p></details>
+<details><summary>Why can both main effects be non-significant while the interaction is significant?</summary><p>Opposite simple effects cancel when averaged over the other factor, leaving no overall difference but a real dependence.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>A 3×4 factorial design has how many cells?</p>
+<ol type="A"><li>7</li><li>12</li><li>24</li><li>1</li></ol>
+<details><summary>Answer</summary><p><strong>B. 12</strong> — Cells multiply: 3 × 4 = 12 combinations of levels.</p></details></li>
+<li><p>In a 4×3 design, SS_A = 42 and MS_error = 5. The F ratio for factor A is:</p>
+<ol type="A"><li>8.4</li><li>2.8</li><li>14</li><li>0.36</li></ol>
+<details><summary>Answer</summary><p><strong>B. 2.8</strong> — df_A = 3, MS_A = 42/3 = 14, F = 14/5 = 2.8. Dividing 42 by 5 directly skips the mean square step.</p></details></li>
+<li><p>An interaction effect means:</p>
+<ol type="A"><li>Both factors have significant main effects</li><li>The effect of one factor depends on the level of the other</li><li>The dependent variable interacts with the error term</li><li>Cell sizes are unequal</li></ol>
+<details><summary>Answer</summary><p><strong>B. The effect of one factor depends on the level of the other</strong> — Interaction is dependence between factor effects — non-parallel lines in the cell-means plot.</p></details></li>
+<li><p>Assertion (A): When the interaction in a factorial ANOVA is significant, main effects must be interpreted cautiously. Reason (R): A main effect averages over levels where the effect may differ or reverse.</p>
+<ol type="A"><li>Both A and R true and R explains A</li><li>Both true but R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both A and R true and R explains A</strong> — Averaging is exactly what makes main effects misleading under interaction, so R explains A.</p></details></li>
+<li><p>Scenario: A researcher crosses teaching method (3 levels) with gender (2 levels), 10 students per cell, one achievement score. The design and N are:</p>
+<ol type="A"><li>3×2 factorial, N = 60</li><li>One-way ANOVA, N = 50</li><li>MANOVA, N = 60</li><li>3×2 factorial, N = 30</li></ol>
+<details><summary>Answer</summary><p><strong>A. 3×2 factorial, N = 60</strong> — Two crossed factors, 6 cells × 10 = 60. One DV rules out MANOVA; two factors rule out one-way.</p></details></li>
+<li><p>Which statement about factorial ANOVA is NOT true?</p>
+<ol type="A"><li>It can test interaction between factors</li><li>Error df equals N minus number of cells</li><li>It requires two or more dependent variables</li><li>Each effect is tested against the error mean square</li></ol>
+<details><summary>Answer</summary><p><strong>C. It requires two or more dependent variables</strong> — Factorial ANOVA has multiple IVs and one DV. Multiple DVs would be MANOVA.</p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../multiple-regression/">Multiple Regression</a></li>
+<li><a href="../t-test/">The t-Test</a></li>
+<li><a href="../research-designs/">The Experimental Method</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../multiple-regression/">Multiple Regression</a></span>
+<span></span>
+</nav>
+</main>
+<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+</body>
+</html>

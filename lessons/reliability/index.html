@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliability — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="X = T + E, standard error of measurement, and why reliability caps validity — twenty-one PYQs on the logic beneath the coefficients. 18 mapped PYQs. Chapter 3: Psychological Testing.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="Reliability — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="X = T + E, standard error of measurement, and why reliability caps validity — twenty-one PYQs on the logic beneath the coefficients. 18 mapped PYQs. Chapter 3: Psychological Testing.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 3: Psychological Testing","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/"},{"@type":"ListItem","position":3,"name":"Reliability","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Reliability","description":"X = T + E, standard error of measurement, and why reliability caps validity — twenty-one PYQs on the logic beneath the coefficients. 18 mapped PYQs. Chapter 3: Psychological Testing.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","keywords":"reliability classical test theory true score error variance standard error of measurement sem confidence interval attenuation heterogeneity","about":{"@type":"Thing","name":"Reliability"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/3-psychological-testing/">Chapter 3: Psychological Testing</a> &rsaquo; Reliability</p>
+<h1>Reliability</h1>
+<p class="meta">Consistency, True Scores and Error</p>
+<p class="meta">Chapter 3 &middot; Test Standardisation: Reliability, Validity and Norms &middot; Reliability &middot; 10 min lesson &middot; 18 mapped PYQs (asked 8+ times)</p>
+<p>X = T + E, standard error of measurement, and why reliability caps validity — twenty-one PYQs on the logic beneath the coefficients.</p>
+<p><a class="cta" href="../../#lesson/reliability">Open this lesson in the app</a><a class="cta" href="../../#lesson/reliability">Practise its 18 PYQs</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Define reliability through true-score theory: observed = true + error.</li>
+<li>Compute and interpret the standard error of measurement.</li>
+<li>Distinguish random from systematic error and their effects.</li>
+</ul>
+<h2>Summary</h2>
+<p>Reliability is consistency of measurement, formalised by classical test theory: observed score X = true score T + error E, and the reliability coefficient is the proportion of observed variance that is true. With 21 mapped PYQs, NET tests this logic, the standard error of measurement, and factors that raise or lower reliability.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>rxx = Var(T)/Var(X): reliability is a variance ratio, specific to the sample and conditions tested.</li>
+<li>SEM = SD × √(1 − rxx) converts reliability into a confidence band around an obtained score.</li>
+<li>Longer tests, homogeneous items and wider score spread raise reliability; guessing, ambiguity and restriction of range lower it.</li>
+<li>Reliability caps validity: validity coefficient cannot exceed √rxx. Consistent measurement of the wrong thing is still possible.</li>
+</ul>
+<h2>In depth</h2>
+<p>Classical test theory writes every observed score as true score plus error. Reliability is the proportion of observed-score variance that is true-score variance — consistency of ranking across replications. Random error lowers reliability; systematic error, constant for a person, can leave reliability untouched while destroying validity, as with a consistently miscalibrated scale.</p>
+<p>The standard error of measurement turns reliability into a band around a score: SEM = SD√(1 − r). With SD 15 and reliability .91, SEM is about 4.5 points, so scores within roughly ±9 points (95 percent) are statistically indistinguishable. NET arithmetic items live in that formula.</p>
+<h2>Classical test theory in one line</h2>
+<p>Every observed score mixes signal and noise: X = T + E. Across people, observed variance splits into true-score variance and error variance, and reliability is the true share. A coefficient of .90 means 90% of score variation reflects real differences, 10% is error — in that sample, under those conditions. Change the sample&#39;s spread and the coefficient moves, which is why reliability belongs to scores, not to the booklet in the abstract.</p>
+<p>Group variability is therefore not an intrinsic property of the test: a homogeneous group shrinks true variance and drags reliability down even if the instrument is unchanged. NET asks exactly this — which factor is not intrinsic to the test.</p>
+<h2>From coefficient to confidence interval</h2>
+<p>The standard error of measurement translates reliability into score units: SEM = SD × √(1 − rxx). With SD 15 and rxx .96, SEM is 3, so an obtained IQ of 115 carries a 95% band of roughly ±6. Individual interpretation without that band pretends to precision the test does not have — NET&#39;s applied items check whether you build the interval.</p>
+<p>Worked check: SD 10, rxx .84 gives SEM = 10 × √.16 = 4. A score of 32 then has a 95% interval near 32 ± 7.84. The arithmetic is simple; remembering to do it is the examinable habit.</p>
+<h2>What moves reliability, and what it caps</h2>
+<p>Length helps when added items are parallel; homogeneity helps internal consistency; clear items, standardised administration and appropriate difficulty help everything. Guessing, fatigue, ambiguous wording and restricted range hurt. Coefficient alpha is the estimate most sensitive to item heterogeneity, because it averages inter-item relatedness.</p>
+<p>Finally, the ceiling: an observed validity correlation cannot exceed the square root of reliability (of test and criterion). Unreliable measurement attenuates every relationship it touches — correction for attenuation estimates the true-score correlation, but no correction rescues a test that measures the wrong construct.</p>
+<ul>
+<li>X = T + E; rxx = Var(T)/Var(X)</li>
+<li>SEM = SD × √(1 − rxx)</li>
+<li>Homogeneous group → lower reliability</li>
+<li>Validity ≤ √rxx</li>
+</ul>
+<h2>Key definitions</h2>
+<dl>
+<dt>True score (T)</dt><dd>Theoretical average score over infinite parallel administrations.</dd>
+<dt>Error score (E)</dt><dd>Random component of an observed score; X = T + E.</dd>
+<dt>Reliability coefficient</dt><dd>Var(T)/Var(X) — proportion of observed variance that is true.</dd>
+<dt>SEM</dt><dd>SD × √(1 − rxx); standard deviation of error around obtained scores.</dd>
+<dt>Attenuation</dt><dd>Shrinkage of observed correlations by unreliability in either measure.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Worked example: SEM band</h3>
+<p><strong>Aim:</strong> Interpret an individual score honestly.</p>
+<p><strong>Method:</strong> SD 15, rxx .96, obtained score 115.</p>
+<p><strong>Finding:</strong> SEM = 3; 95% band ≈ 109–121.</p>
+<p><strong>Conclusion:</strong> Report the band, not just the point.</p>
+<h3>Worked example: restriction of range</h3>
+<p><strong>Aim:</strong> Show sample dependence of reliability.</p>
+<p><strong>Method:</strong> Same test in selective versus comprehensive school.</p>
+<p><strong>Finding:</strong> Bunched scores give lower rxx; wide spread gives higher rxx.</p>
+<p><strong>Conclusion:</strong> Reliability belongs to scores in a sample.</p>
+<h2>Distinctions: Reliability versus validity</h2>
+<table>
+<thead><tr><th>Feature</th><th>Reliability</th><th>Validity</th></tr></thead>
+<tbody>
+<tr><td>Question</td><td>Consistent?</td><td>Measuring the claimed construct, for this use?</td></tr>
+<tr><td>Ceiling relation</td><td>Sets the cap: validity ≤ √rxx</td><td>Cannot exceed reliability&#39;s square root</td></tr>
+<tr><td>Failure mode</td><td>Noise drowns signal</td><td>Consistent measurement of the wrong thing</td></tr>
+<tr><td>Evidence</td><td>Coefficients by error source</td><td>Content, criterion, construct argument</td></tr>
+</tbody>
+</table>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Classical test theory gives error a number, so score interpretation can carry honest uncertainty.</li>
+<li>SEM bands prevent over-reading small score differences in selection and diagnosis.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>True score is a theoretical average over infinite administrations, never directly observed.</li>
+<li>Reliability says nothing about whether the construct is the right one — that is validity&#39;s job.</li>
+</ul>
+<p>Elimination cue: any option making reliability sample-independent, or validity higher than √rxx, fails on theory alone.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Assertion–reason on X = T + E and variance decomposition.</li>
+<li>SEM and confidence-interval calculations from SD and rxx.</li>
+<li>Factors raising/lowering reliability; intrinsic versus sample factors.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Treating reliability as a fixed property of the booklet rather than of scores in a sample.</li>
+<li>Interpreting an individual score without its SEM band.</li>
+<li>Assuming high reliability implies validity.</li>
+<li>Blaming the test when a homogeneous group lowers the coefficient.</li>
+</ul>
+<h2>Worked example</h2>
+<p>SD 10, reliability .84: SEM = 10√.16 = 4. A score of 60 means true score plausibly 56–64 (68 percent band). Report the band, not false precision.</p>
+<h3>Example</h3>
+<p>Two schools use the same test. In the selective school, scores bunch tightly and reliability computes at .70; in the comprehensive school, spread is wide and reliability is .88. The test did not change — the sample did. Reporting &#39;the reliability of the test&#39; without the sample repeats the error NET is testing.</p>
+<h2>Common misconception</h2>
+<p>Reliability is not accuracy. A test can rank people consistently while measuring the wrong construct.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>X = T + E; reliability is the true-variance share.</li>
+<li>SEM = SD × √(1 − rxx) — build the band.</li>
+<li>21 mapped PYQs: logic and calculation together.</li>
+<li>Group variability is sample, not instrument.</li>
+<li>Validity cannot exceed √rxx.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Signal over total: true variance divided by observed variance — that fraction is reliability.</p>
+<h2>Go further</h2>
+<p>Generalizability theory extends classical theory by splitting error into facets — items, occasions, raters — and estimating each. Item response theory goes further, making precision conditional on ability level rather than one coefficient for all.</p>
+<h2>Active recall</h2>
+<details><summary>SD = 15, reliability = .91. Find SEM and the approximate 95% band for a score of 100.</summary><p>SEM = 15 × √(1 − .91) = 15 × .30 = 4.5. The 95% band is about 100 ± 9, i.e. 91 to 109.</p></details>
+<details><summary>Why does restriction of range lower reliability?</summary><p>True-score variance shrinks in a homogeneous group while error variance stays, so the true share of observed variance falls.</p></details>
+<details><summary>Can a test be reliable but invalid? Give the shape of an example.</summary><p>Yes — a perfectly consistent measure of the wrong construct, such as a reliable vocabulary test used to certify mechanical aptitude.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>In classical test theory, the reliability coefficient equals:</p>
+<ol type="A"><li>Var(E)/Var(X)</li><li>Var(T)/Var(X)</li><li>Var(X)/Var(T)</li><li>The correlation of the test with a criterion</li></ol>
+<details><summary>Answer</summary><p><strong>B. Var(T)/Var(X)</strong> — Reliability is the true-score share of observed variance.</p></details></li>
+<li><p>A test has SD 10 and reliability .84. Its standard error of measurement is:</p>
+<ol type="A"><li>1.6</li><li>4.0</li><li>8.4</li><li>2.0</li></ol>
+<details><summary>Answer</summary><p><strong>B. 4.0</strong> — SEM = 10 × √(1 − .84) = 10 × .40 = 4.0.</p></details></li>
+<li><p>Which factor is NOT intrinsic to the test itself in affecting reliability?</p>
+<ol type="A"><li>Item homogeneity</li><li>Test length</li><li>Group variability</li><li>Item ambiguity</li></ol>
+<details><summary>Answer</summary><p><strong>C. Group variability</strong> — Group variability is a property of the sample tested, not of the instrument.</p></details></li>
+<li><p>Scenario: A selection board treats IQ 112 and IQ 108 as a decisive difference. SEM is 3. The psychometric verdict is:</p>
+<ol type="A"><li>Correct; 4 points is a real gap</li><li>Wrong; the difference is within measurement error</li><li>Correct if the test is valid</li><li>Wrong only if norms are old</li></ol>
+<details><summary>Answer</summary><p><strong>B. Wrong; the difference is within measurement error</strong> — With SEM 3, a 4-point gap sits inside the error band; it cannot carry a decisive ranking.</p></details></li>
+<li><p>Which statement is INCORRECT?</p>
+<ol type="A"><li>Reliability is specific to the sample tested</li><li>Alpha is sensitive to item heterogeneity</li><li>A validity coefficient can exceed √rxx if the sample is large</li><li>Longer parallel tests are more reliable</li></ol>
+<details><summary>Answer</summary><p><strong>C. A validity coefficient can exceed √rxx if the sample is large</strong> — The ceiling is mathematical: validity ≤ √rxx regardless of sample size.</p></details></li>
+<li><p>Assertion (A): Total observed variance equals true variance plus error variance. Reason (R): In classical test theory X = T + E with T and E uncorrelated.</p>
+<ol type="A"><li>Both true and R explains A</li><li>Both true but R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both true and R explains A</strong> — Uncorrelated components add in variance; that is the decomposition reliability rests on.</p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../types-of-reliability/">Types of Reliability</a></li>
+<li><a href="../validity/">Validity</a></li>
+<li><a href="../item-analysis/">Item Analysis</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../item-analysis/">Item Analysis</a></span>
+<span><a href="../validity/">Validity</a> &rarr;</span>
+</nav>
+</main>
+<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+</body>
+</html>

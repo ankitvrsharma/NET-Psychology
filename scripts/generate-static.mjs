@@ -1,37 +1,124 @@
-// Batch 0 static-HTML generator (prototype, not pushed).
-// Reads the single source of truth (SYLLABUS in the app's index.html) and
-// writes complete no-JS chapter hub pages + sitemaps alongside the app.
+// Static-HTML generator: Batch 0 chapter hubs + Batch 1 lesson pages.
+// Reads the single source of truth (SYLLABUS, LESSONS, DEEP, BOOK,
+// LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES in the app's index.html) and
+// writes complete no-JS pages + sitemaps alongside the app.
 // Usage: node generate-static.mjs [appIndexHtml] [outDir]
 import fs from 'node:fs';
 import path from 'node:path';
 
 const appIndex = process.argv[2] || path.join(process.env.HOME, 'workspace/net-psychology-release/index.html');
-const outDir = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), 'preview');
+const outDir = path.resolve(process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), 'preview'));
 const SITE = 'https://ankitvrsharma.github.io/NET-Psychology';
 
-const src = fs.readFileSync(appIndex, 'utf8');
-function grab(start, end) {
-  const i = src.indexOf(start);
-  if (i < 0) throw new Error('marker not found: ' + start);
-  const j = src.indexOf(end, i);
-  if (j < 0) throw new Error('end marker not found: ' + end);
-  return src.slice(i + start.length, j);
-}
-// SYLLABUS is a plain data literal in our own app file.
-const SYLLABUS = eval(grab('var SYLLABUS=', ';\nvar UNIT_SHORT'));
+// Safety: never wipe a broad directory; only the three generated trees.
+if (outDir === '/' || outDir === process.env.HOME) throw new Error('refusing unsafe outDir: ' + outDir);
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src = fs.readFileSync(appIndex, 'utf8');
+
+// --- Extraction from our own app file (plain data literals + merges) ---
+// Bracket-matching scanner that respects strings and comments, so data
+// interleaved with code/comments is extracted exactly.
+function balancedEnd(i) {
+  let depth = 0, inStr = null, esc = false, inLine = false, inBlock = false;
+  for (let j = i; j < src.length; j++) {
+    const c = src[j], n = src[j + 1];
+    if (inLine) { if (c === '\n') inLine = false; continue; }
+    if (inBlock) { if (c === '*' && n === '/') { inBlock = false; j++; } continue; }
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === inStr) inStr = null; continue; }
+    if (c === '/' && n === '/') { inLine = true; j++; continue; }
+    if (c === '/' && n === '*') { inBlock = true; j++; continue; }
+    if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+    if (c === '[' || c === '{' || c === '(') depth++;
+    else if (c === ']' || c === '}' || c === ')') { depth--; if (depth === 0) return j; }
+  }
+  throw new Error('unbalanced data at ' + i);
+}
+function extractVar(name) {
+  const marker = 'var ' + name + '=';
+  let i = src.indexOf(marker);
+  if (i < 0) throw new Error(name + ' not found');
+  i += marker.length;
+  while (/\s/.test(src[i])) i++;
+  return eval('(' + src.slice(i, balancedEnd(i) + 1) + ')');
+}
+function applyMerges(name, target) {
+  const pat = 'Object.assign(' + name + ',';
+  let idx = 0;
+  while ((idx = src.indexOf(pat, idx)) >= 0) {
+    let i = idx + pat.length;
+    while (/\s/.test(src[i])) i++;
+    const end = balancedEnd(i);
+    Object.assign(target, eval('(' + src.slice(i, end + 1) + ')'));
+    idx = end;
+  }
+  return target;
+}
+
+const SYLLABUS = extractVar('SYLLABUS');
+const LESSONS = extractVar('LESSONS');
+{ // LESSONS.push(...) batches, each with one or more lesson objects
+  let idx = 0;
+  while ((idx = src.indexOf('LESSONS.push(', idx)) >= 0) {
+    const i = idx + 'LESSONS.push'.length; // at '('
+    const end = balancedEnd(i);
+    LESSONS.push(...eval('[' + src.slice(i + 1, end) + ']'));
+    idx = end;
+  }
+}
+const DEEP = applyMerges('DEEP', extractVar('DEEP'));
+const BOOK = applyMerges('BOOK', extractVar('BOOK'));
+const LESSON_MAP = applyMerges('LESSON_MAP', extractVar('LESSON_MAP'));
+const CONCEPT_LINKS = applyMerges('CONCEPT_LINKS', extractVar('CONCEPT_LINKS'));
+const SHORT_TITLES = extractVar('SHORT_TITLES');
+
+const esc = s => String(s).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const firstSentence = s => { const m = String(s).match(/^[^.!?]+[.!?]/); return (m ? m[0] : String(s)).trim(); };
+const trunc = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
+const bandLabel = b => ({A:'Asked 8+ times',B:'Asked 4–7 times',C:'Asked 2–3 times',D:'Asked once',none:'Not asked yet'}[b] || 'Not asked yet');
+
+// Taxonomy lookup: micro key "chapter-topic-micro" -> context
+const microByKey = new Map();
+for (const [n, title, , , , topics] of SYLLABUS)
+  for (const [tid, ttitle, , , , tmicros] of topics)
+    for (const [mid, mtitle, mpyq, mband] of tmicros)
+      microByKey.set(`${n}-${tid}-${mid}`, {chapter: n, chapterTitle: title, topicId: tid, topicTitle: ttitle, microTitle: mtitle, pyq: mpyq, band: mband});
+
+const lessonById = new Map(LESSONS.map(l => [l.id, l]));
+const conceptOf = l => (SHORT_TITLES[l.id] && SHORT_TITLES[l.id][0]) || l.t.split(':')[0].trim();
+const subtitleOf = l => (SHORT_TITLES[l.id] && SHORT_TITLES[l.id][1]) || (l.t.includes(':') ? l.t.slice(l.t.indexOf(':') + 1).trim() : '');
+const lessonSlug = l => slug(l.id); // ids are already stable slugs; one canonical page per concept
+const lessonHref = l => `lessons/${lessonSlug(l)}/`;
+const chapterHref = (n, title) => `chapters/${n}-${slug(title)}/`;
+
+// Enrich + order lessons by taxonomy position (for prev/next within chapter)
+for (const l of LESSONS) {
+  const mp = LESSON_MAP[l.id];
+  l._ctx = mp ? microByKey.get(mp.join('-')) : null;
+  if (!l._ctx) throw new Error('lesson not mapped to taxonomy: ' + l.id);
+  if (!DEEP[l.id] || !BOOK[l.id]) throw new Error('lesson missing DEEP/BOOK: ' + l.id);
+}
+const ordered = [...LESSONS].sort((a, b) =>
+  a._ctx.chapter - b._ctx.chapter || a._ctx.topicId - b._ctx.topicId ||
+  LESSON_MAP[a.id][2] - LESSON_MAP[b.id][2]);
+const byChapter = new Map();
+for (const l of ordered) {
+  if (!byChapter.has(l._ctx.chapter)) byChapter.set(l._ctx.chapter, []);
+  byChapter.get(l._ctx.chapter).push(l);
+}
+const lessonByMicroKey = new Map(LESSONS.map(l => [LESSON_MAP[l.id].join('-'), l]));
 
 const CSS = `body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
 h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
-.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}
-h2{margin-top:1.6em;font-size:1.15rem}ul{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}`;
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}`;
 
-function page({title, desc, canonical, body, jsonld, base='../../'}) {
+function page({title, desc, canonical, body, jsonld, base='../../', ogType='website'}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,7 +127,7 @@ function page({title, desc, canonical, body, jsonld, base='../../'}) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="UGC NET Psychology">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -59,65 +146,163 @@ ${body}
 </html>
 `;
 }
+const ul = items => `<ul>\n${items.map(i => `<li>${esc(i)}</li>`).join('\n')}\n</ul>`;
+const paras = items => items.map(p => `<p>${esc(p)}</p>`).join('\n');
 
-for (const d of ['chapters','sitemap']) fs.rmSync(path.join(outDir,d), {recursive: true, force: true});
+for (const d of ['chapters', 'sitemap', 'lessons']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
 const urls = [`${SITE}/`];
 let topicTotal = 0, microTotal = 0;
 const chapterLinks = [];
 
+// --- Chapter hubs (Batch 0, now linking to their lessons) ---
 for (const [n, title, desc, pyq, band, topics] of SYLLABUS) {
   const micros = topics.reduce((a, t) => a + t[5].length, 0);
   topicTotal += topics.length; microTotal += micros;
   const dir = path.join(outDir, 'chapters', `${n}-${slug(title)}`);
   fs.mkdirSync(dir, {recursive: true});
-  const canonical = `${SITE}/chapters/${n}-${slug(title)}/`;
+  const canonical = `${SITE}/${chapterHref(n, title)}`;
   urls.push(canonical);
-  chapterLinks.push({n, title, href: `../chapters/${n}-${slug(title)}/`, topics: topics.length, micros, pyq});
+  const lessons = byChapter.get(n) || [];
+  chapterLinks.push({n, title, href: `../${chapterHref(n, title)}`, topics: topics.length, micros, pyq, lessons});
 
   const topicHtml = topics.map(([tid, ttitle, texpl, tpyq, , tmicros]) => `
 <section>
 <h2>${esc(ttitle)}</h2>
 <p>${esc(texpl)}</p>
 <ul>
-${tmicros.map(([, mtitle, mpyq]) => `<li>${esc(mtitle)}${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}</li>`).join('\n')}
+${tmicros.map(([mid, mtitle, mpyq]) => {
+    const l = lessonByMicroKey.get(`${n}-${tid}-${mid}`);
+    const name = l ? `<a href="../../${lessonHref(l)}">${esc(mtitle)}</a>` : esc(mtitle);
+    return `<li>${name}${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}${l ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
+  }).join('\n')}
 </ul>
 </section>`).join('\n');
 
+  const lessonHtml = lessons.length ? `
+<section>
+<h2>Lessons in this chapter</h2>
+<ul>
+${lessons.map(l => `<li><a href="../../${lessonHref(l)}">${esc(conceptOf(l))}</a>${l._ctx.pyq ? ` <span class="pyq">(${l._ctx.pyq} PYQs)</span>` : ''}</li>`).join('\n')}
+</ul>
+</section>` : '';
+
   const body = `<p class="crumb"><a href="../../">Home</a> &rsaquo; Chapter ${n}</p>
 <h1>${esc(title)} — UGC NET Psychology</h1>
-<p class="meta">${topics.length} topics &middot; ${micros} micro-topics &middot; ${pyq} mapped previous-year questions</p>
+<p class="meta">${topics.length} topics &middot; ${micros} micro-topics &middot; ${lessons.length} lessons &middot; ${pyq} mapped previous-year questions</p>
 <p>${esc(desc)}</p>
 <p><a class="cta" href="../../#learn">Study this chapter in the app</a></p>
+${lessonHtml}
 ${topicHtml}`;
-  const html = page({
+  fs.writeFileSync(path.join(dir, 'index.html'), page({
     title: `${title} — UGC NET Psychology Notes & PYQs`,
-    desc: `${firstSentence(desc)} ${topics.length} topics, ${micros} micro-topics and ${pyq} mapped PYQs for UGC NET Psychology Chapter ${n}.`,
+    desc: `${firstSentence(desc)} ${topics.length} topics, ${micros} micro-topics, ${lessons.length} lessons and ${pyq} mapped PYQs for UGC NET Psychology Chapter ${n}.`,
     canonical, body,
     jsonld: {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
       {'@type':'ListItem',position:1,name:'UGC NET Psychology',item:`${SITE}/`},
       {'@type':'ListItem',position:2,name:title,item:canonical}]}
-  });
-  fs.writeFileSync(path.join(dir, 'index.html'), html);
+  }));
 }
 
-// Human HTML sitemap
+// --- Lesson pages (Batch 1) ---
+let lessonBytes = 0;
+for (const l of ordered) {
+  const deep = DEEP[l.id], book = BOOK[l.id], ctx = l._ctx;
+  const concept = conceptOf(l), subtitle = subtitleOf(l);
+  const canonical = `${SITE}/${lessonHref(l)}`;
+  urls.push(canonical);
+  const title = `${concept} — UGC NET Psychology | Notes & PYQs`;
+  const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped PYQs. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
+  const siblings = byChapter.get(ctx.chapter);
+  const pos = siblings.indexOf(l);
+  const prev = siblings[pos - 1], next = siblings[pos + 1];
+  const related = (CONCEPT_LINKS[l.id] || []).map(id => lessonById.get(id)).filter(Boolean);
+
+  const sections = [];
+  sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
+  sections.push(`<h2>Summary</h2>\n<p>${esc(l.sum)}</p>\n<h3>Key takeaways</h3>\n${ul(l.take)}`);
+  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}`);
+  for (const sec of l.sec) {
+    const [heading, secParas, bullets] = sec;
+    sections.push(`<h2>${esc(heading)}</h2>\n${paras(secParas || [])}${bullets && bullets.length ? '\n' + ul(bullets) : ''}`);
+  }
+  sections.push(`<h2>Key definitions</h2>\n<dl>\n${deep.defs.map(([term, def]) => `<dt>${esc(term)}</dt><dd>${esc(def)}</dd>`).join('\n')}\n</dl>`);
+  if (deep.studies && deep.studies.length) sections.push(`<h2>Landmark studies</h2>\n` + deep.studies.map(([name, aim, method, finding, conclusion]) =>
+    `<h3>${esc(name)}</h3>\n<p><strong>Aim:</strong> ${esc(aim)}</p>\n<p><strong>Method:</strong> ${esc(method)}</p>\n<p><strong>Finding:</strong> ${esc(finding)}</p>\n<p><strong>Conclusion:</strong> ${esc(conclusion)}</p>`).join('\n'));
+  if (deep.compare) {
+    const c = deep.compare;
+    // Two shapes in the data: {t,h,r} with header, or a bare array of rows.
+    const rows = Array.isArray(c) ? c : c.r;
+    const head = Array.isArray(c) ? '' : `<thead><tr>${c.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>\n`;
+    const heading = Array.isArray(c) ? 'Distinctions' : `Distinctions: ${esc(c.t)}`;
+    sections.push(`<h2>${heading}</h2>\n<table>\n${head}<tbody>\n${rows.map(r => `<tr>${r.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`);
+  }
+  sections.push(`<h2>Strengths and limitations</h2>\n<h3>Strengths</h3>\n${ul(l.evS)}\n<h3>Limitations</h3>\n${ul(l.evL)}${deep.evalTip ? `\n<p>${esc(deep.evalTip)}</p>` : ''}`);
+  sections.push(`<h2>How NET asks this</h2>\n${ul(l.exam)}\n<h3>Common traps</h3>\n${ul(deep.traps)}`);
+  sections.push(`<h2>Worked example</h2>\n<p>${esc(book.work)}</p>\n<h3>Example</h3>\n<p>${esc(l.ex)}</p>`);
+  sections.push(`<h2>Common misconception</h2>\n<p>${esc(book.mis)}</p>`);
+  sections.push(`<h2>One-minute revision</h2>\n${ul(deep.lines)}${deep.mnem ? `\n<p><strong>Mnemonic:</strong> ${esc(deep.mnem)}</p>` : ''}`);
+  if (l.expand) sections.push(`<h2>Go further</h2>\n<p>${esc(l.expand)}</p>`);
+  const recall = [];
+  if (Array.isArray(l.recall) && l.recall.length === 2) recall.push(l.recall);
+  for (const pair of deep.recall2 || []) recall.push(pair);
+  if (recall.length) sections.push(`<h2>Active recall</h2>\n` + recall.map(([q, a]) =>
+    `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n'));
+  const practice = [...(l.quiz || []), ...(deep.quiz2 || [])];
+  if (practice.length) sections.push(`<h2>Practice questions</h2>\n<p class="meta">Practice questions written for this site — not previous-year questions.</p>\n<ol>\n` +
+    practice.map(([q, opts, ans, why]) =>
+      `<li><p>${esc(q)}</p>\n<ol type="A">${opts.map(o => `<li>${esc(o)}</li>`).join('')}</ol>\n<details><summary>Answer</summary><p><strong>${'ABCD'[ans]}. ${esc(opts[ans])}</strong> — ${esc(why)}</p></details></li>`).join('\n') + '\n</ol>');
+
+  const body = `<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../${chapterHref(ctx.chapter, ctx.chapterTitle)}">Chapter ${ctx.chapter}: ${esc(ctx.chapterTitle)}</a> &rsaquo; ${esc(concept)}</p>
+<h1>${esc(concept)}</h1>
+${subtitle ? `<p class="meta">${esc(subtitle)}</p>\n` : ''}<p class="meta">Chapter ${ctx.chapter} &middot; ${esc(ctx.topicTitle)} &middot; ${esc(ctx.microTitle)} &middot; ${deep.mins || l.mins} min lesson &middot; ${ctx.pyq} mapped PYQs (${bandLabel(ctx.band).toLowerCase()})</p>
+<p>${esc(l.desc)}</p>
+<p><a class="cta" href="../../#lesson/${esc(l.id)}">Open this lesson in the app</a><a class="cta" href="../../#lesson/${esc(l.id)}">Practise its ${ctx.pyq} PYQs</a></p>
+${sections.join('\n')}
+${related.length ? `<h2>Related lessons</h2>\n<ul>\n${related.map(r => `<li><a href="../${lessonSlug(r)}/">${esc(conceptOf(r))}</a></li>`).join('\n')}\n</ul>` : ''}
+<nav class="prevnext">
+<span>${prev ? `&larr; <a href="../${lessonSlug(prev)}/">${esc(conceptOf(prev))}</a>` : ''}</span>
+<span>${next ? `<a href="../${lessonSlug(next)}/">${esc(conceptOf(next))}</a> &rarr;` : ''}</span>
+</nav>`;
+
+  const html = page({
+    title, desc, canonical, body, ogType: 'article',
+    jsonld: [
+      {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+        {'@type':'ListItem',position:1,name:'UGC NET Psychology',item:`${SITE}/`},
+        {'@type':'ListItem',position:2,name:`Chapter ${ctx.chapter}: ${ctx.chapterTitle}`,item:`${SITE}/${chapterHref(ctx.chapter, ctx.chapterTitle)}`},
+        {'@type':'ListItem',position:3,name:concept,item:canonical}]},
+      {'@context':'https://schema.org','@type':'Article',headline:concept,description:desc,
+        mainEntityOfPage:canonical,url:canonical,keywords:l.kw,
+        about:{'@type':'Thing',name:ctx.microTitle},
+        author:{'@type':'Organization',name:'UGC NET Psychology'},
+        publisher:{'@type':'Organization',name:'UGC NET Psychology'}}
+    ]
+  });
+  const dir = path.join(outDir, 'lessons', lessonSlug(l));
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(path.join(dir, 'index.html'), html);
+  lessonBytes += Buffer.byteLength(html);
+}
+
+// Human HTML sitemap: chapters with their lessons nested
 const smDir = path.join(outDir, 'sitemap');
 fs.mkdirSync(smDir, {recursive: true});
 urls.push(`${SITE}/sitemap/`);
 fs.writeFileSync(path.join(smDir, 'index.html'), page({
   title: 'Sitemap — UGC NET Psychology',
-  desc: 'Every chapter hub on UGC NET Psychology, linked in one place.',
+  desc: `Every chapter hub and all ${ordered.length} lesson pages on UGC NET Psychology, linked in one place.`,
   canonical: `${SITE}/sitemap/`,
   body: `<p class="crumb"><a href="../">Home</a> &rsaquo; Sitemap</p>
 <h1>Sitemap</h1>
+${chapterLinks.map(c => `<h2><a href="${c.href}">Chapter ${c.n}: ${esc(c.title)}</a> <span class="pyq">(${c.topics} topics, ${c.micros} micro-topics, ${c.lessons.length} lessons, ${c.pyq} PYQs)</span></h2>
 <ul>
-${chapterLinks.map(c => `<li><a href="${c.href}">Chapter ${c.n}: ${esc(c.title)}</a> <span class="pyq">(${c.topics} topics, ${c.micros} micro-topics, ${c.pyq} PYQs)</span></li>`).join('\n')}
-</ul>`,
+${c.lessons.map(l => `<li><a href="../${lessonHref(l)}">${esc(conceptOf(l))}</a>${l._ctx.pyq ? ` <span class="pyq">(${l._ctx.pyq} PYQs)</span>` : ''}</li>`).join('\n')}
+</ul>`).join('\n')}`,
   base: '../',
   jsonld: {'@context':'https://schema.org','@type':'WebPage',name:'Sitemap',url:`${SITE}/sitemap/`}
 }));
 
-// XML sitemap
+// XML sitemap (135 URLs — one file, well under the 50,000 limit; split later if needed)
 fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
 `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
@@ -125,4 +310,8 @@ ${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
 </urlset>
 `);
 
-console.log(JSON.stringify({chapters: SYLLABUS.length, topics: topicTotal, micros: microTotal, urls: urls.length, outDir}, null, 2));
+console.log(JSON.stringify({
+  chapters: SYLLABUS.length, topics: topicTotal, micros: microTotal,
+  lessons: ordered.length, urls: urls.length,
+  lessonBytes, avgLessonBytes: Math.round(lessonBytes / ordered.length), outDir
+}, null, 2));
