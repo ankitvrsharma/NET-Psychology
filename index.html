@@ -457,6 +457,25 @@ footer .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:
 @media (min-width:821px){.toast-region{bottom:28px}}
 .toast{background:var(--ink);color:#fff;border-radius:12px;padding:13px 18px;
   font-size:14.5px;font-weight:500;text-align:center}
+
+/* Simplified study flow: one column, six lesson sections, one next action */
+.lesson{margin:0 auto}
+.lesson-section{margin-top:44px}
+.lesson-section>h2{font-family:var(--serif);font-size:27px;font-weight:600;margin-bottom:14px;scroll-margin-top:84px}
+.lesson-section h3{font-size:18px;margin:26px 0 10px;scroll-margin-top:84px}
+.lesson-section .lesson-body h3{font-family:var(--serif);font-size:21px;font-weight:600}
+.continue-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:760px;margin:0 0 24px}
+.continue-card h2{font-size:20px;margin-bottom:6px}
+.continue-card p{color:var(--muted);margin-bottom:14px}
+.task .t-status{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--muted);margin-top:2px}
+.task.done .t-status{background:var(--good-bg);border-color:#bfe0d2;color:var(--good)}
+.task.next{border-color:var(--accent)}
+details.more-settings,details.format-change{margin:16px 0}
+details.more-settings>summary,details.format-change>summary{font-weight:600;color:var(--accent-dark)}
+.next-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.remember{background:var(--soft);border-radius:12px;padding:16px 20px;margin:20px 0;font-family:var(--sans);font-size:15.5px}
+.remember h3{margin-top:0}
+
 @media print{
   footer.site,.hub-tabs,.bookmark-row,.prev-next,.toc,.toc-mobile{display:none!important}
   body{padding:0}main{padding:0}
@@ -990,7 +1009,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- LEARN: CHAPTERS -->
   <div class="view" id="view-chapters"><div class="wrap">
     <div class="page-head"><h1>Learn</h1>
-    <p>Ten chapters in syllabus order. Each chapter breaks into topics, then micro-topics — one small, named piece of the syllabus, with core notes for every one and a full lesson where NET asks most. <a href="sitemap/">Browse all topics</a></p></div>
+    <p>Ten chapters in syllabus order. Open a chapter and study in order — core notes for every micro-topic, a full lesson where NET asks most. <a href="sitemap/">Browse all topics</a></p></div>
     <div class="unit-grid" id="unitGrid"></div>
   </div></div>
 
@@ -1009,16 +1028,14 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- PRACTICE -->
   <div class="view" id="view-practice"><div class="wrap">
     <div class="page-head"><h1>Practise</h1>
-    <p>Apply what you studied: today’s set, by topic, mixed across related topics, statement-set and match formats, or the full PYQ bank.</p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic" aria-current="page">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-practice-tab="formats">Formats</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
+    <p>Start with the set at the top. Everything else is there only when you need it.</p></div>
     <div id="practiceBody"></div>
   </div></div>
 
   <!-- REVISION -->
   <div class="view" id="view-revision"><div class="wrap">
     <div class="page-head"><h1>Revise</h1>
-    <p>What is due first, then next revision dates. Spacing is what makes recall stick.</p></div>
-    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision" aria-current="page">Due</button><button type="button" data-nav="recall">Active Recall</button><button type="button" data-nav="quicklearn">Quick distinctions</button></nav>
+    <p>What is due, in order. Clear it top to bottom.</p></div>
     <div id="revisionBody"></div>
   </div></div>
 
@@ -1026,7 +1043,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <div class="view" id="view-pyqs"><div class="wrap">
     <div class="page-head"><h1>PYQ bank</h1>
     <p>2,483 questions from June 2009 to June 2026, every one mapped to a chapter and topic in the syllabus. Answers for the June 2009–December 2011 papers are not verified and count only in the stored-answer score.</p><p class="report-row">Spotted an error in a question or answer? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-practice-tab="formats">Formats</button><button type="button" data-nav="pyqs" aria-current="page">PYQ bank</button></nav>
+    <p><button class="link-btn" type="button" data-nav="practice">← Practise</button></p>
     <div id="pyqHub"></div>
     <div id="pyqBank"></div>
     <div id="pyqAll">
@@ -1088,7 +1105,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- TODAY -->
   <div class="view" id="view-today"><div class="wrap">
     <div class="page-head"><h1>Today</h1>
-    <p>One plan for the day: understand, retrieve, apply. A fresh plan starts after midnight.</p></div>
+    <p>One plan for the day. Start at the top — tasks tick themselves as you finish them.</p></div>
     <div id="todayBody"></div>
   </div></div>
 
@@ -1112,12 +1129,12 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <ul>
       <li><strong>Today</strong> gives one plan for the day: a lesson, core notes for micro-topics without a lesson, recall, practice and PYQs.</li>
       <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
-      <li><strong>Practise</strong> has five tabs: today’s set, by topic, mixed topics, statement-set and match formats, and the full PYQ bank, which filters by chapter, topic, micro-topic, how often asked, or paper — including a notebook of questions you got wrong first time.</li>
-      <li><strong>Revise</strong> holds what is due, Active Recall, and quick distinctions.</li>
+      <li><strong>Practise</strong> starts with the set you need next — wrong questions to fix, or today’s PYQs. The full PYQ bank, topic sets, mixed sets and statement/match formats sit below it.</li>
+      <li><strong>Revise</strong> lists what is due in order, with Active Recall and quick distinctions below.</li>
       <li><strong>Search</strong> covers lessons, core notes, theorists and question text.</li>
     </ul>
     <h2>How learning works here</h2>
-    <p><strong>Understand → Retrieve → Apply → Interleave → Space → Master.</strong> Today teaches one micro-topic properly; Active Recall makes you retrieve it from memory; Practise applies it to questions; mixed sets interleave related and previously studied topics so you learn to tell them apart; Revise spaces the next encounter; mastery is judged from that evidence.</p>
+    <p>Every lesson runs the same way: <strong>Learn → Distinguish → Exam traps → Recall → Practice → Next.</strong> Today picks the lesson for you; revision is scheduled automatically from how practice goes; mixed sets interleave related topics so you learn to tell them apart.</p>
     <ul>
       <li><strong>Today</strong> — the day’s lesson, recall and questions in one plan.</li>
       <li><strong>Practise</strong> — today’s PYQs, topic practice, mixed sets and the PYQ bank.</li>
@@ -1129,7 +1146,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <p>Paper 1 is coming later. It will be a separate area with its own structure; nothing for it is shown until its content exists and has been reviewed.</p>
     <h2>Beta limits, stated plainly</h2>
     <ul>
-      <li>430 micro-topics have core notes but no full lesson yet. They are labelled “Lesson pending” — nothing is padded out to look finished.</li>
+      <li>430 micro-topics have core notes but no full lesson yet. They are labelled “Core note — no full lesson yet” — nothing is padded out to look finished.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
       <li>Answers before June 2024 are not verified. Always check against the official answer key before relying on one.</li>
       <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="#privacy">Privacy</a>.</li>
@@ -1203,24 +1220,24 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- DAILY PRACTICE -->
   <div class="view" id="view-dailypractice"><div class="wrap">
     <div class="page-head"><h1>Practise today</h1>
-    <p>Apply today’s learning: the day’s PYQs, then a mixed set that brings related and previously studied topics together.</p></div>
-    <nav class="hub-tabs" aria-label="Practise"><button type="button" data-nav="dailypractice" aria-current="page">Today</button><button type="button" data-practice-tab="topic">By topic</button><button type="button" data-practice-tab="mixed">Mixed topics</button><button type="button" data-practice-tab="formats">Formats</button><button type="button" data-nav="pyqs">PYQ bank</button></nav>
+    <p>Today’s PYQs first, then a short mixed set.</p></div>
+    <p><button class="link-btn" type="button" data-nav="practice">← Practise</button></p>
     <div id="dailyPracticeBody"></div>
   </div></div>
 
   <!-- ACTIVE RECALL -->
   <div class="view" id="view-recall"><div class="wrap">
     <div class="page-head"><h1>Active Recall</h1>
-    <p>Retrieve before you re-read. Write what you remember, reveal the reference answer, then rate yourself honestly.</p></div>
-    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision">Due</button><button type="button" data-nav="recall" aria-current="page">Active Recall</button><button type="button" data-nav="quicklearn">Quick distinctions</button></nav>
+    <p>Write what you remember, reveal the answer, rate yourself honestly. The rating sets your next revision.</p></div>
+    <p><button class="link-btn" type="button" data-nav="revision">← Revise</button></p>
     <div id="recallBody"></div>
   </div></div>
 
   <!-- QUICK LEARN -->
   <div class="view" id="view-quicklearn"><div class="wrap">
     <div class="page-head"><h1>Quick distinctions</h1>
-    <p>Short distinctions and one-liners drawn from topics you have studied and the most-asked micro-topics — reinforcement, not random trivia.</p></div>
-    <nav class="hub-tabs" aria-label="Revise"><button type="button" data-nav="revision">Due</button><button type="button" data-nav="recall">Active Recall</button><button type="button" data-nav="quicklearn" aria-current="page">Quick distinctions</button></nav>
+    <p>The pairs NET swaps in the options, from topics you have studied and the most-asked micro-topics.</p></div>
+    <p><button class="link-btn" type="button" data-nav="revision">← Revise</button></p>
     <div id="quickLearnBody"></div>
   </div></div>
 
@@ -4036,18 +4053,32 @@ function pyqProvText(p){
   if(p.prov===1)return "Answer verified against a workbook. Counts in the verified-answer score.";
   return "Answer not verified. Counts in the stored-answer score.";
 }
+function cleanExplanation(p){
+  var s=String(p.explanation||"").trim();
+  s=s.replace(/^Correct answer:\s*[A-D]\.\s*/,"");
+  var opt=String(p.options[p.answer]||"").trim();
+  if(opt&&s.indexOf(opt)===0)s=s.slice(opt.length).replace(/^[.\s]+/,"");
+  var generic=[
+    /Evaluate each statement independently against the relevant psychological principle, then select the combination containing only the supported statements\.\s*/g,
+    /The stem describes the concept or relationship represented by [^;]+; the (?:remaining alternatives|alternatives) refer to different concepts or conditions\.\s*/g,
+    /Check each List-I item against its (?:corresponding List-II item|specific person, concept, function, or description)\.\s*/g,
+    /The keyed code is correct only when (?:every pairing matches|all four pairings fit; a single incorrect pairing changes the option)\.\s*/g,
+    /Arrange the items according to the established chronological, developmental, or (?:logical|procedural) order(?: represented by the keyed option)?\.\s*/g,
+    /The keyed option (?:preserves that order|represents the required truth\/explanation relationship)\.\s*/g,
+    /Evaluate Assertion \(A\) and Reason \(R\) separately, then check whether R (?:actually|accurately) explains A\.\s*/g
+  ];
+  generic.forEach(function(re){s=s.replace(re,"");});
+  return s.trim();
+}
 function pyqFeedbackHTML(p,chosen){
   var right=chosen===p.answer;
-  var explLbl=p.explStatus===2?"Explanation (checked)"
-    :p.explStatus===1?"Explanation (standard wording)"
-    :"Explanation";
+  var expl=cleanExplanation(p);
   var tally=p.prov>0
     ?"Counted in the verified-answer score."
     :"Counted in the stored-answer score.";
   return "<strong>"+(right?"Correct. ":"Not quite — the keyed answer is "+"ABCD"[p.answer]+". ")+"</strong>"
     +esc(p.options[p.answer])
-    +(p.explanation?'<span class="expl-lbl">'+explLbl+"</span>"+esc(p.explanation)
-                    :'<span class="expl-lbl">Explanation</span>None stored.')
+    +(expl?'<span class="expl-lbl">Why'+(p.explStatus===2?" (explanation checked)":p.explStatus===1?" (standard wording)":"")+'</span>'+esc(expl):"")
     +'<span class="tally">'+tally+"</span>";
 }
 /* Wrong-question notebook: scored questions whose first attempt was
@@ -4131,9 +4162,9 @@ function pyqCardHTML(p){
         +(p.mapStatus===0
           ?'<button class="btn ghost" type="button" data-micro="'+p.key+'">Study: '+esc(p.micro.mt)+(p.micro.lessonId?" (lesson)":" (core note)")+"</button>"
           :'<button class="btn ghost" type="button" data-topic="'+p.unit+"-"+p.topic+'">Study topic: '+esc(p.micro.tt)+"</button>")
-        +'<button class="btn ghost" type="button" data-bank-topicset="'+p.unit+"-"+p.topic+'">Topic PYQ set</button></p>'
+        +'</p>'
       :"")
-    +"</div>"+reportErrorHTML("question")+"</article>";
+    +"</div></article>";
 }
 function pyqScore(){
   var s={attempted:0,verAtt:0,verCorr:0,bankAtt:0,bankCorr:0,papers:{}};
@@ -4404,23 +4435,19 @@ function bankCrumbs(parts){
 function renderPYQHub(){
   showPYQMode("hub");pyqHidePath=false;
   var years={};PYQS.forEach(function(p){years[sessionYear(p.session)]=1;});
+  var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
   $("#pyqHub").innerHTML=
-    '<div class="hub-grid">'
-    +'<button class="hub-card" type="button" data-bank-mode="topic">'
-    +'<span class="k">Question bank</span><h2>Topic-wise bank</h2>'
-    +'<p>Chapter → topic → micro-topic. Every node shows its mapped PYQ count and opens an attemptable set.</p>'
-    +'<span class="n">10 chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</span></button>'
-    +'<button class="hub-card" type="button" data-bank-mode="year">'
-    +'<span class="k">Question bank</span><h2>Year-wise bank</h2>'
-    +'<p>Year → paper. Sit a full session in question-number order; each question shows its chapter and topic after you attempt it.</p>'
-    +'<span class="n">'+Object.keys(years).length+' years · '+PYQ_SESSIONS.length+' papers · 2009–2026</span></button>'
-    +'</div>'
-    +'<div class="bank-actions"><button class="btn ghost" type="button" data-bank-mode="all">All questions — search and filters</button>'
-    +'<button class="btn ghost" type="button" data-pyq-verified="1">Verified-answer papers (600)</button>'
-    +(function(){var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
-      return '<button class="btn ghost" type="button" data-pyq-wrong="1">Wrong-question notebook'
-        +(nb.length?" ("+toFix+" to fix"+(nb.length>toFix?", "+(nb.length-toFix)+" fixed":"")+")":"")
-        +'</button>';})()
+    '<div class="continue-card"><h2>'+(toFix?"Fix your wrong questions":"Start with a topic")+'</h2>'
+    +'<p>'+(toFix
+      ?toFix+" question"+(toFix===1?"":"s")+" to fix. Reattempts do not change your first-attempt score."
+      :"Chapter → topic → micro-topic, with the mapped PYQ count at every step.")
+    +'</p><button class="btn" type="button" '+(toFix?'data-pyq-wrong="1"':'data-bank-mode="topic"')+'>Continue</button></div>'
+    +'<div class="list-rows">'
+    +'<button class="row-item" type="button" data-bank-mode="topic"><span class="grow"><b>Topic-wise bank</b><small>10 chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-bank-mode="year"><span class="grow"><b>Year-wise bank</b><small>'+Object.keys(years).length+' years · '+PYQ_SESSIONS.length+' papers · 2009–2026, in question order</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-bank-mode="all"><span class="grow"><b>All questions</b><small>Search and filter the full bank</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-pyq-verified="1"><span class="grow"><b>Verified-answer papers</b><small>600 questions, June 2024–June 2026</small></span>'+chevHTML()+'</button>'
+    +(nb.length?'<button class="row-item" type="button" data-pyq-wrong="1"><span class="grow"><b>Wrong-question notebook</b><small>'+toFix+' to fix'+(nb.length>toFix?", "+(nb.length-toFix)+" fixed":"")+'</small></span>'+chevHTML()+'</button>':"")
     +'</div>'
     +'<p class="plain-note">'+PYQ_TAGGED.toLocaleString("en-IN")+' of '+PYQS.length.toLocaleString("en-IN")
     +' PYQs are mapped to a specific micro-topic; the rest are mapped to their chapter and topic.</p>';
@@ -4999,44 +5026,10 @@ function hasLearnerProgress(){
     ||Object.keys(store.days).some(function(d){return store.days[d].completed;});
 }
 function renderOnboarding(){
-  var wrap=$("#onboardWrap");if(!wrap)return;
-  if(settings.onboarded||hasLearnerProgress()){wrap.innerHTML="";return;}
-  wrap.innerHTML='<section class="onboard-card" aria-labelledby="onboardH">'
-    +'<h2 id="onboardH">Set up your plan</h2>'
-    +'<p>Optional, and saved on this device — synced if you sign in. Your daily minutes size Today’s plan; your starting point decides whether it leads with the most-asked topics or your weakest ones. Set your exam date in Exam readiness above.</p>'
-    +'<form id="onboardForm"><div class="onboard-grid">'
-    +'<label for="onboardMinutes">Minutes a day <small>Today’s plan is sized to fit</small>'
-    +'<select id="onboardMinutes">'
-    +[15,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(settings.minutesTarget===m?" selected":"")+'>'+m+' minutes</option>';}).join("")
-    +'</select></label>'
-    +'<label for="onboardConfidence">Where are you starting? <small>Optional self-check</small>'
-    +'<select id="onboardConfidence">'
-    +'<option value="">Prefer not to say</option>'
-    +'<option value="starting"'+(settings.confidenceLevel==="starting"?" selected":"")+'>Just starting</option>'
-    +'<option value="some"'+(settings.confidenceLevel==="some"?" selected":"")+'>Some revision done</option>'
-    +'<option value="final"'+(settings.confidenceLevel==="final"?" selected":"")+'>Final revision</option>'
-    +'</select></label></div>'
-    +'<div class="onboard-actions"><button class="btn" type="submit">Save and size my plan</button>'
-    +'<button class="btn ghost" type="button" data-practice-tab="mixed">Try a 5-question check instead</button>'
-    +'<button class="link-btn" type="button" id="onboardSkip">Skip for now</button></div></form></section>';
-  var form=$("#onboardForm");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var mins=Number($("#onboardMinutes").value),
-        conf=$("#onboardConfidence").value;
-    settings.minutesTarget=mins;settings.confidenceLevel=conf;
-    settings.pyqsPerDay=mins<=30?5:mins<=45?10:mins<=60?15:20;
-    settings.lessonsPerDay=mins>=60?2:1;
-    if(mins<=15)settings.practice=false;
-    settings.priority=conf==="final"?"weakest":"bandA";
-    settings.onboarded=true;
-    saveStore();regenerateToday();renderHome();
-    showToast("Plan sized to about "+mins+" minutes a day.",{key:"onboarded"});
-    var cta=$("#homeHero .hero-cta");if(cta)cta.focus();
-  });
-  $("#onboardSkip").addEventListener("click",function(){
-    settings.onboarded=true;saveStore();renderOnboarding();
-  });
+  /* No setup form: the default plan (about 45 minutes) works from the
+     first visit. Minutes and exam date live in Study settings for
+     anyone who wants to change them. */
+  var wrap=$("#onboardWrap");if(wrap)wrap.innerHTML="";
 }
 function startedMicroCount(){
   var seen={};
@@ -5272,7 +5265,8 @@ function renderBrowse(){
   $("#resultsCrumbs").innerHTML=b.crumbs||"";
   var counts=bandFilterCounts(b.micros);
   var opts=[["all","All"],["A",bandLabel("A")],["B",bandLabel("B")],["C",bandLabel("C")],["D",bandLabel("D")],["none",bandLabel("none")]];
-  $("#bandFilter").innerHTML='<div class="band-filter" role="group" aria-label="Filter by how often asked">'
+  var showBandFilter=(b.kind==="search"||b.kind==="az"||b.kind==="band");
+  $("#bandFilter").innerHTML=!showBandFilter?"":'<div class="band-filter" role="group" aria-label="Filter by how often asked">'
     +'<span class="bf-label">How often asked</span>'
     +opts.map(function(o){
         return '<button data-bandfilter="'+o[0]+'" class="'+(b.band===o[0]?"on":"")+'" aria-pressed="'+(b.band===o[0])+'">'
@@ -5305,17 +5299,14 @@ function renderBrowse(){
     html+='<div class="sec-head"><h2>Lessons</h2></div>'+gridHTML(lessons);
   }
   if(isUnitTopics){
-    html+='<div class="bank-actions"><button class="btn" type="button" data-bank-chapterset="'+b.unit.n+'">Attempt Chapter '+b.unit.n+' PYQs ('+b.unit.pyq+')</button>'
-      +'<button class="btn ghost" type="button" data-bank-chapter="'+b.unit.n+'">Topic-wise bank</button></div>'
-      +'<div class="sec-head"><h2>Topics in syllabus order</h2></div>' 
+    html+='<div class="sec-head"><h2>Topics in syllabus order</h2></div>'
       +'<div class="list-rows">'+b.unit.topics.map(function(t){return topicRowHTML(b.unit,t);}).join("")+'</div>';
   }else if(rowMicros.length){
     var shown=rowMicros.slice(0,b.limit);
     if(b.kind==="topic"){
       var tl2=topicPYQs(b.unitId,b.topicId);
       var topicLevel=tl2.filter(function(p){return p.mapStatus!==0;}).length;
-      html+='<div class="bank-actions"><button class="btn" type="button" data-bank-topicset="'+b.unitId+'-'+b.topicId+'">Attempt topic PYQs ('+tl2.length+')</button>'
-        +'<button class="btn ghost" type="button" data-format-scope="topic:'+b.unitId+'-'+b.topicId+'">Statement &amp; match formats</button>'
+      html+='<div class="bank-actions"><button class="btn ghost" type="button" data-bank-topicset="'+b.unitId+'-'+b.topicId+'">Topic PYQs ('+tl2.length+')</button>'
         +(topicLevel?'<span class="row-note">'+topicLevel+' mapped at topic level</span>':"")+'</div>';
     }
     html+='<div class="sec-head"><h2>Micro-topics</h2></div>'
@@ -6098,70 +6089,48 @@ function openPending(m){
   setHash("#micro/"+encodeURIComponent(m.key));
   var u=unitOf(m.u);
   var siblings=MICRO_INDEX.filter(function(x){return x.u===m.u&&x.t===m.t&&x.key!==m.key;});
-  var queued=state.interest[m.key];
-  function revBtn(days,label){
-    return '<button class="choice teal'+(queued&&queued.days===days?" on":"")+'" data-pending-rev="'+days+'" data-revlabel="'+label+'" aria-pressed="'+!!(queued&&queued.days===days)+'">'+label+'</button>';
-  }
+  var note=(typeof CORE_NOTES!=="undefined")?CORE_NOTES[m.key]:null;
+  var studied=(state.coreDone||{})[m.key];
+  var list=MICRO_INDEX,i=list.indexOf(m);
+  var next=i>=0&&i<list.length-1?list[i+1]:null;
+  var learnHTML="";
+  if(note){
+    learnHTML='<p>'+esc(note[0])+"</p>"
+      +(note.length>3?"<ul>"+note.slice(1,-2).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")
+      +(note.length>1?'<div class="remember"><h3>Remember</h3><p>'+esc(note[note.length-1])+"</p></div>":"");
+  }else if(m.expl){learnHTML="<p>"+esc(m.expl)+"</p>";}
+  var trapHTML=(note&&note.length>2)
+    ?'<section class="lesson-section"><h2>Exam trap</h2><div class="misconception"><p>'+esc(note[note.length-2])+"</p></div></section>":"";
   $("#lessonWrap").innerHTML=
    crumbsHTML(['<button data-nav="home">Home</button>',
-     '<button data-nav="paper2">Paper 2</button>',
-     '<button data-unit="'+u.n+'">Unit '+u.n+': '+esc(u.s)+'</button>',
+     '<button data-unit="'+u.n+'">Chapter '+u.n+': '+esc(u.s)+'</button>',
      '<button data-topic="'+m.u+'-'+m.t+'">'+esc(shortTaxonomyTitle(m.tt))+'</button>',
      '<span aria-current="page">'+esc(shortTaxonomyTitle(m.mt))+'</span>'])
-   +'<div class="pending-head">'
+   +'<article class="lesson">'
    +'<h1 class="lesson-title">'+esc(shortTaxonomyTitle(m.mt))+'</h1>'
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
-   +'<div class="lesson-meta"><span class="chip pending">Lesson pending</span>'+bandChipHTML(m.pyq,m.band,m.recent)+'</div>'
-   +'<p class="plain-note">No lesson has been written for this micro-topic yet. The core note and mapped PYQs below are the study route today.</p>'
-   +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)
-   +'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQ set</button>'
-   +'<button class="btn ghost" type="button" data-nav="today">Today’s plan</button></div>'
-   +loopStripHTML("understand")
-   +'<div class="bookmark-row" id="coreStudiedRow">'
-   +((state.coreDone||{})[m.key]
-     ?'<span class="chip done">✓ Core note studied'
-       +(validDateKey(state.coreDone[m.key])?" · "+formatDateKey(state.coreDone[m.key]):"")
-       +'</span><button class="btn ghost" type="button" data-core-undo="'+m.key+'">Undo</button>'
-     :'<button class="btn" type="button" data-core-studied="'+m.key+'">Mark core note studied</button>')
+   +'<div class="lesson-meta">'+bandChipHTML(m.pyq,m.band,m.recent)
+   +(studied?'<span class="chip done">✓ Core note studied</span>':'<span class="chip pending">Core note — no full lesson yet</span>')
    +'</div>'
-   +(CORE_NOTES[m.key]?coreExplanationHTML(m.key)+coreSupportCardsHTML(m)
-     :(m.expl?'<h2 class="deep-h">About this topic</h2><p>'+esc(m.expl)+'</p>':''))
-   +pendingMasteryHTML(m)
-    +pyqSectionHTML(m.key,5)
-   +'<h2 class="deep-h">Schedule revision</h2>'
-   +'<p>Scheduling revision does not mark this as studied. Choose when the next revision is due.</p>'
-   +'<div class="choice-row" id="pendingRevRow">'+revBtn(1,"Revise tomorrow")+revBtn(3,"In 3 days")+revBtn(7,"In 1 week")+'</div>'
-   +'<p id="pendingMsg" style="font-weight:600;color:var(--teal)">'
-   +(queued?"Next revision: "+esc(queued.label.toLowerCase())+(queued.due?" ("+formatDateKey(queued.due)+")":"")+".":"")+'</p>'
-   +(queued?'<p><button class="btn ghost" id="pendingRemove">Remove from revision queue</button></p>':'<p id="pendingRemoveWrap"></p>')
+   +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)+'</div>'
+   +'<section class="lesson-section"><h2>Learn</h2><div class="lesson-body">'+learnHTML+'</div></section>'
+   +trapHTML
+   +'<section class="lesson-section"><h2>Practice</h2>'+pyqSectionHTML(m.key,5)+'</section>'
+   +'<section class="lesson-section" id="connect"><h2>Next</h2>'
+   +'<div class="next-links">'
+   +(studied
+     ?(next?'<button class="btn" type="button" data-micro="'+next.key+'">Continue: '+esc(shortTaxonomyTitle(next.mt))+'</button>'
+           :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
+       +'<button class="btn ghost" type="button" data-core-undo="'+m.key+'">Undo studied mark</button>'
+     :'<button class="btn" type="button" data-core-studied="'+m.key+'">Mark studied — revision in 3 days</button>')
    +'</div>'
-   +'<details class="sibling-details"><summary>Other micro-topics in this topic ('+siblings.length+')</summary>'
-   +'<div class="list-rows">'+siblings.map(function(x){return microRowHTML(x,null,true);}).join("")+'</div></details>'
+   +(siblings.length?'<details class="sibling-details"><summary>Other micro-topics in this topic ('+siblings.length+')</summary>'
+     +'<div class="list-rows">'+siblings.map(function(x){return microRowHTML(x,null,true);}).join("")+'</div></details>':"")
    +prevNextMicroHTML(m)
    +reportErrorHTML("core note")
-   +'<p style="margin-top:22px"><button class="btn ghost" data-topic="'+m.u+'-'+m.t+'">← Back to '+esc(shortTaxonomyTitle(m.tt))+'</button> '
-   +'<button class="btn ghost" data-nav="home">View all chapters</button></p>';
+   +'</section></article>';
   showView("lesson");
   document.title=shortTaxonomyTitle(m.mt)+" — UGC NET Psychology";
-  $$("[data-pending-rev]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var label=b.getAttribute("data-revlabel").replace(/^Revise /,"");
-      var pdays=Number(b.getAttribute("data-pending-rev"));
-      state.interest[m.key]={days:pdays,label:label,due:addDaysKey(todayKey(),pdays)};
-      saveStore();
-      $$("[data-pending-rev]").forEach(function(x){
-        x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));
-      });
-      $("#pendingMsg").textContent="Saved: come back "+label.toLowerCase()+". Not marked as studied.";
-      showToast("Saved for revision "+label.toLowerCase()+".",{key:"revision-saved"});
-      var wrap=$("#pendingRemoveWrap");
-      if(wrap&&!$("#pendingRemove")){
-        wrap.innerHTML='<button class="btn ghost" id="pendingRemove">Remove from revision queue</button>';
-        bindPendingRemove(m);
-      }
-    });
-  });
-  bindPendingRemove(m);
 }
 function bindPendingRemove(m){
   var btn=$("#pendingRemove");if(!btn)return;
@@ -6254,43 +6223,46 @@ function conceptLinksHTML(l){
 }
 function connectHTML(l){
   var m=MICRO_BY_KEY[l.microKey];
+  var list=chapterLessons(l.unit),i=list.indexOf(l);
+  var next=i>=0&&i<list.length-1?list[i+1]:null;
   var topicCount=m?topicPYQs(m.u,m.t).length:0;
-  return '<section class="connect" id="connect"><h2>Keep going</h2>'
-    +'<div class="connect-grid"><div><h3>Practise this</h3>'
-    +'<p><button class="btn" type="button" data-pyq-all="'+l.microKey+'">All '+l.pyq+' PYQs for this micro-topic</button></p>'
-    +(m?'<p><button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQ set ('+topicCount+')</button> '
-        +'<button class="btn ghost" type="button" data-bank-chapterset="'+m.u+'">Chapter '+m.u+' PYQs</button></p>':"")
-    +'<p><button class="btn ghost" type="button" data-lesson="'+l.id+'" data-scrollto="learning-loop">Recall prompts</button> '
-    +'<button class="btn ghost" type="button" data-nav="today">Today’s plan</button> '
-    +'<button class="btn ghost" type="button" data-nav="revision">Revision queue</button></p></div>'
-    +"<div>"+(conceptLinksHTML(l)||"<h3>Chapter path</h3>")
-    +(m?'<p><button class="btn ghost" type="button" data-unit="'+m.u+'">Chapter '+m.u+' contents</button> '
-        +'<button class="btn ghost" type="button" data-topic="'+m.u+"-"+m.t+'">Topic: '+esc(m.tt)+"</button></p>":"")
-    +"</div></div>"
+  var rev=state.revision[l.id];
+  return '<section class="lesson-section" id="connect"><h2>Next</h2>'
+    +'<p id="nextRevNote">'+(rev
+      ?"Revision scheduled: "+esc(rev.label)+(rev.due?" ("+formatDateKey(rev.due)+")":"")+". It will appear in Revise when due."
+      :"Finish the practice questions above and revision is scheduled for you — sooner if the score is low, later if it is strong.")
+    +'</p>'
+    +'<div class="next-links">'
+    +(next?'<button class="btn" type="button" data-lesson="'+next.id+'">Continue: '+esc(lessonShortTitle(next))+'</button>'
+          :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
+    +(m?'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQs ('+topicCount+')</button>':"")
+    +'</div>'
+    +conceptLinksHTML(l)
+    +'<div class="related" id="related"><h3>Related lessons</h3>'
+    +'<div class="list-rows">'+relatedTo(l).map(function(x){
+        return rowHTML(x,"Chapter "+x.unit,"Open",null);}).join("")+'</div></div>'
+    +(function(){var sibs=MICRO_INDEX.filter(function(x){return x.u===l.unit&&x.t===l.topicId&&x.key!==l.microKey;});
+       return sibs.length?'<details class="sibling-details"><summary>Other micro-topics in this topic ('+sibs.length+')</summary>'
+         +'<div class="list-rows">'+sibs.map(function(x){return microRowHTML(x,null,true);}).join("")+'</div></details>':"";})()
     +prevNextLessonHTML(l)
     +reportErrorHTML("lesson")
-    +"</section>";
+    +'</section>';
 }
 function chapterOpenerHTML(u){
   var lessons=chapterLessons(u.n);
   var done=lessons.filter(function(l){return state.completed[l.id];}).length;
-  var attempted=PYQS.filter(function(p){return p.unit===u.n&&state.pyqAttempts[p.idx]!=null;}).length;
   var pct=lessons.length?Math.round(done/lessons.length*100):0;
   var reading=state.reading&&byId(state.reading.lessonId);
   var cont=(reading&&reading.unit===u.n)?reading:null;
   var first=lessons.filter(function(l){return !state.completed[l.id];}).sort(byPriority)[0]||lessons[0];
-  return '<section class="chapter-opener"><h2>Chapter '+u.n+' contents and progress</h2>'
-    +'<p class="row-note">'+done+" of "+lessons.length+" lessons completed · "
-    +attempted+" of "+u.pyq+" PYQs attempted in this chapter</p>"
+  return '<section class="chapter-opener">'
+    +'<p class="row-note">'+done+" of "+lessons.length+" lessons completed · "+u.pyq+" PYQs in this chapter</p>"
     +'<div class="progress-track" role="img" aria-label="'+pct+' percent of chapter lessons completed"><i style="width:'+pct+'%"></i></div>'
     +'<div class="continue-row">'
     +(cont?'<button class="btn" type="button" data-continue="1">Continue: '+esc(lessonShortTitle(cont))+"</button>"
           :(first?'<button class="btn" type="button" data-lesson="'+first.id+'">'
-            +(done?"Next lesson: ":"Start: ")+esc(lessonShortTitle(first))+"</button>":""))
-    +'<button class="btn ghost" type="button" data-bank-chapterset="'+u.n+'">Attempt chapter PYQs</button>'
-    +'<button class="btn ghost" type="button" data-format-scope="unit:'+u.n+'">Statement &amp; match formats</button>'
-    +(u.n>1?'<button class="btn ghost" type="button" data-unit="'+(u.n-1)+'">← Chapter '+(u.n-1)+"</button>":"")
-    +(u.n<10?'<button class="btn ghost" type="button" data-unit="'+(u.n+1)+'">Chapter '+(u.n+1)+' →</button>':"")
+            +(done?"Continue: ":"Start: ")+esc(lessonShortTitle(first))+"</button>":""))
+    +'<button class="btn ghost" type="button" data-bank-chapterset="'+u.n+'">Chapter PYQs ('+u.pyq+')</button>'
     +"</div></section>";
 }
 function continueHTML(){
@@ -6316,37 +6288,31 @@ function openLesson(id,scrollTo){
   state.current=id;
   var u=unitOf(l.unit);
   var d=l.deep||{};
-  var tocItems=(BOOK[l.id]?[["Learning objectives","objectives"]]:[])
-    .concat(l.sec.map(function(s,i){return [s[0],"sec-"+i];}))
-    .concat((BOOK[l.id]?[["In depth","in-depth"]]:[]))
-    .concat([["Key terms","key-terms"],["Landmark studies","landmark-studies"],
-      ["Distinctions","distinctions"],["Strengths and limitations","evaluation"],
-      ["How NET asks this","exam-angles"],["One-liners","one-liners"],
-      ["One-minute revision","one-minute"],
-      ["Mastery card","mastery-card"],["Check yourself","learning-loop"],["PYQs","pyq-section"],["Keep going","connect"],["Related lessons","related"]]);
-  var tocList=tocItems.map(function(t){return '<li><button data-scroll="'+t[1]+'">'+esc(t[0])+'</button></li>';}).join("");
-  var sections=l.sec.map(function(s,i){
-    return '<h2 id="sec-'+i+'">'+esc(s[0])+'</h2>'
+  var b=BOOK[l.id];
+  var sections=l.sec.map(function(s){
+    return '<h3>'+esc(s[0])+'</h3>'
       +s[1].map(function(p){return "<p>"+esc(p)+"</p>";}).join("")
       +(s[2]?'<ul>'+s[2].map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"");
   }).join("");
-  var defsHTML='<h2 class="deep-h" id="key-terms">Key terms</h2>'
-    +'<dl class="def-grid">'+(d.defs||[]).map(function(x){
-        return '<div class="def-card"><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join("")+'</dl>';
-  var studiesHTML='<h2 class="deep-h" id="landmark-studies">Landmark studies</h2>'
-    +'<div class="study-grid">'+(d.studies||[]).map(function(s){
-        var labels=["Aim","Method","Finding","Conclusion"];
-        return '<div class="study-card"><h3>'+esc(s[0])+'</h3><dl>'
-          +labels.map(function(lb,i){return '<div class="srow"><dt>'+lb+'</dt><dd>'+esc(s[i+1])+'</dd></div>';}).join("")
-          +'</dl></div>';}).join("")+'</div>';
+  var defsHTML=(d.defs&&d.defs.length)
+    ?'<h3 id="key-terms">Key terms</h3><dl class="def-grid">'
+      +d.defs.map(function(x){return '<div class="def-card"><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join("")+'</dl>':"";
+  var studiesHTML=(d.studies&&d.studies.length)
+    ?'<h3 id="landmark-studies">Landmark studies</h3><div class="study-grid">'
+      +d.studies.map(function(s){
+          var labels=["Aim","Method","Finding","Conclusion"];
+          return '<div class="study-card"><h3>'+esc(s[0])+'</h3><dl>'
+            +labels.map(function(lb,i){return '<div class="srow"><dt>'+lb+'</dt><dd>'+esc(s[i+1])+'</dd></div>';}).join("")
+            +'</dl></div>';}).join("")+'</div>':"";
   var cmp=d.compare||{t:"",h:[],r:[]};
-  var compareHTML='<h2 class="deep-h" id="distinctions">Distinctions</h2>'
-    +'<table class="compare"><caption>'+esc(cmp.t)+'</caption><thead><tr>'
-    +cmp.h.map(function(h){return '<th scope="col">'+esc(h)+'</th>';}).join("")+'</tr></thead><tbody>'
-    +cmp.r.map(function(r){
-        return '<tr><th scope="row">'+esc(r[0])+'</th>'
-          +r.slice(1).map(function(c,i){return '<td data-label="'+esc(cmp.h[i+1]||"")+'">'+esc(c)+'</td>';}).join("")+'</tr>';
-      }).join("")+'</tbody></table>';
+  var compareHTML=(cmp.r&&cmp.r.length)
+    ?'<h3 id="distinctions">'+esc(cmp.t||"Distinctions")+'</h3>'
+      +'<table class="compare"><thead><tr>'
+      +cmp.h.map(function(h){return '<th scope="col">'+esc(h)+'</th>';}).join("")+'</tr></thead><tbody>'
+      +cmp.r.map(function(r){
+          return '<tr><th scope="row">'+esc(r[0])+'</th>'
+            +r.slice(1).map(function(c,i){return '<td data-label="'+esc(cmp.h[i+1]||"")+'">'+esc(c)+'</td>';}).join("")+'</tr>';
+        }).join("")+'</tbody></table>':"";
   var chronoIds={schools:1,development:1,"stress-coping":1,"motivation-emotion":1,"attention-consciousness":1,conditioning:1,memory:1};
   var formats=[];l.quiz.forEach(function(q){if(q[4]&&formats.indexOf(q[4])<0)formats.push(q[4]);});
   if(chronoIds[l.id])formats.push("Chronological order");
@@ -6358,100 +6324,81 @@ function openLesson(id,scrollTo){
         }).join("")+'</div>'
       +'<div class="feedback" role="status" tabindex="-1"></div></div>';
   }).join("");
-  var conf=state.confidence[id],rev=state.revision[id];
-  function confBtn(v,label){return '<button class="choice'+(conf===v?" on":"")+'" data-conf="'+v+'" aria-pressed="'+(conf===v)+'">'+label+'</button>';}
-  function revBtn(days,label){return '<button class="choice teal'+(rev&&rev.days===days?" on":"")+'" data-rev="'+days+'" data-revlabel="'+label+'" aria-pressed="'+!!(rev&&rev.days===days)+'">'+label+'</button>';}
+  var script=(typeof LESSON_SCRIPTS!=="undefined")?LESSON_SCRIPTS[l.id]:null;
+  var oneMinute=script
+    ?script.map(function(p){return "<p>"+esc(p)+"</p>";}).join("")
+    :((d.lines&&d.lines.length)?"<ul>"+d.lines.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"");
+  var x=(typeof masteryEntry==="function")?masteryEntry(l.microKey):null;
 
   $("#lessonWrap").innerHTML=
    '<nav class="crumbs" aria-label="Breadcrumb"><button data-nav="home">Home</button><span>›</span>'
-   +'<button data-nav="paper2">Paper 2</button><span>›</span>'
-   +'<button data-unit="'+l.unit+'">Unit '+l.unit+': '+esc(u.s)+'</button><span>›</span>'
+   +'<button data-unit="'+l.unit+'">Chapter '+l.unit+': '+esc(u.s)+'</button><span>›</span>'
    +'<button data-topic="'+l.unit+'-'+l.topicId+'">'+esc(shortTaxonomyTitle(l.topic))+'</button><span>›</span><span aria-current="page">'+esc(shortTaxonomyTitle(l.micro))+'</span></nav>'
-   +'<div class="lesson-grid">'
-   +'<aside class="toc"><p class="toc-title">Contents</p><ol>'+tocList+'</ol></aside>'
    +'<article class="lesson">'
-   +'<h1>'+esc(lessonShortTitle(l))+'</h1>'
+   +'<h1 class="lesson-title">'+esc(lessonShortTitle(l))+'</h1>'
    +(lessonSubtitle(l)?'<p class="lesson-subtitle">'+esc(lessonSubtitle(l))+'</p>':"")
    +'<p class="standfirst">'+esc(l.sum)+'</p>'
-   +'<div class="lesson-meta"><span class="row-note">Chapter '+l.unit+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" · "+esc(l.micro))+' · '+l.mins+' min'
-   +(state.scores[id]!=null?' · best quiz '+state.scores[id]+'/'+l.quiz.length:'')+'</span>'
+   +'<div class="lesson-meta"><span class="row-note">Chapter '+l.unit+' · '+l.mins+' min'
+   +(state.scores[id]!=null?' · best practice '+state.scores[id]+'/'+l.quiz.length:'')+'</span>'
    +bandChipHTML(l.pyq,l.band,l.recent)
    +(state.completed[id]?'<span class="chip done">✓ Completed</span>':'')
-   +(BOOK[l.id]?'<span class="book-badge">Book chapter</span>':'')
    +'</div>'
-   +'<div class="bookmark-row">'+bookmarkBtnHTML(bookmarkKeyForLesson(l))
-   +'<button class="btn ghost" type="button" data-nav="today">Today’s plan</button>'
-   +'<button class="btn ghost" type="button" data-pyq-all="'+l.microKey+'">PYQs for this micro-topic ('+l.pyq+')</button></div>'
-   +loopStripHTML("understand")
-   +'<details class="toc-mobile"><summary>Contents</summary><ol>'
-   +tocItems.map(function(t){return '<li><button data-scroll="'+t[1]+'">'+esc(t[0])+'</button></li>';}).join("")+'</ol></details>'
-   +objectivesHTML(l)
-   +'<div class="takeaways"><h2>Summary — key takeaways</h2><ul>'+l.take.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></div>'
-   +'<div class="lesson-body">'+sections
-   +'<div class="example"><h3>Everyday example</h3><p>'+esc(l.ex)+'</p></div>'
+   +'<div class="bookmark-row">'+bookmarkBtnHTML(bookmarkKeyForLesson(l))+'</div>'
+
+   +'<section class="lesson-section" id="learn"><h2>Learn</h2><div class="lesson-body">'
+   +sections
+   +(b?b.deep.map(function(p){return "<p>"+esc(p)+"</p>";}).join(""):"")
+   +(l.expand?"<p>"+esc(l.expand)+"</p>":"")
+   +'<div class="example"><h3>Example</h3><p>'+esc(l.ex)+'</p></div>'
+   +(b?'<div class="worked"><h3>Worked example</h3><p>'+esc(b.work)+'</p></div>':"")
    +'</div>'
-   +supportCardsHTML(l,bookDepthHTML(l)+defsHTML+studiesHTML+compareHTML
-   +'<h2 class="deep-h" id="evaluation">Strengths and limitations</h2>'
+   +defsHTML+studiesHTML
+   +'<div class="remember"><h3>Remember</h3><ul>'
+   +l.take.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></div>'
+   +(l.mental?'<div class="note"><strong>Please note:</strong> this lesson is educational material for exam preparation. It is not medical advice and does not diagnose or treat any condition. If you are struggling, please speak to a qualified professional.</div>':'')
+   +'</section>'
+
+   +'<section class="lesson-section" id="distinguish"><h2>Distinguish</h2>'
+   +compareHTML
+   +(b?'<div class="misconception"><h3>Common misconception</h3><p>'+esc(b.mis)+'</p></div>':"")
+   +'<h3 id="evaluation">Strengths and limitations</h3>'
    +'<div class="eval-grid">'
    +'<div class="eval-box good"><h3>Strengths</h3><ul>'+l.evS.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>'
    +'<div class="eval-box limit"><h3>Limitations</h3><ul>'+l.evL.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div></div>'
-   +(d.evalTip?'<div class="elim-tip">'+esc(d.evalTip)+'</div>':'')
-   +'<div class="exam-box" id="exam-angles"><h2>How NET asks this</h2>'
-   +'<p class="sub">Formats: '+formats.map(esc).join(' · ')+'</p>'
-   +'<h3>Likely angles</h3><ul>'
+   +(d.evalTip?'<p class="elim-tip">'+esc(d.evalTip)+'</p>':'')
+   +'</section>'
+
+   +'<section class="lesson-section" id="exam-angles"><h2>Exam traps</h2>'
+   +(formats.length?'<p class="row-note">Asked as: '+formats.map(esc).join(' · ')+'</p>':"")
+   +'<h3>How NET asks this</h3><ul>'
    +l.exam.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'
-   +'<h3>Traps</h3><ul>'
-   +(d.traps||[]).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'
-   +'</div>')
-   +(l.mental?'<div class="note"><strong>Please note:</strong> this lesson is educational material for exam preparation. It is not medical advice and does not diagnose or treat any condition. If you are struggling, please speak to a qualified professional.</div>':'')
-   +(d.mnem?'<div class="mnemonic"><b>Mnemonic:</b> '+d.mnem+'</div>':'')
+   +((d.traps&&d.traps.length)?'<h3>Traps</h3><ul>'+d.traps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>':"")
+   +(d.mnem?'<div class="mnemonic"><b>Mnemonic:</b> '+d.mnem+'</div>':"")
+   +(oneMinute?'<h3>One-minute revision</h3>'+oneMinute:"")
+   +'</section>'
 
-   +oneMinuteHTML(l)
-   +masteryCardHTML(l)+provisionalMasteryHTML(l)
-    +'<div class="loop-panel" id="learning-loop"><h2>Check yourself</h2>'
-
-   +'<div class="step"><div class="step-head"><span class="n">1</span><h3>Understand</h3><span class="state" id="step1state">'+(state.completed[id]?"✓ Done":"")+'</span></div>'
-   +'<p>Mark understood, or finish the quiz below.</p>'
-   +'<button class="btn ghost" id="markDone" aria-pressed="'+!!state.completed[id]+'">'+(state.completed[id]?"✓ Marked as understood":"Mark as understood")+'</button></div>'
-
-   +'<div class="step"><div class="step-head"><span class="n">2</span><h3>Expand</h3></div>'
-   +'<button class="btn ghost" id="expandBtn" aria-expanded="false" aria-controls="expandBox">Show extra detail</button>'
-   +'<div class="reveal-box" id="expandBox" hidden><p style="margin:0">'+esc(l.expand)+'</p></div></div>'
-
-   +'<div class="step"><div class="step-head"><span class="n">3</span><h3>Retrieve</h3><span class="state" id="step3state">'+(conf?"✓ Rated":"")+'</span></div>'
-   +'<p>Answer from memory, then reveal.</p>'
+   +'<section class="lesson-section" id="learning-loop"><h2>Recall</h2>'
+   +'<p>Answer from memory, then reveal. No need to type — say it or write it on paper.</p>'
    +(l.recallAll||[l.recall]).map(function(r,ri){
-      return '<div class="recall-item"><span class="rq-num">Recall '+(ri+1)+' of '+(l.recallAll?l.recallAll.length:1)+'</span>'
-        +'<p class="recall-q" style="margin-top:6px">'+esc(r[0])+'</p>'
-        +'<textarea class="recall" placeholder="Your answer (optional)" aria-label="Your answer to recall prompt '+(ri+1)+'"></textarea>'
-        +'<button class="btn ghost reveal-recall" data-target="recallAnswer-'+ri+'" aria-expanded="false" aria-controls="recallAnswer-'+ri+'">Reveal model answer</button>'
-        +'<div class="reveal-box" id="recallAnswer-'+ri+'" hidden><p style="margin:0"><strong>Model answer:</strong> '+esc(r[1])+'</p></div></div>';
-    }).join("")
-   +'<p style="margin-top:16px"><strong>Confidence</strong></p>'
-   +'<div class="choice-row" id="confRow">'+confBtn("shaky","Shaky")+confBtn("getting","Getting there")+confBtn("confident","Confident")+'</div></div>'
+       return '<div class="recall-item"><span class="rq-num">Recall '+(ri+1)+' of '+(l.recallAll?l.recallAll.length:1)+'</span>'
+         +'<p class="recall-q" style="margin-top:6px">'+esc(r[0])+'</p>'
+         +'<button class="btn ghost reveal-recall" data-target="recallAnswer-'+ri+'" aria-expanded="false" aria-controls="recallAnswer-'+ri+'">Reveal answer</button>'
+         +'<div class="reveal-box" id="recallAnswer-'+ri+'" hidden><p style="margin:0"><strong>Answer:</strong> '+esc(r[1])+'</p></div></div>';
+     }).join("")
+   +'</section>'
 
-   +'<div class="step"><div class="step-head"><span class="n">4</span><h3>Schedule revision</h3><span class="state" id="step4state">'+(rev?"✓ Scheduled":"")+'</span></div>'
-   +'<p>Space the next encounter. Choose when the next revision is due.</p>'
-   +'<div class="choice-row" id="revRow">'+revBtn(1,"Revise tomorrow")+revBtn(3,"In 3 days")+revBtn(7,"In 1 week")+'</div>'
-      +'<p id="revMsg" style="font-weight:600;color:var(--teal)">'+(rev?"Next revision: "+esc(rev.label.toLowerCase())+(rev.due?" ("+formatDateKey(rev.due)+")":"")+". It is in your revision queue.":"")+'</p></div>'
-
-   +'<div class="step" id="apply-step"><div class="step-head"><span class="n">5</span><h3>Apply</h3><span class="state" id="step5state"></span></div>'
-   +'<p>'+l.quiz.length+' Practice questions, labelled by study role — 3 PYQ-like, 1 conceptual, 1 tricky, 1 assertion–reason. Site-written, not PYQs. Feedback after each answer.</p>'
+   +'<section class="lesson-section" id="apply-step"><h2>Practice</h2>'
+   +'<p>'+l.quiz.length+' questions written for this lesson — not PYQs. Feedback after each answer. Finishing them schedules your revision.</p>'
    +quiz
    +'<div class="quiz-foot"><span class="score-line" id="scoreLine"></span>'
-   +'<button class="btn ghost" id="retakeBtn" hidden>Retake quiz</button>'
-   +'<button class="btn ghost" data-nav="progress" id="toProgress" hidden>View progress</button></div>'
-   +'</div></div>'
-
+   +'<button class="btn ghost" id="retakeBtn" hidden>Retake</button></div>'
+   +(x&&x.n?'<p class="row-note">'+x.n+" mapped PYQs all-time · "+(x.recent?x.recent+" in the last 5 papers":"none in the last 5 papers")
+     +(x.last>=0?" · last asked "+esc(PYQ_SESSIONS[x.last]):"")+".</p>":"")
    +pyqSectionHTML(l.microKey,5)
-   +'<div class="related" id="related"><div class="sec-head"><h2>Related lessons</h2></div>'
-   +'<div class="grid three">'+relatedTo(l).map(cardHTML).join("")+'</div>'
-   +(function(){var sibs=MICRO_INDEX.filter(function(x){return x.u===l.unit&&x.t===l.topicId&&x.key!==l.microKey;});
-      return sibs.length?'<details class="sibling-details"><summary>Other micro-topics in this topic ('+sibs.length+')</summary>'
-        +'<div class="list-rows">'+sibs.map(function(x){return microRowHTML(x,null,true);}).join("")+'</div></details>':"";})()
+   +'</section>'
+
    +connectHTML(l)
-   +'<p style="margin-top:22px"><button class="btn ghost" data-nav="home">← View all lessons</button></p></div>'
-   +'</article></div>';
+   +'</article>';
 
   showView("lesson");
   document.title=lessonShortTitle(l)+" — UGC NET Psychology";
@@ -6463,68 +6410,14 @@ function openLesson(id,scrollTo){
   }
 }
 function bindLesson(l){
-  $$("[data-scroll]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var target=b.getAttribute("data-scroll");
-      var el=document.getElementById(target);
-      setHash("#lesson/"+l.id+"/"+target,true);
-      $$("[data-scroll]").forEach(function(x){
-        if(x.getAttribute("data-scroll")===target)x.setAttribute("aria-current","true");
-        else x.removeAttribute("aria-current");
-      });
-      saveReading(l.id,target);
-      var mobileToc=b.closest("details.toc-mobile");
-      if(mobileToc)mobileToc.open=false;
-      if(el){el.scrollIntoView({block:"start"});focusElement(el);}
-    });
-  });
-  var markDoneBtn=$("#markDone");
-  markDoneBtn.addEventListener("click",function(){
-    if(state.completed[l.id])return;
-    state.completed[l.id]=todayKey();saveStore();
-    tickTodayTask("learn",l.id);
-    renderHome();
-    this.textContent="✓ Marked as understood";
-    this.setAttribute("aria-pressed","true");
-    $("#step1state").textContent="✓ Done";
-    showToast("Lesson marked as understood.",{key:"lesson-complete"});
-  });
-  $("#expandBtn").addEventListener("click",function(){
-    var box=$("#expandBox"),open=box.hidden;
-    box.hidden=!open;this.setAttribute("aria-expanded",String(open));
-    this.textContent=open?"Hide extra detail":"Show extra detail";
-  });
   var recallTotal=(l.recallAll||[l.recall]).length,recallRevealed=0;
   $$(".reveal-recall").forEach(function(b){
     b.addEventListener("click",function(){
       var box=document.getElementById(b.getAttribute("data-target"));
       if(box&&box.hidden){box.hidden=false;recallRevealed++;}
-      b.textContent="Model answer shown";
+      b.textContent="Answer shown";
       b.setAttribute("aria-expanded","true");
       if(recallRevealed>=recallTotal)tickTodayTask("recall",l.id);
-    });
-  });
-  $$("#confRow .choice").forEach(function(b){
-    b.addEventListener("click",function(){
-      state.confidence[l.id]=b.getAttribute("data-conf");saveStore();
-      $$("#confRow .choice").forEach(function(x){
-        x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));
-      });
-      $("#step3state").textContent="✓ Rated";
-    });
-  });
-  $$("#revRow .choice").forEach(function(b){
-    b.addEventListener("click",function(){
-      var label=b.getAttribute("data-revlabel").replace(/^Revise /,"");
-      var rdays=Number(b.getAttribute("data-rev"));
-      state.revision[l.id]={days:rdays,label:label,due:addDaysKey(todayKey(),rdays)};
-      saveStore();
-      $$("#revRow .choice").forEach(function(x){
-        x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));
-      });
-      $("#step4state").textContent="✓ Scheduled";
-      $("#revMsg").textContent="Next revision: "+label.toLowerCase()+" ("+formatDateKey(state.revision[l.id].due)+"). It is in your revision queue.";
-      showToast("Revision scheduled: next revision "+label.toLowerCase()+".",{key:"revision-saved"});
     });
   });
   var answered=0,correct=0;
@@ -6554,14 +6447,27 @@ function bindLesson(l){
         if(answered===l.quiz.length){
           var prev=state.scores[l.id];
           state.scores[l.id]=prev==null?correct:Math.max(prev,correct);
-          state.completed[l.id]=todayKey();saveStore();
+          state.completed[l.id]=todayKey();
+          /* Revision is scheduled for the learner, from the score:
+             strong -> a week, middling -> 3 days, weak -> tomorrow.
+             An existing later date is never pushed further out. */
+          var ratio=l.quiz.length?correct/l.quiz.length:0;
+          var days=ratio>=0.8?7:ratio>=0.6?3:1;
+          var label=days===7?"in 1 week":days===3?"in 3 days":"tomorrow";
+          var existing=state.revision[l.id];
+          if(!existing||!existing.due||existing.due<=addDaysKey(todayKey(),days))
+            scheduleRevisionFor(l.id,days,label);
+          saveStore();
           tickTodayTask("practice",l.id);tickTodayTask("learn",l.id);
           renderHome();
-          $("#step5state").textContent="✓ "+correct+"/"+l.quiz.length;
-          $("#step1state").textContent="✓ Done";
-          $("#scoreLine").textContent="Score: "+correct+" / "+l.quiz.length+(correct===l.quiz.length?" — full marks.":correct>=Math.ceil(l.quiz.length*0.6)?" — check the explanations you missed.":" — revisit key terms, then retake.");
-          $("#retakeBtn").hidden=false;$("#toProgress").hidden=false;
-          showToast("Practice complete: "+correct+" of "+l.quiz.length+".",{key:"practice-complete"});
+          var rev=state.revision[l.id];
+          $("#scoreLine").textContent="Score: "+correct+" / "+l.quiz.length
+            +(correct===l.quiz.length?" — full marks.":ratio>=0.6?" — check the explanations you missed.":" — re-read Key terms, then retake.")
+            +" Revision "+rev.label+" ("+formatDateKey(rev.due)+").";
+          var note=$("#nextRevNote");
+          if(note)note.textContent="Revision scheduled: "+rev.label+" ("+formatDateKey(rev.due)+"). It will appear in Revise when due.";
+          $("#retakeBtn").hidden=false;
+          showToast("Practice complete: "+correct+" of "+l.quiz.length+". Revision "+rev.label+".",{key:"practice-complete"});
         }
       });
     });
@@ -6642,17 +6548,15 @@ function renderRevision(){
 function renderProgress(){
   var saveNote=$("#progressSaveNote");
   if(saveNote)saveNote.textContent=storageOK
-    ?"Saved on this device. Sign in below to sync across devices, or export a backup in Study settings."
+    ?"Saved on this device. Sign in below to sync across devices."
     :"This browser cannot save progress, so changes last for this session only.";
   var done=Object.keys(state.completed),total=LESSONS.length;
   var scoreIds=Object.keys(state.scores);
   var pct=scoreIds.length?Math.round(scoreIds.reduce(function(a,id){return a+state.scores[id]/byId(id).quiz.length;},0)/scoreIds.length*100):null;
-  var rev=revisionList(),confIds=Object.keys(state.confidence);
-  var pendingSaved=Object.keys(state.interest);
+  var rev=revisionList();
   var plan=ensureTodayPlan(),tp=todayProgress(plan),streak=currentStreak();
   var ps=pyqScore();
-  var bandALessons=LESSONS.filter(function(l){return l.band==="A";}).length;
-  var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
+  var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
   function line(label,value){return '<div class="sum-line"><span>'+label+'</span><b>'+value+'</b></div>';}
   var firstDay=Object.keys(store.days).sort()[0];
   var daysStudying=firstDay?Math.round((Date.parse(todayKey())-Date.parse(firstDay))/86400000):0;
@@ -6662,74 +6566,45 @@ function renderProgress(){
   var html=(exportDue
     ?'<div class="backup-prompt"><h2>Back up your progress</h2>'
       +'<p>You have been studying for over a week, and progress lives only in this browser. '
-      +'Export a backup file now, or sign in below to sync, so clearing site data or switching devices does not lose it.</p>'
+      +'Export a backup file now, or sign in below to sync.</p>'
       +'<button class="btn" type="button" data-admin-action="export">Export backup</button></div>'
     :"")
+    +'<div class="continue-card"><h2>'+(toFix?"Fix your wrong questions":"Continue today’s plan")+'</h2>'
+    +'<p>'+(toFix
+      ?toFix+" question"+(toFix===1?"":"s")+" from your wrong-question notebook."
+      :tp.done+" of "+tp.total+" tasks done today · streak "+streak+" day"+(streak===1?"":"s")+".")
+    +'</p><button class="btn" type="button" '+(toFix?'data-pyq-wrong="1"':'data-nav="today"')+'>Continue</button></div>'
     +'<div class="summary-list">'
-    +line("Today",tp.done+" of "+tp.total+" tasks · streak "+streak+" day"+(streak===1?"":"s"))
-    +line("Lessons completed",done.length+" of "+total+" available ("+total+" of "+TOTAL_MICROS+" micro-topics)")
-    +line("Most-asked lessons (asked 8+ times)",bandALessons+" of "+bandAMicros+" micro-topics")
-    +line("Average best quiz score",pct==null?"—":pct+"%")
-    +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s")
-      +(pendingSaved.length?" ("+pendingSaved.length+" lesson-pending saved, not studied)":""))
+    +line("Lessons completed",done.length+" of "+total)
+    +line("Micro-topics started",startedMicroCount()+" of "+TOTAL_MICROS)
+    +line("Average best practice score",pct==null?"—":pct+"%")
     +line("Verified-answer score",ps.verAtt?ps.verCorr+" / "+ps.verAtt+" ("+Math.round(ps.verCorr/ps.verAtt*100)+"%)":"—")
     +line("Stored-answer score",ps.bankAtt?ps.bankCorr+" / "+ps.bankAtt+" ("+Math.round(ps.bankCorr/ps.bankAtt*100)+"%)":"—")
-    +line("Core notes studied",Object.keys(state.coreDone||{}).length+" micro-topics without a lesson")
-    +(function(){var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
-      return line("Wrong-question notebook",nb.length?toFix+" to fix · "+(nb.length-toFix)+" fixed":"empty");})()
-    +line("PYQs attempted",ps.attempted+" of "+PYQS.length+" · "+ps.paperCount+" of "+PYQ_SESSIONS.length+" papers")
+    +line("PYQs attempted",ps.attempted+" of "+PYQS.length)
+    +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s"))
+    +line("Wrong-question notebook",nb.length?toFix+" to fix · "+(nb.length-toFix)+" fixed":"empty")
     +'</div>'
-    +'<div class="big-bar" role="progressbar" aria-valuenow="'+Math.round(done.length/total*100)+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+done.length+' of '+total+' lessons" aria-label="Available lessons completed"><i style="transform:scaleX('+(total?done.length/total:0)+')"></i></div>'
-    +'<p class="result-count">First PYQ attempt counts. '+PYQ_QUARANTINED+' questions with errors are not scored.</p>'
-    +'<p><button class="btn" data-nav="today">Open today’s task</button> '
-    +'<button class="btn ghost" data-nav="pyqs">View PYQs</button> '
-    +'<button class="btn ghost" data-nav="revision">Open revision queue</button> '
-    +'<button class="btn ghost" type="button" data-pyq-wrong="1">Wrong-question notebook</button> '
-    +'<button class="btn ghost" type="button" data-practice-tab="formats">Format practice</button></p>';
-  if(!done.length&&!rev.length&&!confIds.length&&!ps.attempted&&!tp.done){
-    html+=emptyHTML("Nothing tracked yet","Complete a lesson quiz or attempt PYQs and it will show here.","Choose a lesson","home");
-  }else{
-    html+='<div class="two-col"><div><div class="sec-head"><h2>Completed lessons</h2></div>';
-    html+=done.length?'<div class="list-rows">'+done.map(function(id){
-        var l=byId(id),sc=state.scores[id];
-        return rowHTML(l,sc!=null?"Quiz "+sc+"/"+l.quiz.length:"Read","Revisit",null);
-      }).join("")+'</div>'
-      :'<p class="row-note">None yet.</p>';
-    html+='</div><div><div class="sec-head"><h2>Confidence and revision</h2></div>';
-    var ids={};confIds.concat(rev.filter(function(x){return x.kind==="lesson";}).map(function(x){return x.l.id;})).forEach(function(id){ids[id]=1;});
-    var idList=Object.keys(ids);
-    var rows=idList.map(function(id){
-        var l=byId(id),bits=[];
-        if(state.confidence[id])bits.push("confidence: "+confidenceLabel(state.confidence[id]));
-        if(state.revision[id])bits.push("revise "+state.revision[id].label.toLowerCase()+" · "+dueLabel(state.revision[id].due||null));
-        return rowHTML(l,bits.join(" · "),"Open","learning-loop");
-      }).join("");
-    rows+=pendingSaved.map(function(key){
-        var m=microByKey(key);
-        return m?microRowHTML(m,"Saved · "+dueLabel(state.interest[key].due||null)):"";
-      }).join("");
-    html+=(idList.length||pendingSaved.length)?'<div class="list-rows">'+rows+'</div>'
-      :'<p class="row-note">Rate confidence in a lesson to see it here.</p>';
-    html+='</div></div>';
-  }
+    +'<div class="big-bar" role="progressbar" aria-valuenow="'+Math.round(done.length/total*100)+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+done.length+' of '+total+' lessons" aria-label="Lessons completed"><i style="transform:scaleX('+(total?done.length/total:0)+')"></i></div>'
+    +'<p class="result-count">First PYQ attempt counts. '+PYQ_QUARANTINED+' flawed questions are not scored.</p>';
   var weak=LESSONS.filter(function(l){
     var conf=state.confidence[l.id],sc=state.scores[l.id];
     return conf==="shaky"||conf==="getting"||(sc!=null&&l.quiz.length&&sc/l.quiz.length<0.6);
-  }).sort(function(a,b){
-    var rank={shaky:0,getting:1};
-    var ra=rank[state.confidence[a.id]]!=null?rank[state.confidence[a.id]]:2;
-    var rb=rank[state.confidence[b.id]]!=null?rank[state.confidence[b.id]]:2;
-    return ra-rb||(b.pyq||0)-(a.pyq||0);
-  });
+  }).sort(function(a,b){return (b.pyq||0)-(a.pyq||0);});
   if(weak.length){
     html+='<div class="sec-head"><h2>Weak areas</h2></div>'
-      +'<p class="row-note">Low confidence or a quiz score under 60%. Re-read, recall, then practise these first.</p>'
+      +'<p class="row-note">Practice score under 60%. Re-read, recall, practise — most-asked first.</p>'
       +'<div class="list-rows">'+weak.map(function(l){
-        var bits=[];
-        if(state.confidence[l.id])bits.push("confidence: "+confidenceLabel(state.confidence[l.id]));
-        if(state.scores[l.id]!=null)bits.push("quiz "+state.scores[l.id]+"/"+l.quiz.length);
-        return rowHTML(l,bits.join(" · "),"Revisit",null);
+        return rowHTML(l,state.scores[l.id]!=null?"practice "+state.scores[l.id]+"/"+l.quiz.length:"","Open",null);
       }).join("")+'</div>';
+  }
+  if(done.length){
+    html+='<div class="sec-head"><h2>Completed lessons</h2></div>'
+      +'<div class="list-rows">'+done.map(function(id){
+          var l=byId(id),sc=state.scores[id];
+          return rowHTML(l,sc!=null?"Practice "+sc+"/"+l.quiz.length:"Read","Open",null);
+        }).join("")+'</div>';
+  }else if(!ps.attempted&&!tp.done){
+    html+=emptyHTML("Nothing tracked yet","Finish today’s lesson and it will show here.","Open Today","today");
   }
   html+=continueHTML();
   $("#progressBody").innerHTML=html;
@@ -7323,20 +7198,24 @@ function swapCore(slot){
   if(swapBtn)swapBtn.focus();
   showToast("Core note swapped to "+shortTaxonomyTitle(next.mt)+".",{key:"core-swapped"});
 }
-function taskActionHTML(t){
-  if(t.type==="learn")
-    return '<button class="btn" type="button" data-lesson="'+t.lessonId+'">Open lesson</button>';
-  if(t.type==="core")
-    return '<button class="btn" type="button" data-micro="'+t.microKey+'">Open core note</button>';
-  if(t.type==="recall")
-    return '<button class="btn ghost" type="button" data-scroll-today="todayRecall-'+t.slot+'">Start recall</button>';
-  if(t.type==="revision")
-    return '<button class="btn ghost" type="button" data-nav="revision">Open revision queue</button>';
-  if(t.type==="practice")
-    return '<button class="btn ghost" type="button" data-lesson="'+t.lessonId+'" data-scrollto="apply-step">Start practice questions</button>';
-  if(t.type==="pyqs")
-    return '<button class="btn ghost" type="button" data-scroll-today="todayPyqs">Go to today’s PYQs</button>';
-  return "";
+function taskContinueAttrs(t){
+  if(!t)return 'data-nav="progress"';
+  if(t.type==="learn")return 'data-lesson="'+t.lessonId+'"';
+  if(t.type==="core")return 'data-micro="'+t.microKey+'"';
+  if(t.type==="recall")return 'data-scroll-today="todayRecall-'+t.slot+'"';
+  if(t.type==="revision")return 'data-nav="revision"';
+  if(t.type==="practice")return 'data-lesson="'+t.lessonId+'" data-scrollto="apply-step"';
+  if(t.type==="pyqs")return 'data-scroll-today="todayPyqs"';
+  return 'data-nav="today"';
+}
+function tickTodayCore(key){
+  var plan=ensureTodayPlan(),changed=false;
+  plan.tasks.forEach(function(t){
+    if(t.type==="core"&&t.microKey===key&&!t.done){
+      t.done=true;t.source="auto";plan.doneArchive[t.id]=true;changed=true;
+    }
+  });
+  if(changed){updateDayCompletion(plan);saveStore();refreshTodayUI();}
 }
 function refreshTodayUI(){
   var plan=store.days[todayKey()];
@@ -7349,12 +7228,12 @@ function refreshTodayUI(){
     barWrap.setAttribute("aria-valuetext",tp.done+" of "+tp.total+" tasks");
   }
   var txt=$("#todayProgressText");
-  if(txt)txt.textContent=tp.done+" of "+tp.total+" tasks · about "+tp.mins+" min (target "+settings.minutesTarget+") · streak "+currentStreak()+" day"+(currentStreak()===1?"":"s");
+  if(txt)txt.textContent=tp.done+" of "+tp.total+" tasks · about "+tp.mins+" min · streak "+currentStreak()+" day"+(currentStreak()===1?"":"s");
   plan.tasks.forEach(function(t){
-    var box=$("#task-"+t.id);
-    if(box)box.checked=t.done;
     var row=$('[data-task-row="'+t.id+'"]');
-    if(row)row.classList.toggle("done",t.done);
+    if(row){row.classList.toggle("done",t.done);
+      var st=row.querySelector(".t-status");
+      if(st&&t.done)st.textContent="✓";}
   });
   var pyqCount=$("#todayPyqAttempted");
   if(pyqCount){
@@ -7374,53 +7253,29 @@ function renderToday(){
   var lessons=plan.lessonIds.map(byId).filter(Boolean);
   var coreMicros=(plan.coreIds||[]).map(function(k){return MICRO_BY_KEY[k];}).filter(Boolean);
   var modeInfo=examMode();
-  var modeLabel={balanced:"Balanced",focus:"Focus mode",sprint:"Final stretch"}[plan.mode||modeInfo.mode]||"Balanced";
-  var conceptCount=lessons.length+coreMicros.length;
-  var conceptTarget=plan.conceptTarget||modeInfo.conceptTarget;
-  var modeLine=modeLabel
-    +(modeInfo.days!=null&&modeInfo.days>=0?" · "+modeInfo.days+" day"+(modeInfo.days===1?"":"s")+" to your exam":"")
-    +" · "+conceptCount+" new concept"+(conceptCount===1?"":"s")+" today ("
-    +lessons.length+" lesson"+(lessons.length===1?"":"s")+" + "
-    +coreMicros.length+" core note"+(coreMicros.length===1?"":"s")+") · "
-    +startedMicroCount()+" of "+TOTAL_MICROS+" micro-topics started"
-    +(conceptCount<conceptTarget
-      ?" · your minutes target keeps today below the "+conceptTarget+"-concept target":"")
-    +".";
+  var nextTask=null;
+  plan.tasks.forEach(function(t){if(!nextTask&&!t.done)nextTask=t;});
   var due=dueItemsToday();
   var html='<div class="today-summary">'
     +'<h2>'+esc(formatTodayLong())+'</h2>'
-    +'<p id="todayProgressText">'+tp.done+' of '+tp.total+' tasks · about '+tp.mins+' min (target '+settings.minutesTarget+') · streak '+streak+' day'+(streak===1?"":"s")+'</p>'
+    +'<p id="todayProgressText">'+tp.done+' of '+tp.total+' tasks · about '+tp.mins+' min · streak '+streak+' day'+(streak===1?"":"s")
+    +(modeInfo.days!=null&&modeInfo.days>=0?" · "+modeInfo.days+" day"+(modeInfo.days===1?"":"s")+" to your exam":"")
+    +'</p>'
     +'<div class="today-bar" id="todayBar" role="progressbar" aria-valuenow="'+tp.pct+'" aria-valuemin="0" aria-valuemax="100" aria-valuetext="'+tp.done+' of '+tp.total+' tasks" aria-label="Today\'s tasks completed" style="background:var(--bar-track)"><i id="todayBarFill" style="transform:scaleX('+(tp.total?tp.done/tp.total:0)+');background:var(--blue)"></i></div>'
-    +(tp.mins>settings.minutesTarget
-      ?'<p>Over your '+settings.minutesTarget+'-minute target — reduce plan size in <button class="link-btn" type="button" data-nav="settings">Study settings</button>.</p>':"")
-    +'<p>'+esc(modeLine)+'</p>'
     +(plan.lessonNote?'<p>'+esc(plan.lessonNote)+'</p>':"")
-    +lessons.map(function(l,slot){
-        return '<p><strong>'+(plan.lessonKinds[slot]==="revision"?"Revision lesson":"Today\'s lesson")+(lessons.length>1?" "+(slot+1):"")+':</strong> '
-          +esc(lessonShortTitle(l))+' — Chapter '+l.unit+(l.micro.toLowerCase()===lessonShortTitle(l).toLowerCase()?"":" · "+esc(l.micro))+' '
-          +bandChipHTML(l.pyq,l.band,l.recent)+' '
-          +'<button class="btn ghost" type="button" data-swap-slot="'+slot+'" style="padding:7px 14px;font-size:13.5px">Swap lesson</button></p>';
-      }).join("")
-    +(lessons.length?"":'<p><strong>No new lesson today.</strong> Core notes, PYQs and revision carry the day.</p>')
-    +coreMicros.map(function(m,slot){
-        return '<p><strong>Core note'+(coreMicros.length>1?" "+(slot+1):"")+':</strong> '
-          +esc(shortTaxonomyTitle(m.mt))+' — Chapter '+m.u+' '
-          +bandChipHTML(m.pyq,m.band,m.recent)+' '
-          +((state.coreDone||{})[m.key]?'<span class="chip done">✓ Studied</span> ':"")
-          +'<button class="btn ghost" type="button" data-swap-core="'+slot+'" style="padding:7px 14px;font-size:13.5px">Swap core note</button></p>';
-      }).join("")
-    +'<p class="row-note">Tasks tick as you finish them. You can also tick them yourself.</p>'
+    +'<p><button class="btn" type="button" '+taskContinueAttrs(nextTask)+'>'
+    +(nextTask?(tp.done?"Continue: ":"Start: ")+esc(nextTask.title):"Today complete — view progress")
+    +'</button></p>'
     +'</div>'
     +'<div id="todayCompleteBanner">'+(plan.completed?completeBannerHTML(plan):"")+'</div>'
-    +'<div class="task-list" role="group" aria-label="Today\'s checklist">'
+    +'<div class="task-list" role="group" aria-label="Today\'s plan">'
     +plan.tasks.map(function(t){
-        return '<div class="task'+(t.done?" done":"")+'" data-task-row="'+t.id+'">'
-          +'<input type="checkbox" id="task-'+t.id+'" data-task-toggle="'+t.id+'"'+(t.done?" checked":"")
-          +' aria-label="Mark done: '+esc(t.title)+'">'
-          +'<div class="t-main"><span class="t-stage">'+esc(t.stage)+'</span>'
-          +'<h3><label for="task-'+t.id+'">'+esc(t.title)+'</label></h3>'
+        var isNext=nextTask&&t.id===nextTask.id;
+        return '<div class="task'+(t.done?" done":"")+(isNext?" next":"")+'" data-task-row="'+t.id+'">'
+          +'<span class="t-status" aria-hidden="true">'+(t.done?"✓":isNext?"→":"○")+'</span>'
+          +'<div class="t-main"><h3>'+esc(t.title)+'</h3>'
           +'<p>'+esc(t.detail)+'</p></div>'
-          +'<div class="t-side"><span class="row-note">≈ '+t.mins+' min</span>'+taskActionHTML(t)+'</div>'
+          +'<div class="t-side"><span class="row-note">≈ '+t.mins+' min</span></div>'
           +'</div>';
       }).join("")
     +'</div>';
@@ -7431,32 +7286,28 @@ function renderToday(){
         +prompts.map(function(r,ri){
             return '<div class="recall-item"><span class="rq-num">Recall '+(ri+1)+' of '+prompts.length+'</span>'
               +'<p class="recall-q" style="margin-top:6px">'+esc(r[0])+'</p>'
-              +'<textarea class="recall" placeholder="Your answer (optional)" aria-label="Your answer to today\'s recall prompt '+(ri+1)+'"></textarea>'
-              +'<button class="btn ghost" type="button" data-today-recall="'+slot+':'+ri+'" aria-expanded="false" aria-controls="todayRecallAnswer-'+slot+'-'+ri+'">Reveal model answer</button>'
-              +'<div class="reveal-box" id="todayRecallAnswer-'+slot+'-'+ri+'" hidden><p style="margin:0"><strong>Model answer:</strong> '+esc(r[1])+'</p></div></div>';
+              +'<button class="btn ghost" type="button" data-today-recall="'+slot+':'+ri+'" aria-expanded="false" aria-controls="todayRecallAnswer-'+slot+'-'+ri+'">Reveal answer</button>'
+              +'<div class="reveal-box" id="todayRecallAnswer-'+slot+'-'+ri+'" hidden><p style="margin:0"><strong>Answer:</strong> '+esc(r[1])+'</p></div></div>';
           }).join("");
     });
   }
-  html+='<h2 class="deep-h" id="todayRevision">Revision due</h2>';
   if(due.length){
-    html+='<p class="deep-sub">'+due.length+' due or overdue.</p>'
+    html+='<h2 class="deep-h" id="todayRevision">Revise</h2>'
+      +'<p class="deep-sub">'+due.length+' due. Retrieve first, then mark each revision completed in Revise.</p>'
       +'<div class="list-rows">'
       +due.map(function(x){
           if(x.kind==="pending")
-            return '<button class="row-item" type="button" data-due-micro="'+x.m.key+'"><span class="grow"><b>'+esc(shortTaxonomyTitle(x.m.mt))+'</b><small>Chapter '+x.m.u+' · '+esc(x.m.ut)+' › '+esc(shortTaxonomyTitle(x.m.tt))+' · lesson pending</small></span><span class="chips"><span class="row-note">'+esc(dueLabel(x.due))+'</span></span>'+chevHTML()+'</button>';
-          return '<button class="row-item" type="button" data-due-lesson="'+x.l.id+'"><span class="grow"><b>'+esc(lessonShortTitle(x.l))+'</b><small>Chapter '+x.l.unit+' · '+esc(shortTaxonomyTitle(x.l.topic))+' › '+esc(x.l.micro)+'</small></span><span class="chips"><span class="row-note">'+esc(dueLabel(x.due))+'</span></span>'+chevHTML()+'</button>';
+            return '<button class="row-item" type="button" data-due-micro="'+x.m.key+'"><span class="grow"><b>'+esc(shortTaxonomyTitle(x.m.mt))+'</b><small>Chapter '+x.m.u+' · core note</small></span><span class="chips"><span class="row-note">'+esc(dueLabel(x.due))+'</span></span>'+chevHTML()+'</button>';
+          return '<button class="row-item" type="button" data-due-lesson="'+x.l.id+'"><span class="grow"><b>'+esc(lessonShortTitle(x.l))+'</b><small>Chapter '+x.l.unit+'</small></span><span class="chips"><span class="row-note">'+esc(dueLabel(x.due))+'</span></span>'+chevHTML()+'</button>';
         }).join("")
       +'</div>';
-  }else{
-    html+='<p class="deep-sub">None due today.</p>';
   }
   var attempted=plan.pyqIds.filter(function(i){return state.pyqAttempts[i]!=null;}).length;
-  html+='<h2 class="deep-h" id="todayPyqs">Today’s PYQs</h2>'
+  html+='<h2 class="deep-h" id="todayPyqs">PYQs</h2>'
     +'<p class="deep-sub">'+esc(plan.pyqNote)+'</p>'
     +'<p class="result-count" id="todayPyqAttempted">Attempted '+attempted+' of '+plan.pyqIds.length+' in today\'s set.</p>'
     +'<div id="todayScoreBar">'+pyqScoreBarHTML()+'</div>'
-    +'<div class="pyq-list">'+plan.pyqIds.map(function(i){return pyqCardHTML(PYQS[i]);}).join("")+'</div>'
-    +'<p><button class="btn ghost" type="button" data-nav="pyqs">View all PYQs</button></p>';
+    +'<div class="pyq-list">'+plan.pyqIds.map(function(i){return pyqCardHTML(PYQS[i]);}).join("")+'</div>';
   $("#todayBody").innerHTML=html;
 }
 
@@ -7486,70 +7337,61 @@ function renderAdmin(){
   var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
   var linkedMicros=Object.keys(PYQ_BY_MICRO).length;
   var verified=PYQS.filter(function(p){return p.prov>0;}).length;
-  var html='<p class="plain-note">'+(typeof accountUser!=="undefined"&&accountUser
+  var html='<p class="plain-note">The default plan needs no setup. Change only your minutes or exam date here; '
+    +'everything else is under “More settings”. '
+    +(typeof accountUser!=="undefined"&&accountUser
       ?"Settings sync to your account ("+esc(accountUser.email||"")+")."
-      :"Settings are saved on this device only. Sign in below to sync them.")
+      :"Settings are saved on this device only. Sign in above to sync them.")
     +(storageOK?"":" This browser cannot save them, so changes last for this session only.")+'</p>'
     +'<p class="saved-feedback" id="adminSaved" role="status" aria-live="polite"></p>'
-    +'<div class="admin-grid">'
-    +'<section class="admin-card" aria-labelledby="adminDailyH"><h2 id="adminDailyH">Daily task</h2>'
-    +'<p class="sub">Applies immediately; ticked tasks stay ticked.</p>'
-    +'<div role="group" aria-label="Plan size and focus">'
-    +settingRow("lessonsPerDay","Lessons per day","Capped by your minutes target so Today fits your day. Extra lessons become revision lessons.",
-      selectControl("lessonsPerDay",[[1,"1 lesson"],[2,"2 lessons"],[3,"3 lessons"]],"Lessons per day"))
-    +settingRow("conceptsPerDay","New concepts per day","Lessons plus core notes for micro-topics without a lesson. Near your exam date the target rises toward the pace you need, up to 8.",
-      selectControl("conceptsPerDay",[[3,"3 concepts"],[5,"5 concepts"],[8,"8 concepts"]],"New concepts per day"))
-    +settingRow("pyqsPerDay","PYQs per day","Questions with errors are never included.",
-      selectControl("pyqsPerDay",[[5,"5 PYQs"],[10,"10 PYQs"],[15,"15 PYQs"],[20,"20 PYQs"]],"PYQs per day"))
-    +settingRow("minutesTarget","Minutes target","Between 10 and 180 minutes. Today’s estimate is shown against this.",
+    +'<section class="admin-card" aria-labelledby="adminDailyH"><h2 id="adminDailyH">Your day</h2>'
+    +settingRow("minutesTarget","Minutes a day","Today’s plan is sized to fit. Between 10 and 180.",
       '<input type="number" id="set-minutesTarget" data-setting="minutesTarget" aria-describedby="help-minutesTarget" min="10" max="180" step="5" value="'+settings.minutesTarget+'">')
-    +settingRow("examDate","Exam date","Optional. 31–60 days away is focus mode; 30 or fewer is the final stretch — most-asked topics first and a higher concept target.",
+    +settingRow("examDate","Exam date","Optional. Near the exam, Today leads with the most-asked topics.",
       '<input type="date" id="set-examDate" data-setting="examDate" aria-describedby="help-examDate" value="'+esc(settings.examDate||"")+'">')
-    +settingRow("confidenceLevel","Starting point","From setup. Final revision leads Today with your weakest topics.",
+    +'<details class="more-settings"><summary>More settings</summary>'
+    +settingRow("lessonsPerDay","Lessons per day","Capped by your minutes so Today fits your day.",
+      selectControl("lessonsPerDay",[[1,"1 lesson"],[2,"2 lessons"],[3,"3 lessons"]],"Lessons per day"))
+    +settingRow("conceptsPerDay","New concepts per day","Lessons plus core notes. Near your exam date the target rises toward the pace you need, up to 8.",
+      selectControl("conceptsPerDay",[[3,"3 concepts"],[5,"5 concepts"],[8,"8 concepts"]],"New concepts per day"))
+    +settingRow("pyqsPerDay","PYQs per day","Flawed questions are never included.",
+      selectControl("pyqsPerDay",[[5,"5 PYQs"],[10,"10 PYQs"],[15,"15 PYQs"],[20,"20 PYQs"]],"PYQs per day"))
+    +settingRow("confidenceLevel","Starting point","Final revision leads Today with your weakest topics.",
       selectControl("confidenceLevel",[["","Prefer not to say"],["starting","Just starting"],["some","Some revision done"],["final","Final revision"]],"Starting point"))
     +settingRow("focusUnit","Focus chapter","Restrict Today’s lessons to one chapter, or use all chapters.",
       selectControl("focusUnit",[["all","All chapters"]].concat(UNITS.map(function(u){return [String(u.n),"Chapter "+u.n+" · "+u.s];})),"Focus chapter"))
     +settingRow("priority","Priority","How today’s lesson is picked.",
-      selectControl("priority",[["bandA","Most-asked first (recent papers weighted)"],["syllabus","Chapter order"],["weakest","Weakest confidence first"]],"Priority mode"))
-    +'</div>'
-    +'<div role="group" aria-label="Plan steps" style="margin-top:18px">'
-    +settingRow("recall","Recall step","3 prompts per lesson.",toggleControl("recall","Recall step"))
-    +settingRow("practice","Practice step","6 Practice questions per lesson.",toggleControl("practice","Practice step"))
-    +settingRow("verifiedOnly","Verified answers only","On: Today’s PYQs come from the 600 questions with checked answers (June 2024–June 2026), preferring today’s micro-topic and chapter. Off: use the full mapped bank.",
+      selectControl("priority",[["bandA","Most-asked first (recent papers weighted)"],["syllabus","Chapter order"],["weakest","Weakest first"]],"Priority mode"))
+    +settingRow("recall","Recall step","3 prompts per lesson in Today.",toggleControl("recall","Recall step"))
+    +settingRow("practice","Practice step","Lesson practice questions in Today.",toggleControl("practice","Practice step"))
+    +settingRow("verifiedOnly","Verified answers only","On: Today’s PYQs come from the 600 checked answers (June 2024–June 2026). Off: the full mapped bank.",
       toggleControl("verifiedOnly","Verified answers only"))
-    +'</div></section>'
-    +'<div>'
-    +'<section class="admin-card" aria-labelledby="adminDisplayH"><h2 id="adminDisplayH">Display</h2>'
-    +'<div role="group" aria-label="Show or hide">'
-    +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels and the how-often-asked filter.",toggleControl("showBands","How-often-asked labels"))
+    +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels on lists.",toggleControl("showBands","How-often-asked labels"))
     +settingRow("showPending","Micro-topics without a lesson","Off shows written lessons only in lists.",
       toggleControl("showPending","Micro-topics without a lesson"))
     +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
-    +'</div></section>'
-    +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminBankH"><h2 id="adminBankH">PYQs</h2>'
-    +'<div role="group" aria-label="Bank default">'
-    +settingRow("pyqBankDefault","Default filter","When PYQs open or filters clear.",
+    +settingRow("pyqBankDefault","PYQ bank default","When the bank opens or filters clear.",
       selectControl("pyqBankDefault",[["all","All PYQs"],["verified","Verified answers only"],["tagged","Mapped to a micro-topic only"],["wrong","Wrong first attempt — notebook"]],"Default PYQ filter"))
-    +'</div></section>'
-    +'</div></div>'
-    +'<section class="admin-card" aria-labelledby="adminContentH"><h2 id="adminContentH">Content counts</h2>'
+    +'</details></section>'
+    +'<details class="more-settings"><summary>Content counts</summary>'
     +'<div class="summary-list">'
     +'<div class="sum-line"><span>Structure</span><b>'+UNITS.length+' chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</b></div>'
-    +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · '+Object.keys(BOOK).length+' book-template · '+(LESSONS.length-Object.keys(BOOK).length)+' standard-template · asked 8+ times '+bandALessons+' of '+bandAMicros+'</b></div>'
-    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · '+PYQ_NEEDS_NEW+' needs-new-micro-topic · '+verified+' with checked answers · '+PYQ_QUARANTINED+' not scored</b></div>'
+    +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · asked 8+ times '+bandALessons+' of '+bandAMicros+'</b></div>'
+    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · '+verified+' with checked answers · '+PYQ_QUARANTINED+' not scored</b></div>'
     +'<div class="sum-line"><span>Count check</span><b>'+(validateProseCounts().length
       ?validateProseCounts().length+' prose count mismatch(es): '+esc(validateProseCounts().join("; "))
       :'All lesson prose counts match computed PYQ counts ('+LESSONS.length+' lessons)')+'</b></div>'
-    +(function(){var cov=coverageData();return '<div class="sum-line"><span>Content coverage</span><b>'
+    +(function(){var cov=coverageData();return '<div class="sum-line"><span>Coverage</span><b>'
       +LESSONS.length+' of '+TOTAL_MICROS+' micro-topics with a lesson · asked 8+ times '
       +(cov.bandATotal-cov.bandAGaps.length)+' of '+cov.bandATotal+' · '
       +cov.zeroLinked.length+' micro-topics with no mapped PYQs · '
       +cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+' topics with no lesson</b></div>';})()
     +'</div>'
-    +'<p class="row-note">Per-chapter PYQ counts cover the full mapped bank, June 2009 to June 2026. Topic-level mappings count toward their chapter and topic, not a micro-topic.</p>'
-    +'<p class="row-note">Older Paper-II papers added: June 2009 to December 2011, 300 questions. Their answers are not verified and count only in the stored-answer score. Pre-2012 Paper-III was descriptive, so it is not in the MCQ bank.</p>'
-    +'<p class="row-note">Coverage: 123 book-style lessons, 118 topic introductions, and core notes for all 553 micro-topics. The remaining 430 micro-topics have a core note but no full lesson yet, and 91 PYQs are mapped at topic level rather than to a single micro-topic. Content is in beta and under review — please report errors you spot.</p>'
-    +'</section>'
+    +'<p class="row-note">123 lessons, 118 topic introductions, core notes for all 553 micro-topics. '
+    +'430 micro-topics have a core note but no full lesson yet; 91 PYQs are mapped at topic level. '
+    +'Answers before June 2024 are not verified and count only in the stored-answer score. '
+    +'Content is in beta and under review — please report errors you spot.</p>'
+    +'</details>'
     +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminDataH"><h2 id="adminDataH">Backup and reset</h2>'
     +'<p class="sub">Resetting progress keeps settings; restoring defaults keeps progress.</p>'
     +'<div class="data-tools">'
@@ -8722,6 +8564,7 @@ document.addEventListener("click",function(e){
   var coreStudiedBtn=e.target.closest("[data-core-studied]");
   if(coreStudiedBtn){
     markCoreStudied(coreStudiedBtn.getAttribute("data-core-studied"),true);
+    tickTodayCore(coreStudiedBtn.getAttribute("data-core-studied"));
     showToast("Core note studied. Revision is due in 3 days.",{key:"core-studied"});
     openPending(microByKey(coreStudiedBtn.getAttribute("data-core-studied")));
     return;
@@ -8902,47 +8745,13 @@ var LOOP_STAGES=[["understand","Understand"],["retrieve","Retrieve"],["apply","A
   ["interleave","Interleave"],["space","Space"],["master","Master"]];
 function loopStripHTML(active){return "";}
 /* ---- Three support cards under the explanation (Short Notes | I Understand | Detailed) ---- */
-function supportCardsHTML(l,detailedHTML){
-  var d=l.deep||{};
-  var short=(d.lines&&d.lines.length?d.lines:l.take).slice(0,6);
-  var terms=(d.defs||[]).map(function(x){return x[0];}).slice(0,8);
-  var checks=(BOOK[l.id]?BOOK[l.id].obj:l.take.slice(0,3));
-  return '<div class="support-cards" aria-label="Study supports for this micro-topic">'
-   +'<section class="support-card"><details><summary><h2 style="display:inline">Short Notes</h2> '
-   +'<span class="open-hint">open</span></summary><ul>'
-   +short.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'
-   +(terms.length?'<p><strong>Key terms:</strong> '+terms.map(esc).join(" · ")+'</p>':"")
-   +'</details></section>'
-   +'<section class="support-card"><h2>I Understand</h2>'
-   +'<p>Check yourself honestly — can you, without looking:</p><ul>'
-   +checks.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'
-   +'<p><button class="btn" type="button" data-recall-lesson="'+l.id+'">Prove it in Active Recall</button></p>'
-   +'<p class="row-note">Marking understood is not mastery. Retrieval is the test.</p></section>'
-   +'<section class="support-card detailed"><details><summary><h2 style="display:inline">Detailed Explanation</h2> '
-   +'<span class="open-hint">open</span></summary>'+detailedHTML+'</details></section>'
-   +'</div>';
-}
+function supportCardsHTML(l,detailedHTML){return detailedHTML||"";}
 function coreExplanationHTML(key){
   var note=CORE_NOTES[key];if(!note)return "";
   return '<h2 class="deep-h">Explanation</h2><p>'+esc(note[0])+"</p><ul>"
     +note.slice(1,-2).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";
 }
-function coreSupportCardsHTML(m){
-  var note=CORE_NOTES[m.key];if(!note)return "";
-  var lesson=m.lessonId?byId(m.lessonId):null;
-  return '<div class="support-cards" aria-label="Study supports for this micro-topic">'
-   +'<section class="support-card"><details><summary><h2 style="display:inline">Short Notes</h2> '
-   +'<span class="open-hint">open</span></summary><p>'+esc(note[note.length-1])+'</p></details></section>'
-   +'<section class="support-card"><h2>I Understand</h2>'
-   +'<p>Close the note and explain '+esc(m.mt)+' aloud: what it is, how it works, and one way NET could ask it.</p>'
-   +(lesson?'<p><button class="btn" type="button" data-recall-lesson="'+lesson.id+'">Prove it in Active Recall</button></p>'
-     :'<p><button class="btn" type="button" data-nav="recall">Go to Active Recall</button></p>')
-   +'<p class="row-note">No full lesson yet for this micro-topic, so recall here is self-checked against the short note.</p></section>'
-   +'<section class="support-card detailed"><details><summary><h2 style="display:inline">Detailed Explanation</h2> '
-   +'<span class="open-hint">open</span></summary><p>'+esc(note[note.length-2])+'</p>'
-   +'<p class="row-note">This is the deepest layer written for this micro-topic so far; the mapped PYQs below show how it is examined.</p>'
-   +'</details></section></div>';
-}
+function coreSupportCardsHTML(m){return "";}
 /* ---- Revision spacing: stages and missed-revision resets ----
    Stages (days): 1 -> 3 -> 7 -> 14 -> 30.
    Missed rule: revision due date passed by MORE than 5 days resets to the
@@ -9008,6 +8817,10 @@ function completeRevision(kind,key){
     due:addDaysKey(todayKey(),days),
     completedCount:(r.completedCount||0)+1,lastCompleted:todayKey()};
   saveStore();
+  if(!dueItemsToday().length){
+    var plan=ensureTodayPlan();
+    if(setTaskDone(plan,"revision",true,"auto"))refreshTodayUI();
+  }
   showToast("Revision completed. Next revision "+map[key].label+" ("+formatDateKey(map[key].due)+").",
     {key:"revision-done"});
   renderRevision();
@@ -9039,13 +8852,12 @@ function provisionalMasteryHTML(l){
    +'</ul></section>';
 }
 function masteryDocHTML(){
-  return '<section class="admin-card" aria-labelledby="masteryDocH"><h2 id="masteryDocH">Mastery (provisional)</h2>'
+  return '<details class="more-settings"><summary>How mastery is judged (provisional)</summary>'
    +'<p>The agreed four mastery criteria have not been supplied yet, so the site does not present any '
    +'invented set as agreed. Until they are, each lesson shows a provisional judgement from four kinds '
-   +'of evidence: lesson completed, active recall completed (rated “got it” or “partly”), practice '
-   +'accuracy of at least 80%, and at least one revision completed. All four met reads “Provisionally '
-   +'mastered”. Reading or marking understood alone never masters a micro-topic. A missed recall '
-   +'schedules the next revision for tomorrow; “partly” schedules it in 3 days.</p></section>';
+   +'of evidence: lesson completed, active recall completed, practice accuracy of at least 80%, and at '
+   +'least one revision completed. Reading alone never masters a micro-topic. A missed recall schedules '
+   +'the next revision for tomorrow; “partly” schedules it in 3 days.</p></details>';
 }
 /* ---- Syllabus coverage matrix (honest states) ---- */
 function coverageMatrixHTML(){
@@ -9131,17 +8943,12 @@ function mixedPracticeHTML(idPrefix){
 function renderDailyPractice(){
   var plan=ensureTodayPlan();
   var ids=(plan&&plan.pyqIds)||[];
-  var due=dueItemsToday();
-  $("#dailyPracticeBody").innerHTML=loopStripHTML("apply")
-   +(due.length?'<div class="prov-mastery"><h2>Revision due first</h2><p>'+due.length
-      +' revision item'+(due.length===1?" is":"s are")+' due. Clear those before new practice.</p>'
-      +'<p><button class="btn" type="button" data-nav="revision">Open Revision</button></p></div>':"")
-   +'<h2>Today’s PYQs ('+ids.length+')</h2>'
-   +(ids.length?ids.map(function(i){return pyqCardHTML(PYQS[i]);}).join("")
-      :'<p>No PYQs in today’s plan yet. <button class="link-btn" type="button" data-nav="today">Open Today</button> to build the plan.</p>')
-   +'<h2>Mixed set — related topics together</h2>'+mixedPracticeHTML("daily")
-   +'<p><button class="btn ghost" type="button" data-nav="quicklearn">Quick distinctions</button> '
-   +'<button class="btn ghost" type="button" data-nav="practice">By topic &amp; mixed</button></p>';
+  $("#dailyPracticeBody").innerHTML=
+    '<h2>Today’s PYQs ('+ids.length+')</h2>'
+    +(ids.length?ids.map(function(i){return pyqCardHTML(PYQS[i]);}).join("")
+       :'<p>No PYQs in today’s plan yet. <button class="link-btn" type="button" data-nav="today">Open Today</button> to build the plan.</p>')
+    +'<h2>Mixed set</h2>'+mixedPracticeHTML("daily")
+    +'<p><button class="btn" type="button" data-nav="revision">Continue to Revise</button></p>';
 }
 /* ---- Quick Learn ---- */
 function renderQuickLearn(){
@@ -9165,7 +8972,7 @@ function renderQuickLearn(){
        +'<p class="row-note">'+esc(l.micro)+' · Unit '+l.unit+' · '
        +(state.completed[l.id]?"from a lesson you studied":"high-yield, not yet studied")+'</p>'
        +'<ul>'+rows+'</ul>'+(line?'<p>'+esc(line)+'</p>':"")
-       +'<p><button class="btn ghost" type="button" data-lesson="'+l.id+'">Open lesson</button></p></article>';
+       +'<p><button class="link-btn" type="button" data-lesson="'+l.id+'">Open lesson →</button></p></article>';
     }).join("")+'</div>'
    +'<p><button class="btn" type="button" data-nav="recall">Test these in Active Recall</button></p>';
 }
@@ -9195,9 +9002,8 @@ function renderActiveRecall(){
      +(doneCount?'<div class="recall-stage"><h2>Recall complete</h2><p>You retrieved '
         +doneCount+' micro-topic'+(doneCount===1?"":"s")
         +'. Next revisions are scheduled from how each recall went.</p>'
-        +'<p><button class="btn" type="button" data-nav="dailypractice">Practise today</button> '
-        +'<button class="btn ghost" type="button" data-nav="revision">Revision</button> '
-        +'<button class="btn ghost" type="button" id="recallRestart">Recall again</button></p></div>'
+        +'<p><button class="btn" type="button" data-nav="dailypractice">Continue to practice</button> '
+        +'<button class="link-btn" type="button" id="recallRestart">Recall again</button></p></div>'
       :emptyHTML("Nothing to recall yet",
         "Study a lesson first — recall works on material you have already understood. Highest-yield lessons are the best start.",
         "Open Today","today"));
@@ -9328,10 +9134,10 @@ function renderFormatPractice(){
         return opt("unit:"+u.n,"Chapter "+u.n+" · "+u.s,formatState.scope);}).join("");
   if(formatState.scope.indexOf("topic:")===0)
     scopeOpts+=opt(formatState.scope,formatScopeLabel(formatState.scope),formatState.scope);
-  host.innerHTML='<h2>Format practice</h2>'
-    +'<p>Statement-set and match-the-following PYQs, drawn from the bank — '
-    +'unattempted first, then questions still to fix, recent papers first. '
-    +'First attempts count in the scores; wrong ones go to your notebook for reattempts.</p>'
+  host.innerHTML='<h2>Statement &amp; match formats</h2>'
+    +'<p>'+esc(FORMAT_LABELS[formatState.format])+' · '+esc(formatScopeLabel(formatState.scope))
+    +' · unattempted first, recent papers first. First attempts count in the scores.</p>'
+    +'<details class="format-change"><summary>Change set</summary>'
     +'<form class="format-controls" id="formatForm">'
     +'<label>Format<select id="formatKind">'
     +Object.keys(FORMAT_KINDS).map(function(f){
@@ -9341,7 +9147,7 @@ function renderFormatPractice(){
     +'<label>Set size<select id="formatSize">'
     +[5,10,15].map(function(n){return opt(n,n+" questions",formatState.size);}).join("")
     +'</select></label>'
-    +'<button class="btn" type="submit">Draw new set</button></form>'
+    +'<button class="btn" type="submit">Draw new set</button></form></details>'
     +'<p class="result-count" id="formatScore" role="status">'+esc(formatScoreText())+'</p>'
     +(formatState.ids.length
       ?'<div class="pyq-list">'+formatState.ids.map(function(i){
@@ -9384,11 +9190,22 @@ function openFormatPractice(format,scope,size,ids){
 var _renderPractice=renderPractice;
 renderPractice=function(){
   _renderPractice();
-  /* Tabs above are the only entry points: Today / By topic / Mixed / PYQ bank.
-     Whole-chapter and whole-paper sets live in the PYQ bank tab. */
+  var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
+  var plan=ensureTodayPlan(),todayN=(plan.pyqIds||[]).length;
+  var attempted=(plan.pyqIds||[]).filter(function(i){return state.pyqAttempts[i]!=null;}).length;
+  var cont=toFix
+    ?'<div class="continue-card"><h2>Fix your wrong questions</h2><p>'+toFix+" to fix. Reattempts do not change your first-attempt score."
+      +'</p><button class="btn" type="button" data-pyq-wrong="1">Continue</button></div>'
+    :'<div class="continue-card"><h2>Today’s PYQs</h2><p>'+attempted+" of "+todayN+" attempted in today’s set."
+      +'</p><button class="btn" type="button" data-nav="dailypractice">Continue</button></div>';
   $("#practiceBody").insertAdjacentHTML("afterbegin",
-    loopStripHTML("apply")
-    +'<div id="practiceModeBody"></div><h2>Lesson practice sets</h2>');
+    cont
+    +'<div class="list-rows">'
+    +'<button class="row-item" type="button" data-nav="pyqs"><span class="grow"><b>PYQ bank</b><small>Topic-wise, year-wise, or search all 2,483</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-practice-tab="topic"><span class="grow"><b>By topic</b><small>Chapter → topic → micro-topic sets</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-practice-tab="mixed"><span class="grow"><b>Mixed set</b><small>Related topics together, so you practise telling them apart</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-practice-tab="formats"><span class="grow"><b>Statement &amp; match formats</b><small>The two formats NET repeats most</small></span>'+chevHTML()+'</button>'
+    +'</div><div id="practiceModeBody"></div><h2>Lesson practice sets</h2>');
 };
 function practiceModeAction(m){
   var host=$("#practiceModeBody");
@@ -9396,7 +9213,7 @@ function practiceModeAction(m){
   if(m==="topic"){openTopicBank();showView("pyqs");return;}
   if(!host)return;
   if(m==="mixed"){
-    host.innerHTML='<h2>Mixed set — related topics together</h2>'+mixedPracticeHTML("practice");
+    host.innerHTML='<h2>Mixed set</h2>'+mixedPracticeHTML("practice");
     host.scrollIntoView({block:"start"});
   }
   if(m==="formats"){
@@ -9405,10 +9222,7 @@ function practiceModeAction(m){
     renderFormatPractice();
     setHash(formatHash(),true);
   }
-  $$("#view-practice .hub-tabs button").forEach(function(b){
-    if(b.getAttribute("data-practice-tab")===m)b.setAttribute("aria-current","page");
-    else b.removeAttribute("aria-current");
-  });
+  /* No tabs: the landing list above is the only entry point. */
 }
 var _renderRevision=renderRevision;
 renderRevision=function(){
@@ -9419,48 +9233,42 @@ renderRevision=function(){
   function itemHTML(x,isDue){
     var key=x.kind==="pending"?x.m.key:x.l.id;
     var title=x.kind==="pending"?shortTaxonomyTitle(x.m.mt):lessonShortTitle(x.l);
-    var sub=(x.kind==="pending"?"Unit "+x.m.u+" · core note only":"Unit "+x.l.unit)
-      +" · "+(isDue?"Revision due":"Next revision")+": "+dueLabel(x.due)
-      +(x.due?" ("+formatDateKey(x.due)+")":"");
+    var sub=(x.kind==="pending"?"Chapter "+x.m.u+" · core note":"Chapter "+x.l.unit)
+      +" · "+dueLabel(x.due)+(x.due?" ("+formatDateKey(x.due)+")":"");
     var open=x.kind==="pending"
-      ?'<button class="btn ghost" type="button" data-micro="'+x.m.key+'">Open micro-topic</button>'
-      :'<button class="btn ghost" type="button" data-lesson="'+x.l.id+'">Open lesson</button>';
+      ?'<button class="btn ghost" type="button" data-micro="'+x.m.key+'">Open</button>'
+      :'<button class="btn ghost" type="button" data-lesson="'+x.l.id+'" data-scrollto="learning-loop">Recall</button>';
     return '<div class="row-item" style="cursor:default"><span class="grow"><b>'+esc(title)
       +'</b><small>'+esc(sub)+'</small></span><span class="chips">'+open
-      +(isDue?'<button class="btn" type="button" data-rev-complete="'+x.kind+":"+esc(key)+'">Revision completed</button>':"")
+      +(isDue?'<button class="btn" type="button" data-rev-complete="'+x.kind+":"+esc(key)+'">Done</button>':"")
       +'</span></div>';
   }
-  $("#revisionBody").innerHTML=loopStripHTML("space")
-   +'<p class="row-note">Schedule revision from any lesson. Miss a revision by more than 5 days and it '
-   +'resets to the 7-day stage; by more than 8 days, to the 14-day stage. Completing a revision '
-   +'advances the spacing: 1 → 3 → 7 → 14 → 30 days.</p>'
-   +(list.length
-     ?'<h2>Revision due ('+due.length+')</h2>'
-       +(due.length?'<div class="list-rows">'+due.map(function(x){return itemHTML(x,true);}).join("")+'</div>'
-         :'<p>Nothing due today. Next revision dates are below.</p>')
-       +'<h2>Next revision ('+upcoming.length+')</h2>'
-       +(upcoming.length?'<div class="list-rows">'+upcoming.map(function(x){return itemHTML(x,false);}).join("")+'</div>'
-         :'<p>Nothing upcoming.</p>')
-     :emptyHTML("Nothing scheduled",
-       "Finish a lesson, then schedule revision — or miss a recall and the next revision is set for tomorrow.",
-       "Open Today","today"));
+  $("#revisionBody").innerHTML=
+    (due.length
+      ?'<h2>Due now ('+due.length+')</h2><div class="list-rows">'+due.map(function(x){return itemHTML(x,true);}).join("")+'</div>'
+      :'<div class="continue-card"><h2>Nothing due</h2><p>Revision is scheduled automatically when you finish a lesson or a core note.</p>'
+        +'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button></div>')
+    +(upcoming.length
+      ?'<h2>Coming up ('+upcoming.length+')</h2><div class="list-rows">'+upcoming.map(function(x){return itemHTML(x,false);}).join("")+'</div>'
+      :"")
+    +'<div class="sec-head"><h2>Also in Revise</h2></div><div class="list-rows">'
+    +'<button class="row-item" type="button" data-nav="recall"><span class="grow"><b>Active Recall</b><small>Retrieve studied lessons from memory</small></span>'+chevHTML()+'</button>'
+    +'<button class="row-item" type="button" data-nav="quicklearn"><span class="grow"><b>Quick distinctions</b><small>The pairs NET swaps in the options</small></span>'+chevHTML()+'</button>'
+    +'</div>';
 };
 var _renderProgress=renderProgress;
 renderProgress=function(){
   _renderProgress();
   var studied=LESSONS.filter(function(l){return state.completed[l.id];});
   var mastered=studied.filter(function(l){return provisionalMastery(l).met===4;});
-  var html='<section class="band"><div class="sec-head"><h2>Mastery (provisional)</h2></div>'
-   +loopStripHTML("master")
-   +'<p>'+mastered.length+' of '+LESSONS.length+' lessons provisionally mastered · '
-   +studied.length+' studied. Provisional means judged from evidence — lesson, recall, practice '
-   +'accuracy, revision completed — while the agreed criteria are finalised. Reading alone never masters.</p>'
-   +(studied.length?'<div class="list-rows">'+studied.slice(0,12).map(function(l){
-       var m=provisionalMastery(l);
-       return rowHTML(l,m.label+" · "+m.met+"/4 evidence","Open",null);}).join("")+'</div>'
-     :'<p class="row-note">Study a lesson and its evidence will appear here.</p>')
-   +'<p><button class="btn ghost" type="button" data-nav="recall">Active Recall</button> '
-   +'<button class="btn ghost" type="button" data-nav="settings">Study settings</button></p></section>';
+  if(!studied.length)return;
+  var html='<div class="sec-head"><h2>Mastery (provisional)</h2></div>'
+    +'<p class="row-note">'+mastered.length+' of '+LESSONS.length+' lessons provisionally mastered · '
+    +studied.length+' studied. Judged from evidence — lesson, recall, practice accuracy, revision — '
+    +'while the agreed criteria are finalised. Reading alone never masters.</p>'
+    +'<div class="list-rows">'+studied.slice(0,12).map(function(l){
+        var m=provisionalMastery(l);
+        return rowHTML(l,m.label+" · "+m.met+"/4 evidence","Open",null);}).join("")+'</div>';
   $("#progressBody").insertAdjacentHTML("beforeend",html);
 };
 var _renderAdmin=renderAdmin;
