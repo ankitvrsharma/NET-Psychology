@@ -1,3 +1,10 @@
+// UGC NET Psychology service worker.
+// Navigations and HTML are network-first so a new release on GitHub
+// Pages reaches returning learners on their next visit instead of
+// being pinned to a stale cached shell; the cache is only the
+// offline fallback. Versioned runtime pools use cache-first with
+// version-keyed entries and 404 pass-through; static assets use
+// stale-while-revalidate.
 const CACHE='netpsych-shell-v1.11.22';
 const SHELL=[
   './',
@@ -29,11 +36,12 @@ const SHELL=[
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-512-maskable.png',
-  './assets/icons/apple-touch-icon.png'
+  './assets/icons/apple-touch-icon.png',
+  './assets/og-image.svg'
 ];
-// Cache only explicitly listed learner shell files and public study-data pools.
-// Authentication, preview requests, and build-time authoring assets (e.g. data/mcq_mapping.json)
-// remain outside this allowlist by default.
+// Cache only explicitly listed learner shell files, public study-data pools,
+// and static book-engine assets. Authentication, preview requests, and admin
+// assets remain outside this cache.
 const RUNTIME_DATA=new Set([
   'syllabus-index.json',
   'availability.json',
@@ -48,8 +56,7 @@ const RUNTIME_DATA=new Set([
   'mcq_mapping.json',
   'question-counts.json',
   'verification-state.json',
-  'revision_guidance.json',
-  'practice_mcqs.json'
+  'revision_guidance.json'
 ]);
 const UNIT_SHARD_PATTERN=/\/content\/(?:microtopics|deep-dive|active-recall|questions)\/units\/unit-(?:\d+|unmapped)\.json$/;
 const isUnitShard=pathname=>UNIT_SHARD_PATTERN.test(pathname);
@@ -57,6 +64,8 @@ const RUNTIME_SHARD_PATTERN=/\/content\/(?:availability\.json|(?:microtopics\/(?
 const isRuntimeShard=pathname=>RUNTIME_SHARD_PATTERN.test(pathname);
 const canonicalRequest=url=>new Request(url.origin+url.pathname,{method:'GET'});
 const isRuntimeDataUrl=url=>RUNTIME_DATA.has(url.pathname.split('/').pop())||isUnitShard(url.pathname);
+const isHTMLRequest=(request,url)=>request.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('.html');
+const isStaticAssetUrl=url=>url.pathname.includes('/assets/');
 const cacheKeyForUrl=url=>{
   const version=url.searchParams.get('v');
   if(isRuntimeDataUrl(url)&&version){
@@ -143,7 +152,39 @@ self.addEventListener('fetch',event=>{
   }
   const isShell=SHELL.some(path=>new URL(path,self.location.href).pathname===url.pathname);
   const isRuntimeData=isRuntimeDataUrl(url);
-  if(!isShell&&!isRuntimeData)return;
+  if(isHTMLRequest(req,url)){
+    const cacheKey=canonicalRequest(url);
+    event.respondWith(
+      fetch(req)
+        .then(response=>{
+          if(response.ok&&isShell){
+            const copy=response.clone();
+            event.waitUntil(caches.open(CACHE).then(cache=>cache.put(cacheKey,copy)));
+          }
+          return response;
+        })
+        .catch(()=>caches.match(cacheKey).then(cached=>cached||caches.match('./index.html')).then(cached=>cached||caches.match('./')))
+    );
+    return;
+  }
+  if(!isShell&&!isRuntimeData){
+    if(!isStaticAssetUrl(url))return;
+    event.respondWith(
+      caches.match(req).then(cached=>{
+        const network=fetch(req)
+          .then(response=>{
+            if(response.ok){
+              const copy=response.clone();
+              event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)));
+            }
+            return response;
+          })
+          .catch(()=>cached);
+        return cached||network;
+      })
+    );
+    return;
+  }
   const cacheKey=cacheKeyForUrl(url);
   event.respondWith((async()=>{
     const cached=await caches.match(cacheKey);
