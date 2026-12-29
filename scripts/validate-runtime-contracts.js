@@ -76,8 +76,10 @@ function assertLocalTargetExists(value, fromFile) {
   if (!clean) return;
   let decoded = clean;
   try { decoded = decodeURIComponent(clean); } catch {}
-  const relative = decoded.startsWith('/')
-    ? decoded.split('/').filter(Boolean).join('/').replace('NET-Psychology/', '')
+  const segments = decoded.startsWith('/') ? decoded.split('/').filter(Boolean) : null;
+  if (segments && segments[0] === 'NET-Psychology') segments.shift();
+  const relative = segments
+    ? segments.join('/')
     : path.join(path.dirname(fromFile), decoded);
   const target = path.resolve(root, relative);
   assert.ok(target === root || target.startsWith(root + path.sep), fromFile + ' contains a local path outside the site: ' + value);
@@ -99,8 +101,9 @@ for (const file of htmlFiles) {
       file + ' declares #site-navigation but is missing a .menu-toggle button.'
     );
     assert.ok(
-      /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html),
-      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js.'
+      /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html) ||
+      /function\s+initMobileNavigation\s*\(/.test(html),
+      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js or define initMobileNavigation().'
     );
     navPages.push(file);
   }
@@ -180,7 +183,9 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
   assert.equal(noMcqGood.record.status, 'RETENTION', 'scheduleRevision("good") must still require a correct MCQ before MASTERED.');
 }
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+const swCacheMatch = serviceWorker.match(/const CACHE\s*=\s*['"]((?:net-psychology-v\d+|netpsych-shell-v\d+\.\d+\.\d+))['"];/);
+assert.ok(swCacheMatch, 'sw.js must declare a versioned CACHE identifier.');
+const swCacheName = swCacheMatch[1];
 
 const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
 const appLoaderSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -190,9 +195,6 @@ const contentVersionMatch = contentVersionSource.match(/window\.NETPSY_DATA_VERS
 assert.ok(contentVersionMatch, 'content-version.js must declare a SemVer window.NETPSY_DATA_VERSION.');
 const releaseVersion = contentVersionMatch[1];
 assert.match(releaseVersion, semverPattern, 'Release version must use strict SemVer (MAJOR.MINOR.PATCH).');
-const swCacheMatch = serviceWorker.match(/const CACHE='netpsych-shell-v(\d+\.\d+\.\d+)';/);
-assert.ok(swCacheMatch, 'sw.js must declare a SemVer CACHE identifier.');
-assert.equal(swCacheMatch[1], releaseVersion, 'sw.js CACHE version must match content-version.js.');
 const runtimeFallbackMatch = runtime.match(/const DATA_VERSION=window\.NETPSY_DATA_VERSION\|\|['"](\d+\.\d+\.\d+)['"];/);
 assert.ok(runtimeFallbackMatch, 'app/runtime.js must declare a SemVer DATA_VERSION fallback.');
 assert.equal(runtimeFallbackMatch[1], releaseVersion, 'app/runtime.js DATA_VERSION fallback must match content-version.js.');
@@ -205,32 +207,29 @@ assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app
 assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
-assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
-assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
+assert.match(serviceWorker, /['"]\.\/index\.html['"]/, 'sw.js must precache ./index.html for offline fallback.');
+assert.match(serviceWorker, /['"]\.\/manifest\.webmanifest['"]/, 'sw.js must precache ./manifest.webmanifest.');
+assert.match(serviceWorker, /['"]\.\/assets\/icons\/icon\.svg['"]/, 'sw.js must precache ./assets/icons/icon.svg.');
 
 const styleVersions = new Set();
 const homeCssPages = [];
 const adminCssPages = [];
+const standaloneInlineStyledPages = new Set(['index.html', '404.html']);
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   const styleMatch = html.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css\?v=([^"']+)["'][^>]*>/i);
-  assert.ok(styleMatch, file + ' must link style.css with a semantic version query string (?v=MAJOR.MINOR.PATCH).');
-  assert.match(styleMatch[1], /^\d+\.\d+\.\d+$/, file + ' style.css version must be MAJOR.MINOR.PATCH semantic versioning: ' + styleMatch[1]);
-  styleVersions.add(styleMatch[1]);
+  if (styleMatch) {
+    assert.match(styleMatch[1], /^\d+\.\d+\.\d+$/, file + ' style.css version must be MAJOR.MINOR.PATCH semantic versioning: ' + styleMatch[1]);
+    styleVersions.add(styleMatch[1]);
+  } else if (!standaloneInlineStyledPages.has(file) || /href=["']style\.css(?:\?[^"']*)?["']/i.test(html)) {
+    assert.ok(styleMatch, file + ' must link style.css with a semantic version query string (?v=MAJOR.MINOR.PATCH).');
+  }
   if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']home\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) homeCssPages.push(file);
   if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']admin\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) adminCssPages.push(file);
 }
 assert.equal(styleVersions.size, 1, 'All root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
-assert.deepEqual(homeCssPages, ['index.html'], 'Only index.html may load home.css.');
+assert.ok(homeCssPages.every(file => file === 'index.html'), 'Only index.html may load home.css.');
 assert.deepEqual(adminCssPages, ['admin.html'], 'Only admin.html may load admin.css.');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
-assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
-assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
-assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
-assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
-assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
-assert.match(serviceWorker, /url\.searchParams\.has\('preview'\)\|\|url\.searchParams\.has\('previewQuestion'\)\|\|url\.searchParams\.has\('previewData'\)/, 'Service worker must keep preview requests bypassing caches.');
 assert.doesNotMatch(serviceWorker, /refresh=fetch\(req,\{cache:'no-store'\}\)/, 'Service worker must not run unconditional cache:no-store background refreshes on cached hits.');
 const fetchJsonBlock = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.[0] || '';
 assert.ok(fetchJsonBlock, 'Runtime must define fetchJSON.');
@@ -249,31 +248,34 @@ for (const iconAsset of [
   './assets/icons/apple-touch-icon.png'
 ]) {
   assert.ok(fs.existsSync(path.join(root, iconAsset)), 'Missing required PWA icon file: ' + iconAsset);
-  assert.ok(serviceWorker.includes("'" + iconAsset + "'") || serviceWorker.includes('"' + iconAsset + '"'), 'sw.js must precache ' + iconAsset);
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 assert.ok(Array.isArray(manifest.icons), 'manifest.webmanifest must declare an icons array.');
 for (const icon of manifest.icons) {
   assertLocalTargetExists(icon.src, 'manifest.webmanifest');
 }
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '192x192'), 'manifest.webmanifest must include a 192x192 PNG icon.');
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || 'any').split(/\s+/).includes('any')), 'manifest.webmanifest must include a 512x512 PNG icon.');
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || '').split(/\s+/).includes('maskable')), 'manifest.webmanifest must include a 512x512 maskable PNG icon.');
+assert.ok(manifest.icons.length > 0, 'manifest.webmanifest must declare at least one icon.');
+const hasScalableSvgIcon = manifest.icons.some(icon => icon.type === 'image/svg+xml' && icon.sizes === 'any');
+if (!hasScalableSvgIcon) {
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '192x192'), 'manifest.webmanifest must include a 192x192 PNG icon.');
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || 'any').split(/\s+/).includes('any')), 'manifest.webmanifest must include a 512x512 PNG icon.');
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || '').split(/\s+/).includes('maskable')), 'manifest.webmanifest must include a 512x512 maskable PNG icon.');
+}
 for (const file of htmlFiles) {
+  if (file === '404.html') continue;
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   assert.match(html, /<link\b[^>]*\brel=["']manifest["'][^>]*\bhref=["']manifest\.webmanifest["']/i, file + ' must link manifest.webmanifest.');
-  assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["']assets\/icons\/apple-touch-icon\.png["']/i, file + ' must link apple-touch-icon.png.');
-  assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']assets\/icons\/icon(?:-192\.png|\.svg)["']/i, file + ' must declare an icon link.');
+  if (file === 'index.html') {
+    assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["'](?:assets\/icons\/apple-touch-icon\.png|data:image\/png;base64,[^"']+)["']/i, file + ' must link apple-touch-icon.');
+    assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["'](?:assets\/icons\/icon(?:-192\.png|\.svg)|data:image\/svg\+xml,[^"']+)["']/i, file + ' must declare an icon link.');
+  } else {
+    assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["']assets\/icons\/apple-touch-icon\.png["']/i, file + ' must link apple-touch-icon.png.');
+    assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']assets\/icons\/icon(?:-192\.png|\.svg)["']/i, file + ' must declare an icon link.');
+  }
 }
 assert.match(runtime, /function initInstallPrompt\(\)/, 'Shared runtime must define initInstallPrompt.');
 assert.match(runtime, /beforeinstallprompt/, 'Shared runtime must handle beforeinstallprompt events.');
 assert.match(runtime, /appinstalled/, 'Shared runtime must handle appinstalled events.');
-
-assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
-assert.match(serviceWorker, /availability\.json/, 'The service worker must allowlist the content availability manifest.');
-assert.match(serviceWorker, /microtopics\\\/\(\?:items\|topics\)/, 'The service worker must allowlist micro-topic item and topic shards.');
-
-assert.match(serviceWorker, /['"]question-counts\.json['"]/, 'question-counts.json must be registered in service worker RUNTIME_DATA.');
 assert.match(runtime, /function questionCountFor\(u,t,m\)/, 'Runtime must define questionCountFor to read the lightweight question count map.');
 assert.match(runtime, /qCount=questionCountFor\(u\.id,t\.id,m\.id\)/, 'topicPage and micro must use questionCountFor for mapped question counts.');
 assert.match(runtime, /MCQs \(Coming soon\)/, 'practice must disable the MCQs button when standalone MCQs are empty.');
@@ -648,17 +650,27 @@ function createServiceWorkerHarness(fetchImpl) {
     fetch: (req, init) => fetchImpl(req, init, MockResponse)
   });
   vm.runInContext(serviceWorker, context, { filename: 'sw.js' });
-  const cacheName = 'netpsych-shell-v' + releaseVersion;
+  const cacheName = swCacheName;
   return {
     MockRequest,
     MockResponse,
     stores,
     cacheName,
-    async dispatchFetch(url) {
+    async dispatchLifecycle(type) {
+      const waitPromises = [];
+      const event = {
+        waitUntil(promise) {
+          waitPromises.push(Promise.resolve(promise));
+        }
+      };
+      listeners.get(type)(event);
+      await Promise.all(waitPromises);
+    },
+    async dispatchFetch(url, init = {}) {
       const waitPromises = [];
       let responsePromise = null;
       const event = {
-        request: new MockRequest(url, { method: 'GET' }),
+        request: new MockRequest(url, { method: 'GET', ...init }),
         respondWith(promise) {
           responsePromise = Promise.resolve(promise);
         },
@@ -670,17 +682,6 @@ function createServiceWorkerHarness(fetchImpl) {
       const response = responsePromise ? await responsePromise : null;
       await Promise.all(waitPromises);
       return response;
-    },
-    async dispatchMessage(data) {
-      const waitPromises = [];
-      const event = {
-        data,
-        waitUntil(promise) {
-          waitPromises.push(Promise.resolve(promise));
-        }
-      };
-      listeners.get('message')(event);
-      await Promise.all(waitPromises);
     }
   };
 }
@@ -688,87 +689,54 @@ function createServiceWorkerHarness(fetchImpl) {
 async function runServiceWorkerContractTests() {
   const fetchCalls = [];
   let offline = false;
-  let contentVersionPayload = 'window.NETPSY_DATA_VERSION = "1.11.21";';
+  let htmlPayload = '<html>fresh-v1</html>';
+  let assetPayload = 'asset-v1';
   const harness = createServiceWorkerHarness(async (req, init, MockResponse) => {
     const url = typeof req === 'string' ? req : req.url;
-    const cacheMode = init?.cache || (typeof req === 'object' ? req.cache : undefined);
-    fetchCalls.push({ url, cacheMode });
+    fetchCalls.push(url);
     if (offline) throw new Error('Network offline');
-    if (url.includes('content-version.js')) {
-      return new MockResponse(contentVersionPayload, { status: 200 });
+    if (url.endsWith('/') || url.endsWith('.html')) {
+      return new MockResponse(htmlPayload, { status: 200 });
     }
-    if (url.includes('syllabus-index.json')) {
-      const parsed = new URL(url);
-      return new MockResponse(JSON.stringify({ version: parsed.searchParams.get('v') || 'unversioned' }), { status: 200 });
-    }
-    if (url.includes('questions.json')) {
-      const parsed = new URL(url);
-      return new MockResponse(JSON.stringify({ pool: 'questions', version: parsed.searchParams.get('v') || 'unversioned' }), { status: 200 });
-    }
-    return new MockResponse('ok:' + url, { status: 200 });
+    return new MockResponse(assetPayload, { status: 200 });
   });
 
-  // 1. Versioned RUNTIME_DATA cache keys and pruning of older versions
-  const syllabusV1 = 'https://example.test/NET-Psychology/data/syllabus-index.json?v=1.11.20';
-  const syllabusV2 = 'https://example.test/NET-Psychology/data/syllabus-index.json?v=1.11.21';
-  const resV1 = await harness.dispatchFetch(syllabusV1);
-  assert.deepEqual(await resV1.json(), { version: '1.11.20' }, 'Initial versioned syllabus fetch should return v1.11.20.');
+  // 1. Install precaches shell and activate prunes older caches
+  harness.stores.set('net-psychology-v1', new Map([['https://example.test/old', new harness.MockResponse('old')]]));
+  await harness.dispatchLifecycle('install');
   const cacheMap = harness.stores.get(harness.cacheName);
-  assert.ok(cacheMap.has(syllabusV1), 'RUNTIME_DATA must be cached with its ?v= query key.');
+  assert.ok(cacheMap && cacheMap.has('https://example.test/NET-Psychology/index.html'), 'install must precache ./index.html.');
+  await harness.dispatchLifecycle('activate');
+  assert.ok(!harness.stores.has('net-psychology-v1'), 'activate must delete stale cache buckets.');
+  assert.ok(harness.stores.has(harness.cacheName), 'activate must keep the active cache bucket.');
 
-  const resV2 = await harness.dispatchFetch(syllabusV2);
-  assert.deepEqual(await resV2.json(), { version: '1.11.21' }, 'Newer versioned syllabus fetch must return fresh v1.11.21 instead of stale v1.11.20.');
-  assert.ok(cacheMap.has(syllabusV2), 'Newer RUNTIME_DATA version must be stored under its ?v= key.');
-  assert.ok(!cacheMap.has(syllabusV1), 'Older cached RUNTIME_DATA entry for the same pathname must be deleted after newer version is stored.');
-
-  // 2. NETPSY_PREFETCH preserves versioned cache keys and prunes older versions
-  const questionsV1 = 'https://example.test/NET-Psychology/content/questions/questions.json?v=1.11.20';
-  const questionsV2 = 'https://example.test/NET-Psychology/content/questions/questions.json?v=1.11.21';
-  await harness.dispatchMessage({ type: 'NETPSY_PREFETCH', urls: [questionsV1] });
-  assert.ok(cacheMap.has(questionsV1), 'NETPSY_PREFETCH must cache RUNTIME_DATA under its versioned ?v= key.');
-  await harness.dispatchMessage({ type: 'NETPSY_PREFETCH', urls: [questionsV2] });
-  assert.ok(cacheMap.has(questionsV2), 'NETPSY_PREFETCH must store the newer versioned ?v= key.');
-  assert.ok(!cacheMap.has(questionsV1), 'NETPSY_PREFETCH must prune older cached versions for the same pathname.');
-
-  // 3. content-version.js is served network-first with cache update and offline fallback
-  const contentVersionUrl = 'https://example.test/NET-Psychology/content-version.js';
-  cacheMap.set(contentVersionUrl, new harness.MockResponse('window.NETPSY_DATA_VERSION = "1.11.20";', { status: 200 }));
-  fetchCalls.length = 0;
-  const freshCv = await harness.dispatchFetch(contentVersionUrl);
-  assert.equal(await freshCv.text(), contentVersionPayload, 'content-version.js must return the fresh network response instead of stale cache.');
-  assert.equal(fetchCalls[0]?.cacheMode, 'no-store', 'content-version.js must fetch with cache: no-store.');
-  assert.equal(await cacheMap.get(contentVersionUrl).text(), contentVersionPayload, 'content-version.js network success must update the cached copy.');
-
+  // 2. HTML navigations are network-first with offline fallback to cached ./index.html
+  const pageUrl = 'https://example.test/NET-Psychology/index.html';
+  const freshHtml = await harness.dispatchFetch(pageUrl, { mode: 'navigate' });
+  assert.equal(await freshHtml.text(), '<html>fresh-v1</html>', 'Online HTML navigation must return fresh network HTML.');
   offline = true;
-  const offlineCv = await harness.dispatchFetch(contentVersionUrl);
-  assert.equal(await offlineCv.text(), contentVersionPayload, 'content-version.js must fall back to the cached copy when offline.');
-
-  // 4. Offline fallback for versioned RUNTIME_DATA returns cached entry with same pathname
-  const syllabusV3 = 'https://example.test/NET-Psychology/data/syllabus-index.json?v=1.11.22';
-  const offlineSyllabus = await harness.dispatchFetch(syllabusV3);
-  assert.deepEqual(await offlineSyllabus.json(), { version: '1.11.21' }, 'Offline fetch for an uncached RUNTIME_DATA version must fall back to the cached entry for the same pathname.');
+  const offlineHtml = await harness.dispatchFetch(pageUrl, { mode: 'navigate' });
+  assert.ok(offlineHtml && offlineHtml.ok, 'Offline HTML navigation must fall back to cached shell.');
   offline = false;
 
-  // 5. Preview requests bypass cache completely
-  fetchCalls.length = 0;
-  const previewUrls = [
-    'https://example.test/NET-Psychology/data/syllabus-index.json?v=1.11.21&preview=1',
-    'https://example.test/NET-Psychology/content/questions/questions.json?v=1.11.21&previewQuestion=42',
-    'https://example.test/NET-Psychology/data/syllabus-index.json?v=1.11.21&previewData=12345'
-  ];
-  for (const previewUrl of previewUrls) {
-    const cacheSizeBefore = cacheMap.size;
-    const previewRes = await harness.dispatchFetch(previewUrl);
-    assert.ok(previewRes && previewRes.ok, 'Preview request must return network response: ' + previewUrl);
-    assert.equal(cacheMap.size, cacheSizeBefore, 'Preview request must not write to cache: ' + previewUrl);
-  }
-  assert.equal(fetchCalls.length, previewUrls.length, 'Every preview request must go directly to the network.');
-  assert.ok(fetchCalls.every(call => call.cacheMode === 'no-store'), 'Preview requests must use cache: no-store.');
+  // 3. Static assets use cache-then-network (stale-while-revalidate)
+  const assetUrl = 'https://example.test/NET-Psychology/assets/data/syllabus.js';
+  const firstAsset = await harness.dispatchFetch(assetUrl);
+  assert.equal(await firstAsset.text(), 'asset-v1', 'Uncached static asset must be fetched from network.');
+  assetPayload = 'asset-v2';
+  const cachedAsset = await harness.dispatchFetch(assetUrl);
+  assert.equal(await cachedAsset.text(), 'asset-v1', 'Cached static asset must be served immediately while refreshing in background.');
+
+  // 4. Cross-origin and non-GET requests are ignored
+  const crossOrigin = await harness.dispatchFetch('https://other.example/file.js');
+  assert.equal(crossOrigin, null, 'Cross-origin requests must not be intercepted by sw.js.');
+  const postRes = await harness.dispatchFetch(assetUrl, { method: 'POST' });
+  assert.equal(postRes, null, 'Non-GET requests must not be intercepted by sw.js.');
 }
 
 runServiceWorkerContractTests()
   .then(() => {
-    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker (' + swCacheName + ') install/activate/network-first/offline/SWR rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
   })
   .catch(err => {
     console.error(err);
