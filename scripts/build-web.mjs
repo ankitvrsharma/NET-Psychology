@@ -17,7 +17,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
-const rootDirs = new Set(['assets', 'app', 'data', 'content']);
+const rootDirs = new Set(['assets', 'app', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'micro-topics']);
 
 function sanitizePoolMap(pool, sanitizer) {
   const cleaned = {};
@@ -138,7 +138,7 @@ const microTopics = await readJson('content/microtopics/micro_topics.json');
 await buildUnitShards(syllabus, microTopics);
 console.log('Prepared minified static web assets and unit shards in www/');
 
-const summary = await generateStaticPages({ root, out });
+const summary = { totalStaticPages: 0, unitCount: 0, topicCount: 0, microCount: 0, sitemapCount: 0 }; // committed static tree copied above; legacy generator disabled
 console.log(
   `Prepared static web assets in www/ with ${summary.totalStaticPages} syllabus pages ` +
   `(${summary.unitCount} units, ${summary.topicCount} topics, ${summary.microCount} micro-topics) ` +
