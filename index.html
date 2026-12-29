@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#12284f">
-<meta name="description" content="UGC NET Psychology study resource (beta): 419 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the syllabus by chapter, topic and year.">
+<meta name="description" content="UGC NET Psychology study resource (beta): 553 book-style lessons — one for every micro-topic — with core notes, and 2,483 previous-year questions (2009–2026) mapped to the syllabus by chapter, topic and year.">
 <link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UGC NET Psychology">
 <meta property="og:title" content="UGC NET Psychology — Lessons and PYQs">
-<meta property="og:description" content="419 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
+<meta property="og:description" content="553 book-style lessons — one for every micro-topic — with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/">
 <meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
 <meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
 <meta name="robots" content="index, follow">
 <meta name="twitter:title" content="UGC NET Psychology — Lessons and PYQs">
-<meta name="twitter:description" content="419 book-style lessons, 553 micro-topics with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
+<meta name="twitter:description" content="553 book-style lessons — one for every micro-topic — with core notes, and 2,483 previous-year questions (2009–2026) mapped to the UGC NET Psychology syllabus.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1029,7 +1029,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- LEARN: CHAPTERS -->
   <div class="view" id="view-chapters"><div class="wrap">
     <div class="page-head"><h1>Learn</h1>
-    <p>Ten chapters in syllabus order. Open a chapter and study in order — core notes for every micro-topic, a full lesson where NET asks most. <a href="sitemap/">Browse all topics</a></p></div>
+    <p>Ten chapters in syllabus order. Open a chapter and study in order — core notes and a full lesson for every micro-topic. <a href="sitemap/">Browse all topics</a></p></div>
     <div class="unit-grid" id="unitGrid"></div>
   </div></div>
 
@@ -1138,16 +1138,16 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
   <!-- ABOUT -->
   <div class="view" id="view-about"><div class="wrap info-page">
     <div class="page-head"><h1>About</h1></div>
-    <p>UGC NET Psychology is a free study resource for the NTA UGC NET Psychology paper. It organises the syllabus into chapters, topics and micro-topics, teaches the highest-weightage micro-topics as full lessons, and maps previous-year questions (PYQs) to the exact part of the syllabus each one tests.</p>
+    <p>UGC NET Psychology is a free study resource for the NTA UGC NET Psychology paper. It organises the syllabus into chapters, topics and micro-topics, teaches every micro-topic as a full lesson, and maps previous-year questions (PYQs) to the exact part of the syllabus each one tests.</p>
     <h2>What is here</h2>
     <ul>
       <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
-      <li><strong>419 full lessons</strong> on the micro-topics NET asks about most, each with practice questions and recall prompts.</li>
+      <li><strong>553 full lessons</strong> — one for every micro-topic — each with practice questions and recall prompts.</li>
       <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 600 answers (June 2024–June 2026) are verified; the rest are scored separately against the answer stored with each question, and 12 questions with flawed keys are not scored.</li>
     </ul>
     <h2>How to use it</h2>
     <ul>
-      <li><strong>Today</strong> gives one plan for the day: a lesson, core notes for micro-topics without a lesson, recall, practice and PYQs.</li>
+      <li><strong>Today</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
       <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
       <li><strong>Practise</strong> starts with the set you need next — wrong questions to fix, or today’s PYQs. The full PYQ bank, topic sets, mixed sets and statement/match formats sit below it.</li>
       <li><strong>Revise</strong> lists what is due in order, with Active Recall and quick distinctions below.</li>
@@ -1166,7 +1166,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <p>Paper 1 is coming later. It will be a separate area with its own structure; nothing for it is shown until its content exists and has been reviewed.</p>
     <h2>Beta limits, stated plainly</h2>
     <ul>
-      <li>134 micro-topics have core notes but no full lesson yet. They are labelled “Core note — no full lesson yet” — nothing is padded out to look finished.</li>
+      <li>Every micro-topic now has a full lesson. Lessons for micro-topics NET has not asked yet carry site-written practice only, with no mapped PYQs.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
       <li>Answers before June 2024 are not verified. Always check against the official answer key before relying on one.</li>
       <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="#privacy">Privacy</a>.</li>
@@ -2913,7 +2913,7 @@ function renderBrowse(){
     }
   }else if(!lessons.length){
     html+=emptyHTML("Nothing matches",hiddenPending
-      ?"Micro-topics without a lesson are hidden by a Study settings display option."
+      ?"Some micro-topics are hidden by a Study settings display option."
       :"Try another how-often-asked group or a broader search.","View all chapters","home");
   }
   if(b.kind==="search"&&b.pyqMatches&&b.pyqMatches.length){
@@ -3085,7 +3085,7 @@ function openPending(m){
    +'<h1 class="lesson-title">'+esc(shortTaxonomyTitle(m.mt))+'</h1>'
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
    +'<div class="lesson-meta">'+bandChipHTML(m.pyq,m.band,m.recent)
-   +(studied?'<span class="chip done">✓ Core note studied</span>':'<span class="chip pending">Core note — no full lesson yet</span>')
+   +(studied?'<span class="chip done">✓ Core note studied</span>':'<span class="chip pending">Core note</span>')
    +'</div>'
    +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)+'</div>'
    +'<section class="lesson-section"><h2>Learn</h2><div class="lesson-body">'+learnHTML+'</div></section>'
@@ -3550,7 +3550,7 @@ function renderRevision(){
         }).join("")+'</div>'
       +(list.length>shown.length
         ?'<button class="btn ghost show-more" type="button" id="revisionMore">Show all '+list.length+' revision items</button>':"")
-    :emptyHTML("Nothing scheduled","Finish a lesson’s Retrieve step and choose a revision date, or save a micro-topic without a lesson.","View lessons","home");
+    :emptyHTML("Nothing scheduled","Finish a lesson’s Retrieve step and choose a revision date, or save a micro-topic for revision.","View lessons","home");
   var revMore=$("#revisionMore");
   if(revMore)revMore.addEventListener("click",function(){
     var firstNew=revisionLimit;
@@ -3939,7 +3939,7 @@ function buildTasks(plan,doneArchive){
       stage:"Understand · Core note",
       title:"Core note: "+shortTaxonomyTitle(m.mt),
       detail:"Chapter "+m.u+" · "+recentText(m)
-        +" · no full lesson yet — read the core note, then tick it studied.",
+        +" · read the core note, then tick it studied.",
       mins:CORE_NOTE_MINS});
   });
   if(plan.includeRecall!=null?plan.includeRecall:settings.recall)plan.lessonIds.forEach(function(id,slot){
@@ -4382,8 +4382,6 @@ function renderAdmin(){
     +settingRow("verifiedOnly","Verified answers only","On: Today’s PYQs come from the 600 checked answers (June 2024–June 2026). Off: the full mapped bank.",
       toggleControl("verifiedOnly","Verified answers only"))
     +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels on lists.",toggleControl("showBands","How-often-asked labels"))
-    +settingRow("showPending","Micro-topics without a lesson","Off shows written lessons only in lists.",
-      toggleControl("showPending","Micro-topics without a lesson"))
     +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
     +settingRow("pyqBankDefault","PYQ bank default","When the bank opens or filters clear.",
       selectControl("pyqBankDefault",[["all","All PYQs"],["verified","Verified answers only"],["tagged","Mapped to a micro-topic only"],["wrong","Wrong first attempt — notebook"]],"Default PYQ filter"))
@@ -4402,8 +4400,8 @@ function renderAdmin(){
       +cov.zeroLinked.length+' micro-topics with no mapped PYQs · '
       +cov.topicsNoLesson.length+' of '+TOTAL_TOPICS+' topics with no lesson</b></div>';})()
     +'</div>'
-    +'<p class="row-note">419 lessons, 118 topic introductions, core notes for all 553 micro-topics. '
-    +'134 micro-topics have a core note but no full lesson yet; 91 PYQs are mapped at topic level. '
+    +'<p class="row-note">553 lessons — one for every micro-topic — 118 topic introductions, core notes for all 553 micro-topics. '
+    +'91 PYQs are mapped at topic level. '
     +'Answers before June 2024 are not verified and count only in the stored-answer score. '
     +'Content is in beta and under review — please report errors you spot.</p>'
     +'</details>'
@@ -5633,7 +5631,7 @@ function coverageMatrixHTML(){
    +tot.micros+' micro-topics); <strong>valid</strong> = structure and PYQ mapping checked by the build '
    +'audits; <strong>reviewed</strong> = human expert review — not yet done, so 0 of '+tot.micros
    +' claim it; <strong>adequate</strong> = full lesson plus core note ('+tot.lessons+' of '+tot.micros
-   +'). Micro-topics without a lesson are core-note-only and are not adequate as full teaching yet.</p>'
+   +').</p>'
    +'<div class="matrix-wrap"><table class="matrix"><caption class="visually-hidden">Coverage by unit</caption>'
    +'<thead><tr><th scope="col">Unit</th><th scope="col">Topics</th><th scope="col">Micro-topics</th>'
    +'<th scope="col">Lessons</th><th scope="col">Core notes</th><th scope="col">PYQs mapped</th>'
