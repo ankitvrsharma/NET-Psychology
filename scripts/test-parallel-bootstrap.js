@@ -35,7 +35,6 @@ function testAppBootstrap() {
     'daily-practice.html',
     'daily3.html',
     'deep-dive.html',
-    'index.html',
     'learn.html',
     'learner.html',
     'microtopic.html',

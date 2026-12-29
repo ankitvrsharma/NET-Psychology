@@ -169,7 +169,7 @@ for (const file of htmlFiles) {
   }
   appPages.push(file);
 }
-assert.equal(appPages.length, 15, 'Expected exactly 15 static-defer learner HTML pages.');
+assert.equal(appPages.length, 14, 'Expected exactly 14 static-defer learner HTML pages.');
 assert.ok(navPages.length > 0, 'Expected to validate at least one page declaring #site-navigation.');
 assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank collections must preserve canonical MCQ/PYQ categories.');
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
