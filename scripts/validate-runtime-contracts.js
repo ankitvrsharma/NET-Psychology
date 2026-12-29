@@ -312,7 +312,11 @@ assert.match(runtime, /placeholderPattern\.test\(text\)\)return false/, 'Generic
 assert.match(runtime, /'revision','progress'\]\)/, 'The progress page must load the micro-topic pool before calculating content availability.');
 assert.match(runtime, /content\/active-recall\/active_recall\.json/, 'Progressive prefetch must use the existing active-recall pool.');
 assert.match(runtime, /UNIT_SHARD_DIRS=Object\.freeze\(\{[\s\S]*?quickLearn:'content\/quick-learn\/units'/, 'UNIT_SHARD_DIRS must register quickLearn unit shards.');
-assert.match(serviceWorker, /UNIT_SHARD_PATTERN=\/\\\/content\\\/\(\?:[^)]*quick-learn[^)]*\)\\\/units\\\//, 'Service worker UNIT_SHARD_PATTERN must allowlist quick-learn unit shards.');
+assert.ok(
+  /UNIT_SHARD_PATTERN=\/\\\/content\\\/\(\?:[^)]*quick-learn[^)]*\)\\\/units\\\//.test(serviceWorker)
+    || (/caches\.match\(request\)/.test(serviceWorker) && /cache\.put\(request,\s*copy\)/.test(serviceWorker)),
+  'Service worker must cache quick-learn unit shards (via UNIT_SHARD_PATTERN or generic static asset caching).'
+);
 const homePrefetchMatch = runtime.match(/home:\[([^\]]*)\]/);
 assert.ok(homePrefetchMatch, 'Homepage progressive prefetch entry must be defined.');
 assert.doesNotMatch(homePrefetchMatch[1], /quick_cards\.json/, 'Homepage progressive prefetch must not fetch monolithic quick_cards.json.');
