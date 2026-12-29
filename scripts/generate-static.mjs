@@ -1,8 +1,10 @@
 // Static-HTML generator: Batch 0 chapter hubs + Batch 1 lesson pages +
 // Batch 2 micro-topic pages (remaining micro-topics without a lesson).
 // Reads the single source of truth (SYLLABUS, LESSONS, DEEP, BOOK,
-// LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES in the app's index.html) and
-// writes complete no-JS pages + sitemaps alongside the app.
+// LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, VISUALS in the app's index.html)
+// and writes complete no-JS pages + sitemaps alongside the app. Lesson
+// visuals (data tables + inline SVG figures) are rendered by evaluating
+// the app's own visuals block, so static pages carry identical content.
 // Usage: node generate-static.mjs [appIndexHtml] [outDir]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,6 +74,27 @@ const LESSON_MAP = applyMerges('LESSON_MAP', extractVar('LESSON_MAP'));
 const CONCEPT_LINKS = applyMerges('CONCEPT_LINKS', extractVar('CONCEPT_LINKS'));
 const SHORT_TITLES = extractVar('SHORT_TITLES');
 const CORE_NOTES = applyMerges('CORE_NOTES', extractVar('CORE_NOTES'));
+
+// Lesson visuals: evaluate the app's visuals block (escA … visualsHTML,
+// including VISUALS data and FIG builders) with the app's own esc(), whose
+// escaping differs from this generator's esc (it must not strip "<" in
+// labels such as "p < .05"). Contract documented in the app code.
+const appEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const {VISUALS, visualsHTML} = (() => {
+  const start = src.indexOf('function escA(');
+  const end = src.indexOf('function openLesson(', start);
+  if (start < 0 || end < 0) throw new Error('visuals block not found in app');
+  const block = src.slice(start, end);
+  if (!block.includes('var VISUALS=') || !block.includes('function visualsHTML('))
+    throw new Error('visuals block missing VISUALS/visualsHTML');
+  return new Function('esc', block + '\nreturn {VISUALS, visualsHTML};')(appEsc);
+})();
+let visualFigs = 0, visualTables = 0, lessonsWithVisuals = 0;
+for (const [id, v] of Object.entries(VISUALS)) {
+  visualFigs += (v.figs || []).length;
+  visualTables += (v.tables || []).length;
+  if ((v.figs || []).length || (v.tables || []).length) lessonsWithVisuals++;
+}
 
 const esc = s => String(s).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -153,7 +176,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}`;
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}`;
 
 function page({title, desc, canonical, body, jsonld, base='../../', ogType='website'}) {
   return `<!doctype html>
@@ -258,7 +300,8 @@ for (const l of ordered) {
   const sections = [];
   sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
   sections.push(`<h2>Summary</h2>\n<p>${esc(l.sum)}</p>\n<h3>Key takeaways</h3>\n${ul(l.take)}`);
-  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}`);
+  const visuals = visualsHTML(l);
+  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}${visuals ? '\n' + visuals : ''}`);
   for (const sec of l.sec) {
     const [heading, secParas, bullets] = sec;
     sections.push(`<h2>${esc(heading)}</h2>\n${paras(secParas || [])}${bullets && bullets.length ? '\n' + ul(bullets) : ''}`);
@@ -272,7 +315,8 @@ for (const l of ordered) {
     const rows = Array.isArray(c) ? c : c.r;
     const head = Array.isArray(c) ? '' : `<thead><tr>${c.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>\n`;
     const heading = Array.isArray(c) ? 'Distinctions' : `Distinctions: ${esc(c.t)}`;
-    sections.push(`<h2>${heading}</h2>\n<table>\n${head}<tbody>\n${rows.map(r => `<tr>${r.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`);
+    const label = Array.isArray(c) ? 'Distinctions' : c.t;
+    sections.push(`<h2>${heading}</h2>\n<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table>\n${head}<tbody>\n${rows.map(r => `<tr>${r.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table></div>`);
   }
   sections.push(`<h2>Strengths and limitations</h2>\n<h3>Strengths</h3>\n${ul(l.evS)}\n<h3>Limitations</h3>\n${ul(l.evL)}${deep.evalTip ? `\n<p>${esc(deep.evalTip)}</p>` : ''}`);
   sections.push(`<h2>How NET asks this</h2>\n${ul(l.exam)}\n<h3>Common traps</h3>\n${ul(deep.traps)}`);
@@ -448,6 +492,7 @@ ${Object.keys(sections).map(f => `  <sitemap><loc>${SITE}/${f}</loc></sitemap>`)
 console.log(JSON.stringify({
   chapters: SYLLABUS.length, topics: topicTotal, micros: microTotal,
   lessons: ordered.length, microPages: microPages.length, urls: urls.length,
+  lessonsWithVisuals, visualFigs, visualTables,
   lessonBytes, avgLessonBytes: Math.round(lessonBytes / ordered.length),
   microBytes, avgMicroBytes: Math.round(microBytes / microPages.length),
   sitemapFiles, outDir
