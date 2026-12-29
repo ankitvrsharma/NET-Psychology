@@ -1,94 +1,36 @@
-// Static-HTML generator: Batch 0 chapter hubs + Batch 1 lesson pages +
-// Batch 2 micro-topic pages (remaining micro-topics without a lesson).
-// Reads the single source of truth (SYLLABUS, LESSONS, DEEP, BOOK,
-// LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, VISUALS in the app's index.html)
-// and writes complete no-JS pages + sitemaps alongside the app. Lesson
-// visuals (data tables + inline SVG figures) are rendered by evaluating
-// the app's own visuals block, so static pages carry identical content.
+// Static-HTML generator: chapter hubs + lesson pages + micro-topic pages
+// (remaining micro-topics without a lesson). Reads split content data from
+// assets/data/*.js in the order index.html references them (single source
+// of truth) and writes complete no-JS pages + sitemaps alongside the app.
 // Usage: node generate-static.mjs [appIndexHtml] [outDir]
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const appIndex = process.argv[2] || path.join(process.env.HOME, 'workspace/net-psychology-release/index.html');
 const outDir = path.resolve(process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), 'preview'));
 const SITE = 'https://ankitvrsharma.github.io/NET-Psychology';
-
-// Safety: never wipe a broad directory; only the three generated trees.
 if (outDir === '/' || outDir === process.env.HOME) throw new Error('refusing unsafe outDir: ' + outDir);
 
 const src = fs.readFileSync(appIndex, 'utf8');
-
-// --- Extraction from our own app file (plain data literals + merges) ---
-// Bracket-matching scanner that respects strings and comments, so data
-// interleaved with code/comments is extracted exactly.
-function balancedEnd(i) {
-  let depth = 0, inStr = null, esc = false, inLine = false, inBlock = false;
-  for (let j = i; j < src.length; j++) {
-    const c = src[j], n = src[j + 1];
-    if (inLine) { if (c === '\n') inLine = false; continue; }
-    if (inBlock) { if (c === '*' && n === '/') { inBlock = false; j++; } continue; }
-    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === inStr) inStr = null; continue; }
-    if (c === '/' && n === '/') { inLine = true; j++; continue; }
-    if (c === '/' && n === '*') { inBlock = true; j++; continue; }
-    if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-    if (c === '[' || c === '{' || c === '(') depth++;
-    else if (c === ']' || c === '}' || c === ')') { depth--; if (depth === 0) return j; }
-  }
-  throw new Error('unbalanced data at ' + i);
-}
-function extractVar(name) {
-  const marker = 'var ' + name + '=';
-  let i = src.indexOf(marker);
-  if (i < 0) throw new Error(name + ' not found');
-  i += marker.length;
-  while (/\s/.test(src[i])) i++;
-  return eval('(' + src.slice(i, balancedEnd(i) + 1) + ')');
-}
-function applyMerges(name, target) {
-  const pat = 'Object.assign(' + name + ',';
-  let idx = 0;
-  while ((idx = src.indexOf(pat, idx)) >= 0) {
-    let i = idx + pat.length;
-    while (/\s/.test(src[i])) i++;
-    const end = balancedEnd(i);
-    Object.assign(target, eval('(' + src.slice(i, end + 1) + ')'));
-    idx = end;
-  }
-  return target;
-}
-
-const SYLLABUS = extractVar('SYLLABUS');
-const LESSONS = extractVar('LESSONS');
-{ // LESSONS.push(...) batches, each with one or more lesson objects
-  let idx = 0;
-  while ((idx = src.indexOf('LESSONS.push(', idx)) >= 0) {
-    const i = idx + 'LESSONS.push'.length; // at '('
-    const end = balancedEnd(i);
-    LESSONS.push(...eval('[' + src.slice(i + 1, end) + ']'));
-    idx = end;
-  }
-}
-const DEEP = applyMerges('DEEP', extractVar('DEEP'));
-const BOOK = applyMerges('BOOK', extractVar('BOOK'));
-const LESSON_MAP = applyMerges('LESSON_MAP', extractVar('LESSON_MAP'));
-const CONCEPT_LINKS = applyMerges('CONCEPT_LINKS', extractVar('CONCEPT_LINKS'));
-const SHORT_TITLES = extractVar('SHORT_TITLES');
-const CORE_NOTES = applyMerges('CORE_NOTES', extractVar('CORE_NOTES'));
-
-// Lesson visuals: evaluate the app's visuals block (escA … visualsHTML,
-// including VISUALS data and FIG builders) with the app's own esc(), whose
-// escaping differs from this generator's esc (it must not strip "<" in
-// labels such as "p < .05"). Contract documented in the app code.
+const appDir = path.dirname(path.resolve(appIndex));
+const dataFiles = [...src.matchAll(/src="assets\/data\/([^"]+)"/g)].map(m => m[1]);
+if (!dataFiles.length) throw new Error('no assets/data/*.js references in index.html');
 const appEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const {VISUALS, visualsHTML} = (() => {
-  const start = src.indexOf('function escA(');
-  const end = src.indexOf('function openLesson(', start);
-  if (start < 0 || end < 0) throw new Error('visuals block not found in app');
-  const block = src.slice(start, end);
-  if (!block.includes('var VISUALS=') || !block.includes('function visualsHTML('))
-    throw new Error('visuals block missing VISUALS/visualsHTML');
-  return new Function('esc', block + '\nreturn {VISUALS, visualsHTML};')(appEsc);
-})();
+const ctx = {console, esc: appEsc};
+vm.createContext(ctx);
+for (const name of dataFiles)
+  vm.runInContext(fs.readFileSync(path.join(appDir, 'assets/data', name), 'utf8'), ctx, {filename: name});
+const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS} = ctx;
+for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS}))
+  if (!v) throw new Error(k + ' missing after loading assets/data');
+// visualsHTML lives in the app shell; evaluate it against data globals.
+const vStart = src.indexOf('function dataTableHTML(');
+const vEnd = src.indexOf('function openLesson(', vStart);
+if (vStart < 0 || vEnd < 0) throw new Error('visualsHTML not found in app');
+vm.runInContext(src.slice(vStart, vEnd), ctx);
+const visualsHTML = ctx.visualsHTML;
+if (typeof visualsHTML !== 'function') throw new Error('visualsHTML not a function');
 let visualFigs = 0, visualTables = 0, lessonsWithVisuals = 0;
 for (const [id, v] of Object.entries(VISUALS)) {
   visualFigs += (v.figs || []).length;
@@ -290,7 +232,8 @@ for (const l of ordered) {
   const concept = conceptOf(l), subtitle = subtitleOf(l);
   const canonical = `${SITE}/${lessonHref(l)}`;
   urls.push(canonical);
-  const title = `${concept} — UGC NET Psychology | Notes & PYQs`;
+  const conceptClash = LESSONS.some(x => x.id !== l.id && conceptOf(x).toLowerCase() === concept.toLowerCase());
+  const title = `${concept}${conceptClash && subtitle ? ': ' + subtitle : ''} — UGC NET Psychology | Notes & PYQs`;
   const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped PYQs. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
   const siblings = byChapter.get(ctx.chapter);
   const pos = siblings.indexOf(l);
