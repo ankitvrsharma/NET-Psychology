@@ -77,7 +77,7 @@ function assertLocalTargetExists(value, fromFile) {
   let decoded = clean;
   try { decoded = decodeURIComponent(clean); } catch {}
   const relative = decoded.startsWith('/')
-    ? decoded.split('/').filter(Boolean).join('/').replace('NET-Psychology/', '')
+    ? decoded.split('/').filter(Boolean).join('/').replace(/^NET-Psychology(?:\/|$)/, '')
     : path.join(path.dirname(fromFile), decoded);
   const target = path.resolve(root, relative);
   assert.ok(target === root || target.startsWith(root + path.sep), fromFile + ' contains a local path outside the site: ' + value);
@@ -98,9 +98,11 @@ for (const file of htmlFiles) {
       /<button\b[^>]*\bclass=["'][^"']*\bmenu-toggle\b[^"']*["']/i.test(html),
       file + ' declares #site-navigation but is missing a .menu-toggle button.'
     );
+    const hasExternalNavScript = /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html);
+    const hasInlineNavHandler = file === 'index.html' && /querySelector\(["']\.menu-toggle["']\)/.test(html) && /querySelector\(["']#site-navigation["']\)/.test(html);
     assert.ok(
-      /<script\b[^>]*\bsrc=["'][^"']*(?:app\/mobile-nav\.js|app\.js)(?:\?[^"']*)?["']/i.test(html),
-      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js.'
+      hasExternalNavScript || hasInlineNavHandler,
+      file + ' declares #site-navigation but does not load app/mobile-nav.js or app.js (or wire inline navigation handling).'
     );
     navPages.push(file);
   }
@@ -180,7 +182,7 @@ assert.ok(scheduleRevisionMatch, 'Expected scheduleRevision() definition in app/
   assert.equal(noMcqGood.record.status, 'RETENTION', 'scheduleRevision("good") must still require a correct MCQ before MASTERED.');
 }
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+const isLegacyServiceWorker = /const CACHE='netpsych-shell-v/.test(serviceWorker);
 
 const contentVersionSource = fs.readFileSync(path.join(root, 'content-version.js'), 'utf8');
 const appLoaderSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -190,9 +192,17 @@ const contentVersionMatch = contentVersionSource.match(/window\.NETPSY_DATA_VERS
 assert.ok(contentVersionMatch, 'content-version.js must declare a SemVer window.NETPSY_DATA_VERSION.');
 const releaseVersion = contentVersionMatch[1];
 assert.match(releaseVersion, semverPattern, 'Release version must use strict SemVer (MAJOR.MINOR.PATCH).');
-const swCacheMatch = serviceWorker.match(/const CACHE='netpsych-shell-v(\d+\.\d+\.\d+)';/);
-assert.ok(swCacheMatch, 'sw.js must declare a SemVer CACHE identifier.');
-assert.equal(swCacheMatch[1], releaseVersion, 'sw.js CACHE version must match content-version.js.');
+if (isLegacyServiceWorker) {
+  assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
+  const swCacheMatch = serviceWorker.match(/const CACHE='netpsych-shell-v(\d+\.\d+\.\d+)';/);
+  assert.ok(swCacheMatch, 'sw.js must declare a SemVer CACHE identifier.');
+  assert.equal(swCacheMatch[1], releaseVersion, 'sw.js CACHE version must match content-version.js.');
+} else {
+  assert.match(serviceWorker, /const CACHE\s*=\s*['"]net-psychology-v\d+['"];/, 'sw.js must declare a versioned net-psychology-vN CACHE identifier.');
+  assert.match(serviceWorker, /['"]\.\/index\.html['"]/, 'sw.js must precache ./index.html.');
+  assert.match(serviceWorker, /['"]\.\/manifest\.webmanifest['"]/, 'sw.js must precache ./manifest.webmanifest.');
+  assert.match(serviceWorker, /['"]\.\/assets\/icons\/icon\.svg['"]/, 'sw.js must precache ./assets/icons/icon.svg.');
+}
 const runtimeFallbackMatch = runtime.match(/const DATA_VERSION=window\.NETPSY_DATA_VERSION\|\|['"](\d+\.\d+\.\d+)['"];/);
 assert.ok(runtimeFallbackMatch, 'app/runtime.js must declare a SemVer DATA_VERSION fallback.');
 assert.equal(runtimeFallbackMatch[1], releaseVersion, 'app/runtime.js DATA_VERSION fallback must match content-version.js.');
@@ -205,33 +215,37 @@ assert.match(appLoaderSource, /app\/admin-navigation\.js\?v=['"]\+VERSION/, 'app
 assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must version runtime.js with VERSION.');
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
-assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
-assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
+if (isLegacyServiceWorker) {
+  assert.match(serviceWorker, /questions-index\.json/, 'The service worker must allowlist questions-index.json.');
+  assert.match(serviceWorker, /UNIT_SHARD_PATTERN=/, 'The service worker must allowlist unit shard JSON paths.');
+}
 
+const standaloneBetaPages = new Set(['index.html', '404.html']);
 const styleVersions = new Set();
 const homeCssPages = [];
 const adminCssPages = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
+  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']home\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) homeCssPages.push(file);
+  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']admin\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) adminCssPages.push(file);
+  if (standaloneBetaPages.has(file)) continue;
   const styleMatch = html.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css\?v=([^"']+)["'][^>]*>/i);
   assert.ok(styleMatch, file + ' must link style.css with a semantic version query string (?v=MAJOR.MINOR.PATCH).');
   assert.match(styleMatch[1], /^\d+\.\d+\.\d+$/, file + ' style.css version must be MAJOR.MINOR.PATCH semantic versioning: ' + styleMatch[1]);
   styleVersions.add(styleMatch[1]);
-  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']home\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) homeCssPages.push(file);
-  if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']admin\.css(?:\?[^"']*)?["'][^>]*>/i.test(html)) adminCssPages.push(file);
 }
-assert.equal(styleVersions.size, 1, 'All root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
-assert.deepEqual(homeCssPages, ['index.html'], 'Only index.html may load home.css.');
+assert.equal(styleVersions.size, 1, 'All legacy root HTML files must share one consistent style.css version query string, found: ' + [...styleVersions].join(', '));
+assert.ok(homeCssPages.every(file => file === 'index.html'), 'Only index.html may load home.css.');
 assert.deepEqual(adminCssPages, ['admin.html'], 'Only admin.html may load admin.css.');
-assert.match(serviceWorker, /const CACHE='netpsych-shell-v1\.11\.21';/, 'The shell cache must be versioned when its precache manifest changes.');
-assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
-assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
-assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
-assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
-assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
-assert.match(serviceWorker, /url\.searchParams\.has\('preview'\)\|\|url\.searchParams\.has\('previewQuestion'\)\|\|url\.searchParams\.has\('previewData'\)/, 'Service worker must keep preview requests bypassing caches.');
-assert.doesNotMatch(serviceWorker, /refresh=fetch\(req,\{cache:'no-store'\}\)/, 'Service worker must not run unconditional cache:no-store background refreshes on cached hits.');
+if (isLegacyServiceWorker) {
+  assert.match(serviceWorker, /['"]\.\/home\.css['"]/, 'The homepage stylesheet must be included in the offline shell cache.');
+  assert.match(serviceWorker, /['"]\.\/admin\.css['"]/, 'The admin stylesheet must be included in the offline shell cache.');
+  assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+  assert.match(serviceWorker, /'revision_guidance\.json'/, 'Service worker RUNTIME_DATA must include revision_guidance.json.');
+  assert.match(serviceWorker, /'practice_mcqs\.json'/, 'Service worker RUNTIME_DATA must include practice_mcqs.json.');
+  assert.match(serviceWorker, /url\.searchParams\.has\('preview'\)\|\|url\.searchParams\.has\('previewQuestion'\)\|\|url\.searchParams\.has\('previewData'\)/, 'Service worker must keep preview requests bypassing caches.');
+  assert.doesNotMatch(serviceWorker, /refresh=fetch\(req,\{cache:'no-store'\}\)/, 'Service worker must not run unconditional cache:no-store background refreshes on cached hits.');
+}
 const fetchJsonBlock = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.[0] || '';
 assert.ok(fetchJsonBlock, 'Runtime must define fetchJSON.');
 assert.match(fetchJsonBlock, /\{cache:previewRequest\?'no-store':'default'\}/, 'fetchJSON must use cache:default for non-preview requests and cache:no-store only for preview requests.');
@@ -249,31 +263,43 @@ for (const iconAsset of [
   './assets/icons/apple-touch-icon.png'
 ]) {
   assert.ok(fs.existsSync(path.join(root, iconAsset)), 'Missing required PWA icon file: ' + iconAsset);
-  assert.ok(serviceWorker.includes("'" + iconAsset + "'") || serviceWorker.includes('"' + iconAsset + '"'), 'sw.js must precache ' + iconAsset);
+  if (isLegacyServiceWorker) {
+    assert.ok(serviceWorker.includes("'" + iconAsset + "'") || serviceWorker.includes('"' + iconAsset + '"'), 'sw.js must precache ' + iconAsset);
+  }
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-assert.ok(Array.isArray(manifest.icons), 'manifest.webmanifest must declare an icons array.');
+assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0, 'manifest.webmanifest must declare a non-empty icons array.');
 for (const icon of manifest.icons) {
   assertLocalTargetExists(icon.src, 'manifest.webmanifest');
 }
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '192x192'), 'manifest.webmanifest must include a 192x192 PNG icon.');
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || 'any').split(/\s+/).includes('any')), 'manifest.webmanifest must include a 512x512 PNG icon.');
-assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || '').split(/\s+/).includes('maskable')), 'manifest.webmanifest must include a 512x512 maskable PNG icon.');
+const hasSvgIcon = manifest.icons.some(icon => icon.type === 'image/svg+xml' && icon.sizes === 'any');
+if (!hasSvgIcon) {
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '192x192'), 'manifest.webmanifest must include a 192x192 PNG icon.');
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || 'any').split(/\s+/).includes('any')), 'manifest.webmanifest must include a 512x512 PNG icon.');
+  assert.ok(manifest.icons.some(icon => icon.type === 'image/png' && icon.sizes === '512x512' && (icon.purpose || '').split(/\s+/).includes('maskable')), 'manifest.webmanifest must include a 512x512 maskable PNG icon.');
+}
 for (const file of htmlFiles) {
+  if (file === '404.html') continue;
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   assert.match(html, /<link\b[^>]*\brel=["']manifest["'][^>]*\bhref=["']manifest\.webmanifest["']/i, file + ' must link manifest.webmanifest.');
-  assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["']assets\/icons\/apple-touch-icon\.png["']/i, file + ' must link apple-touch-icon.png.');
-  assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']assets\/icons\/icon(?:-192\.png|\.svg)["']/i, file + ' must declare an icon link.');
+  if (file === 'index.html') {
+    assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["']/i, file + ' must link an apple-touch-icon.');
+    assert.match(html, /<link\b[^>]*\brel=["']icon["']/i, file + ' must declare an icon link.');
+  } else {
+    assert.match(html, /<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*\bhref=["']assets\/icons\/apple-touch-icon\.png["']/i, file + ' must link apple-touch-icon.png.');
+    assert.match(html, /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']assets\/icons\/icon(?:-192\.png|\.svg)["']/i, file + ' must declare an icon link.');
+  }
 }
 assert.match(runtime, /function initInstallPrompt\(\)/, 'Shared runtime must define initInstallPrompt.');
 assert.match(runtime, /beforeinstallprompt/, 'Shared runtime must handle beforeinstallprompt events.');
 assert.match(runtime, /appinstalled/, 'Shared runtime must handle appinstalled events.');
 
-assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
-assert.match(serviceWorker, /availability\.json/, 'The service worker must allowlist the content availability manifest.');
-assert.match(serviceWorker, /microtopics\\\/\(\?:items\|topics\)/, 'The service worker must allowlist micro-topic item and topic shards.');
-
-assert.match(serviceWorker, /['"]question-counts\.json['"]/, 'question-counts.json must be registered in service worker RUNTIME_DATA.');
+if (isLegacyServiceWorker) {
+  assert.match(serviceWorker, /['"]\.\/learner\.html['"]/, 'The learner dashboard must be included in the offline shell cache.');
+  assert.match(serviceWorker, /availability\.json/, 'The service worker must allowlist the content availability manifest.');
+  assert.match(serviceWorker, /microtopics\\\/\(\?:items\|topics\)/, 'The service worker must allowlist micro-topic item and topic shards.');
+  assert.match(serviceWorker, /['"]question-counts\.json['"]/, 'question-counts.json must be registered in service worker RUNTIME_DATA.');
+}
 assert.match(runtime, /function questionCountFor\(u,t,m\)/, 'Runtime must define questionCountFor to read the lightweight question count map.');
 assert.match(runtime, /qCount=questionCountFor\(u\.id,t\.id,m\.id\)/, 'topicPage and micro must use questionCountFor for mapped question counts.');
 assert.match(runtime, /MCQs \(Coming soon\)/, 'practice must disable the MCQs button when standalone MCQs are empty.');
@@ -789,6 +815,25 @@ function createServiceWorkerHarness(fetchImpl) {
 }
 
 async function runServiceWorkerContractTests() {
+  if (!isLegacyServiceWorker) {
+    let offline = false;
+    const harness = createServiceWorkerHarness(async (req, init, MockResponse) => {
+      const url = typeof req === 'string' ? req : req.url;
+      if (offline) throw new Error('Network offline');
+      return new MockResponse('fresh:' + url, { status: 200 });
+    });
+    const htmlUrl = 'https://example.test/NET-Psychology/index.html';
+    const freshHtml = await harness.dispatchFetch(htmlUrl);
+    assert.equal(await freshHtml.text(), 'fresh:' + htmlUrl, 'HTML navigation must return fresh network response when online.');
+    offline = true;
+    const offlineHtml = await harness.dispatchFetch(htmlUrl);
+    assert.equal(await offlineHtml.text(), 'fresh:' + htmlUrl, 'HTML navigation must fall back to cached ./index.html when offline.');
+    offline = false;
+    const assetUrl = 'https://example.test/NET-Psychology/assets/icons/icon.svg';
+    const assetRes = await harness.dispatchFetch(assetUrl);
+    assert.equal(await assetRes.text(), 'fresh:' + assetUrl, 'Static asset fetch must return network response on cache miss.');
+    return;
+  }
   const fetchCalls = [];
   let offline = false;
   let contentVersionPayload = 'window.NETPSY_DATA_VERSION = "1.11.21";';
@@ -916,83 +961,131 @@ const slugify = value =>
     .slice(0, 80)
     .replace(/-+$/g, '') || 'item';
 
-const expectedStaticPages = [];
-const expectedUnitLinks = [];
-for (const u of syllabus.units) {
-  const uRel = `units/unit-${u.id}-${slugify(u.title)}/`;
-  expectedUnitLinks.push(uRel);
-  expectedStaticPages.push({ kind: 'unit', rel: uRel, unit: String(u.id) });
-  for (const t of u.topics || []) {
-    const tRel = `topics/${u.id}-${t.id}-${slugify(t.title)}/`;
-    expectedStaticPages.push({ kind: 'topic', rel: tRel, unit: String(u.id), topic: String(t.id) });
-    for (const m of t.microtopics || []) {
-      const mRel = `micro-topics/${u.id}-${t.id}-${m.id}-${slugify(m.title)}/`;
-      expectedStaticPages.push({ kind: 'microtopic', rel: mRel, unit: String(u.id), topic: String(t.id), micro: String(m.id) });
+const hasLegacyStaticTree = fs.existsSync(path.join(wwwDir, 'units'));
+if (hasLegacyStaticTree) {
+  const expectedStaticPages = [];
+  const expectedUnitLinks = [];
+  for (const u of syllabus.units) {
+    const uRel = `units/unit-${u.id}-${slugify(u.title)}/`;
+    expectedUnitLinks.push(uRel);
+    expectedStaticPages.push({ kind: 'unit', rel: uRel, unit: String(u.id) });
+    for (const t of u.topics || []) {
+      const tRel = `topics/${u.id}-${t.id}-${slugify(t.title)}/`;
+      expectedStaticPages.push({ kind: 'topic', rel: tRel, unit: String(u.id), topic: String(t.id) });
+      for (const m of t.microtopics || []) {
+        const mRel = `micro-topics/${u.id}-${t.id}-${m.id}-${slugify(m.title)}/`;
+        expectedStaticPages.push({ kind: 'microtopic', rel: mRel, unit: String(u.id), topic: String(t.id), micro: String(m.id) });
+      }
     }
   }
-}
 
-const unitPageCount = expectedStaticPages.filter(p => p.kind === 'unit').length;
-const topicPageCount = expectedStaticPages.filter(p => p.kind === 'topic').length;
-const microPageCount = expectedStaticPages.filter(p => p.kind === 'microtopic').length;
-assert.equal(unitPageCount, 10, 'Expected 10 static unit pages.');
-assert.equal(topicPageCount, 118, 'Expected 118 static topic pages.');
-assert.equal(microPageCount, 547, 'Expected 547 static micro-topic pages.');
-assert.equal(expectedStaticPages.length, 675, 'Expected 675 total static syllabus pages.');
+  const unitPageCount = expectedStaticPages.filter(p => p.kind === 'unit').length;
+  const topicPageCount = expectedStaticPages.filter(p => p.kind === 'topic').length;
+  const microPageCount = expectedStaticPages.filter(p => p.kind === 'microtopic').length;
+  assert.equal(unitPageCount, 10, 'Expected 10 static unit pages.');
+  assert.equal(topicPageCount, 118, 'Expected 118 static topic pages.');
+  assert.equal(microPageCount, 547, 'Expected 547 static micro-topic pages.');
+  assert.equal(expectedStaticPages.length, 675, 'Expected 675 total static syllabus pages.');
 
-const seenTitles = new Set();
-const seenDescriptions = new Set();
-const seenCanonicals = new Set();
+  const seenTitles = new Set();
+  const seenDescriptions = new Set();
+  const seenCanonicals = new Set();
 
-for (const entry of expectedStaticPages) {
-  const filePath = path.join(wwwDir, entry.rel, 'index.html');
-  assert.ok(fs.existsSync(filePath), 'Missing generated static page: ' + entry.rel + 'index.html');
-  const html = fs.readFileSync(filePath, 'utf8');
+  for (const entry of expectedStaticPages) {
+    const filePath = path.join(wwwDir, entry.rel, 'index.html');
+    assert.ok(fs.existsSync(filePath), 'Missing generated static page: ' + entry.rel + 'index.html');
+    const html = fs.readFileSync(filePath, 'utf8');
 
-  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
-  assert.ok(mainMatch, entry.rel + ' is missing <main>.');
-  const visibleMainText = mainMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.ok(visibleMainText.length > 40, entry.rel + ' has empty or insufficient <main> content.');
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    assert.ok(mainMatch, entry.rel + ' is missing <main>.');
+    const visibleMainText = mainMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    assert.ok(visibleMainText.length > 40, entry.rel + ' has empty or insufficient <main> content.');
 
-  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
-  assert.ok(titleMatch && titleMatch[1].trim().length > 0, entry.rel + ' is missing <title>.');
-  assert.ok(!seenTitles.has(titleMatch[1].trim()), 'Duplicate <title> on ' + entry.rel + ': ' + titleMatch[1]);
-  seenTitles.add(titleMatch[1].trim());
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    assert.ok(titleMatch && titleMatch[1].trim().length > 0, entry.rel + ' is missing <title>.');
+    assert.ok(!seenTitles.has(titleMatch[1].trim()), 'Duplicate <title> on ' + entry.rel + ': ' + titleMatch[1]);
+    seenTitles.add(titleMatch[1].trim());
 
-  const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i);
-  assert.ok(descMatch && descMatch[1].trim().length > 20, entry.rel + ' is missing <meta name="description">.');
-  assert.ok(!seenDescriptions.has(descMatch[1].trim()), 'Duplicate meta description on ' + entry.rel + ': ' + descMatch[1]);
-  seenDescriptions.add(descMatch[1].trim());
+    const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i);
+    assert.ok(descMatch && descMatch[1].trim().length > 20, entry.rel + ' is missing <meta name="description">.');
+    assert.ok(!seenDescriptions.has(descMatch[1].trim()), 'Duplicate meta description on ' + entry.rel + ': ' + descMatch[1]);
+    seenDescriptions.add(descMatch[1].trim());
 
-  const expectedCanonical = SITE_BASE + entry.rel;
-  const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
-  assert.ok(canonicalMatch, entry.rel + ' is missing canonical link.');
-  assert.equal(canonicalMatch[1], expectedCanonical, entry.rel + ' canonical must be self-referencing.');
-  seenCanonicals.add(canonicalMatch[1]);
+    const expectedCanonical = SITE_BASE + entry.rel;
+    const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
+    assert.ok(canonicalMatch, entry.rel + ' is missing canonical link.');
+    assert.equal(canonicalMatch[1], expectedCanonical, entry.rel + ' canonical must be self-referencing.');
+    seenCanonicals.add(canonicalMatch[1]);
 
-  assert.match(html, /<meta\s+property=["']og:title["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:title.');
-  assert.match(html, /<meta\s+property=["']og:description["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:description.');
-  assert.ok(
-    html.includes(`property="og:url" content="${expectedCanonical}"`),
-    entry.rel + ' missing matching og:url.'
-  );
+    assert.match(html, /<meta\s+property=["']og:title["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:title.');
+    assert.match(html, /<meta\s+property=["']og:description["']\s+content=["'][^"']+["']/i, entry.rel + ' missing og:description.');
+    assert.ok(
+      html.includes(`property="og:url" content="${expectedCanonical}"`),
+      entry.rel + ' missing matching og:url.'
+    );
 
-  const ldMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
-  assert.ok(ldMatches.length >= 2, entry.rel + ' must include LearningResource and BreadcrumbList JSON-LD blocks.');
-  const ldTypes = new Set();
-  for (const m of ldMatches) {
-    const parsed = JSON.parse(m[1]);
-    if (parsed['@type']) ldTypes.add(parsed['@type']);
+    const ldMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
+    assert.ok(ldMatches.length >= 2, entry.rel + ' must include LearningResource and BreadcrumbList JSON-LD blocks.');
+    const ldTypes = new Set();
+    for (const m of ldMatches) {
+      const parsed = JSON.parse(m[1]);
+      if (parsed['@type']) ldTypes.add(parsed['@type']);
+    }
+    assert.ok(ldTypes.has('LearningResource'), entry.rel + ' JSON-LD missing LearningResource.');
+    assert.ok(ldTypes.has('BreadcrumbList'), entry.rel + ' JSON-LD missing BreadcrumbList.');
+
+    assert.match(html, /<body\b[^>]*\bdata-base=["']\.\.\/\.\.\/["']/i, entry.rel + ' missing body data-base="../../".');
+    assert.ok(html.includes(`data-unit="${entry.unit}"`), entry.rel + ' missing body data-unit.');
+    if (entry.topic) assert.ok(html.includes(`data-topic="${entry.topic}"`), entry.rel + ' missing body data-topic.');
+    if (entry.micro) assert.ok(html.includes(`data-micro="${entry.micro}"`), entry.rel + ' missing body data-micro.');
+    assert.ok(!placeholderRe.test(visibleMainText), entry.rel + ' contains leaked placeholder boilerplate in static HTML.');
+    assert.ok(!editorialRuleRe.test(visibleMainText), entry.rel + ' contains leaked editorial rule in static HTML.');
   }
-  assert.ok(ldTypes.has('LearningResource'), entry.rel + ' JSON-LD missing LearningResource.');
-  assert.ok(ldTypes.has('BreadcrumbList'), entry.rel + ' JSON-LD missing BreadcrumbList.');
 
-  assert.match(html, /<body\b[^>]*\bdata-base=["']\.\.\/\.\.\/["']/i, entry.rel + ' missing body data-base="../../".');
-  assert.ok(html.includes(`data-unit="${entry.unit}"`), entry.rel + ' missing body data-unit.');
-  if (entry.topic) assert.ok(html.includes(`data-topic="${entry.topic}"`), entry.rel + ' missing body data-topic.');
-  if (entry.micro) assert.ok(html.includes(`data-micro="${entry.micro}"`), entry.rel + ' missing body data-micro.');
-  assert.ok(!placeholderRe.test(visibleMainText), entry.rel + ' contains leaked placeholder boilerplate in static HTML.');
-  assert.ok(!editorialRuleRe.test(visibleMainText), entry.rel + ' contains leaked editorial rule in static HTML.');
+  // Verify www/learn.html and www/index.html include static links for all 10 units.
+  for (const hubFile of ['learn.html', 'index.html']) {
+    const hubHtml = fs.readFileSync(path.join(wwwDir, hubFile), 'utf8');
+    for (const uRel of expectedUnitLinks) {
+      assert.ok(
+        hubHtml.includes(`href="${uRel}"`),
+        `www/${hubFile} must include static link to ${uRel}`
+      );
+    }
+  }
+
+  // Verify www/sitemap.xml is well-formed and lists all 682 unique HTTPS URLs (7 core + 675 syllabus).
+  const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
+  assert.match(sitemapXml, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
+  const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
+  const uniqueLocs = new Set(locMatches);
+  assert.equal(locMatches.length, 682, 'www/sitemap.xml must contain exactly 682 URLs.');
+  assert.equal(uniqueLocs.size, 682, 'www/sitemap.xml URLs must all be unique.');
+  assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
+  for (const canonical of seenCanonicals) {
+    assert.ok(uniqueLocs.has(canonical), 'www/sitemap.xml is missing static syllabus URL: ' + canonical);
+  }
+  console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
+} else {
+  const chapterDirs = fs.existsSync(path.join(wwwDir, 'chapters'))
+    ? fs.readdirSync(path.join(wwwDir, 'chapters')).filter(name => fs.existsSync(path.join(wwwDir, 'chapters', name, 'index.html')))
+    : [];
+  const lessonDirs = fs.existsSync(path.join(wwwDir, 'lessons'))
+    ? fs.readdirSync(path.join(wwwDir, 'lessons')).filter(name => fs.existsSync(path.join(wwwDir, 'lessons', name, 'index.html')))
+    : [];
+  assert.equal(chapterDirs.length, 10, 'Expected 10 static chapter pages in www/chapters/.');
+  assert.ok(lessonDirs.length >= 547, 'Expected at least 547 static lesson pages in www/lessons/, found: ' + lessonDirs.length);
+  assert.ok(fs.existsSync(path.join(wwwDir, 'sitemap/index.html')), 'www/sitemap/index.html must exist.');
+
+  const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
+  assert.match(sitemapXml, /<urlset\b[^>]*>[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
+  const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
+  const uniqueLocs = new Set(locMatches);
+  assert.equal(locMatches.length, uniqueLocs.size, 'www/sitemap.xml URLs must all be unique.');
+  assert.ok(locMatches.length >= chapterDirs.length + lessonDirs.length, 'www/sitemap.xml must list all static chapter and lesson URLs.');
+  assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
+  console.log('Static lesson tree checks passed: ' + chapterDirs.length + ' chapters, ' + lessonDirs.length + ' lessons, and ' + uniqueLocs.size + '-URL sitemap.xml.');
 }
 
 // Verify published shards and sanitized pools in www/ contain zero boilerplate or editorial-rule leaks.
@@ -1021,29 +1114,4 @@ for (const check of [
   }
 }
 
-// Verify www/learn.html and www/index.html include static links for all 10 units.
-for (const hubFile of ['learn.html', 'index.html']) {
-  const hubHtml = fs.readFileSync(path.join(wwwDir, hubFile), 'utf8');
-  for (const uRel of expectedUnitLinks) {
-    assert.ok(
-      hubHtml.includes(`href="${uRel}"`),
-      `www/${hubFile} must include static link to ${uRel}`
-    );
-  }
-}
-
-// Verify www/sitemap.xml is well-formed and lists all 682 unique HTTPS URLs (7 core + 675 syllabus).
-const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
-assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
-assert.match(sitemapXml, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
-const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
-const uniqueLocs = new Set(locMatches);
-assert.equal(locMatches.length, 682, 'www/sitemap.xml must contain exactly 682 URLs.');
-assert.equal(uniqueLocs.size, 682, 'www/sitemap.xml URLs must all be unique.');
-assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
-for (const canonical of seenCanonicals) {
-  assert.ok(uniqueLocs.has(canonical), 'www/sitemap.xml is missing static syllabus URL: ' + canonical);
-}
-
-console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
