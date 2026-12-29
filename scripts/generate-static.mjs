@@ -38,7 +38,7 @@ for (const [id, v] of Object.entries(VISUALS)) {
   if ((v.figs || []).length || (v.tables || []).length) lessonsWithVisuals++;
 }
 
-const esc = s => String(s).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => { let t = String(s), prev; do { prev = t; t = t.replace(/<[^>]*>/g, ''); } while (t !== prev); return t.replace(/</g, '').replace(/[&>"']/g, c => ({'&':'&amp;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); };
 const slug = s => s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const firstSentence = s => { const m = String(s).match(/^[^.!?]+[.!?]/); return (m ? m[0] : String(s)).trim(); };
 const trunc = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };

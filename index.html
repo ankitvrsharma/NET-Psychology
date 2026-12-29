@@ -1069,9 +1069,9 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <div id="pyqAll">
     <details class="labels-details"><summary>What “verified” means</summary>
       <ul>
-        <li>Only 600 questions from June 2024 to June 2026 count in the <strong>verified-answer score</strong>: 500 answers were checked against a workbook, and 100 June 2025 answers link to the official final answer key.</li>
-        <li>The other 1,871 questions are scored separately against the answer stored with each question. The two scores are never combined.</li>
-        <li><strong>12 questions are not scored</strong> because options are duplicated or missing, a passage is missing, or the stored answer key is flawed. Each one shows the reason; keys are shown as stored, never silently changed.</li>
+        <li>597 scored questions from June 2024 to June 2026 count in the <strong>verified-answer score</strong>: answers were checked against a workbook, and 100 June 2025 answers link to the official final answer key. June 2024 was a cancelled paper with no official key; its keys were corrected conceptually where the stored key was wrong.</li>
+        <li>The other scored questions keep their exam key as printed where known and are scored separately against the answer stored with each question. The two scores are never combined.</li>
+        <li><strong>114 questions are not scored</strong> because the question or its exam key is flawed — a wrong key, no correct option, duplicated or missing options, or a missing passage. Each one shows the reason; the key is shown as printed and the explanation teaches the correct concept. Official keys are kept even where the official key itself was wrong.</li>
         <li>“Asked 8+ times” means 8 or more PYQs mapped to that micro-topic across all papers (2009–2026); the other labels are 4–7 times, 2–3 times, and once. Beside the all-time count, labels show how many came in the last 5 papers in the bank, so a topic NET has stopped asking does not look current. Study order weights recent papers more: all-time count plus twice the last-5 count.</li>
         <li>Your first attempt at a question is the one that counts in the scores. Questions you got wrong first time collect in the wrong-question notebook (Show → Wrong first attempt), where you can reattempt them; reattempts never change the first-attempt score.</li>
         <li>91 questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
@@ -1143,7 +1143,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <ul>
       <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
       <li><strong>553 full lessons</strong> — one for every micro-topic — each with practice questions and recall prompts.</li>
-      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 600 answers (June 2024–June 2026) are verified; the rest are scored separately against the answer stored with each question, and 12 questions with flawed keys are not scored.</li>
+      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 2,369 PYQs are scored (597 of them in the verified-answer score, June 2024–June 2026); 114 questions whose question or exam key is flawed are not scored and show why, with the explanation teaching the correct concept.</li>
     </ul>
     <h2>How to use it</h2>
     <ul>
@@ -1168,7 +1168,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <ul>
       <li>Every micro-topic now has a full lesson. Lessons for micro-topics NET has not asked yet carry site-written practice only, with no mapped PYQs.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
-      <li>Answers before June 2024 are not verified. Always check against the official answer key before relying on one.</li>
+      <li>Answers before June 2024 are not verified, and 114 flawed questions are not scored. Exam keys are kept as printed where known — including where the official key itself was wrong — so always check against the official answer key before relying on one.</li>
       <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="#privacy">Privacy</a>.</li>
     </ul>
     <h2>Contact</h2>
@@ -1222,7 +1222,7 @@ body:not([data-page="home"]) .matrix{font-size:13.5px}
     <h2>Accuracy</h2>
     <ul>
       <li>Content is still under review and may contain errors, including in lessons, core notes and stored answer keys.</li>
-      <li>Only the 600 answers marked verified (June 2024–June 2026) have been checked; every other answer is shown as stored. Verify answers against the official NTA answer keys before relying on them.</li>
+      <li>Only the answers marked verified (June 2024–June 2026, 597 scored) have been checked; every other scored answer keeps its exam key as printed where known, and 114 flawed questions are not scored. Verify answers against the official NTA answer keys before relying on them.</li>
       <li>Nothing here guarantees a result in the exam.</li>
     </ul>
     <h2>Use</h2>
@@ -1458,6 +1458,8 @@ function bandLabel(band){
   return {A:"Asked 8+ times",B:"Asked 4–7 times",C:"Asked 2–3 times",D:"Asked once",none:"Not asked yet"}[band]||"Not asked yet";
 }
 function bandChipHTML(pyq,band,recent){
+  band=["A","B","C","D","none"].indexOf(band)>-1?band:"none";
+  pyq=Number(pyq)||0; recent=recent==null?null:(Number(recent)||0);
   var showBands=(typeof settings==="undefined"||!settings||settings.showBands);
   var showCounts=(typeof settings==="undefined"||!settings||settings.showPyqCounts);
   if(!showBands)return "";
@@ -1490,7 +1492,12 @@ function lessonCountIn(unitId,topicId){
    in this MCQ bank. mapStatus: 0 mapped to the micro-topic; 1 topic-level
    mapping (closest micro-topic held internally); 2 topic-level, no
    existing micro-topic fits (needs-new-micro-topic candidate).
-   9 records are flagged not scored and are never counted.
+   111 records are flagged not scored in the data, plus 3 in
+   PYQ_QUARANTINE_ADD below: 114 not scored, never counted;
+   2,369 scored. June 2024 (cancelled, no official key) had
+   10 keys corrected conceptually; other exam keys are kept
+   as printed, including official-key errors, with flawed
+   items quarantined and explanations carrying the correction.
    Record: [sessionIdx, questionNumber, kindIdx, unit, topic, micro,
             answerIdx, stem, options, explanation, explanationStatus,
             provenanceCode, passageOr0, quarantineReasonOr0, mapStatus]
@@ -2458,7 +2465,7 @@ function shortTaxonomyTitle(title){
   if(head&&head!==t&&head.split(/\s+/).length<=6)return head;
   return t;
 }
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function reportErrorHTML(context){
   return '<p class="report-row">Spotted an error'+(context?" in this "+context:"")+'? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p>';
 }
@@ -4549,6 +4556,7 @@ function importAdminJSON(file){
 }
 var adminConfirmTrigger=null;
 function adminConfirm(kind,trigger){
+  kind=kind==="reset-progress"?"reset-progress":"reset-settings";
   adminConfirmTrigger=trigger||null;
   var box=$("#adminConfirm");
   if(!box)return;
@@ -5074,7 +5082,7 @@ function relatedMicrosHTML(m){
  if(!rel.length)return "";
  return "<h3>Related micro-topics</h3>"+masteryRows(rel);
 }
-function stripTags(s){return String(s||"").replace(/<[^>]+>/g,"");}
+function stripTags(s){var t=String(s||""),prev;do{prev=t;t=t.replace(/<[^>]*>/g,"");}while(t!==prev);return t.replace(/</g,"");}
 function masteryCardHTML(l){
  var m=MICRO_BY_KEY[l.microKey],x=masteryEntry(l.microKey),d=l.deep||{};
  var script=LESSON_SCRIPTS[l.id],extra=LESSON_SCRIPT_EXTRA[l.id]||"";
@@ -6698,6 +6706,7 @@ function accountStatusText(){
   return "";
 }
 function accountCardHTML(prefix){
+  prefix=["progress","settings"].indexOf(prefix)>-1?prefix:"progress";
   var html='<section class="admin-card account-card" data-account-card="'+prefix+
     '" aria-labelledby="'+prefix+'-accountH">';
   if(accountUser){
