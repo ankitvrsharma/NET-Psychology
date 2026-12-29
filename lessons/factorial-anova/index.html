@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Factorial ANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Factorial ANOVA","description":"Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 12 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","keywords":"factorial ANOVA interaction main effect cells degrees of freedom mean square F ratio two way balanced","about":{"@type":"Thing","name":"Factorial ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Factorial ANOVA crosses two or more independent variables so every level of one combines with every level of the other. Main effects average over the other factor; interaction means the effect of one factor depends on the level of the other — lines on a graph that are not parallel. A significant interaction qualifies main effects: reporting &#39;method A is better&#39; is misleading if A wins only for one group.</p>
 <p>Degrees of freedom follow the structure: for a 2×3 design, main effects carry 1 and 2 df, interaction carries 2. NET items give cell means and ask pattern naming — main effect only, interaction only, both — which is read off marginal means and line parallelism before any F value.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Main effects and interaction in a 2 × 2 design"><svg viewBox="0 0 720 322" role="img" aria-label="Main effects and interaction in a 2 × 2 design"><title>Main effects and interaction in a 2 × 2 design</title><desc>Figure. Parallel lines mean the effect of method is the same for both groups (main effect only). Crossing lines mean interaction: the best method depends on the group, so main effects must be qualified.</desc><rect x="30" y="44" width="300" height="240" rx="12" fill="#fff" stroke="#8a97ad"/><text x="180" y="32" class="fig-lbl" text-anchor="middle">No interaction (parallel lines)</text><line x1="86" y1="70" x2="86" y2="248" class="fig-axis"/><line x1="86" y1="248" x2="294" y2="248" class="fig-axis"/><polyline points="126,196 254,116" fill="none" stroke="#3f67d9" stroke-width="3"/><polyline points="126,236 254,156" fill="none" stroke="#bd3c45" stroke-width="3"/><text x="126" y="272" class="fig-sm" text-anchor="middle">Novices</text><text x="254" y="272" class="fig-sm" text-anchor="middle">Experts</text><text x="180" y="300" class="fig-sm" text-anchor="middle">Method A better for both groups</text><rect x="390" y="44" width="300" height="240" rx="12" fill="#fff" stroke="#8a97ad"/><text x="540" y="32" class="fig-lbl" text-anchor="middle">Interaction (lines cross)</text><line x1="446" y1="70" x2="446" y2="248" class="fig-axis"/><line x1="446" y1="248" x2="654" y2="248" class="fig-axis"/><polyline points="486,116 614,216" fill="none" stroke="#3f67d9" stroke-width="3"/><polyline points="486,216 614,116" fill="none" stroke="#bd3c45" stroke-width="3"/><text x="486" y="272" class="fig-sm" text-anchor="middle">Novices</text><text x="614" y="272" class="fig-sm" text-anchor="middle">Experts</text><text x="540" y="300" class="fig-sm" text-anchor="middle">Best method depends on group</text></svg></div><figcaption><b>Main effects and interaction in a 2 × 2 design.</b> Figure. Parallel lines mean the effect of method is the same for both groups (main effect only). Crossing lines mean interaction: the best method depends on the group, so main effects must be qualified.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="ANOVA summary table — what each term means"><table class="data-table"><caption>ANOVA summary table — what each term means</caption><thead><tr><th scope="col">Source</th><th scope="col">df (2 × 3 design)</th><th scope="col">Tests</th></tr></thead><tbody><tr><th scope="row">Factor A (main effect)</th><td data-label="df (2 × 3 design)">a − 1 = 1</td><td data-label="Tests">Do A's marginal means differ?</td></tr><tr><th scope="row">Factor B (main effect)</th><td data-label="df (2 × 3 design)">b − 1 = 2</td><td data-label="Tests">Do B's marginal means differ?</td></tr><tr><th scope="row">A × B interaction</th><td data-label="df (2 × 3 design)">(a − 1)(b − 1) = 2</td><td data-label="Tests">Does A's effect depend on B's level?</td></tr><tr><th scope="row">Error (within)</th><td data-label="df (2 × 3 design)">N − ab</td><td data-label="Tests">Unexplained within-cell variation</td></tr><tr><th scope="row">Total</th><td data-label="df (2 × 3 design)">N − 1</td><td data-label="Tests">All variation in the DV</td></tr><tr><th scope="row">F ratio</th><td data-label="df (2 × 3 design)">MS effect ÷ MS error</td><td data-label="Tests">Signal against noise; η² gives effect size</td></tr></tbody></table></div>
 <h2>Design language first</h2>
 <p>A factor is an independent variable; its levels are the values it takes. Crossing factors creates cells, one for every combination. A 4×3 design has 12 cells. Balanced designs have equal n per cell; unbalanced designs do not, and their sums of squares need more care.</p>
 <p>Factorial refers to multiple independent variables. Multiple dependent variables would be MANOVA — the single most planted swap in this topic.</p>
@@ -79,7 +99,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Strong interaction, main effects cancel in the averages.</p>
 <p><strong>Conclusion:</strong> Averaged statements would hide the finding; simple effects reveal it.</p>
 <h2>Distinctions: Main effect vs interaction</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Main effect vs interaction"><table>
 <thead><tr><th>Feature</th><th>Main effect</th><th>Interaction</th></tr></thead>
 <tbody>
 <tr><td>Question</td><td>Does this factor matter on average?</td><td>Does its effect change across the other factor?</td></tr>
@@ -87,7 +107,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>df</td><td>Levels − 1</td><td>Product of the factor dfs</td></tr>
 <tr><td>Interpretation</td><td>Overall statement about the factor</td><td>Qualifies main effects; use simple effects</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

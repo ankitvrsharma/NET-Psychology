@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 5: Attention, Perception, Learning, Memory and Forgetting","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/"},{"@type":"ListItem","position":3,"name":"Attention and Consciousness","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/attention-consciousness/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Attention and Consciousness","description":"Eleven PYQs on forms of attention: cocktail parties, inattentional blindness, filter theories — and what sleep stages and dreams add to the picture of consciousness. 10 mapped PYQs. Chapter 5: Attention, Perception, Learning, Memory and Forgetting.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/attention-consciousness/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/attention-consciousness/","keywords":"attention selective cocktail party broadbent treisman filter attenuation inattentional blindness consciousness sleep rem dreams stages","about":{"@type":"Thing","name":"Forms of attention"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -49,6 +68,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Dichotic listening posed the question sharply: two messages, one attended, almost nothing of the other recalled. Broadbent (1958) answered with an early filter selecting on physical features like pitch or location before meaning. Cherry&#39;s work (1953) and the cocktail-party effect broke the strict version, because one&#39;s own name breaks through the unattended channel. Treisman (1964) replaced the filter with attenuation: unattended signals are turned down, not off, and personally important words have low thresholds. Deutsch and Deutsch pushed selection late, after meaning, and the three positions are sorted by where selection happens.</p>
 <p>Attention also gates consciousness itself. In Simons and Chabris (1999), counting basketball passes made observers miss a person in a gorilla suit: inattentional blindness, distinct from change blindness across views. Divided attention mostly means rapid switching with costs, and vigilance fades with time on task. Sleep continues the theme in cycles of roughly 90 minutes through NREM into REM, with rapid eye movements, muscle atonia and vivid dreaming, so sleep is structured activity, not uniform unconsciousness.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Attention as a spotlight"><svg viewBox="0 0 720 352" role="img" aria-label="Attention as a spotlight"><title>Attention as a spotlight</title><desc>Figure. Selective attention enhances what falls inside the beam. Broadbent proposed an early filter, Treisman an attenuator that weakens rather than blocks unattended input.</desc><path d="M360 36 L520 300 L200 300 Z" fill="#fdf3e2" opacity=".8"/><circle cx="360" cy="36" r="16" fill="#b66a00"/><text x="360" y="22" class="fig-lbl" text-anchor="middle">attention</text><circle cx="250" cy="150" r="26" fill="#fff" stroke="#18805d" stroke-width="2.2"/><text x="250" y="155" class="fig-lbl" text-anchor="middle">✓</text><circle cx="360" cy="196" r="26" fill="#fff" stroke="#18805d" stroke-width="2.2"/><text x="360" y="201" class="fig-lbl" text-anchor="middle">✓</text><circle cx="470" cy="150" r="26" fill="#fff" stroke="#18805d" stroke-width="2.2"/><text x="470" y="155" class="fig-lbl" text-anchor="middle">✓</text><circle cx="110" cy="180" r="22" fill="#fff" stroke="#8a97ad" stroke-width="1.6" opacity=".65"/><text x="110" y="185" class="fig-lbl" text-anchor="middle">·</text><circle cx="610" cy="180" r="22" fill="#fff" stroke="#8a97ad" stroke-width="1.6" opacity=".65"/><text x="610" y="185" class="fig-lbl" text-anchor="middle">·</text><circle cx="150" cy="290" r="22" fill="#fff" stroke="#8a97ad" stroke-width="1.6" opacity=".65"/><text x="150" y="295" class="fig-lbl" text-anchor="middle">·</text><circle cx="570" cy="290" r="22" fill="#fff" stroke="#8a97ad" stroke-width="1.6" opacity=".65"/><text x="570" y="295" class="fig-lbl" text-anchor="middle">·</text><text x="360" y="332" class="fig-sm" text-anchor="middle">Inside the beam: selected and processed. Outside: filtered or attenuated (Broadbent / Treisman).</text></svg></div><figcaption><b>Attention as a spotlight.</b> Figure. Selective attention enhances what falls inside the beam. Broadbent proposed an early filter, Treisman an attenuator that weakens rather than blocks unattended input.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Attention types and models"><table class="data-table"><caption>Attention types and models</caption><thead><tr><th scope="col">Model / type</th><th scope="col">Claim</th></tr></thead><tbody><tr><th scope="row">Broadbent's filter</th><td data-label="Claim">Early selection by physical features; one channel passes</td></tr><tr><th scope="row">Treisman's attenuation</th><td data-label="Claim">Unattended input weakened, not blocked; own name breaks through</td></tr><tr><th scope="row">Deutsch &amp; Deutsch</th><td data-label="Claim">Late selection: all input analysed for meaning first</td></tr><tr><th scope="row">Divided attention</th><td data-label="Claim">Sharing resources; dual-task costs reveal components</td></tr><tr><th scope="row">Sustained attention</th><td data-label="Claim">Vigilance over time; performance decrements</td></tr><tr><th scope="row">Inattentional blindness</th><td data-label="Claim">Unattended events missed entirely (gorilla study)</td></tr></tbody></table></div>
 <h2>Filter theories of attention</h2>
 <p>Broadbent&#39;s filter model proposed selection happens early, based on physical characteristics like pitch or location — dichotic listening studies showed people recall little of the unattended ear&#39;s content.</p>
 <p>But participants noticed their own name in the unattended channel (cocktail-party effect), so Treisman proposed attenuation: unattended signals are turned down, not off, and personally important words have low thresholds. Deutsch and Deutsch argued selection happens late, after meaning is processed.</p>
@@ -78,7 +98,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> About half failed to notice the gorilla.</p>
 <p><strong>Conclusion:</strong> Conscious perception depends on attention — inattentional blindness.</p>
 <h2>Distinctions: Broadbent vs Treisman vs Deutsch &amp; Deutsch</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Broadbent vs Treisman vs Deutsch &amp; Deutsch"><table>
 <thead><tr><th>Feature</th><th>Broadbent (early filter)</th><th>Treisman / Late selection</th></tr></thead>
 <tbody>
 <tr><td>Selection point</td><td>Early, before meaning, by physical features</td><td>Treisman: attenuation, meaning partly processed · Deutsch &amp; Deutsch: late, after meaning</td></tr>
@@ -86,7 +106,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Cocktail-party effect</td><td>Cannot explain it</td><td>Explained by low thresholds for important words</td></tr>
 <tr><td>Key evidence</td><td>Dichotic listening: little unattended recall</td><td>Own-name breakthrough (Moray, 1959)</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

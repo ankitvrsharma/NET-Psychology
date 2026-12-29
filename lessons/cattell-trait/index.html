@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 7: Personality, Motivation, Emotion, Stress and Coping","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/7-personality-motivation-emotion-stress-and-coping/"},{"@type":"ListItem","position":3,"name":"Cattell’s Traits","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/cattell-trait/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Cattell’s Traits","description":"9 mapped PYQs, five assertion–reason: source against surface traits, oblique rotation, 16PF factors, dynamic lattice, ergs and syntality. 8 mapped PYQs. Chapter 7: Personality, Motivation, Emotion, Stress and Coping.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/cattell-trait/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/cattell-trait/","keywords":"cattell trait source surface 16pf oblique rotation dynamic lattice ergs sentiments specification equation syntality s technique","about":{"@type":"Thing","name":"Cattell's trait approach"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Cattell was personality science’s great systematiser: data types, factor techniques, trait levels and dynamic structures all received names and notation. The 16PF embodied his bet that sixteen source traits, obliquely rotated and questionnaire-measured, would out-predict broader factors. Big Five research later argued five broader dimensions replicate more robustly, but Cattell’s vocabulary — source and surface, erg and sentiment, syntality and specification equation — remains NET’s testing ground.</p>
 <p>Assertion–reason items dominate this micro-topic, so the logical relations matter: oblique rotation is the method, source-trait status the claim, and explanation codes turn on whether method explains status. Learn the facts and their relations, not facts alone.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cattell's 16 source traits (16PF), grouped"><table class="data-table"><caption>Cattell's 16 source traits (16PF), grouped</caption><thead><tr><th scope="col">Group</th><th scope="col">Factors</th></tr></thead><tbody><tr><th scope="row">Warmth &amp; sociability</th><td data-label="Factors">Warmth (A), Liveliness (F), Social boldness (H)</td></tr><tr><th scope="row">Reasoning &amp; openness</th><td data-label="Factors">Reasoning (B), Abstractedness (M), Openness to change (Q1)</td></tr><tr><th scope="row">Emotional stability</th><td data-label="Factors">Emotional stability (C), Apprehension (O), Tension (Q4)</td></tr><tr><th scope="row">Dominance &amp; rule</th><td data-label="Factors">Dominance (E), Rule-consciousness (G), Vigilance (L)</td></tr><tr><th scope="row">Sensitivity &amp; self-reliance</th><td data-label="Factors">Sensitivity (I), Privateness (N), Self-reliance (Q2)</td></tr><tr><th scope="row">Perfectionism &amp; control</th><td data-label="Factors">Perfectionism (Q3), plus surface traits above</td></tr></tbody></table></div>
 <h2>From dictionary to sixteen factors</h2>
 <p>Starting from Allport and Odbert’s lexical list, Cattell reduced trait names to about 171, obtained ratings, and factor-analysed them into surface trait clusters — sets of behaviours that obviously go together across people. Further factoring revealed source traits, the underlying dimensions responsible for the clustering, sixteen of which are measured by the Sixteen Personality Factor Questionnaire, the 16PF. The traits measured by the 16PF are source traits, the assertion NET pairs with oblique rotation.</p>
 <p>Cattell deliberately used oblique rotation, allowing factors to correlate, because he believed real personality dimensions are not independent. Orthogonal rotation, forcing uncorrelated factors, is the planted alternative in concept lists and assertion items. Whether the reason explains the assertion is keyed carefully: oblique rotation is the method, source-trait importance the claim, and bank items vary the code.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> A sixteen-factor questionnaire profiled normal personality variation.</p>
 <p><strong>Conclusion:</strong> Source traits became clinically and occupationally usable scores.</p>
 <h2>Distinctions: Surface against source traits</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Surface against source traits"><table>
 <thead><tr><th>Feature</th><th>Surface trait</th><th>Source trait</th></tr></thead>
 <tbody>
 <tr><td>Nature</td><td>Visible behaviour cluster</td><td>Underlying causal factor</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Example status</td><td>Sociability cluster</td><td>Warmth or social boldness factor</td></tr>
 <tr><td>Measured by 16PF?</td><td>No, summarised by sources</td><td>Yes, sixteen factors</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

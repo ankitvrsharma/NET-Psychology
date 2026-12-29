@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 9: Human Development and Interventions","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/9-human-development-and-interventions/"},{"@type":"ListItem","position":3,"name":"Behaviour Therapy","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/behavior-therapy/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Behaviour Therapy","description":"9 mapped PYQs: systematic desensitization, reciprocal inhibition, classical against operant techniques, and behavioural activation as the exception. 9 mapped PYQs. Chapter 9: Human Development and Interventions.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/behavior-therapy/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/behavior-therapy/","keywords":"behaviour therapy wolpe systematic desensitization reciprocal inhibition exposure aversion token economy modelling behavioural activation flooding","about":{"@type":"Thing","name":"Behavior therapy"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Behaviour therapy was clinical psychology’s laboratory revolt: if fear was learned by conditioning, it could be unlearned by conditioning, measurably and briefly. Wolpe’s hierarchy and relaxation, exposure’s confrontation with avoidance, and token economies’ rearranged consequences all treated the maintaining behaviour rather than excavating its symbolic meaning.</p>
 <p>The classical–operant sort is the examination. Desensitization, exposure and aversion countercondition associations; token economy and behavioural activation rearrange reinforcement. Keep behavioural activation on the operant side and hierarchies ascending, and this micro-topic’s items resolve cleanly.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="An anxiety hierarchy for systematic desensitisation"><svg viewBox="0 0 720 316" role="img" aria-label="An anxiety hierarchy for systematic desensitisation"><title>An anxiety hierarchy for systematic desensitisation</title><desc>Figure. Wolpe paired graded feared stimuli with relaxation (reciprocal inhibition); modern exposure emphasises inhibitory learning. Hierarchy intensity increases across treatment, never decreases.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Least feared</text><text x="120" y="52" class="fig-sm" text-anchor="start">look at a photograph of a spider</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Mild</text><text x="166" y="108" class="fig-sm" text-anchor="start">spider in a sealed jar across the room</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Moderate</text><text x="212" y="164" class="fig-sm" text-anchor="start">jar on the desk</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><line x1="228" y1="224" x2="274" y2="244" stroke="#8a97ad" stroke-width="2"/><text x="258" y="202" class="fig-lbl" text-anchor="start">Strong</text><text x="258" y="220" class="fig-sm" text-anchor="start">spider in an open container nearby</text><circle cx="274" cy="262" r="17" fill="#3f67d9"/><text x="274" y="268" class="fig-num" text-anchor="middle">5</text><text x="304" y="258" class="fig-lbl" text-anchor="start">Most feared</text><text x="304" y="276" class="fig-sm" text-anchor="start">spider walking on the hand</text></svg></div><figcaption><b>An anxiety hierarchy for systematic desensitisation.</b> Figure. Wolpe paired graded feared stimuli with relaxation (reciprocal inhibition); modern exposure emphasises inhibitory learning. Hierarchy intensity increases across treatment, never decreases.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Behaviour therapy techniques by principle"><table class="data-table"><caption>Behaviour therapy techniques by principle</caption><thead><tr><th scope="col">Technique</th><th scope="col">Principle</th></tr></thead><tbody><tr><th scope="row">Systematic desensitisation</th><td data-label="Principle">Classical: hierarchy + reciprocal inhibition</td></tr><tr><th scope="row">Exposure (in vivo / imaginal)</th><td data-label="Principle">Classical: extinction / inhibitory learning</td></tr><tr><th scope="row">Flooding</th><td data-label="Principle">Classical: prolonged maximal exposure</td></tr><tr><th scope="row">Aversion therapy</th><td data-label="Principle">Classical: pair behaviour with aversive stimulus</td></tr><tr><th scope="row">Token economy</th><td data-label="Principle">Operant: tokens exchangeable for reinforcers</td></tr><tr><th scope="row">Contingency management</th><td data-label="Principle">Operant: consequences rearranged</td></tr><tr><th scope="row">Modelling / participant modelling</th><td data-label="Principle">Observational learning</td></tr><tr><th scope="row">Behavioural activation</th><td data-label="Principle">Operant/contextual — not classical</td></tr></tbody></table></div>
 <h2>Wolpe and reciprocal inhibition</h2>
 <p>Joseph Wolpe built systematic desensitization on reciprocal inhibition: anxiety and relaxation are incompatible responses, so pairing graded feared stimuli with deep relaxation weakens the anxiety association. The client constructs an anxiety hierarchy from least to most feared scenes, masters relaxation, then works up the hierarchy imagining or encountering each step while remaining relaxed. Desensitizing activities become increasingly intense as treatment progresses — the direction NET keys.</p>
 <p>Modern exposure therapy descends from this work with a revised mechanism: inhibitory learning and expectancy violation rather than reciprocal inhibition alone. Gradual exposure and behavioural change belong to behaviourism in theory-attribution items, against psychoanalysis, humanistic and biological options.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Exposure produced large, durable reductions in avoidance and fear.</p>
 <p><strong>Conclusion:</strong> Approach, not avoidance, is the active ingredient.</p>
 <h2>Distinctions: Behaviour therapy techniques</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Behaviour therapy techniques"><table>
 <thead><tr><th>Technique</th><th>Principle</th><th>Target</th></tr></thead>
 <tbody>
 <tr><td>Systematic desensitization</td><td>Classical, reciprocal inhibition</td><td>Phobic anxiety</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Aversion therapy</td><td>Classical counterconditioning</td><td>Unwanted habits</td></tr>
 <tr><td>Token economy</td><td>Operant reinforcement</td><td>Ward and classroom behaviour</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

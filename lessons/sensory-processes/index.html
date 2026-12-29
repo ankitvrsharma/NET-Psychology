@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 4: Biological Basis of Behavior","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/4-biological-basis-of-behavior/"},{"@type":"ListItem","position":3,"name":"Sensory Processes","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-processes/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Sensory Processes","description":"10 mapped PYQs. Transduction, absolute and difference thresholds, Weber fractions, adaptation and d′ versus criterion. 9 mapped PYQs. Chapter 4: Biological Basis of Behavior.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-processes/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-processes/","keywords":"threshold absolute difference jnd weber fechner signal detection d prime criterion adaptation transduction psychophysics","about":{"@type":"Thing","name":"Sensory processes"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -49,6 +68,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 </ul>
 <h2>In depth</h2>
 <p>Thresholds are probabilistic, JNDs proportional, and detection splits into sensitivity and bias. Those three sentences carry the micro-topic.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Signal detection: the ROC curve"><svg viewBox="0 0 720 340" role="img" aria-label="Signal detection: the ROC curve"><title>Signal detection: the ROC curve</title><desc>Figure. Sensitivity (d′) bows the curve toward the top-left; criterion shifts the observer along one curve. A cautious observer is not an insensitive one.</desc><line x1="74" y1="34" x2="74" y2="282" class="fig-axis"/><line x1="74" y1="282" x2="690" y2="282" class="fig-axis"/><line x1="74" y1="282" x2="690" y2="282" stroke="#e5e9f2"/><text x="64" y="286" class="fig-sm" text-anchor="end">0</text><line x1="74" y1="158" x2="690" y2="158" stroke="#e5e9f2"/><text x="64" y="162" class="fig-sm" text-anchor="end">0.5</text><line x1="74" y1="34" x2="690" y2="34" stroke="#e5e9f2"/><text x="64" y="38" class="fig-sm" text-anchor="end">1</text><text x="74" y="302" class="fig-sm" text-anchor="middle">0</text><text x="382" y="302" class="fig-sm" text-anchor="middle">0.5</text><text x="690" y="302" class="fig-sm" text-anchor="middle">1</text><polyline points="74.0,282.0 104.8,145.6 166.4,83.6 320.4,46.4 690.0,34.0" fill="none" stroke="#18805d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="22" class="fig-lbl" text-anchor="end">high d′</text><polyline points="74.0,282.0 135.6,207.6 258.8,145.6 443.6,83.6 690.0,34.0" fill="none" stroke="#b66a00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="22" class="fig-lbl" text-anchor="end">low d′</text><polyline points="74.0,282.0 690.0,34.0" fill="none" stroke="#8a97ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="22" class="fig-lbl" text-anchor="end">chance</text><text x="382" y="326" class="fig-lbl" text-anchor="middle">False alarm rate</text><text x="22" y="158" class="fig-lbl" text-anchor="middle">Hit rate</text></svg></div><figcaption><b>Signal detection: the ROC curve.</b> Figure. Sensitivity (d′) bows the curve toward the top-left; criterion shifts the observer along one curve. A cautious observer is not an insensitive one.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Signal detection outcomes"><table class="data-table"><caption>Signal detection outcomes</caption><thead><tr><th scope="col"></th><th scope="col">Say 'yes'</th><th scope="col">Say 'no'</th></tr></thead><tbody><tr><th scope="row">Signal present</th><td data-label="Say 'yes'">Hit</td><td data-label="Say 'no'">Miss</td></tr><tr><th scope="row">Signal absent</th><td data-label="Say 'yes'">False alarm</td><td data-label="Say 'no'">Correct rejection</td></tr><tr><th scope="row">Absolute threshold</th><td data-label="Say 'yes'">Detected 50% of the time</td><td data-label="Say 'no'">Statistical, not a cliff edge</td></tr><tr><th scope="row">Weber's law</th><td data-label="Say 'yes'">JND ÷ intensity = constant (k)</td><td data-label="Say 'no'">JND grows with stimulus size</td></tr></tbody></table></div>
 <h2>Transduction and coding</h2>
 <p>Each sense begins with transduction: photoreceptors convert light, hair cells convert vibration, chemoreceptors convert molecules, into graded potentials and then impulses. Which quality we perceive depends largely on which labelled line is active — optic nerve activity is seen as light even when caused by pressure on the eyeball. Intensity is coded by firing rate and by how many receptors are recruited, the same rate logic as the neural impulse.</p>
 <p>Adaptation keeps the system sensitive to change: clothes on skin, a constant hum, a steady smell all fade, while a change in any of them pops into awareness. Sensory systems report news, not steady states — a principle NET tests with everyday examples.</p>
@@ -93,13 +113,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Payoffs shift criterion, not d′.</p>
 <p><strong>Conclusion:</strong> Decision and perception disentangled.</p>
 <h2>Distinctions: Hits and errors</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Hits and errors"><table>
 <thead><tr><th></th><th>Signal present</th><th>Signal absent</th></tr></thead>
 <tbody>
 <tr><td>Say yes</td><td>Hit</td><td>False alarm</td></tr>
 <tr><td>Say no</td><td>Miss</td><td>Correct rejection</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 6: Thinking, Intelligence and Creativity","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/6-thinking-intelligence-and-creativity/"},{"@type":"ListItem","position":3,"name":"Types of Problem Solving","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-solving-types/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Types of Problem Solving","description":"One PYQ maps here; the classifications still organise the topic: well-defined or ill-defined, insight or analysis, algorithm or heuristic — the sorting NET uses for problem-solving scenarios. 1 mapped PYQs. Chapter 6: Thinking, Intelligence and Creativity.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-solving-types/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-solving-types/","keywords":"problem solving types greeno inducing structure transformation arrangement insight algorithm heuristic mental set functional fixedness well defined ill defined","about":{"@type":"Thing","name":"Types of problem solving"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -49,6 +68,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Sorting comes before solving. A well-defined problem states start, goal and legal moves, like a chess puzzle; an ill-defined problem, like improving morale, leaves goal or path unspecified, so the solver must construct the problem first. Greeno (1978) classified by what the solver must do: induce structure, as in analogies and series; transform states from start to goal, as in the Tower of Hanoi and water jugs; or arrange elements under constraints, as in anagrams and seating puzzles. Each type needs its example attached, because match items rotate them.</p>
 <p>Strategies split by guarantee. An algorithm, long division or exhaustive search, guarantees a solution if followed, at possible cost in time. Heuristics such as means-ends analysis, reducing the gap between current state and goal, trade guarantee for speed. Obstacles then have signatures: mental set reuses a method that worked before, as in Luchins&#39;s water jars (1942); functional fixedness locks an object to its usual function, as in Duncker&#39;s candle problem (1945); insight, seen in Kohler&#39;s chimpanzees (1925), is sudden restructuring after impasse, and Wallas ordered its stages preparation, incubation, illumination, verification.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Stages of problem solving"><svg viewBox="0 0 720 316" role="img" aria-label="Stages of problem solving"><title>Stages of problem solving</title><desc>Figure. Representation decides success: the same problem is hard or easy depending on how it is framed, which is why restructuring breaks mental set and functional fixedness.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Identify the problem</text><text x="120" y="52" class="fig-sm" text-anchor="start">goal state vs current state</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Represent it</text><text x="166" y="108" class="fig-sm" text-anchor="start">diagram, symbols, subgoals</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Select a strategy</text><text x="212" y="164" class="fig-sm" text-anchor="start">algorithm, heuristic, analogy</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><line x1="228" y1="224" x2="274" y2="244" stroke="#8a97ad" stroke-width="2"/><text x="258" y="202" class="fig-lbl" text-anchor="start">Execute</text><text x="258" y="220" class="fig-sm" text-anchor="start">apply the strategy</text><circle cx="274" cy="262" r="17" fill="#3f67d9"/><text x="274" y="268" class="fig-num" text-anchor="middle">5</text><text x="304" y="258" class="fig-lbl" text-anchor="start">Evaluate</text><text x="304" y="276" class="fig-sm" text-anchor="start">did it reach the goal? revise if not</text></svg></div><figcaption><b>Stages of problem solving.</b> Figure. Representation decides success: the same problem is hard or easy depending on how it is framed, which is why restructuring breaks mental set and functional fixedness.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Problem-solving strategies and barriers"><table class="data-table"><caption>Problem-solving strategies and barriers</caption><thead><tr><th scope="col">Strategy / barrier</th><th scope="col">Point</th></tr></thead><tbody><tr><th scope="row">Algorithm</th><td data-label="Point">Guaranteed solution, often slow</td></tr><tr><th scope="row">Heuristic</th><td data-label="Point">Rule of thumb: fast, fallible</td></tr><tr><th scope="row">Means–ends analysis</th><td data-label="Point">Reduce gap between current and goal state</td></tr><tr><th scope="row">Working backwards</th><td data-label="Point">Start from the goal</td></tr><tr><th scope="row">Mental set</th><td data-label="Point">Sticking with a previously successful approach</td></tr><tr><th scope="row">Functional fixedness</th><td data-label="Point">Seeing objects only in their usual function</td></tr><tr><th scope="row">Insight</th><td data-label="Point">Sudden restructuring (Köhler's chimps)</td></tr></tbody></table></div>
 <h2>Sorting problems: definedness and Greeno&#39;s types</h2>
 <p>A well-defined problem — a chess puzzle, an algebra equation — states the start, goal and legal moves. An ill-defined problem — &#39;improve morale&#39;, &#39;write a good essay&#39; — leaves the goal or the path partly unspecified, so solvers must first construct the problem itself.</p>
 <p>Greeno (1978) classified problems by what the solver must do: inducing structure (find the pattern, as in analogies and series), transformation (move from start to goal through states, as in the Tower of Hanoi), and arrangement (rearrange elements to satisfy constraints, as in anagrams). Tagged PYQs here mix direct, match, sequence and assertion–reason formats, so learn each type with its example.</p>
@@ -88,7 +108,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Few solvers used the tack-box as a platform.</p>
 <p><strong>Conclusion:</strong> Solvers struggled to use the box as a platform because it was seen as a container.</p>
 <h2>Distinctions: Greeno&#39;s three problem types</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Greeno&#39;s three problem types"><table>
 <thead><tr><th>Type</th><th>Solver must</th><th>Example</th></tr></thead>
 <tbody>
 <tr><td>Inducing structure</td><td>Discover the pattern or relation</td><td>Analogies, number series</td></tr>
@@ -96,7 +116,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Arrangement</td><td>Rearrange elements under constraints</td><td>Anagrams, seating plans</td></tr>
 <tr><td>Ill-defined (contrast)</td><td>First define goal and criteria</td><td>Designing a course, improving morale</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

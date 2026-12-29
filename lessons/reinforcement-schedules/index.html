@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 5: Attention, Perception, Learning, Memory and Forgetting","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/"},{"@type":"ListItem","position":3,"name":"Reinforcement Schedules","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reinforcement-schedules/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Reinforcement Schedules","description":"Fifteen PYQs of salary-versus-commission scenarios: the four partial schedules, their response patterns and resistance to extinction. 12 mapped PYQs. Chapter 5: Attention, Perception, Learning, Memory and Forgetting.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reinforcement-schedules/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reinforcement-schedules/","keywords":"reinforcement schedules fixed ratio variable ratio fixed interval variable interval continuous partial resistance extinction scallop salary commission gambling","about":{"@type":"Thing","name":"Reinforcement schedules"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Schedules cross two distinctions: ratio schedules reinforce after a number of responses, interval schedules after time has passed and a response occurs; fixed schedules use a constant requirement, variable schedules an average. Each produces a signature pattern: fixed interval gives scalloping — pause after reinforcement, acceleration near the deadline; variable ratio gives high steady responding, the gambling pattern; fixed ratio gives burst then pause.</p>
 <p>Partial reinforcement — reinforcing some responses — produces greater resistance to extinction than continuous reinforcement, the partial-reinforcement extinction effect. Discrimination accounts explain it: extinction is harder to detect when non-reinforcement was always part of training. NET gives a workplace or study scenario and asks schedule plus predicted pattern.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Cumulative response curves by schedule"><svg viewBox="0 0 720 340" role="img" aria-label="Cumulative response curves by schedule"><title>Cumulative response curves by schedule</title><desc>Figure. Variable-ratio gives high steady responding (gambling); fixed-interval gives scalloping — pause after reinforcement, acceleration near the deadline; fixed-ratio gives burst then post-reinforcement pause.</desc><line x1="74" y1="34" x2="74" y2="282" class="fig-axis"/><line x1="74" y1="282" x2="690" y2="282" class="fig-axis"/><polyline points="74.0,282.0 690.0,43.9" fill="none" stroke="#bd3c45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="31.920000000000016" class="fig-lbl" text-anchor="end">variable ratio</text><polyline points="74.0,282.0 166.4,217.5 234.2,215.0 326.6,150.6 394.3,148.1 486.7,83.6 554.5,81.1 646.9,34.0" fill="none" stroke="#3f67d9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="642.88" y="22" class="fig-lbl" text-anchor="end">fixed ratio</text><polyline points="74.0,282.0 690.0,148.1" fill="none" stroke="#18805d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="136.07999999999998" class="fig-lbl" text-anchor="end">variable interval</text><polyline points="74.0,282.0 172.6,274.6 228.0,239.8 326.6,232.4 382.0,197.7 480.6,190.2 536.0,155.5 634.6,148.1 690.0,118.3" fill="none" stroke="#b66a00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="106.32000000000002" class="fig-lbl" text-anchor="end">fixed interval</text><text x="382" y="326" class="fig-lbl" text-anchor="middle">Time →</text><text x="22" y="158" class="fig-lbl" text-anchor="middle">Cumulative responses</text></svg></div><figcaption><b>Cumulative response curves by schedule.</b> Figure. Variable-ratio gives high steady responding (gambling); fixed-interval gives scalloping — pause after reinforcement, acceleration near the deadline; fixed-ratio gives burst then post-reinforcement pause.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Schedules of reinforcement"><table class="data-table"><caption>Schedules of reinforcement</caption><thead><tr><th scope="col">Schedule</th><th scope="col">Reinforcement after</th><th scope="col">Response pattern</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">Continuous</th><td data-label="Reinforcement after">Every response</td><td data-label="Response pattern">Fast learning, fast extinction</td><td data-label="Example">Vending machine</td></tr><tr><th scope="row">Fixed ratio</th><td data-label="Reinforcement after">Fixed number of responses</td><td data-label="Response pattern">Burst, then pause</td><td data-label="Example">Piece-rate pay</td></tr><tr><th scope="row">Variable ratio</th><td data-label="Reinforcement after">Varying number, around a mean</td><td data-label="Response pattern">High, steady</td><td data-label="Example">Slot machine</td></tr><tr><th scope="row">Fixed interval</th><td data-label="Reinforcement after">First response after fixed time</td><td data-label="Response pattern">Scallop</td><td data-label="Example">Weekly pay</td></tr><tr><th scope="row">Variable interval</th><td data-label="Reinforcement after">First response after varying time</td><td data-label="Response pattern">Steady, moderate</td><td data-label="Example">Checking for email</td></tr></tbody></table></div>
 <h2>The two-by-two</h2>
 <p>Ratio schedules count responses; interval schedules watch the clock. Fixed means predictable, variable means unpredictable around an average. Monthly salary is fixed interval, commission per pair of shoes fixed ratio — the pair NET repeats. A chocolate every week for class performance is fixed interval; a chocolate for every good performance is continuous.</p>
 <h2>Patterns each schedule prints</h2>
@@ -82,7 +102,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Unpredictable wins sustain high steady responding.</p>
 <p><strong>Conclusion:</strong> VR persistence is schedule, not mystery.</p>
 <h2>Distinctions: The four partial schedules</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="The four partial schedules"><table>
 <thead><tr><th>Schedule</th><th>Rule</th><th>Pattern</th></tr></thead>
 <tbody>
 <tr><td>Fixed ratio</td><td>Set count</td><td>Burst, pause</td></tr>
@@ -90,7 +110,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Fixed interval</td><td>Set time</td><td>Scallop</td></tr>
 <tr><td>Variable interval</td><td>Unpredictable time</td><td>Slow, steady</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

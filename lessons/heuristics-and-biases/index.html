@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 6: Thinking, Intelligence and Creativity","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/6-thinking-intelligence-and-creativity/"},{"@type":"ListItem","position":3,"name":"Heuristics and Biases","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/heuristics-and-biases/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Heuristics and Biases","description":"Ten PYQs and rising: availability, representativeness, anchoring, framing and confirmation bias named from scenarios. 10 mapped PYQs. Chapter 6: Thinking, Intelligence and Creativity.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/heuristics-and-biases/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/heuristics-and-biases/","keywords":"heuristics biases availability representativeness anchoring framing confirmation bias planning fallacy bias blind spot kahneman tversky fast frugal","about":{"@type":"Thing","name":"Heuristics and biases"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Kahneman and Tversky&#39;s programme showed judgement running on shortcuts with signature errors. Availability judges likelihood by ease of recall, so a vivid car crash inflates risk estimates. Representativeness judges by resemblance to a prototype and ignores base rates, so one robbery by a teenager condemns all teenagers. Anchoring lets the first number heard drag the estimate toward it. Framing flips choices by presenting identical outcomes as gains or losses. Each heuristic is a mental shortcut focusing on one aspect of a problem while ignoring others, which is the definition item itself.</p>
 <p>The wider family extends the logic: confirmation bias seeks supporting rather than invalidating evidence, the planning fallacy underestimates completion time, and the bias blind spot sees others as more bias-prone than oneself. Gigerenzer&#39;s fast-and-frugal reply keeps the account honest: simple heuristics with minimal search and clear stopping rules can rival complex models in uncertain environments. Heuristics are adaptive tools whose biases appear when the shortcut&#39;s ignored information mattered, and NET scenario items test which information was ignored.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Heuristics and their signature biases"><table class="data-table"><caption>Heuristics and their signature biases</caption><thead><tr><th scope="col">Heuristic</th><th scope="col">Shortcut</th><th scope="col">Bias produced</th></tr></thead><tbody><tr><th scope="row">Availability</th><td data-label="Shortcut">Judge by ease of recall</td><td data-label="Bias produced">Overestimating vivid, recent, dramatic events</td></tr><tr><th scope="row">Representativeness</th><td data-label="Shortcut">Judge by resemblance to prototype</td><td data-label="Bias produced">Base-rate neglect; conjunction fallacy</td></tr><tr><th scope="row">Anchoring &amp; adjustment</th><td data-label="Shortcut">Start from a value, adjust insufficiently</td><td data-label="Bias produced">Estimates pulled toward the anchor</td></tr><tr><th scope="row">Framing</th><td data-label="Shortcut">Wording changes choice</td><td data-label="Bias produced">Risk-seeking for losses, risk-averse for gains</td></tr><tr><th scope="row">Confirmation bias</th><td data-label="Shortcut">Seek supporting evidence</td><td data-label="Bias produced">Beliefs survive disconfirmation</td></tr><tr><th scope="row">Hindsight bias</th><td data-label="Shortcut">'I knew it all along'</td><td data-label="Bias produced">Overconfidence in prediction</td></tr></tbody></table></div>
 <h2>Kahneman and Tversky&#39;s three</h2>
 <p>Availability: a car smashed during a vacation makes parental reactions easy to imagine, so the scenario feels likely. Representativeness: a shopkeeper robbed once by a boy warns against all teenagers — one case matched to a prototype, base rates ignored. Anchoring: the first number heard drags the estimate. Framing presents identical outcomes as gains or losses and flips choices. NET matches the four to descriptions in one list.</p>
 <h2>The wider bias family</h2>
@@ -82,14 +102,14 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Preferences reverse with frame.</p>
 <p><strong>Conclusion:</strong> Description changes decision.</p>
 <h2>Distinctions: Heuristic to bias</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Heuristic to bias"><table>
 <thead><tr><th>Heuristic</th><th>Shortcut</th><th>Signature error</th></tr></thead>
 <tbody>
 <tr><td>Availability</td><td>Ease of recall</td><td>Vivid events overestimated</td></tr>
 <tr><td>Representativeness</td><td>Prototype match</td><td>Base rates ignored</td></tr>
 <tr><td>Anchoring</td><td>Start and adjust</td><td>Estimates stuck near anchor</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

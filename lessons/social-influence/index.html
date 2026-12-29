@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 8: Social Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/8-social-psychology/"},{"@type":"ListItem","position":3,"name":"Social Influence","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/social-influence/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Social Influence","description":"Six mapped PYQs on conformity, with Asch's 37% and Milgram's 65% as the figures NET swaps. Why we go along with the group and obey authority. 6 mapped PYQs. Chapter 8: Social Psychology.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/social-influence/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/social-influence/","keywords":"conformity asch obedience milgram social influence normative informational minority influence obedience authority deindividuation","about":{"@type":"Thing","name":"Conformity"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Asch&#39;s line-judgement studies (1951, 1955) put one participant before a unanimous majority giving a plainly wrong answer. Participants conformed on about 37 percent of critical trials and about 75 percent conformed at least once. Because the task was unambiguous, influence was mainly normative, avoiding standing out rather than seeking truth. Conformity rose with group size only to about three confederates and collapsed when one dissented, so unanimity matters more than numbers. Informational influence, by contrast, is conformity to be right under ambiguity.</p>
 <p>Milgram (1963) moved from peers to authority: 65 percent of teachers continued to 450 volts despite the learner&#39;s protests. Obedience fell when the learner came closer, the authority moved away or lost legitimacy, or peers rebelled, and the agentic state, feeling like the authority&#39;s agent rather than personally responsible, plus gradual escalation explain persistence. Moscovici&#39;s blue-green slide studies (1969) completed the triangle: a consistent minority converts a majority, deeply and durably, which is the engine of social change. Social impact theory summarises pressure as strength, immediacy and number.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Asch's conformity paradigm"><svg viewBox="0 0 720 342" role="img" aria-label="Asch's conformity paradigm"><title>Asch's conformity paradigm</title><desc>Figure. Judging line lengths is trivial alone; unanimous confederates giving a wrong answer pull about a third of responses into conformity. One ally sharply reduces it.</desc><text x="150" y="52" class="fig-lbl" text-anchor="middle">Standard line</text><line x1="70" y1="120" x2="230" y2="120" stroke="#17335f" stroke-width="5"/><text x="480" y="52" class="fig-lbl" text-anchor="middle">Which comparison line matches?</text><text x="330" y="101" class="fig-lbl" text-anchor="middle">A</text><line x1="360" y1="96" x2="480" y2="96" stroke="#17335f" stroke-width="5"/><text x="330" y="165" class="fig-lbl" text-anchor="middle">B</text><line x1="360" y1="160" x2="520" y2="160" stroke="#18805d" stroke-width="5"/><text x="330" y="229" class="fig-lbl" text-anchor="middle">C</text><line x1="360" y1="224" x2="560" y2="224" stroke="#17335f" stroke-width="5"/><text x="360" y="318" class="fig-sm" text-anchor="middle">The answer is obvious alone — B. Confederates unanimously say A; about a third of responses conform.</text></svg></div><figcaption><b>Asch's conformity paradigm.</b> Figure. Judging line lengths is trivial alone; unanimous confederates giving a wrong answer pull about a third of responses into conformity. One ally sharply reduces it.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Conformity, obedience, compliance"><table class="data-table"><caption>Conformity, obedience, compliance</caption><thead><tr><th scope="col">Process</th><th scope="col">Source of pressure</th><th scope="col">Classic study</th></tr></thead><tbody><tr><th scope="row">Conformity</th><td data-label="Source of pressure">Group norms, real or imagined</td><td data-label="Classic study">Asch's line judgements</td></tr><tr><th scope="row">Obedience</th><td data-label="Source of pressure">Direct order from authority</td><td data-label="Classic study">Milgram's shock studies (65% to 450 V)</td></tr><tr><th scope="row">Compliance</th><td data-label="Source of pressure">Direct request, no authority</td><td data-label="Classic study">Foot-in-the-door, door-in-the-face</td></tr><tr><th scope="row">Normative influence</th><td data-label="Source of pressure">Wanting to be liked / accepted</td><td data-label="Classic study">Public compliance, private doubt</td></tr><tr><th scope="row">Informational influence</th><td data-label="Source of pressure">Wanting to be right</td><td data-label="Classic study">Private acceptance</td></tr></tbody></table></div>
 <h2>Asch and conformity</h2>
 <p>In Asch&#39;s line-judgement studies, confederates unanimously gave a wrong answer; participants conformed on roughly 37% of critical trials, though most conformed at least once. The task was unambiguous, so influence was mainly normative — avoiding standing out.</p>
 <p>Conformity rose with group size up to about three confederates, and fell sharply when one confederate dissented — unanimity matters more than numbers.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> About 8% of majority responses shifted; consistency mattered.</p>
 <p><strong>Conclusion:</strong> Consistent minorities convert — the basis of social change.</p>
 <h2>Distinctions: Compliance vs identification vs internalisation (Kelman)</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Compliance vs identification vs internalisation (Kelman)"><table>
 <thead><tr><th>Feature</th><th>Compliance</th><th>Identification / Internalisation</th></tr></thead>
 <tbody>
 <tr><td>Change</td><td>Public behaviour only; private view unchanged</td><td>Identification: adopt to belong · Internalisation: genuine private acceptance</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Lasts when group absent?</td><td>No</td><td>Identification: only while membership matters · Internalisation: yes</td></tr>
 <tr><td>Example</td><td>Nodding along in a meeting</td><td>Wearing team colours · Truly changing one&#39;s opinion</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

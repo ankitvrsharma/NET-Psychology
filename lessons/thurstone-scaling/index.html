@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 3: Psychological Testing","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/"},{"@type":"ListItem","position":3,"name":"Thurstone Scaling","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/thurstone-scaling/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Thurstone Scaling","description":"8 mapped PYQs, half of them arithmetic: paired-comparison counts n(n−1)/2, plus equal-appearing intervals against Likert and Guttman. 8 mapped PYQs. Chapter 3: Psychological Testing.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/thurstone-scaling/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/thurstone-scaling/","keywords":"thurstone paired comparison equal appearing intervals attitude scaling judges median scale value successive intervals likert guttman","about":{"@type":"Thing","name":"Thurstone scaling: paired comparison and equal-appearing intervals"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Thurstone treated attitude measurement as a scaling problem before it was a questionnaire problem. Statements, like weights on a balance, could be located on a continuum by comparative judgement; once located, they became a ruler against which respondents could be read. Paired comparison was the purest form of the idea and the least practical, its quadratic pair count punishing every added statement. Equal-appearing intervals traded a little precision for a method a research team could actually finish.</p>
 <p>The judge panel is both the method’s engine and its vulnerability. Judges are instructed to rate favourableness, not agreement, but their own attitudes can still shift placements, and assembling panels costs time Likert’s method never spends. That is why summated ratings won everyday practice while Thurstone retained the theory — and why NET tests Thurstone through arithmetic and ownership rather than through current usage.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Thurstone's equal-appearing intervals"><svg viewBox="0 0 720 286" role="img" aria-label="Thurstone's equal-appearing intervals"><title>Thurstone's equal-appearing intervals</title><desc>Figure. Judges sort statements by favourableness; each statement's scale value is the median of its placements, and low-disagreement statements are retained.</desc><line x1="70" y1="150" x2="650" y2="150" stroke="#8a97ad" stroke-width="3"/><circle cx="122.4" cy="150" r="8" fill="#3f67d9"/><line x1="122.4" y1="150" x2="122.4" y2="104" stroke="#8a97ad"/><text x="122.4" y="88" class="fig-sm" text-anchor="middle">strongly against</text><circle cx="241.20000000000002" cy="150" r="8" fill="#3f67d9"/><line x1="241.20000000000002" y1="150" x2="241.20000000000002" y2="196" stroke="#8a97ad"/><text x="241.20000000000002" y="222" class="fig-sm" text-anchor="middle">against</text><circle cx="360" cy="150" r="8" fill="#3f67d9"/><line x1="360" y1="150" x2="360" y2="104" stroke="#8a97ad"/><text x="360" y="88" class="fig-sm" text-anchor="middle">neutral</text><circle cx="478.8" cy="150" r="8" fill="#3f67d9"/><line x1="478.8" y1="150" x2="478.8" y2="196" stroke="#8a97ad"/><text x="478.8" y="222" class="fig-sm" text-anchor="middle">in favour</text><circle cx="597.5999999999999" cy="150" r="8" fill="#3f67d9"/><line x1="597.5999999999999" y1="150" x2="597.5999999999999" y2="104" stroke="#8a97ad"/><text x="597.5999999999999" y="88" class="fig-sm" text-anchor="middle">strongly in favour</text><text x="70" y="262" class="fig-sm" text-anchor="middle">unfavourable</text><text x="650" y="262" class="fig-sm" text-anchor="middle">favourable</text><text x="360" y="42" class="fig-sm" text-anchor="middle">Statements placed by judges at equal-appearing intervals; scale value = median placement.</text></svg></div><figcaption><b>Thurstone's equal-appearing intervals.</b> Figure. Judges sort statements by favourableness; each statement's scale value is the median of its placements, and low-disagreement statements are retained.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Scaling methods compared"><table class="data-table"><caption>Scaling methods compared</caption><thead><tr><th scope="col">Method</th><th scope="col">Author</th><th scope="col">Response format</th><th scope="col">Score</th></tr></thead><tbody><tr><th scope="row">Equal-appearing intervals</th><td data-label="Author">Thurstone</td><td data-label="Response format">Agree/disagree with pre-scaled statements</td><td data-label="Score">Median scale value of endorsed items</td></tr><tr><th scope="row">Summated ratings</th><td data-label="Author">Likert</td><td data-label="Response format">5-point agree–disagree per item</td><td data-label="Score">Sum across items</td></tr><tr><th scope="row">Cumulative scaling</th><td data-label="Author">Guttman</td><td data-label="Response format">Items ordered by difficulty/endorsement</td><td data-label="Score">Highest step reached; reproducibility</td></tr><tr><th scope="row">Semantic differential</th><td data-label="Author">Osgood</td><td data-label="Response format">Bipolar adjective scales</td><td data-label="Score">EPA profile</td></tr><tr><th scope="row">Paired comparisons</th><td data-label="Author">Thurstone</td><td data-label="Response format">Choose between pairs</td><td data-label="Score">Rank order of stimuli</td></tr></tbody></table></div>
 <h2>Scaling the statements first</h2>
 <p>L. L. Thurstone’s idea was that attitude statements themselves have measurable favourableness, independent of any respondent. If statements are pre-scaled along a continuum from strongly unfavourable to strongly favourable, a respondent’s attitude is read from the scale values of the statements they endorse. The scaling work is done by judges, who rate how favourable each statement is, not whether they agree with it.</p>
 <p>Two of Thurstone’s methods dominate NET. Paired comparison presents every statement against every other and asks which is more favourable; scale values are derived from the proportion of times each statement wins. Equal-appearing intervals asks judges to sort statements into 11 piles from most unfavourable to most favourable, assuming the piles look equally spaced. A third method, successive intervals, relaxes that assumption.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Consistent orderings emerged, but pair counts exploded with item numbers.</p>
 <p><strong>Conclusion:</strong> Precise scaling at quadratic cost — the method’s defining trade-off.</p>
 <h2>Distinctions: Scaling techniques</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scaling techniques"><table>
 <thead><tr><th>Technique</th><th>Owner</th><th>Computational signature</th></tr></thead>
 <tbody>
 <tr><td>Paired comparison</td><td>Thurstone</td><td>n(n−1)/2 judgements, win proportions</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Summated ratings</td><td>Likert</td><td>Sum of agreement scores</td></tr>
 <tr><td>Scalogram analysis</td><td>Guttman</td><td>Cumulative pattern, unidimensionality</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

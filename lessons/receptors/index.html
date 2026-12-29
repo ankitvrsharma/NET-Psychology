@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 4: Biological Basis of Behavior","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/4-biological-basis-of-behavior/"},{"@type":"ListItem","position":3,"name":"Receptors","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/receptors/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Receptors","description":"Rods, cones, hair cells, taste buds, skin corpuscles — fourteen PYQs on transduction and the cells that start every sense. 13 mapped PYQs. Chapter 4: Biological Basis of Behavior.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/receptors/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/receptors/","keywords":"receptors transduction rods cones rhodopsin bipolar ganglion amacrine hair cells mechanoreceptors chemoreceptors nociceptors adequate stimulus adaptation","about":{"@type":"Thing","name":"Receptors"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Receptors are transducers specialised by energy: photoreceptors for light, mechanoreceptors for pressure, vibration and stretch, chemoreceptors for taste and smell molecules, thermoreceptors for temperature, nociceptors for damaging stimulation. Adequate stimulus names the energy each receptor is tuned to, though intense stimulation of any kind can activate others — pressure on the eyeball is seen as light because the line, not the energy, determines quality.</p>
 <p>Receptor potentials are graded: stronger stimuli give larger potentials, higher impulse frequency and recruitment of more fibres. Adaptation at the receptor begins the sensory system&#39;s emphasis on change. NET items match receptor type to sense and location, and test adequate stimulus with cross-modal examples.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Transduction: energy becomes signal"><svg viewBox="0 0 720 238" role="img" aria-label="Transduction: energy becomes signal"><title>Transduction: energy becomes signal</title><desc>Figure. A receptor converts its adequate stimulus into a graded receptor potential; stronger stimulation means larger potentials, higher firing frequency and recruitment of more fibres.</desc><rect x="36" y="24" width="196" height="72" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="134" y="54" class="fig-lbl" text-anchor="middle">Stimulus</text><text x="134" y="69" class="fig-lbl" text-anchor="middle">energy</text><line x1="236" y1="60" x2="260" y2="60" stroke="#8a97ad" stroke-width="2"/><path d="M260 60 L252.7964231811786 63.47972427288984 L252.7964231811786 56.52027572711016 Z" fill="#8a97ad"/><rect x="264" y="24" width="196" height="72" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="362" y="54" class="fig-lbl" text-anchor="middle">Receptor</text><text x="362" y="69" class="fig-lbl" text-anchor="middle">(adequate stimulus)</text><line x1="464" y1="60" x2="488" y2="60" stroke="#8a97ad" stroke-width="2"/><path d="M488 60 L480.79642318117857 63.47972427288984 L480.79642318117857 56.52027572711016 Z" fill="#8a97ad"/><rect x="492" y="24" width="196" height="72" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="590" y="54" class="fig-lbl" text-anchor="middle">Receptor potential</text><text x="590" y="69" class="fig-lbl" text-anchor="middle">(graded)</text><line x1="590" y1="100" x2="590" y2="124" stroke="#8a97ad" stroke-width="2"/><path d="M590 124 L586.5202757271102 116.79642318117858 L593.4797242728898 116.79642318117858 Z" fill="#8a97ad"/><rect x="492" y="128" width="196" height="72" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="590" y="158" class="fig-lbl" text-anchor="middle">Action potentials</text><text x="590" y="173" class="fig-lbl" text-anchor="middle">(frequency code)</text><line x1="488" y1="164" x2="464" y2="164" stroke="#8a97ad" stroke-width="2"/><path d="M464 164 L471.20357681882143 160.52027572711015 L471.20357681882143 167.47972427288985 Z" fill="#8a97ad"/><rect x="264" y="128" width="196" height="72" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="362" y="158" class="fig-lbl" text-anchor="middle">Labelled line</text><text x="362" y="173" class="fig-lbl" text-anchor="middle">to cortex</text><line x1="260" y1="164" x2="236" y2="164" stroke="#8a97ad" stroke-width="2"/><path d="M236 164 L243.2035768188214 160.52027572711015 L243.2035768188214 167.47972427288985 Z" fill="#8a97ad"/><rect x="36" y="128" width="196" height="72" rx="10" fill="#e7f3ee" stroke="#3f67d9" stroke-width="1.6"/><text x="134" y="158" class="fig-lbl" text-anchor="middle">Sensation</text><text x="134" y="173" class="fig-lbl" text-anchor="middle">quality</text></svg></div><figcaption><b>Transduction: energy becomes signal.</b> Figure. A receptor converts its adequate stimulus into a graded receptor potential; stronger stimulation means larger potentials, higher firing frequency and recruitment of more fibres.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Receptor classes"><table class="data-table"><caption>Receptor classes</caption><thead><tr><th scope="col">Receptor</th><th scope="col">Energy</th><th scope="col">Found in</th></tr></thead><tbody><tr><th scope="row">Photoreceptors</th><td data-label="Energy">Light</td><td data-label="Found in">Rods and cones, retina</td></tr><tr><th scope="row">Mechanoreceptors</th><td data-label="Energy">Pressure, vibration, stretch</td><td data-label="Found in">Skin, cochlea, vestibular system</td></tr><tr><th scope="row">Chemoreceptors</th><td data-label="Energy">Chemical molecules</td><td data-label="Found in">Taste buds, olfactory epithelium</td></tr><tr><th scope="row">Thermoreceptors</th><td data-label="Energy">Temperature change</td><td data-label="Found in">Skin, hypothalamus</td></tr><tr><th scope="row">Nociceptors</th><td data-label="Energy">Damaging stimulation</td><td data-label="Found in">Free nerve endings everywhere</td></tr></tbody></table></div>
 <h2>Transduction and the adequate stimulus</h2>
 <p>Every sense begins with transduction: a receptor converts one form of energy into membrane-potential change and, ultimately, action potentials. Each receptor class has an adequate stimulus it detects at lowest threshold — light for photoreceptors, mechanical deformation for mechanoreceptors, chemicals for taste and smell. Pressing the eyeball produces phosphenes, flashes of &#39;light&#39;, because the visual system reads its own activity as light: labelled lines in action.</p>
 <p>Receptors also adapt. Constant pressure, smell or temperature fades from awareness as firing declines, while change re-alerts the system. Tonic receptors keep reporting (posture, pain), phasic receptors report change (touch onset, vibration) — a distinction NET folds into skin-receptor matching.</p>
@@ -85,7 +105,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Meissner, Pacinian, Merkel and Ruffini units divide touch labour.</p>
 <p><strong>Conclusion:</strong> Touch is several senses, not one.</p>
 <h2>Distinctions: Receptor families</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Receptor families"><table>
 <thead><tr><th>Family</th><th>Adequate stimulus</th><th>Examples</th></tr></thead>
 <tbody>
 <tr><td>Photoreceptors</td><td>Light</td><td>Rods, cones</td></tr>
@@ -93,7 +113,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Chemoreceptors</td><td>Chemicals</td><td>Taste buds, olfactory neurons</td></tr>
 <tr><td>Nociceptors</td><td>Damaging stimuli</td><td>Free nerve endings</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

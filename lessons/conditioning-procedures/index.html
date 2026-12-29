@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 5: Attention, Perception, Learning, Memory and Forgetting","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/"},{"@type":"ListItem","position":3,"name":"Conditioning Procedures","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/conditioning-procedures/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Conditioning Procedures","description":"10 mapped PYQs, mostly match and sequence: delayed, trace, simultaneous and backward arrangements of CS and US. 9 mapped PYQs. Chapter 5: Attention, Perception, Learning, Memory and Forgetting.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/conditioning-procedures/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/conditioning-procedures/","keywords":"conditioning procedures delayed trace simultaneous backward forward conditioning cs us temporal arrangement pavlov short delay","about":{"@type":"Thing","name":"Conditioning procedures"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Procedure effects were the first crack in a purely pairing-based account of conditioning. The same number of CS–US pairings produces strong learning, weak learning or inhibition depending only on temporal arrangement, which forced theory toward information: organisms learn what predicts what. Delayed conditioning works because the CS is a reliable advance signal; backward conditioning fails because the CS predicts safety.</p>
 <p>Taste-aversion learning marks the boundary of the timing rules, tolerating delays of hours between flavour and nausea because the system is biologically prepared for that pairing. NET examines the standard arrangements, so the timeline-drawing habit — CS on, CS off, US on — is the skill to automate.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Conditioning procedures by timing"><table class="data-table"><caption>Conditioning procedures by timing</caption><thead><tr><th scope="col">Procedure</th><th scope="col">CS–US timing</th><th scope="col">Strength</th></tr></thead><tbody><tr><th scope="row">Delayed conditioning</th><td data-label="CS–US timing">CS starts before US, overlaps it</td><td data-label="Strength">Strongest</td></tr><tr><th scope="row">Trace conditioning</th><td data-label="CS–US timing">CS ends before US begins (gap)</td><td data-label="Strength">Weaker; needs memory of CS</td></tr><tr><th scope="row">Simultaneous conditioning</th><td data-label="CS–US timing">CS and US together</td><td data-label="Strength">Weak: CS adds no prediction</td></tr><tr><th scope="row">Backward conditioning</th><td data-label="CS–US timing">US before CS</td><td data-label="Strength">Weakest / inhibitory</td></tr><tr><th scope="row">Second-order conditioning</th><td data-label="CS–US timing">CS₂ paired with established CS₁</td><td data-label="Strength">Conditioning without the US</td></tr><tr><th scope="row">Sensory preconditioning</th><td data-label="CS–US timing">Two neutral stimuli paired first</td><td data-label="Strength">Later one gains meaning through the other</td></tr></tbody></table></div>
 <h2>Four arrangements of CS and US</h2>
 <p>Classical conditioning pairs a conditioned stimulus with an unconditioned stimulus, and the clock decides how much is learned. In delayed conditioning the CS begins before the US and remains present when the US arrives, so the CS reliably signals the US. Short-delay arrangements, with the US following CS onset by a fraction of a second to a few seconds, produce the strongest and most rapid conditioning in the Pavlovian paradigm.</p>
 <p>In trace conditioning the CS ends before the US begins, leaving only a memory trace to bridge the gap. A bell followed two minutes later by meat powder is trace conditioning, however weak such a long gap makes it. The name describes the arrangement, not its success. Simultaneous conditioning presents CS and US together and ends them together; backward conditioning reverses the order entirely, US first and CS afterwards.</p>
@@ -85,7 +105,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Conditioning weakened when the CS no longer predicted the US uniquely.</p>
 <p><strong>Conclusion:</strong> Informativeness, explained by procedure ranking, drives conditioning.</p>
 <h2>Distinctions: Four procedures</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Four procedures"><table>
 <thead><tr><th>Procedure</th><th>Arrangement</th><th>Strength</th></tr></thead>
 <tbody>
 <tr><td>Delayed</td><td>CS on, then US joins and overlaps</td><td>Strongest</td></tr>
@@ -93,7 +113,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Simultaneous</td><td>CS and US together</td><td>Poor</td></tr>
 <tr><td>Backward</td><td>US first, CS after</td><td>Weakest, possibly inhibitory</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

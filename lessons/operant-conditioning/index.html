@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 5: Attention, Perception, Learning, Memory and Forgetting","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/"},{"@type":"ListItem","position":3,"name":"Operant Conditioning","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/operant-conditioning/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Operant Conditioning","description":"11 mapped PYQs. Emitted behaviour shaped by consequences: reinforcement, punishment, shaping, chaining and the negative-reinforcement trap. 8 mapped PYQs. Chapter 5: Attention, Perception, Learning, Memory and Forgetting.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/operant-conditioning/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/operant-conditioning/","keywords":"operant skinner reinforcement punishment negative shaping chaining successive approximations operant level contingency extinction","about":{"@type":"Thing","name":"Operant conditioning"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -49,6 +68,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 </ul>
 <h2>In depth</h2>
 <p>Consequences select emitted behaviour. Two questions — increase or decrease, added or removed — classify every example, and shaping builds behaviour that does not yet exist.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="The four operant contingencies"><svg viewBox="0 0 720 344" role="img" aria-label="The four operant contingencies"><title>The four operant contingencies</title><desc>Figure. Two questions classify every example: does behaviour increase or decrease, and is a stimulus added or removed? Negative means removal, not bad.</desc><text x="360" y="26" class="fig-lbl" text-anchor="middle">Stimulus ADDED</text><text x="360" y="326" class="fig-lbl" text-anchor="middle">Stimulus REMOVED</text><rect x="150" y="44" width="204" height="116" rx="10" fill="#e7f3ee" stroke="#3f67d9" stroke-width="1.6"/><text x="252" y="86" class="fig-lbl" text-anchor="middle">POSITIVE</text><text x="252" y="101" class="fig-lbl" text-anchor="middle">REINFORCEMENT</text><text x="252" y="116" class="fig-lbl" text-anchor="middle">add pleasant</text><rect x="370" y="44" width="204" height="116" rx="10" fill="#fdf3e2" stroke="#3f67d9" stroke-width="1.6"/><text x="472" y="86" class="fig-lbl" text-anchor="middle">POSITIVE</text><text x="472" y="101" class="fig-lbl" text-anchor="middle">PUNISHMENT</text><text x="472" y="116" class="fig-lbl" text-anchor="middle">add aversive</text><rect x="150" y="176" width="204" height="116" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="252" y="218" class="fig-lbl" text-anchor="middle">NEGATIVE</text><text x="252" y="233" class="fig-lbl" text-anchor="middle">REINFORCEMENT</text><text x="252" y="248" class="fig-lbl" text-anchor="middle">remove aversive</text><rect x="370" y="176" width="204" height="116" rx="10" fill="#fdecec" stroke="#3f67d9" stroke-width="1.6"/><text x="472" y="218" class="fig-lbl" text-anchor="middle">NEGATIVE</text><text x="472" y="233" class="fig-lbl" text-anchor="middle">PUNISHMENT</text><text x="472" y="248" class="fig-lbl" text-anchor="middle">remove pleasant</text><text x="132" y="160" class="fig-sm" text-anchor="end">Behaviour</text><text x="132" y="175" class="fig-sm" text-anchor="end">increases</text><text x="588" y="160" class="fig-sm" text-anchor="start">Behaviour</text><text x="588" y="175" class="fig-sm" text-anchor="start">decreases</text></svg></div><figcaption><b>The four operant contingencies.</b> Figure. Two questions classify every example: does behaviour increase or decrease, and is a stimulus added or removed? Negative means removal, not bad.</figcaption></figure>
 <h2>The four contingencies, without the word trap</h2>
 <p>Classify any example with two questions. Did behaviour increase or decrease? That decides reinforcement versus punishment. Was something added or removed? That decides positive versus negative. A seat-belt buzzer stopping when you buckle up removes an aversive sound and buckling increases: negative reinforcement. A fine removes money and speeding decreases: negative punishment. Nagging that stops when homework starts negatively reinforces starting — and also negatively reinforces the parent&#39;s nagging, which is why such loops persist.</p>
 <p>Skinner&#39;s vocabulary is deliberately non-moral: positive and negative are arithmetic signs. Every NET set on this micro-topic contains an option that reads &#39;negative&#39; as &#39;bad&#39; or &#39;punishing&#39;. Find it and eliminate it first.</p>
@@ -93,13 +113,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Target behaviours increased in institutional settings.</p>
 <p><strong>Conclusion:</strong> Operant principles work at programme scale.</p>
 <h2>Distinctions: Four contingencies</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Four contingencies"><table>
 <thead><tr><th></th><th>Add stimulus</th><th>Remove stimulus</th></tr></thead>
 <tbody>
 <tr><td>Behaviour increases</td><td>Positive reinforcement</td><td>Negative reinforcement</td></tr>
 <tr><td>Behaviour decreases</td><td>Positive punishment</td><td>Negative punishment</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

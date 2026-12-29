@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 3: Psychological Testing","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/"},{"@type":"ListItem","position":3,"name":"Item Analysis","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/item-analysis/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Item Analysis","description":"Thirty-one PYQs ask whether an item earns its place: how many passed it, whether the right people passed it, and whether its wrong options work. 29 mapped PYQs. Chapter 3: Psychological Testing.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/item-analysis/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/item-analysis/","keywords":"item analysis difficulty index discrimination index p value distractor point biserial item characteristic curve dif bias upper lower group","about":{"@type":"Thing","name":"Item analysis"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Item analysis asks two separate questions of every try-out item. Difficulty: what proportion answered correctly? Items near p = .50 spread scores most, though a test needs a range. Discrimination: do high scorers on the whole test answer this item correctly more than low scorers? Kelley&#39;s upper and lower 27 percent groups give D as the difference in proportions; point-biserial correlation does the same job continuously.</p>
 <p>Distractors carry the diagnostic detail. A good distractor attracts low scorers; one nobody chooses wastes an option; one high scorers prefer signals ambiguity or a wrong key. Item response theory generalises this into item characteristic curves — location for difficulty, slope for discrimination — and differential item functioning checks whether equal-ability groups succeed at different rates.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Item characteristic curves (item response theory)"><svg viewBox="0 0 720 322" role="img" aria-label="Item characteristic curves (item response theory)"><title>Item characteristic curves (item response theory)</title><desc>Figure. Location (left–right) is difficulty; slope is discrimination. The steep curve separates able from less able sharply; the shallow curve barely does, whatever its difficulty.</desc><line x1="100" y1="68" x2="100" y2="268" class="fig-axis"/><line x1="100" y1="268" x2="640" y2="268" class="fig-axis"/><text x="66" y="72" class="fig-sm" text-anchor="middle">P(correct)</text><text x="370" y="300" class="fig-lbl" text-anchor="middle">ability (θ) →</text><polyline points="100.0,264.4 113.0,263.2 126.0,261.7 139.0,259.7 152.0,257.1 165.0,253.7 178.0,249.4 191.0,244.1 204.0,237.4 217.0,229.2 230.0,219.5 243.0,208.3 256.0,195.8 269.0,182.2 282.0,168.0 295.0,153.8 308.0,140.2 321.0,127.7 334.0,116.5 347.0,106.8 360.0,98.6 373.0,91.9 386.0,86.6 399.0,82.3 412.0,78.9 425.0,76.3 438.0,74.3 451.0,72.8 464.0,71.6 477.0,70.7 490.0,70.1 503.0,69.6 516.0,69.2 529.0,68.9 542.0,68.7 555.0,68.5 568.0,68.4 581.0,68.3 594.0,68.2 607.0,68.2 620.0,68.1" fill="none" stroke="#18805d" stroke-width="3"/><text x="282" y="152" class="fig-lbl" text-anchor="middle">easy, discriminating</text><polyline points="100.0,247.0 113.0,245.4 126.0,243.7 139.0,241.9 152.0,240.0 165.0,237.9 178.0,235.8 191.0,233.5 204.0,231.1 217.0,228.5 230.0,225.8 243.0,223.0 256.0,220.1 269.0,217.0 282.0,213.8 295.0,210.5 308.0,207.1 321.0,203.5 334.0,199.9 347.0,196.1 360.0,192.3 373.0,188.3 386.0,184.4 399.0,180.3 412.0,176.2 425.0,172.1 438.0,168.0 451.0,163.9 464.0,159.8 477.0,155.7 490.0,151.6 503.0,147.7 516.0,143.7 529.0,139.9 542.0,136.1 555.0,132.5 568.0,128.9 581.0,125.5 594.0,122.2 607.0,119.0 620.0,115.9" fill="none" stroke="#bd3c45" stroke-width="3"/><text x="438" y="152" class="fig-lbl" text-anchor="middle">hard, weak discrimination</text><text x="370" y="42" class="fig-sm" text-anchor="middle">Steeper slope = better discrimination · further right = harder item</text></svg></div><figcaption><b>Item characteristic curves (item response theory).</b> Figure. Location (left–right) is difficulty; slope is discrimination. The steep curve separates able from less able sharply; the shallow curve barely does, whatever its difficulty.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Reading item statistics"><table class="data-table"><caption>Reading item statistics</caption><thead><tr><th scope="col">Index</th><th scope="col">Formula / definition</th><th scope="col">Good values</th></tr></thead><tbody><tr><th scope="row">Difficulty (p)</th><td data-label="Formula / definition">Proportion answering correctly</td><td data-label="Good values">.30–.70 for discrimination; range across test</td></tr><tr><th scope="row">Discrimination (D)</th><td data-label="Formula / definition">p upper 27% − p lower 27% (Kelley)</td><td data-label="Good values">≥ .40 excellent; .20–.39 acceptable; &lt; 0 flawed</td></tr><tr><th scope="row">Point-biserial (r_pb)</th><td data-label="Formula / definition">Item–total correlation</td><td data-label="Good values">≥ .30 preferred</td></tr><tr><th scope="row">Distractor analysis</th><td data-label="Formula / definition">Who chooses each wrong option</td><td data-label="Good values">Attracts low scorers; chosen by some</td></tr><tr><th scope="row">IRT location (b)</th><td data-label="Formula / definition">Ability at which P(correct) = .50</td><td data-label="Good values">Spread across ability range</td></tr><tr><th scope="row">IRT slope (a)</th><td data-label="Formula / definition">Steepness of the ICC</td><td data-label="Good values">Higher = sharper discrimination</td></tr></tbody></table></div>
 <h2>Two questions for every item</h2>
 <p>Item analysis asks two separate questions. Difficulty: what proportion of the try-out sample answered correctly? That proportion is p, and the naming traps students — a p of .90 is a very easy item, a p of .10 a very hard one. For a norm-referenced test meant to spread people out, items near p = .50 discriminate best, because variance of a dichotomous item, p(1−p), peaks there.</p>
 <p>Discrimination: did the people who did well on the whole test also do well on this item? The classic index subtracts the lower group&#39;s proportion correct from the upper group&#39;s (often the top and bottom 27%). D = .50 is strong, D = .20 marginal, D = 0 means the item is noise, and a negative D means something is wrong — a miskey, an ambiguous stem, or teaching that misled the able.</p>
@@ -85,7 +105,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> The 27% split balances separation with group size.</p>
 <p><strong>Conclusion:</strong> Still the classical method NET describes.</p>
 <h2>Distinctions: Difficulty versus discrimination</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Difficulty versus discrimination"><table>
 <thead><tr><th>Feature</th><th>Difficulty (p)</th><th>Discrimination (D)</th></tr></thead>
 <tbody>
 <tr><td>Question</td><td>How many passed?</td><td>Did the right people pass?</td></tr>
@@ -93,7 +113,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Ideal (norm-referenced)</td><td>Near .50</td><td>As high as possible, .30+ good</td></tr>
 <tr><td>Alarm sign</td><td>p near 0 or 1 on a ranking test</td><td>D at or below 0</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

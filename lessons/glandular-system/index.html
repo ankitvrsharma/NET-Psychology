@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 4: Biological Basis of Behavior","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/4-biological-basis-of-behavior/"},{"@type":"ListItem","position":3,"name":"Glandular System","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/glandular-system/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Glandular System","description":"8 mapped PYQs: gland–hormone matching, gland order top to bottom, anterior against posterior pituitary, and the pineal gland. 7 mapped PYQs. Chapter 4: Biological Basis of Behavior.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/glandular-system/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/glandular-system/","keywords":"endocrine glandular system pituitary thyroid adrenal pancreas pineal melatonin cortisol insulin glucagon hypothalamus hormones","about":{"@type":"Thing","name":"Glandular system"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Endocrine control complements neural control in timescale and reach. A nerve impulse addresses one muscle in milliseconds; cortisol addresses every tissue with glucocorticoid receptors for hours, reallocating energy, modulating immunity and altering brain function in one broadcast. The hypothalamus sits at the junction, converting neural information about threat, temperature, hunger and time of day into releasing factors that instruct the pituitary, which instructs the peripheral glands.</p>
 <p>Feedback is what makes the broadcast safe. Each axis monitors its own output: thyroid hormone restrains TSH, cortisol restrains ACTH and CRF, glucose restrains insulin. When feedback fails or is overridden by chronic demand, the same hormones that adapt the body begin to damage it — the bridge from this lesson to stress, immunity and health psychology.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Negative feedback in the endocrine system"><svg viewBox="0 0 720 318" role="img" aria-label="Negative feedback in the endocrine system"><title>Negative feedback in the endocrine system</title><desc>Figure. Hypothalamus and pituitary drive target glands; rising hormone levels feed back to switch the axis off. The pituitary is the 'master gland', itself under hypothalamic control.</desc><rect x="258" y="24" width="204" height="62" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="360" y="62" class="fig-lbl" text-anchor="middle">HYPOTHALAMUS</text><line x1="360" y1="90" x2="360" y2="122" stroke="#8a97ad" stroke-width="2"/><path d="M360 122 L356.5202757271102 114.79642318117858 L363.4797242728898 114.79642318117858 Z" fill="#8a97ad"/><text x="392" y="112" class="fig-sm" text-anchor="start">releasing</text><text x="392" y="127" class="fig-sm" text-anchor="start">hormones</text><rect x="258" y="126" width="204" height="62" rx="10" fill="#fdf3e2" stroke="#b66a00" stroke-width="1.6"/><text x="360" y="164" class="fig-lbl" text-anchor="middle">PITUITARY</text><text x="360" y="179" class="fig-lbl" text-anchor="middle">(master gland)</text><line x1="360" y1="192" x2="360" y2="224" stroke="#8a97ad" stroke-width="2"/><path d="M360 224 L356.5202757271102 216.7964231811786 L363.4797242728898 216.7964231811786 Z" fill="#8a97ad"/><text x="392" y="214" class="fig-sm" text-anchor="start">tropic</text><text x="392" y="229" class="fig-sm" text-anchor="start">hormones</text><rect x="238" y="228" width="244" height="62" rx="10" fill="#e7f3ee" stroke="#18805d" stroke-width="1.6"/><text x="360" y="266" class="fig-lbl" text-anchor="middle">TARGET GLAND → hormone</text><path d="M238 259 C120 259 120 55 252 55" fill="none" stroke="#bd3c45" stroke-width="2.4"/><line x1="196" y1="55" x2="252" y2="55" stroke="#bd3c45" stroke-width="2"/><path d="M252 55 L244.7964231811786 58.47972427288984 L244.7964231811786 51.52027572711016 Z" fill="#bd3c45"/><text x="112" y="166" class="fig-sm" text-anchor="middle">negative</text><text x="112" y="181" class="fig-sm" text-anchor="middle">feedback:</text><text x="112" y="196" class="fig-sm" text-anchor="middle">hormone level</text><text x="112" y="211" class="fig-sm" text-anchor="middle">switches the</text><text x="112" y="226" class="fig-sm" text-anchor="middle">axis off</text></svg></div><figcaption><b>Negative feedback in the endocrine system.</b> Figure. Hypothalamus and pituitary drive target glands; rising hormone levels feed back to switch the axis off. The pituitary is the 'master gland', itself under hypothalamic control.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Endocrine glands"><table class="data-table"><caption>Endocrine glands</caption><thead><tr><th scope="col">Gland</th><th scope="col">Hormone(s)</th><th scope="col">Function</th></tr></thead><tbody><tr><th scope="row">Pituitary</th><td data-label="Hormone(s)">Growth hormone, tropic hormones</td><td data-label="Function">Master gland under hypothalamus</td></tr><tr><th scope="row">Thyroid</th><td data-label="Hormone(s)">Thyroxine</td><td data-label="Function">Metabolic rate</td></tr><tr><th scope="row">Adrenal cortex</th><td data-label="Hormone(s)">Cortisol (corticosteroids)</td><td data-label="Function">Stress response, immunity suppression</td></tr><tr><th scope="row">Adrenal medulla</th><td data-label="Hormone(s)">Adrenaline, noradrenaline</td><td data-label="Function">Fight-or-flight arousal</td></tr><tr><th scope="row">Pancreas</th><td data-label="Hormone(s)">Insulin, glucagon</td><td data-label="Function">Blood glucose regulation</td></tr><tr><th scope="row">Pineal</th><td data-label="Hormone(s)">Melatonin</td><td data-label="Function">Circadian rhythm, darkness signal</td></tr><tr><th scope="row">Gonads</th><td data-label="Hormone(s)">Testosterone, oestrogen, progesterone</td><td data-label="Function">Sexual development and behaviour</td></tr></tbody></table></div>
 <h2>The pituitary and its hypothalamic master</h2>
 <p>The pituitary sits below the hypothalamus and answers to it. The anterior pituitary manufactures and releases growth hormone (somatotropic hormone), prolactin, thyroid-stimulating hormone, ACTH, and the gonadotropins FSH and LH, each under hypothalamic releasing or inhibiting control. The posterior pituitary manufactures nothing: it stores and releases oxytocin and vasopressin (ADH), made in hypothalamic neurons and shipped down axons.</p>
 <p>That anterior–posterior contrast is a reliable NET item: anterior secretes somatotropic hormone, posterior secretes vasopressin. Statement sets similarly ask which hormones are posterior — oxytocin and vasopressin only, with thyrotropin, FSH and LH as anterior plants. ‘Master gland’ is therefore a courtesy title; the hypothalamus is the true integrator of endocrine and autonomic control.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Melatonin rose in darkness and shifted sleep timing when given appropriately.</p>
 <p><strong>Conclusion:</strong> The pineal translates light information into a hormonal night signal.</p>
 <h2>Distinctions: Adrenal medulla against cortex</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Adrenal medulla against cortex"><table>
 <thead><tr><th>Feature</th><th>Medulla</th><th>Cortex</th></tr></thead>
 <tbody>
 <tr><td>Hormones</td><td>Adrenaline, noradrenaline</td><td>Cortisol, aldosterone, androgens</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Control</td><td>Sympathetic nerve fibres</td><td>Pituitary ACTH (HPA axis)</td></tr>
 <tr><td>Speed</td><td>Seconds</td><td>Minutes to hours</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

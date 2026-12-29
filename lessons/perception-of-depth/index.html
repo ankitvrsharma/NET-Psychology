@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 5: Attention, Perception, Learning, Memory and Forgetting","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/"},{"@type":"ListItem","position":3,"name":"Perception of Depth","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-of-depth/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Perception of Depth","description":"Twenty-seven PYQs, the joint-heaviest micro-topic in Chapter 5: binocular against monocular cues, and which cue a painting can never hold. 25 mapped PYQs. Chapter 5: Attention, Perception, Learning, Memory and Forgetting.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-of-depth/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-of-depth/","keywords":"depth perception binocular monocular retinal disparity convergence accommodation interposition linear perspective texture gradient motion parallax visual cliff gibson pictorial cues","about":{"@type":"Thing","name":"Perception of depth"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Two flat retinal images must yield a solid world. Binocular cues exploit the eyes&#39; separation: retinal disparity, the slight difference between images, drives stereopsis and is the basis of 3-D film; convergence, the inward turning of the eyes, signals near distance. Monocular pictorial cues — interposition, relative size, linear perspective, texture gradient, aerial perspective, light and shade — work in paintings and photographs, which is why one eye still sees depth in a picture.</p>
 <p>Motion parallax adds a dynamic monocular cue: near objects sweep past faster than far ones when the head moves. The visual cliff studies showed depth sensitivity early in infancy, while cue weighting keeps developing. Most NET items simply ask cue classification; the harder ones embed a cue in a scene description.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Retinal disparity and convergence"><svg viewBox="0 0 720 364" role="img" aria-label="Retinal disparity and convergence"><title>Retinal disparity and convergence</title><desc>Figure. Because the eyes are apart, each retina receives a slightly different image. Larger disparity and stronger inward turning (convergence) signal nearer objects.</desc><circle cx="252" cy="286" r="34" fill="#fff" stroke="#17335f" stroke-width="2.2"/><circle cx="468" cy="286" r="34" fill="#fff" stroke="#17335f" stroke-width="2.2"/><circle cx="262" cy="278" r="10" fill="#17335f"/><circle cx="458" cy="278" r="10" fill="#17335f"/><text x="252" y="344" class="fig-sm" text-anchor="middle">left eye</text><text x="468" y="344" class="fig-sm" text-anchor="middle">right eye</text><circle cx="360" cy="84" r="26" fill="#fdf3e2" stroke="#b66a00" stroke-width="2.2"/><text x="360" y="90" class="fig-sm" text-anchor="middle">near</text><circle cx="360" cy="196" r="17" fill="#eef2fb" stroke="#3f67d9" stroke-width="2"/><text x="404" y="202" class="fig-sm" text-anchor="start">farther object</text><line x1="252" y1="252" x2="346" y2="104" stroke="#bd3c45" stroke-width="2"/><line x1="468" y1="252" x2="374" y2="104" stroke="#bd3c45" stroke-width="2"/><line x1="252" y1="252" x2="352" y2="206" stroke="#3f67d9" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="468" y1="252" x2="368" y2="206" stroke="#3f67d9" stroke-width="1.6" stroke-dasharray="5 4"/><text x="150" y="140" class="fig-sm" text-anchor="middle">large disparity</text><text x="150" y="155" class="fig-sm" text-anchor="middle">+ strong convergence</text><text x="578" y="140" class="fig-sm" text-anchor="middle">small disparity</text><text x="578" y="155" class="fig-sm" text-anchor="middle">= farther away</text></svg></div><figcaption><b>Retinal disparity and convergence.</b> Figure. Because the eyes are apart, each retina receives a slightly different image. Larger disparity and stronger inward turning (convergence) signal nearer objects.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Depth cues classified"><table class="data-table"><caption>Depth cues classified</caption><thead><tr><th scope="col">Cue</th><th scope="col">Type</th><th scope="col">Signal</th></tr></thead><tbody><tr><th scope="row">Retinal disparity</th><td data-label="Type">Binocular</td><td data-label="Signal">Difference between the two retinal images</td></tr><tr><th scope="row">Convergence</th><td data-label="Type">Binocular</td><td data-label="Signal">Eyes turn inward for near objects</td></tr><tr><th scope="row">Interposition</th><td data-label="Type">Monocular pictorial</td><td data-label="Signal">Occluding object is nearer</td></tr><tr><th scope="row">Relative size</th><td data-label="Type">Monocular pictorial</td><td data-label="Signal">Smaller retinal image = farther</td></tr><tr><th scope="row">Linear perspective</th><td data-label="Type">Monocular pictorial</td><td data-label="Signal">Parallel lines converge with distance</td></tr><tr><th scope="row">Texture gradient</th><td data-label="Type">Monocular pictorial</td><td data-label="Signal">Texture denser with distance</td></tr><tr><th scope="row">Aerial perspective</th><td data-label="Type">Monocular pictorial</td><td data-label="Signal">Haze and blueness with distance</td></tr><tr><th scope="row">Motion parallax</th><td data-label="Type">Monocular dynamic</td><td data-label="Signal">Near objects sweep past faster</td></tr></tbody></table></div>
 <h2>Two eyes, two cues</h2>
 <p>Retinal disparity is the difference between the two eyes&#39; images: greater for close objects, smaller for distant ones, and the basis of stereoscopic vision. Convergence is the inward turning of the eyes to fixate a near target; the muscle signals report distance. Both cues fail beyond a few metres, which is why pictorial cues carry long-range depth.</p>
 <h2>One eye is enough</h2>
@@ -82,14 +102,14 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Paintings convey depth without disparity.</p>
 <p><strong>Conclusion:</strong> Pictorial cues are monocular information.</p>
 <h2>Distinctions: Binocular against monocular cues</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Binocular against monocular cues"><table>
 <thead><tr><th></th><th>Binocular</th><th>Monocular</th></tr></thead>
 <tbody>
 <tr><td>Cues</td><td>Disparity, convergence</td><td>Interposition, perspective, texture, parallax, accommodation</td></tr>
 <tr><td>Range</td><td>Near, within metres</td><td>Near to far; pictorial cues unlimited</td></tr>
 <tr><td>In a painting</td><td>Absent</td><td>Present</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>

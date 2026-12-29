@@ -20,7 +20,26 @@ h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:
 h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
 table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
 dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
-.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}</style>
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 6: Thinking, Intelligence and Creativity","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/6-thinking-intelligence-and-creativity/"},{"@type":"ListItem","position":3,"name":"Creative Process","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/creative-process/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Creative Process","description":"13 mapped PYQs, the heaviest in this set: Wallas stages, Csikszentmihalyi’s five steps, Four Ps, Four Cs and investment theory. 13 mapped PYQs. Chapter 6: Thinking, Intelligence and Creativity.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/creative-process/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/creative-process/","keywords":"creativity wallas preparation incubation illumination verification csikszentmihalyi four ps four cs sternberg investment theory mini-c big-c","about":{"@type":"Thing","name":"Creative process and models of creativity"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
 </head>
 <body>
@@ -50,6 +69,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <h2>In depth</h2>
 <p>Creativity research needed both a process story and a map of its territory. Wallas supplied the story — saturation, unconscious recombination, insight, testing — and its incubation stage legitimised rest as part of work rather than absence of it. Csikszentmihalyi’s interviews added evaluation and elaboration, insisting that insight is the midpoint of a long production, not the finish.</p>
 <p>Rhodes’s Four Ps and Kaufman and Beghetto’s Four Cs supplied the map: who, how, where and what, graded from a learner’s private insight to field-changing eminence. NET examines this micro-topic more heavily than any other in the set, almost entirely through sequences and matching, so fixed strings are the preparation.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Wallas's stages of the creative process"><svg viewBox="0 0 720 260" role="img" aria-label="Wallas's stages of the creative process"><title>Wallas's stages of the creative process</title><desc>Figure. Preparation loads the problem, incubation works unconsciously, illumination arrives suddenly, verification tests the idea. Divergent thinking generates; convergent thinking selects.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Preparation</text><text x="120" y="52" class="fig-sm" text-anchor="start">gather information, define the problem</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Incubation</text><text x="166" y="108" class="fig-sm" text-anchor="start">set it aside; unconscious work continues</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Illumination</text><text x="212" y="164" class="fig-sm" text-anchor="start">the insight arrives, often suddenly</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Verification</text><text x="258" y="220" class="fig-sm" text-anchor="start">test, refine, elaborate the idea</text></svg></div><figcaption><b>Wallas's stages of the creative process.</b> Figure. Preparation loads the problem, incubation works unconsciously, illumination arrives suddenly, verification tests the idea. Divergent thinking generates; convergent thinking selects.</figcaption></figure>
 <h2>Wallas and the unconscious interval</h2>
 <p>Graham Wallas (1926) distilled accounts of discovery into four stages. Preparation gathers knowledge and defines the problem through conscious effort. Incubation sets the problem aside while unconscious processes recombine material. Illumination delivers the insight, often suddenly and away from the desk. Verification tests, elaborates and refines the idea into defensible form. Sequence items rotate these four; the fixed order answers them.</p>
 <p>Incubation carries the theory’s weight in NET: the role of the unconscious in creative thinking is incubation, most creative thinking is keyed to this stage, and its definition is not putting deliberate effort into the problem while work continues below awareness. Illumination tempts as the glamorous moment, but the bank consistently rewards the quiet interval before it.</p>
@@ -84,7 +104,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Finding:</strong> Five steps emerged, with evaluation and elaboration following insight.</p>
 <p><strong>Conclusion:</strong> Insight is the middle of creative work, not its end.</p>
 <h2>Distinctions: Four Cs graded</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Four Cs graded"><table>
 <thead><tr><th>Level</th><th>Meaning</th><th>Example</th></tr></thead>
 <tbody>
 <tr><td>Mini-c</td><td>Subjective, personally meaningful</td><td>A learner’s novel insight</td></tr>
@@ -92,7 +112,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <tr><td>Pro-c</td><td>Professional expertise, no eminence</td><td>A working designer’s portfolio</td></tr>
 <tr><td>Big-C</td><td>Eminence, field-changing</td><td>A theory that reorganises a science</td></tr>
 </tbody>
-</table>
+</table></div>
 <h2>Strengths and limitations</h2>
 <h3>Strengths</h3>
 <ul>
