@@ -16,19 +16,26 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sufism/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/integral-yoga/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/pre-independence-psychology/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/indigenization-1980s/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/greek-heritage/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/modern-period/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/schools/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/gestalt-psychology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/behaviorism-school/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cognitive-revolution/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/wundt/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/freud-founding-path/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/epistemology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/positivism/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/existential-phenomenology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/yoga/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/vedas-upanishads/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/jainism-jiva/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/vedanta-darshanas/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/meaning-of-research/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/purpose-of-research/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/research-problems/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/variables/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/hypothesis/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/types-of-variables/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/levels-of-measurement/</loc></url>
@@ -39,9 +46,11 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/mixed-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/observation-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/survey-method/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/questionnaires/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/research-designs/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/field-studies/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cross-cultural-studies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/grounded-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/narrative-research/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/case-studies/</loc></url>
@@ -49,6 +58,8 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/central-tendency/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/dispersion/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/descriptive-inferential-stats/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/mean-median-mode/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/variance-standard-deviation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/normal-curve/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/parametric-tests/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/t-test/</loc></url>
@@ -57,8 +68,13 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/kruskal-wallis-test/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/friedman-test/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/power-analysis/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/effect-size/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-correlation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/biserial-correlation/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/point-biserial-correlation/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/phi-coefficient/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/simple-linear-regression/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/factor-analysis-assumptions/</loc></url>
@@ -74,6 +90,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/main-effects-interaction/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/types-of-psychological-tests/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/item-writing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/item-analysis/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/test-standardisation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/</loc></url>
@@ -91,17 +108,21 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/binet-simon-stanford-binet/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/wechsler-scales/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/rorschach/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/thematic-apperception-test/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/mmpi/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/epq/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/semantic-differential/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/likert-scale/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/computer-based-testing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/thurstone-scaling/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/organisational-testing/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/educational-testing-settings/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/general-sensations/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/specific-sensations/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/receptors/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-processes/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neurons/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neuron-functions/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neural-impulse/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/synaptic-transmission/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neurotransmitters/</loc></url>
@@ -112,15 +133,18 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cerebral-lobes/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/spinal-cord-ans/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neuroplasticity/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/anatomical-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/lesion-techniques/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/chemical-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/eeg/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/scanning-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/glandular-system/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/limbic-system/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/hormonal-regulation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/chromosomal-anomalies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/nature-nurture/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/twin-studies/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/adoption-studies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/hunger/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/thirst/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sleep/</loc></url>
@@ -128,11 +152,13 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/attention-consciousness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/models-of-attention/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-process/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/gestalt-approach-perception/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/perception/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/figure-ground/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/laws-of-organization/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/size-constancy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/shape-constancy/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/colour-constancy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/illusions/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-of-form/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/perception-of-depth/</loc></url>
@@ -142,13 +168,16 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/signal-detection/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/subliminal-perception/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/info-processing-perception/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/perceptual-styles/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/pattern-recognition/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/learning-process/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/hull-learning-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/conditioning/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/classical-conditioning-phenomena/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/extinction-spontaneous-recovery/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/generalisation-discrimination/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/conditioning-procedures/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/instrumental-learning-phenomena/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/instrumental-paradigms/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/instrumental-learning-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/law-of-effect/</loc></url>
@@ -165,6 +194,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/short-term-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/memory/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/long-term-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/declarative-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/episodic-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/semantic-memory/</loc></url>
@@ -173,7 +203,10 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/baddeley-working-memory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/interference-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/retrieval-failure/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/decay-theory-forgetting/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/gestalt-perspective-thinking/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/information-processing-perspective/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/rules-of-concept-formation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/types-of-concepts/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/concept-formation-strategies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/role-of-concepts/</loc></url>
@@ -182,8 +215,12 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-solving-types/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-solving-strategies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/obstacles-to-problem-solving/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/stages-of-problem-solving/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/algorithms/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/heuristics/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/means-end-analysis/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/analogy-problem-solving/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/insight-problem-solving/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/problem-representation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/mental-set-functional-fixedness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/metacognitive-knowledge/</loc></url>
@@ -205,6 +242,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neo-freudian-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-learning-personality/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/trait-and-type/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cognitive-personality-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/humanistic-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/existential-personality/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/allport-trait/</loc></url>
@@ -218,6 +256,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/arousal/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/motivational-cycle/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/motivation-emotion/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/psychoanalytic-motivation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/ethological-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sr-cognitive-motivation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/humanistic-motivation/</loc></url>
@@ -225,17 +264,20 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/curiosity/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sensation-seeking/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/achievement-motivation/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/flow/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/physiological-correlates-emotion/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/james-lange-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cannon-bard-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/schachter-singer/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/lazarus-emotion-theory/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/facial-feedback-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/types-of-conflict/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/stress-coping/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/stress-coping-models/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/type-a-behaviour/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/selye-gas/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cognitive-appraisal-stress/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/mindfulness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/explanatory-styles/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/field-theory-lewin/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-cognition/</loc></url>
@@ -249,14 +291,18 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/helping-and-altruism/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/bystander-effect/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-facilitation/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-loafing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-influence/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/compliance-techniques/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/milgram-obedience/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/zimbardo-prison-experiment/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/aggression/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/frustration-aggression/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-learning-aggression/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/situational-media-aggression/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/group-dynamics/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/leadership-styles/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/leadership-effectiveness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-identity-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/relative-deprivation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/realistic-conflict-theory/</loc></url>
@@ -271,6 +317,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/sensory-motor-development/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cognitive-development-domain/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/language-development/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/emotional-development/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/social-development/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/classification-psychopathology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/neurodevelopmental-disorders/</loc></url>
@@ -284,18 +331,25 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/rebt/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/anxiety-cbt/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/transactional-analysis/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/family-therapy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/therapeutic-goals-techniques/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/motivation-theories-school/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/learning-theories-school/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/educational-achievement-factors/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/counselling-process/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/counselling-skills/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/counselling-techniques/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/basic-counselling-skills/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/gender-psychology/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/disability/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/discrimination/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/poverty-discrimination/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/stigma-marginalisation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/types-of-wellbeing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/eudemonic-wellbeing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/character-strengths/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/resilience/</loc></url>
+  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/post-traumatic-growth/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/health-promoting-behaviours/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/health-compromising-behaviours/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/coronary-heart-disease/</loc></url>
@@ -306,7 +360,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/lessons/cyberbullying/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/post-independence-era/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/1970s-social-issues/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/1980s-indigenization/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/1990s-paradigmatic-concerns/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/1990s-disciplinary-identity-crisis/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/2000s-indian-psychology-in-academia/</loc></url>
@@ -318,9 +371,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/psychoanalytical-psychology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/humanistic-existential-psychology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/transpersonal-psychology-major-schools-and-movements-of-western-psychology/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/cognitive-revolution/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/multiculturalism/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/freud/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/james/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/dilthey/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/experimental-analytical-paradigm/</loc></url>
@@ -328,12 +379,10 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/crisis-in-psychology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/indic-influences-on-modern-psychology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/ontology/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/epistemology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/methodology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/post-positivism/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/critical-perspective/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/social-constructionism/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/existential-phenomenology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/co-operative-enquiry/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/paradigmatic-controversies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/bhagavad-gita/</loc></url>
@@ -345,107 +394,71 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/vidya/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/primacy-of-self-knowledge/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/self-knowledge-in-indian-psychology/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/purpose-of-research/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/dimensions-of-research/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/variables/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/operational-definitions/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/sampling/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/null-and-alternative-hypotheses/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/ethics-in-reporting-research/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/quantitative-research/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/interview/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/questionnaires/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/cross-cultural-studies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/phenomenology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/focus-groups/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/mean-median-and-mode/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/variance-and-standard-deviation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/wilcoxon-signed-rank-test/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/mann-whitney-test/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/power-analysis/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/effect-size/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/product-moment-correlation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/rank-order-correlation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/partial-correlation/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/multiple-correlation/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/point-biserial-correlation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/tetrachoric-correlation/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/phi-coefficient/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/randomized-block-designs/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/latin-square/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/time-series/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/single-subject-designs/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/one-way-anova/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/post-hoc-comparisons/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/item-writing/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/thematic-apperception-test/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/neo-personality-inventory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/staples-scale/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/computer-based-psychological-testing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/clinical-settings/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/educational-settings/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/counseling-settings/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/military-settings/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/career-guidance/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/neuron-functions/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/types-of-neurons/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/neuroplasticity/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/anatomical-methods/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/degeneration-techniques/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/microelectrode-studies/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/muscular-system/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/hormonal-regulation-of-behavior/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/adoption-studies/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/gestalt-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/physiological-approach/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/color-constancy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/applications-of-signal-detection-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/factors-related-to-subliminal-perception/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/culture-and-perception/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/perceptual-styles/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/ecological-perspective-on-perception/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/thorndike-s-learning-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/guthrie-s-learning-theory/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/classical-conditioning-phenomena/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/related-issues-in-classical-conditioning/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/acquisition/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/higher-order-conditioning/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/instrumental-learning-phenomena/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/applications-of-behavior-modification/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/latent-learning/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/discrimination-learning/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/neurophysiology-of-learning/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/long-term-memory/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/decay/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/motivated-forgetting/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/associationism/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/gestalt-perspective/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/feature-integration-model/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/rules-of-concept-formation/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/stages-of-problem-solving/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/means-end-analysis/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/working-backward/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/analogy/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/insight/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/torrance/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/getzels-and-jackson/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/wallach-and-kogan/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/types-of-decision-making/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/biological-determinants/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/socio-cultural-determinants/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/cognitive-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/transpersonal-psychology-approaches-to-personality/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/incentives/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/primary-and-secondary-motives/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/psychoanalytical-approach/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/exploratory-behavior/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/affiliation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/power/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/motivational-competence/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/self-regulation/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/flow/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/lindsley-theory/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/facial-feedback-theory/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/emotion-regulation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/sources-of-conflict/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/type-b-behavior/</loc></url>
@@ -458,7 +471,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/breathing-exercises/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/progressive-muscular-relaxation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/guided-imagery/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/mindfulness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/meditation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/yogasana/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/stress-inoculation-training/</loc></url>
@@ -475,7 +487,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/fundamental-attribution-error/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/actor-observer-bias/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/self-serving-bias/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/social-loafing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/peer-pressure/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/persuasion/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/obedience/</loc></url>
@@ -483,10 +494,7 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/reactance/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/asch-conformity-experiment/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/sherif-s-social-influence-research/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/milgram-obedience-experiment/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/biological-approaches-to-aggression/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/situational-and-media-influences/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/leadership-effectiveness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/minimal-group-experiment/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/balance-theories/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/social-exchange-theory/</loc></url>
@@ -501,7 +509,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/psychoanalytical-theories/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/behavioristic-theories/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/cognitive-theories/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/emotional-development/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/moral-development/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/concept-of-psychopathology/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/mental-status-examination/</loc></url>
@@ -522,16 +529,11 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/dialectic-behavior-therapy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/art-therapy/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/performing-art-therapy/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/family-therapy/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/applications-of-motivation-theories-in-school/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/applications-of-learning-theories-in-school/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/factors-in-educational-achievement/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/teacher-effectiveness/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/needs-for-school-guidance/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/organizational-setup-for-school-guidance/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/school-guidance-techniques/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/poverty/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/disability/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/migration/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/cultural-bias/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/gender-inequality-and-cultural-bias/</loc></url>
@@ -542,7 +544,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/social-suffering/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/child-abuse/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/domestic-violence/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/stigma-and-marginalisation/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/child-abuse-psychological-consequences/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/domestic-violence-psychological-consequences/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/violence/</loc></url>
@@ -553,7 +554,6 @@
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/macro-level-conflict-resolution/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/media-and-conflict-resolution/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/hedonic-wellbeing/</loc></url>
-  <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/post-traumatic-growth/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/hedonic-and-eudemonic-wellbeing/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/lifestyle/</loc></url>
   <url><loc>https://ankitvrsharma.github.io/NET-Psychology/micro-topics/diabetes/</loc></url>
