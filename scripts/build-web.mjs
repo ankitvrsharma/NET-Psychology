@@ -2,7 +2,6 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import contentQuality from '../app/content-quality.js';
 import { buildContentShards } from './build-content-shards.mjs';
-import { generateStaticPages } from './generate-static-pages.mjs';
 
 const { assessLearningContent } = contentQuality;
 
@@ -13,7 +12,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
-const rootDirs = new Set(['assets', 'app', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'micro-topics', 'about', 'privacy', 'terms']);
+const rootDirs = new Set(['assets', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'about', 'privacy', 'terms']);
 
 async function copyTree(from, to, isRoot = true) {
   await mkdir(to, { recursive: true });

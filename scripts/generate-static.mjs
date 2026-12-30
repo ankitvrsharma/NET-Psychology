@@ -1,5 +1,5 @@
-// Static-HTML generator: chapter hubs + lesson pages + micro-topic pages
-// (remaining micro-topics without a lesson). Reads split content data from
+// Static-HTML generator: chapter hubs + lesson pages (every micro-topic
+// has a lesson; micro-topics/ redirect pages were removed 2026-12-30). Reads split content data from
 // assets/data/*.js in the order index.html references them (single source
 // of truth) and writes complete no-JS pages + sitemaps alongside the app.
 // Usage: node generate-static.mjs [appIndexHtml] [outDir]
@@ -21,8 +21,8 @@ const ctx = {console, esc: appEsc};
 vm.createContext(ctx);
 for (const name of dataFiles)
   vm.runInContext(fs.readFileSync(path.join(appDir, 'assets/data', name), 'utf8'), ctx, {filename: name});
-const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS} = ctx;
-for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS}))
+const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS, LEARN_DEPTH} = ctx;
+for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS,LEARN_DEPTH}))
   if (!v) throw new Error(k + ' missing after loading assets/data');
 // visualsHTML lives in the app shell; evaluate it against data globals.
 const vStart = src.indexOf('function dataTableHTML(');
@@ -82,7 +82,7 @@ const lessonByMicroKey = new Map(LESSONS.map(l => [LESSON_MAP[l.id].join('-'), l
 // Batch 2: remaining micro-topics without a full lesson. One canonical page
 // per concept: where a lesson exists the lesson page is canonical and no
 // micro-topic page is generated.
-const microPages = allMicros.filter(m => !lessonByMicroKey.has(m.key));
+const microPages = []; // no micro-topic pages: lesson page is canonical for every micro-topic
 for (const m of microPages)
   if (!CORE_NOTES[m.key] || CORE_NOTES[m.key].length < 3)
     throw new Error('micro-topic missing/thin core note: ' + m.key + ' ' + m.microTitle);
@@ -163,7 +163,7 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <main>
 ${body}
 </main>
-<footer><a href="${base}about/">About</a><a href="${base}privacy/">Privacy Policy</a><a href="${base}terms/">Terms of Service</a><a href="${base}sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="${base}about/">About</a><a href="${base}privacy/">Privacy</a><a href="${base}terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
 `;
@@ -171,7 +171,6 @@ ${body}
 const ul = items => `<ul>\n${items.map(i => `<li>${esc(i)}</li>`).join('\n')}\n</ul>`;
 const paras = items => items.map(p => `<p>${esc(p)}</p>`).join('\n');
 
-// micro-topics/ holds committed redirects; never delete it
 for (const d of ['chapters', 'sitemap', 'lessons', 'about', 'privacy', 'terms']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
 const urls = [`${SITE}/`];
 let topicTotal = 0, microTotal = 0;
@@ -244,8 +243,17 @@ for (const l of ordered) {
   const sections = [];
   sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
   sections.push(`<h2>Summary</h2>\n<p>${esc(l.sum)}</p>\n<h3>Key takeaways</h3>\n${ul(l.take)}`);
+  const ld = LEARN_DEPTH[l.id];
+  if (ld) {
+    if (ld.hook) sections.push(`<h2>Learn</h2>\n<p>${esc(ld.hook)}</p>`);
+    for (const [heading, ...ps] of ld.learn || [])
+      sections.push(`<h3>${esc(heading)}</h3>\n${paras(ps)}`);
+  }
   const visuals = visualsHTML(l);
-  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}${visuals ? '\n' + visuals : ''}`);
+  let depthExtra = '';
+  if (ld) for (const [heading, ...ps] of ld.depth || [])
+    depthExtra += `\n<h3>${esc(heading)}</h3>\n${paras(ps)}`;
+  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}${depthExtra}${visuals ? '\n' + visuals : ''}`);
   for (const sec of l.sec) {
     const [heading, secParas, bullets] = sec;
     sections.push(`<h2>${esc(heading)}</h2>\n${paras(secParas || [])}${bullets && bullets.length ? '\n' + ul(bullets) : ''}`);
@@ -383,9 +391,9 @@ ${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li
 
 // --- Trust pages from existing in-app copy ---
 for (const [slugName, title, descText] of [
-  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, beta limits and contact.'],
+  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, limits and contact.'],
   ['privacy', 'Privacy Policy — UGC NET Psychology', 'Privacy: optional accounts, local progress storage, Supabase sync, no analytics or tracking cookies.'],
-  ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent beta study resource, accuracy limits, official keys, and contact.'],
+  ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent study resource, accuracy limits, official keys, and contact.'],
 ]) {
   const start = src.indexOf(`id="view-${slugName}"`);
   if (start < 0) throw new Error('trust view missing: ' + slugName);
@@ -437,7 +445,7 @@ ${tmicros.map(([mid, mtitle, mpyq]) => {
 }));
 
 // XML sitemap: single file up to 700 URLs, otherwise a sitemap index
-// pointing at per-section files (chapters / lessons / micro-topics).
+// pointing at per-section files (chapters / lessons).
 const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
 ${list.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
@@ -450,8 +458,7 @@ if (urls.length <= 700) {
   const sections = {
     'sitemap-chapters.xml': urls.filter(u => u === `${SITE}/` || u.includes('/chapters/') || u === `${SITE}/sitemap/`),
     'sitemap-lessons.xml': urls.filter(u => u.includes('/lessons/')),
-    'sitemap-micro-topics.xml': urls.filter(u => u.includes('/micro-topics/')),
-  };
+      };
   for (const [file, list] of Object.entries(sections))
     fs.writeFileSync(path.join(outDir, file), urlset(list));
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
