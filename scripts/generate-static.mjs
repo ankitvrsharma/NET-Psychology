@@ -21,8 +21,8 @@ const ctx = {console, esc: appEsc};
 vm.createContext(ctx);
 for (const name of dataFiles)
   vm.runInContext(fs.readFileSync(path.join(appDir, 'assets/data', name), 'utf8'), ctx, {filename: name});
-const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS} = ctx;
-for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS}))
+const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS, LEARN_DEPTH} = ctx;
+for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS,LEARN_DEPTH}))
   if (!v) throw new Error(k + ' missing after loading assets/data');
 // visualsHTML lives in the app shell; evaluate it against data globals.
 const vStart = src.indexOf('function dataTableHTML(');
@@ -244,8 +244,17 @@ for (const l of ordered) {
   const sections = [];
   sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
   sections.push(`<h2>Summary</h2>\n<p>${esc(l.sum)}</p>\n<h3>Key takeaways</h3>\n${ul(l.take)}`);
+  const ld = LEARN_DEPTH[l.id];
+  if (ld) {
+    if (ld.hook) sections.push(`<h2>Learn</h2>\n<p>${esc(ld.hook)}</p>`);
+    for (const [heading, ...ps] of ld.learn || [])
+      sections.push(`<h3>${esc(heading)}</h3>\n${paras(ps)}`);
+  }
   const visuals = visualsHTML(l);
-  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}${visuals ? '\n' + visuals : ''}`);
+  let depthExtra = '';
+  if (ld) for (const [heading, ...ps] of ld.depth || [])
+    depthExtra += `\n<h3>${esc(heading)}</h3>\n${paras(ps)}`;
+  sections.push(`<h2>In depth</h2>\n${paras(book.deep)}${depthExtra}${visuals ? '\n' + visuals : ''}`);
   for (const sec of l.sec) {
     const [heading, secParas, bullets] = sec;
     sections.push(`<h2>${esc(heading)}</h2>\n${paras(secParas || [])}${bullets && bullets.length ? '\n' + ul(bullets) : ''}`);
