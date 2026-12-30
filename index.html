@@ -1331,6 +1331,208 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
   .lesson-meta .bookmark-btn{padding:7px 8px;font-size:12.5px}
   .cycle-step{font-size:10.5px}
 }
+
+/* ================================================================
+   A little colour, from psychology: plum for the mind (Ψ),
+   indigo to learn, amber to revise, teal to practise, sage for
+   mastery, terracotta as the warm highlight. Colour only marks
+   stage, chapter and state — surfaces stay white, text stays
+   ink, layout and content are untouched. Every text/tint pair
+   below is AA (≥4.5:1); tints are grounds, never text.
+   ================================================================ */
+:root{
+  --psy-plum:#5f3485; --psy-plum-soft:#f1e8f7;
+  --psy-indigo:#35479e; --psy-indigo-soft:#e6eaf8;
+  --psy-teal:#0d665c; --psy-teal-soft:#e0f0ec;
+  --psy-amber:#7c4d0d; --psy-amber-soft:#f7ead2;
+  --psy-sage:#2f6034; --psy-sage-soft:#e3efe0;
+  --psy-clay:#9c3d1e; --psy-clay-soft:#fbe9dd;
+  --psy-rose:#96405f; --psy-rose-soft:#f7e6ed;
+  --bg:#f7f6fa; --soft:#f0eef5; --line:#e4e1ec; --line-strong:#cdc7db;
+}
+body{background:var(--bg)}
+::selection{background:#e3d5f2}
+
+/* Brand + chrome: Ψ in plum, a hairline of stage colours */
+.brand-mark{background:linear-gradient(135deg,#243a6b,var(--psy-plum));color:#fff}
+.brand b,.foot-title b{color:var(--psy-plum)}
+header.topbar{position:sticky}
+header.topbar::after,footer.site::before{content:"";position:absolute;left:0;right:0;height:3px;opacity:.5;
+  background:linear-gradient(90deg,var(--psy-indigo) 0 20%,var(--psy-plum) 20% 40%,
+    var(--psy-teal) 40% 60%,#c98a2d 60% 80%,var(--psy-clay) 80% 100%)}
+header.topbar::after{bottom:-1px}
+footer.site{position:relative}
+footer.site::before{top:-1px}
+.nav-link:hover{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.nav-link.active{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.search-btn:hover{border-color:var(--psy-plum);color:var(--psy-plum)}
+.eyebrow{color:var(--psy-plum)}
+.page-head h1::after{content:"";display:block;width:44px;height:4px;border-radius:999px;margin-top:10px;
+  background:linear-gradient(90deg,var(--psy-plum),var(--psy-teal),#c98a2d)}
+
+/* Home hero: a faint Ψ and a few synapse dots behind the words */
+body[data-page="home"] .hero{position:relative;isolation:isolate}
+body[data-page="home"] .hero::after{content:"Ψ";position:absolute;right:1%;top:50%;
+  transform:translateY(-52%);font-family:var(--serif);font-size:230px;line-height:1;
+  color:var(--psy-plum);opacity:.07;z-index:-1;pointer-events:none}
+body[data-page="home"] .hero::before{content:"";position:absolute;left:7%;top:20%;
+  width:7px;height:7px;border-radius:50%;background:var(--psy-teal);opacity:.4;z-index:-1;
+  box-shadow:30px 16px 0 var(--psy-plum),58px -8px 0 #c98a2d,84px 22px 0 var(--psy-clay),22px 44px 0 var(--psy-indigo)}
+body[data-page="home"] .hero-kicker .eyebrow::before{content:"Ψ  ";color:var(--psy-clay)}
+body[data-page="home"] .hero-cta{background:linear-gradient(120deg,var(--blue),var(--psy-plum));border-color:transparent}
+body[data-page="home"] .hero-cta:hover{background:linear-gradient(120deg,var(--accent-dark),#4e2a6e);border-color:transparent}
+
+/* Exam readiness: warm countdown, teal coverage */
+body[data-page="home"] .exam-status-head{background:var(--psy-clay-soft)}
+body[data-page="home"] .net-countdown-copy .eyebrow{color:var(--psy-clay)}
+body[data-page="home"] .net-countdown-copy strong span{color:var(--psy-clay)}
+body[data-page="home"] .syllabus-coverage .eyebrow{color:var(--psy-teal)}
+body[data-page="home"] .syllabus-coverage .coverage-bar i{background:var(--psy-teal)}
+
+/* Daily learning: one tint per stage — learn, revise, practise */
+body[data-page="home"] .daily-focus-card:nth-child(1){background:var(--psy-indigo-soft)}
+body[data-page="home"] .daily-focus-card:nth-child(1) strong,
+body[data-page="home"] .daily-focus-card:nth-child(1) span{color:var(--psy-indigo)}
+body[data-page="home"] .daily-focus-card:nth-child(1):hover{background:#d9e0f4}
+body[data-page="home"] .daily-focus-card:nth-child(2){background:var(--psy-amber-soft)}
+body[data-page="home"] .daily-focus-card:nth-child(2) strong,
+body[data-page="home"] .daily-focus-card:nth-child(2) span{color:var(--psy-amber)}
+body[data-page="home"] .daily-focus-card:nth-child(2):hover{background:#f1dfbc}
+body[data-page="home"] .daily-focus-card:nth-child(2) small{background:#fff;color:var(--psy-amber)}
+body[data-page="home"] .daily-focus-card:nth-child(3){background:var(--psy-teal-soft)}
+body[data-page="home"] .daily-focus-card:nth-child(3) strong,
+body[data-page="home"] .daily-focus-card:nth-child(3) span{color:var(--psy-teal)}
+body[data-page="home"] .daily-focus-card:nth-child(3):hover{background:#cde6df}
+
+/* Quick Learn: plum, with the Ψ resting in the corner */
+body[data-page="home"] .quick-learn-card{position:relative;overflow:hidden;border-color:#ddd0ec}
+body[data-page="home"] .quick-learn-card::after{content:"Ψ";position:absolute;right:14px;bottom:-34px;
+  font-family:var(--serif);font-size:130px;line-height:1;color:var(--psy-plum);opacity:.07;pointer-events:none}
+body[data-page="home"] .quick-learn-card>*{position:relative;z-index:1}
+body[data-page="home"] .quick-learn-type{background:var(--psy-plum-soft);color:var(--psy-plum)}
+body[data-page="home"] .quick-learn-link{color:var(--psy-plum)}
+body[data-page="home"] .quick-learn-secondary strong{color:var(--psy-plum)}
+
+/* Chapters: number tiles cycle the five stage hues */
+.unit-grid .unit-box:nth-child(5n+1) .u{background:var(--psy-indigo-soft);color:var(--psy-indigo)}
+.unit-grid .unit-box:nth-child(5n+2) .u{background:var(--psy-teal-soft);color:var(--psy-teal)}
+.unit-grid .unit-box:nth-child(5n+3) .u{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.unit-grid .unit-box:nth-child(5n+4) .u{background:var(--psy-clay-soft);color:var(--psy-clay)}
+.unit-grid .unit-box:nth-child(5n) .u{background:var(--psy-sage-soft);color:var(--psy-sage)}
+.unit-box:hover,.row-item:hover{background:var(--psy-plum-soft)}
+.row-chev{color:var(--psy-plum)}
+.progress-track i{background:var(--psy-plum)}
+.today-bar i{background:var(--psy-teal)}
+
+/* Learning cycle: each step keeps its colour; done/current win */
+.cycle-step:nth-child(1) .n{background:var(--psy-indigo-soft);color:var(--psy-indigo)}
+.cycle-step:nth-child(2) .n{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.cycle-step:nth-child(3) .n{background:var(--psy-amber-soft);color:var(--psy-amber)}
+.cycle-step:nth-child(4) .n{background:var(--psy-teal-soft);color:var(--psy-teal)}
+.cycle-step:nth-child(5) .n{background:var(--psy-sage-soft);color:var(--psy-sage)}
+.cycle-step.done{color:var(--psy-sage);border-color:#bcd6b8;background:var(--psy-sage-soft)}
+.cycle-step.done .n{background:var(--surface);color:var(--psy-sage)}
+.cycle-step.current{color:var(--psy-plum);border-color:var(--psy-plum);background:var(--psy-plum-soft)}
+.cycle-step.current .n{background:var(--surface);color:var(--psy-plum)}
+.learn-actions .btn:nth-child(1){background:var(--psy-plum);border-color:var(--psy-plum)}
+.learn-actions .btn:nth-child(1):hover{background:#4e2a6e;border-color:#4e2a6e}
+.learn-actions .btn:nth-child(2){background:var(--psy-teal);border-color:var(--psy-teal)}
+.learn-actions .btn:nth-child(2):hover{background:#0a524a;border-color:#0a524a}
+
+/* Inside lessons: quiet tints tell the box types apart */
+.learn-hook{background:var(--psy-plum-soft);border-color:#ddd0ec}
+.objectives{background:var(--psy-indigo-soft)}
+.takeaways,.remember{background:var(--psy-sage-soft)}
+.one-minute{background:var(--psy-amber-soft)}
+.exam-box{background:var(--psy-clay-soft)}
+.misconception{background:var(--psy-rose-soft);border-color:#e8c9d6}
+.mnemonic{background:var(--psy-plum-soft);border-color:#ddd0ec}
+.def-card{background:var(--psy-indigo-soft)}
+.def-card dt{color:var(--psy-indigo)}
+.study-card{background:var(--psy-teal-soft)}
+.study-card dt{color:var(--psy-teal)}
+.support-card{background:var(--psy-plum-soft)}
+.connect,.journey-card{background:var(--psy-clay-soft)}
+.data-table thead th,.compare thead th{background:var(--psy-indigo-soft)}
+.lesson-fig figcaption b{color:var(--psy-plum)}
+.concept-map .cm-unit{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.task .t-stage{color:var(--psy-plum)}
+.hub-tabs button[aria-current="page"]{background:var(--psy-plum-soft);color:var(--psy-plum)}
+.recall-stage{border-color:#ddd0ec;background:#fdfbfe}
+
+@media(max-width:820px){
+  body[data-page="home"] .hero::after{font-size:150px;right:0}
+  body[data-page="home"] .hero::before{left:3%;opacity:.3}
+  body[data-page="home"] .quick-learn-card::after{font-size:96px;bottom:-24px}
+}
+/* ================================================================
+   Little 3D psychology elements: original stylised psychologist
+   figurines and process motifs (brain, neuron, conditioning bell,
+   forgetting curve, perception illusion, inkblot, hierarchy
+   pyramid, Ψ cube), hand-drawn as inline SVG — no external
+   images, no likeness of any real person. Decorative only
+   (aria-hidden, pointer-events none), sized small, and placed in
+   corners, card ends and page heads so layout and content stay
+   as they were. A soft plinth, side shading and a drop shadow
+   give each piece its 3D feel; one gentle float on the hero
+   pair, stilled by prefers-reduced-motion below.
+   ================================================================ */
+.psy-deco{display:inline-flex;flex:none;line-height:0;pointer-events:none}
+.psy-deco svg{width:100%;height:100%;display:block;
+  filter:drop-shadow(0 3px 3px rgba(23,38,63,.16))}
+@keyframes psyFloat{from{transform:translateY(0) rotate(-1deg)}
+  to{transform:translateY(-7px) rotate(1deg)}}
+body[data-page="home"] .psy-hero-l,body[data-page="home"] .psy-hero-r{
+  position:absolute;top:14px;width:96px;height:96px;z-index:1;
+  animation:psyFloat 5s ease-in-out infinite alternate}
+body[data-page="home"] .psy-hero-l{left:6px}
+body[data-page="home"] .psy-hero-r{right:6px;animation-delay:-2.5s}
+body[data-page="home"] .syllabus-coverage{position:relative;padding-right:104px}
+body[data-page="home"] .psy-coverage{position:absolute;right:16px;top:50%;
+  transform:translateY(-50%);width:68px;height:68px}
+body[data-page="home"] .psy-end{display:inline-flex;align-items:center;gap:10px}
+body[data-page="home"] .psy-daily{width:40px;height:40px;transition:transform .16s ease-out}
+body[data-page="home"] .daily-focus-card:hover .psy-daily{transform:translateY(-2px) rotate(-3deg)}
+body[data-page="home"] .quick-learn-end{display:inline-flex;align-items:center;gap:10px}
+body[data-page="home"] .psy-quick{width:44px;height:44px}
+.page-head.has-psy{position:relative;padding-right:96px;min-height:76px}
+.psy-head{position:absolute;right:0;top:-4px;width:80px;height:80px}
+.psy-unit{width:42px;height:42px}
+.lesson{position:relative}
+.psy-lesson{position:absolute;right:0;top:0;width:78px;height:78px}
+.lesson .lesson-title,.lesson .lesson-subtitle,.lesson .standfirst{padding-right:92px}
+.empty{position:relative;padding-right:108px}
+.psy-empty{position:absolute;right:18px;top:16px;width:64px;height:64px}
+.complete-banner,.prov-mastery{position:relative;padding-right:104px}
+.psy-banner{position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:64px;height:64px}
+@media(max-width:1100px){
+  body[data-page="home"] .psy-hero-l,body[data-page="home"] .psy-hero-r{
+    width:74px;height:74px;top:10px}
+}
+@media(max-width:820px){
+  body[data-page="home"] .psy-hero-l,body[data-page="home"] .psy-hero-r{
+    width:50px;height:50px;top:2px}
+  body[data-page="home"] .psy-hero-l{left:0}
+  body[data-page="home"] .psy-hero-r{right:0}
+  body[data-page="home"] .syllabus-coverage{padding-right:94px}
+  body[data-page="home"] .psy-coverage{right:12px;width:60px;height:60px}
+  body[data-page="home"] .psy-daily{width:36px;height:36px}
+  body[data-page="home"] .psy-quick{width:40px;height:40px}
+  .page-head.has-psy{padding-right:72px;min-height:58px}
+  .psy-head{width:60px;height:60px;top:-2px}
+  .psy-unit{width:36px;height:36px}
+  .psy-lesson{width:58px;height:58px}
+  .lesson .lesson-title,.lesson .lesson-subtitle,.lesson .standfirst{padding-right:68px}
+  .empty{padding-right:90px}
+  .psy-empty{right:12px;width:54px;height:54px}
+  .complete-banner,.prov-mastery{padding-right:90px}
+  .psy-banner{right:12px;width:56px;height:56px}
+}
+@media(prefers-reduced-motion:reduce){
+  .psy-deco{animation:none!important;transition:none!important}
+}
+@media print{.psy-deco{display:none!important}}
 </style>
 </head>
 <body data-page="home">
@@ -1356,7 +1558,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- LEARN: CHAPTERS -->
   <div class="view" id="view-chapters"><div class="wrap">
-    <div class="page-head"><h1>Learn</h1>
+    <div class="page-head has-psy"><h1>Learn</h1><span class="psy-deco psy-head" data-psy="fig3" aria-hidden="true"></span>
     <p>Ten chapters in syllabus order. Each topic runs one cycle: learn, recall, then three spaced revisions with practice after each. In-depth material opens only when you need it. <a href="sitemap/">Browse all topics</a></p></div>
     <div class="unit-grid" id="unitGrid"></div>
   </div></div>
@@ -1364,7 +1566,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
   <!-- SEARCH / UNIT RESULTS -->
   <div class="view" id="view-results"><div class="wrap">
     <div class="results-crumbs" id="resultsCrumbs"></div>
-    <div class="page-head"><h1 id="resultsTitle">Results</h1><p id="resultsSub"></p></div>
+    <div class="page-head has-psy"><h1 id="resultsTitle">Results</h1><span class="psy-deco psy-head" data-psy="brain" aria-hidden="true"></span><p id="resultsSub"></p></div>
     <p class="result-count" id="resultsCount" aria-live="polite"></p>
     <div id="bandFilter"></div>
     <div id="resultsBody"></div>
@@ -1375,21 +1577,21 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- PRACTICE -->
   <div class="view" id="view-practice"><div class="wrap">
-    <div class="page-head"><h1>Practise</h1>
+    <div class="page-head has-psy"><h1>Practise</h1><span class="psy-deco psy-head" data-psy="bell" aria-hidden="true"></span>
     <p>Practice accumulates: every micro-topic whose Revision 1 is done joins your practice pool and stays in it, so mixed practice grows topic by topic toward all 553. The PYQ bank and topic sets below stay open any time.</p></div>
     <div id="practiceBody"></div>
   </div></div>
 
   <!-- REVISION -->
   <div class="view" id="view-revision"><div class="wrap">
-    <div class="page-head"><h1>Revise</h1>
+    <div class="page-head has-psy"><h1>Revise</h1><span class="psy-deco psy-head" data-psy="curve" aria-hidden="true"></span>
     <p>Revision follows the forgetting curve: 1 day after recall, then 3 days, then 7. Three revisions, each followed by practice, master a topic. What is due comes first.</p></div>
     <div id="revisionBody"></div>
   </div></div>
 
   <!-- PYQS -->
   <div class="view" id="view-pyqs"><div class="wrap">
-    <div class="page-head"><h1>PYQ bank</h1>
+    <div class="page-head has-psy"><h1>PYQ bank</h1><span class="psy-deco psy-head" data-psy="inkblot" aria-hidden="true"></span>
     <p>2,483 questions from June 2009 to June 2026, every one mapped to a chapter and topic in the syllabus. Answers for the June 2009–December 2011 papers are not verified and count only in the stored-answer score.</p><p class="report-row">Spotted an error in a question or answer? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p></div>
     <p><button class="link-btn" type="button" data-nav="practice">← Practise</button></p>
     <div id="pyqHub"></div>
@@ -1445,27 +1647,27 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- PROGRESS -->
   <div class="view" id="view-progress"><div class="wrap">
-    <div class="page-head"><h1>Progress</h1>
+    <div class="page-head has-psy"><h1>Progress</h1><span class="psy-deco psy-head" data-psy="pyramid" aria-hidden="true"></span>
     <p id="progressSaveNote">Saved on this device. Use Study settings to export a backup.</p></div>
     <div id="progressBody"></div>
   </div></div>
 
   <!-- TODAY -->
   <div class="view" id="view-today"><div class="wrap">
-    <div class="page-head"><h1>Today</h1>
+    <div class="page-head has-psy"><h1>Today</h1><span class="psy-deco psy-head" data-psy="brain" aria-hidden="true"></span>
     <p>One plan for the day. Start at the top — tasks tick themselves as you finish them.</p></div>
     <div id="todayBody"></div>
   </div></div>
 
   <!-- STUDY SETTINGS -->
   <div class="view" id="view-settings"><div class="wrap">
-    <div class="page-head"><h1>Study settings</h1></div>
+    <div class="page-head has-psy"><h1>Study settings</h1><span class="psy-deco psy-head" data-psy="cube" aria-hidden="true"></span></div>
     <div id="adminBody"></div>
   </div></div>
 
   <!-- ABOUT -->
   <div class="view" id="view-about"><div class="wrap info-page">
-    <div class="page-head"><h1>About</h1></div>
+    <div class="page-head has-psy"><h1>About</h1><span class="psy-deco psy-head" data-psy="fig4" aria-hidden="true"></span></div>
     <p>UGC NET Psychology is a free study resource for the NTA UGC NET Psychology paper. It organises the syllabus into chapters, topics and micro-topics, teaches every micro-topic as a full lesson, and maps previous-year questions (PYQs) to the exact part of the syllabus each one tests.</p>
     <h2>What is here</h2>
     <ul>
@@ -1567,7 +1769,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- DAILY PRACTICE -->
   <div class="view" id="view-dailypractice"><div class="wrap">
-    <div class="page-head"><h1>Practise today</h1>
+    <div class="page-head has-psy"><h1>Practise today</h1><span class="psy-deco psy-head" data-psy="fig4" aria-hidden="true"></span>
     <p>Today’s PYQs first, then accumulated practice from every topic whose Revision 1 is done.</p></div>
     <p><button class="link-btn" type="button" data-nav="practice">← Practise</button></p>
     <div id="dailyPracticeBody"></div>
@@ -1575,7 +1777,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- ACTIVE RECALL -->
   <div class="view" id="view-recall"><div class="wrap">
-    <div class="page-head"><h1>Active Recall</h1>
+    <div class="page-head has-psy"><h1>Active Recall</h1><span class="psy-deco psy-head" data-psy="neuron" aria-hidden="true"></span>
     <p>Write what you remember, reveal the answer, rate yourself honestly. The rating sets your next revision.</p></div>
     <p><button class="link-btn" type="button" data-nav="revision">← Revise</button></p>
     <div id="recallBody"></div>
@@ -1583,7 +1785,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- QUICK LEARN -->
   <div class="view" id="view-quicklearn"><div class="wrap">
-    <div class="page-head"><h1>Quick distinctions</h1>
+    <div class="page-head has-psy"><h1>Quick distinctions</h1><span class="psy-deco psy-head" data-psy="illusion" aria-hidden="true"></span>
     <p>The pairs NET swaps in the options, from topics you have studied and the most-asked micro-topics.</p></div>
     <p><button class="link-btn" type="button" data-nav="revision">← Revise</button></p>
     <div id="quickLearnBody"></div>
@@ -1591,7 +1793,7 @@ footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
   <!-- PAPER 1 -->
   <div class="view" id="view-paper1"><div class="wrap info-page">
-    <div class="page-head"><h1>Paper 1</h1></div>
+    <div class="page-head has-psy"><h1>Paper 1</h1><span class="psy-deco psy-head" data-psy="cube" aria-hidden="true"></span></div>
     <p><strong>Not yet built.</strong> Paper 1 will live here as its own area, with its own units, topics and micro-topics. It is deliberately not folded into the Paper 2 units, and no placeholder lessons or questions are shown as if they were real content.</p>
     <p>Until its syllabus structure is verified and its content is written and reviewed, this page stays empty rather than padded. Paper 2 is complete enough to study today:</p>
     <p><button class="btn" type="button" data-nav="chapters">Open Paper 2 chapters</button>
@@ -2935,8 +3137,245 @@ function cardHTML(l){
 }
 function gridHTML(list){return '<div class="grid">'+list.map(cardHTML).join("")+'</div>';}
 function emptyHTML(title,body,btnLabel,btnNav){
-  return '<div class="empty"><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'
+  return '<div class="empty">'+psyDeco("fig3","psy-empty")+'<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'
    +(btnLabel?'<button class="btn" type="button" data-nav="'+btnNav+'">'+esc(btnLabel)+'</button>':'')+'</div>';
+}
+
+/* Little 3D psychology elements (see the .psy-deco CSS layer):
+   original stylised psychologist figurines and process motifs as
+   inline SVG strings. Decorative only — every instance is
+   aria-hidden and pointer-events:none, and none depicts a real
+   person. Static page heads carry data-psy placeholders that
+   fillPsyDeco() paints once at start-up; rendered views call
+   psyDeco() directly. Chapter motifs follow each chapter's
+   subject: emergence, research, testing, biological, learning,
+   cognition, personality/motivation, social, development,
+   emerging areas. */
+var PSY_UNIT=["fig2","curve","inkblot","neuron","bell",
+  "brain","pyramid","fig3","fig1","cube"];
+var PSY_DECO={
+fig1:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="36" cy="65" rx="20" ry="4.5" fill="#5f3485" opacity=".14"/>'
+ +'<ellipse cx="36" cy="63" rx="16" ry="3.6" fill="#ddd0ec"/>'
+ +'<path d="M17 63 C17 50 24 43 36 43 C48 43 55 50 55 63 Z" fill="#6a4396"/>'
+ +'<path d="M36 43 C48 43 55 50 55 63 L36 63 Z" fill="#4e2a6e" opacity=".45"/>'
+ +'<path d="M31 43 L41 43 L36 50 Z" fill="#f1e8f7"/>'
+ +'<rect x="32.5" y="35" width="7" height="9" rx="3" fill="#9c6a44"/>'
+ +'<circle cx="24.5" cy="28" r="3" fill="#b07a52"/><circle cx="47.5" cy="28" r="3" fill="#b07a52"/>'
+ +'<circle cx="36" cy="27" r="12" fill="#b07a52"/>'
+ +'<ellipse cx="42" cy="29" rx="6" ry="9" fill="#9c6a44" opacity=".35"/>'
+ +'<circle cx="36" cy="12.5" r="6" fill="#2e2233"/>'
+ +'<ellipse cx="34" cy="10.5" rx="2.4" ry="1.4" fill="#fff" opacity=".35"/>'
+ +'<path d="M24 28 C23 16 30 14.5 36 14.5 C42 14.5 49 16 48 28 C47 21 43 19 36 19 C29 19 25 21 24 28 Z" fill="#2e2233"/>'
+ +'<ellipse cx="27.5" cy="33.5" rx="2.6" ry="1.5" fill="#d98aa5" opacity=".55"/>'
+ +'<ellipse cx="44.5" cy="33.5" rx="2.6" ry="1.5" fill="#d98aa5" opacity=".55"/>'
+ +'<circle cx="31" cy="28.5" r="4.3" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<circle cx="41" cy="28.5" r="4.3" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<path d="M35.3 28.5 H36.7 M26.7 27.5 L24.8 26.5 M45.3 27.5 L47.2 26.5" stroke="#243a6b" stroke-width="1.7" stroke-linecap="round"/>'
+ +'<circle cx="31" cy="28.5" r="1.1" fill="#241a20"/><circle cx="41" cy="28.5" r="1.1" fill="#241a20"/>'
+ +'<path d="M36 30 q1.5 2 0 3.4" fill="none" stroke="#8a5a38" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<path d="M32.5 35.5 Q36 38 39.5 35.5" fill="none" stroke="#6e3f27" stroke-width="1.6" stroke-linecap="round"/>'
+ +'<polygon points="20,51 36,55 36,65 20,61" fill="#0d665c"/>'
+ +'<polygon points="52,51 36,55 36,65 52,61" fill="#0a524a"/>'
+ +'<polygon points="22.5,52.5 36,56 36,63 22.5,59.5" fill="#fff8ec"/>'
+ +'<polygon points="49.5,52.5 36,56 36,63 49.5,59.5" fill="#f3e8d2"/>'
+ +'<path d="M25 55.5 L33 57.5 M25 58.5 L33 60.5 M39 57.5 L47 55.5 M39 60.5 L47 58.5" stroke="#b9c4d6" stroke-width="1.3" stroke-linecap="round"/>'
+ +'<circle cx="20" cy="57" r="3.4" fill="#b07a52"/><circle cx="52" cy="57" r="3.4" fill="#9c6a44"/>'
+ +'</svg>',
+fig2:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="31" cy="65" rx="19" ry="4.5" fill="#35479e" opacity=".14"/>'
+ +'<ellipse cx="31" cy="63" rx="15" ry="3.6" fill="#d9e0f4"/>'
+ +'<path d="M12 63 C12 50 19 43 30 43 C41 43 48 50 48 63 Z" fill="#35479e"/>'
+ +'<path d="M30 43 C41 43 48 50 48 63 L30 63 Z" fill="#2a3a82" opacity=".5"/>'
+ +'<polygon points="24,43 36,43 30,55" fill="#eef1f8"/>'
+ +'<polygon points="30,46 32.2,50 30,59 27.8,50" fill="#9c3d1e"/>'
+ +'<rect x="26.5" y="35" width="7" height="9" rx="3" fill="#c98d64"/>'
+ +'<circle cx="18.5" cy="28" r="3" fill="#e0ac82"/><circle cx="41.5" cy="28" r="3" fill="#e0ac82"/>'
+ +'<circle cx="30" cy="27" r="12" fill="#e0ac82"/>'
+ +'<ellipse cx="36" cy="29" rx="6" ry="9" fill="#c98d64" opacity=".35"/>'
+ +'<path d="M18 27 C17 15 23 13 30 13 C37 13 43 15 42 27 C41 20 37 17.5 30 17.5 C23 17.5 19 20 18 27 Z" fill="#b9c0cc"/>'
+ +'<path d="M20 29 C20 42 24.5 47 30 47 C35.5 47 40 42 40 29 C38 36.5 34.5 38.5 30 38.5 C25.5 38.5 22 36.5 20 29 Z" fill="#cfd4dd"/>'
+ +'<path d="M30 38.5 C34.5 38.5 38 36.5 40 29 C40 42 35.5 47 30 47 Z" fill="#aeb6c4" opacity=".55"/>'
+ +'<ellipse cx="30" cy="35.8" rx="5" ry="2" fill="#b9c0cc"/>'
+ +'<path d="M27.5 38 Q30 39.5 32.5 38" fill="none" stroke="#8a5a38" stroke-width="1.5" stroke-linecap="round"/>'
+ +'<circle cx="25.5" cy="27" r="4.1" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<circle cx="34.5" cy="27" r="4.1" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<path d="M29.6 27 H30.4" stroke="#243a6b" stroke-width="1.7" stroke-linecap="round"/>'
+ +'<circle cx="25.5" cy="27" r="1.1" fill="#241a20"/><circle cx="34.5" cy="27" r="1.1" fill="#241a20"/>'
+ +'<path d="M22 21.5 Q25.5 20 29 21.5 M31 21.5 Q34.5 20 38 21.5" fill="none" stroke="#8f99a9" stroke-width="2" stroke-linecap="round"/>'
+ +'<path d="M30 28.5 q1.5 2 0 3.4" fill="none" stroke="#b07a52" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<circle cx="50" cy="24" r="3" fill="#fff" stroke="#cdc7db" stroke-width="1.4"/>'
+ +'<circle cx="58" cy="14" r="8" fill="#fff" stroke="#cdc7db" stroke-width="1.4"/>'
+ +'<text x="58" y="18.5" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#5f3485">Ψ</text>'
+ +'</svg>',
+fig3:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="35" cy="65" rx="20" ry="4.5" fill="#9c3d1e" opacity=".14"/>'
+ +'<ellipse cx="35" cy="63" rx="16" ry="3.6" fill="#f3d9c8"/>'
+ +'<path d="M16 63 C16 50 23 43 35 43 C47 43 54 50 54 63 Z" fill="#c05a33"/>'
+ +'<path d="M35 43 C47 43 54 50 54 63 L35 63 Z" fill="#9c3d1e" opacity=".45"/>'
+ +'<path d="M30 43 L40 43 L35 49.5 Z" fill="#fdf3e3"/>'
+ +'<rect x="31.5" y="35" width="7" height="9" rx="3" fill="#68401f"/>'
+ +'<circle cx="23.5" cy="29" r="3" fill="#7c4a2d"/><circle cx="46.5" cy="29" r="3" fill="#7c4a2d"/>'
+ +'<circle cx="35" cy="28" r="11.5" fill="#7c4a2d"/>'
+ +'<ellipse cx="41" cy="30" rx="5.5" ry="8.5" fill="#000" opacity=".16"/>'
+ +'<circle cx="23" cy="23" r="6" fill="#241a20"/><circle cx="27" cy="15.5" r="6.5" fill="#241a20"/>'
+ +'<circle cx="35" cy="12.5" r="7" fill="#241a20"/><circle cx="43" cy="15.5" r="6.5" fill="#241a20"/>'
+ +'<circle cx="47" cy="23" r="6" fill="#241a20"/><circle cx="23.5" cy="31" r="4.6" fill="#241a20"/>'
+ +'<circle cx="46.5" cy="31" r="4.6" fill="#241a20"/>'
+ +'<circle cx="32" cy="10.5" r="1.8" fill="#fff" opacity=".22"/><circle cx="43" cy="13" r="1.5" fill="#fff" opacity=".18"/>'
+ +'<ellipse cx="27" cy="34" rx="2.5" ry="1.4" fill="#d98aa5" opacity=".5"/>'
+ +'<ellipse cx="43" cy="34" rx="2.5" ry="1.4" fill="#d98aa5" opacity=".5"/>'
+ +'<circle cx="30.5" cy="29" r="1.3" fill="#1d120b"/><circle cx="39.5" cy="29" r="1.3" fill="#1d120b"/>'
+ +'<circle cx="31" cy="28.5" r=".45" fill="#fff"/><circle cx="40" cy="28.5" r=".45" fill="#fff"/>'
+ +'<path d="M27.5 25 Q30.5 23.8 33.5 25 M36.5 25 Q39.5 23.8 42.5 25" fill="none" stroke="#241a20" stroke-width="1.7" stroke-linecap="round"/>'
+ +'<path d="M35 30.5 q1.4 1.8 0 3" fill="none" stroke="#5d3719" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<path d="M31 35.5 Q35 39 39 35.5" fill="none" stroke="#3d2417" stroke-width="1.8" stroke-linecap="round"/>'
+ +'<circle cx="23.5" cy="34.5" r="1.5" fill="#e0a32e"/><circle cx="46.5" cy="34.5" r="1.5" fill="#e0a32e"/>'
+ +'<g transform="rotate(8 51 55)"><rect x="41" y="43" width="20" height="25" rx="2.5" fill="#0d665c"/>'
+ +'<rect x="44" y="46.5" width="14" height="18.5" rx="1.5" fill="#fff"/>'
+ +'<rect x="47" y="41" width="8" height="5.5" rx="2" fill="#c98a2d"/>'
+ +'<path d="M46.5 52 H55.5 M46.5 56 H55.5 M46.5 60 H52" stroke="#b9c4d6" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<path d="M52.5 60.5 l2 2 l3.5 -4" fill="none" stroke="#0d665c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>'
+ +'<circle cx="42" cy="59" r="3.4" fill="#7c4a2d"/>'
+ +'</svg>',
+fig4:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="34" cy="65" rx="20" ry="4.5" fill="#2f6034" opacity=".14"/>'
+ +'<ellipse cx="34" cy="63" rx="16" ry="3.6" fill="#d3e4cf"/>'
+ +'<path d="M15 63 C15 50 22 43 34 43 C46 43 53 50 53 63 Z" fill="#4a7d4f"/>'
+ +'<path d="M34 43 C46 43 53 50 53 63 L34 63 Z" fill="#2f6034" opacity=".45"/>'
+ +'<rect x="30.5" y="35" width="7" height="9" rx="3" fill="#a9714b"/>'
+ +'<circle cx="22.5" cy="28" r="3" fill="#c98d64"/><circle cx="45.5" cy="28" r="3" fill="#c98d64"/>'
+ +'<circle cx="34" cy="27" r="12" fill="#c98d64"/>'
+ +'<ellipse cx="40" cy="29" rx="6" ry="9" fill="#a9714b" opacity=".32"/>'
+ +'<circle cx="46" cy="17" r="5.5" fill="#cfd4dd"/>'
+ +'<path d="M22 28 C21 15 28 13.5 34 13.5 C40 13.5 47 15 46 28 C45 20.5 41 18.5 34 18.5 C27 18.5 23 20.5 22 28 Z" fill="#d7dce4"/>'
+ +'<path d="M26 17 Q34 14.5 42 17 M25 20.5 Q34 17.5 43 20.5" fill="none" stroke="#aeb6c4" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<ellipse cx="25.5" cy="33.5" rx="2.6" ry="1.5" fill="#d98aa5" opacity=".5"/>'
+ +'<ellipse cx="42.5" cy="33.5" rx="2.6" ry="1.5" fill="#d98aa5" opacity=".5"/>'
+ +'<circle cx="29" cy="28.5" r="4.3" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<circle cx="39" cy="28.5" r="4.3" fill="#fff" fill-opacity=".14" stroke="#243a6b" stroke-width="1.7"/>'
+ +'<path d="M33.3 28.5 H34.7" stroke="#243a6b" stroke-width="1.7" stroke-linecap="round"/>'
+ +'<circle cx="29" cy="28.5" r="1.1" fill="#241a20"/><circle cx="39" cy="28.5" r="1.1" fill="#241a20"/>'
+ +'<path d="M34 30 q1.5 2 0 3.4" fill="none" stroke="#96613d" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<path d="M30.5 35.5 Q34 38 37.5 35.5" fill="none" stroke="#7c4a2d" stroke-width="1.6" stroke-linecap="round"/>'
+ +'<path d="M24 43 Q34 51 44 43 L44 48.5 Q34 56.5 24 48.5 Z" fill="#e0a32e"/>'
+ +'<path d="M34 47.5 Q39 51 44 48.5 L44 43 Q39 46.5 34 47.5 Z" fill="#c07f1a" opacity=".55"/>'
+ +'<circle cx="51" cy="53" r="9.5" fill="#dff0f2" fill-opacity=".55" stroke="#243a6b" stroke-width="3"/>'
+ +'<path d="M57.5 59.5 L64 66" stroke="#243a6b" stroke-width="4.5" stroke-linecap="round"/>'
+ +'<path d="M45.5 48.5 Q48 45.5 52 45.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>'
+ +'<circle cx="43" cy="59" r="3.4" fill="#c98d64"/>'
+ +'</svg>',
+brain:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="36" cy="62" rx="19" ry="4.2" fill="#96405f" opacity=".14"/>'
+ +'<path d="M20 49 C12 45 12 33 19 29 C18 20 27 14 34 18 C38 12 49 14 51 21 C59 23 61 33 56 38 C60 46 53 53 46 51 C42 56 32 56 29 51 C25 53 21 52 20 49 Z" fill="#d98aa5"/>'
+ +'<path d="M36 16 C38 12 49 14 51 21 C59 23 61 33 56 38 C60 46 53 53 46 51 C42 54 38 55 36 54 Z" fill="#c96b8a" opacity=".65"/>'
+ +'<path d="M36 17 C34 27 38 36 35.5 53" fill="none" stroke="#a34a68" stroke-width="2.2" stroke-linecap="round"/>'
+ +'<path d="M22 30 q5 -4 9 0 q-4 4 -8 2 M24 42 q6 -3 9 1 M44 27 q5 -3 8 1 q-3 4 -8 2 M43 42 q6 -3 9 1" fill="none" stroke="#a34a68" stroke-width="2" stroke-linecap="round"/>'
+ +'<ellipse cx="27" cy="23" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-18 27 23)"/>'
+ +'<circle cx="13" cy="16" r="2.2" fill="#0d665c"/><circle cx="61" cy="14" r="2.6" fill="#5f3485"/>'
+ +'<circle cx="64" cy="50" r="2" fill="#c98a2d"/><circle cx="9" cy="52" r="1.8" fill="#35479e"/>'
+ +'</svg>',
+neuron:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="38" cy="64" rx="22" ry="4" fill="#5f3485" opacity=".12"/>'
+ +'<path d="M20 24 L11 15 M14 19 L8 20 M20 30 L9 30 M15 30 L11 37 M22 20 L18 9 M19 14 L13 10 M27 19 L30 8" stroke="#5f3485" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+ +'<circle cx="10" cy="14" r="2.6" fill="#0d665c"/><circle cx="7" cy="21" r="2.2" fill="#c98a2d"/>'
+ +'<circle cx="8" cy="31" r="2.4" fill="#35479e"/><circle cx="17" cy="8" r="2.4" fill="#96405f"/>'
+ +'<circle cx="31" cy="7" r="2.2" fill="#0d665c"/>'
+ +'<path d="M31 33 C39 37 44 41 52 45" fill="none" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/>'
+ +'<ellipse cx="38" cy="37.5" rx="5.5" ry="4" fill="#0d665c" transform="rotate(24 38 37.5)"/>'
+ +'<ellipse cx="46" cy="42" rx="5.5" ry="4" fill="#12806f" transform="rotate(24 46 42)"/>'
+ +'<path d="M52 45 L61 40 M52 45 L63 47 M52 45 L59 54" stroke="#c98a2d" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+ +'<circle cx="62" cy="39.5" r="3" fill="#9c3d1e"/><circle cx="64" cy="47.5" r="3" fill="#b4552d"/>'
+ +'<circle cx="60" cy="55" r="3" fill="#9c3d1e"/>'
+ +'<circle cx="66" cy="55" r="1.7" fill="#5f3485"/><circle cx="61" cy="62" r="1.5" fill="#0d665c"/>'
+ +'<circle cx="24" cy="28" r="10.5" fill="#6a4396"/>'
+ +'<path d="M24 17.5 A10.5 10.5 0 0 1 24 38.5 A13 13 0 0 0 24 17.5 Z" fill="#4e2a6e" opacity=".5"/>'
+ +'<circle cx="24" cy="28" r="4.6" fill="#d98aa5"/>'
+ +'<ellipse cx="20" cy="22" rx="3.4" ry="2" fill="#fff" opacity=".5" transform="rotate(-24 20 22)"/>'
+ +'</svg>',
+bell:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="36" cy="64" rx="17" ry="4" fill="#c98a2d" opacity=".16"/>'
+ +'<path d="M13 24 Q8 34 13 44 M59 24 Q64 34 59 44" fill="none" stroke="#c98a2d" stroke-width="2.6" stroke-linecap="round"/>'
+ +'<path d="M18.5 28 Q15 34 18.5 40 M53.5 28 Q57 34 53.5 40" fill="none" stroke="#e0a32e" stroke-width="2.2" stroke-linecap="round"/>'
+ +'<circle cx="36" cy="13" r="3.4" fill="#9c3d1e"/>'
+ +'<rect x="33.5" y="15" width="5" height="6" rx="2" fill="#c07f1a"/>'
+ +'<path d="M36 19 C26 19 22 28 22 38 L22 47 L50 47 L50 38 C50 28 46 19 36 19 Z" fill="#e0a32e"/>'
+ +'<path d="M36 19 C46 19 50 28 50 38 L50 47 L36 47 Z" fill="#c07f1a" opacity=".55"/>'
+ +'<ellipse cx="29" cy="31" rx="3.6" ry="8" fill="#fff" opacity=".5" transform="rotate(8 29 31)"/>'
+ +'<rect x="19" y="47" width="34" height="6" rx="3" fill="#c07f1a"/>'
+ +'<rect x="19" y="47" width="17" height="6" rx="3" fill="#e0a32e"/>'
+ +'<circle cx="36" cy="57.5" r="4.6" fill="#9c3d1e"/>'
+ +'<ellipse cx="34.2" cy="55.8" rx="1.6" ry="1.1" fill="#fff" opacity=".55"/>'
+ +'</svg>',
+curve:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="37" cy="64" rx="20" ry="3.8" fill="#35479e" opacity=".12"/>'
+ +'<rect x="17" y="8" width="44" height="46" rx="6" fill="#e6eaf8" transform="rotate(3 39 31)"/>'
+ +'<rect x="11" y="12" width="46" height="46" rx="6" fill="#fff" stroke="#cdc7db" stroke-width="1.6"/>'
+ +'<path d="M19 20 V50 H51" fill="none" stroke="#9aa7bd" stroke-width="2" stroke-linecap="round"/>'
+ +'<path d="M20 21 C24 31 27 35 30 37 L30 29 C33 37 36 40 39 41 L39 35 C42 41 46 43 51 44" fill="none" stroke="#9c3d1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+ +'<circle cx="30" cy="29" r="3" fill="#5f3485"/><circle cx="39" cy="35" r="3" fill="#0d665c"/>'
+ +'<circle cx="20" cy="21" r="3" fill="#c98a2d"/>'
+ +'<ellipse cx="24" cy="17" rx="6" ry="2.2" fill="#fff" opacity=".7"/>'
+ +'</svg>',
+illusion:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="36" cy="63" rx="21" ry="3.8" fill="#35479e" opacity=".12"/>'
+ +'<g transform="rotate(-3 36 36)"><rect x="7" y="13" width="58" height="46" rx="6" fill="#fff" stroke="#cdc7db" stroke-width="1.6"/>'
+ +'<circle cx="21" cy="25" r="2.7" fill="#9aa7bd"/><circle cx="32" cy="36" r="2.7" fill="#9aa7bd"/>'
+ +'<circle cx="21" cy="47" r="2.7" fill="#9aa7bd"/><circle cx="10" cy="36" r="2.7" fill="#9aa7bd"/>'
+ +'<circle cx="13.5" cy="28.5" r="2.7" fill="#9aa7bd"/><circle cx="28.5" cy="43.5" r="2.7" fill="#9aa7bd"/>'
+ +'<circle cx="50" cy="21" r="5.6" fill="#e6eaf8" stroke="#35479e" stroke-width="1.6"/>'
+ +'<circle cx="62" cy="36" r="5.6" fill="#e6eaf8" stroke="#35479e" stroke-width="1.6"/>'
+ +'<circle cx="50" cy="51" r="5.6" fill="#e6eaf8" stroke="#35479e" stroke-width="1.6"/>'
+ +'<circle cx="39" cy="26" r="5.6" fill="#e6eaf8" stroke="#35479e" stroke-width="1.6"/>'
+ +'<circle cx="39" cy="46" r="5.6" fill="#e6eaf8" stroke="#35479e" stroke-width="1.6"/>'
+ +'<circle cx="21" cy="36" r="5" fill="#b4552d"/><circle cx="50" cy="36" r="5" fill="#b4552d"/>'
+ +'<ellipse cx="19.4" cy="34.2" rx="1.7" ry="1.1" fill="#fff" opacity=".55"/>'
+ +'<ellipse cx="48.4" cy="34.2" rx="1.7" ry="1.1" fill="#fff" opacity=".55"/></g>'
+ +'</svg>',
+inkblot:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="37" cy="64" rx="20" ry="3.8" fill="#5f3485" opacity=".12"/>'
+ +'<rect x="18" y="8" width="44" height="48" rx="6" fill="#e6eaf8" transform="rotate(3 40 32)"/>'
+ +'<rect x="12" y="11" width="46" height="48" rx="6" fill="#fff" stroke="#cdc7db" stroke-width="1.6"/>'
+ +'<path d="M35 17 C31 21 24 20 22 26 C20 31 25 33 24 38 C23 44 29 44 30 50 C31 54 35 53 35 48 Z" fill="#5f3485"/>'
+ +'<path d="M35 17 C39 21 46 20 48 26 C50 31 45 33 46 38 C47 44 41 44 40 50 C39 54 35 53 35 48 Z" fill="#4e2a6e"/>'
+ +'<circle cx="27" cy="30" r="2" fill="#fff" opacity=".75"/><circle cx="43" cy="30" r="2" fill="#fff" opacity=".75"/>'
+ +'<circle cx="19" cy="20" r="1.6" fill="#6a4396"/><circle cx="51" cy="20" r="1.6" fill="#6a4396"/>'
+ +'<circle cx="20" cy="50" r="1.3" fill="#96405f"/><circle cx="50" cy="50" r="1.3" fill="#96405f"/>'
+ +'</svg>',
+pyramid:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="38" cy="63" rx="24" ry="4" fill="#5f3485" opacity=".13"/>'
+ +'<polygon points="12,58 60,58 55,50 17,50" fill="#b4552d"/>'
+ +'<polygon points="60,58 66,55 61,47 55,50" fill="#000" opacity=".18"/>'
+ +'<polygon points="17,50 55,50 50.5,42 21.5,42" fill="#d99a26"/>'
+ +'<polygon points="55,50 61,47 56.5,39 50.5,42" fill="#000" opacity=".18"/>'
+ +'<polygon points="21.5,42 50.5,42 46,34 26,34" fill="#4a7d4f"/>'
+ +'<polygon points="50.5,42 56.5,39 52,31 46,34" fill="#000" opacity=".18"/>'
+ +'<polygon points="26,34 46,34 41.5,26 30.5,26" fill="#12806f"/>'
+ +'<polygon points="46,34 52,31 47.5,23 41.5,26" fill="#000" opacity=".18"/>'
+ +'<polygon points="30.5,26 41.5,26 36,15" fill="#6a4396"/>'
+ +'<polygon points="41.5,26 47.5,23 36,15" fill="#000" opacity=".2"/>'
+ +'<path d="M36 15 L30.5 26 M36 15 L24 42" stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>'
+ +'</svg>',
+cube:'<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">'
+ +'<ellipse cx="36" cy="62" rx="19" ry="4" fill="#35479e" opacity=".14"/>'
+ +'<polygon points="36,11 55,21.5 36,32 17,21.5" fill="#8a63b8"/>'
+ +'<polygon points="17,21.5 36,32 36,55 17,44.5" fill="#35479e"/>'
+ +'<polygon points="36,32 55,21.5 55,44.5 36,55" fill="#5f3485"/>'
+ +'<path d="M36 11 L55 21.5 L36 32 L17 21.5 Z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/>'
+ +'<circle cx="26.5" cy="34" r="2.4" fill="#fff" opacity=".85"/>'
+ +'<circle cx="26.5" cy="42" r="2.4" fill="#fff" opacity=".55"/>'
+ +'<text x="45.5" y="46" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#fff">Ψ</text>'
+ +'<ellipse cx="29" cy="17" rx="5" ry="2" fill="#fff" opacity=".45" transform="rotate(-14 29 17)"/>'
+ +'</svg>'
+};
+function psyDeco(kind,cls){
+  return '<span class="psy-deco '+(cls||"")+'" aria-hidden="true">'
+    +(PSY_DECO[kind]||"")+'</span>';
+}
+function fillPsyDeco(){
+  $$("[data-psy]").forEach(function(el){
+    el.innerHTML=PSY_DECO[el.getAttribute("data-psy")]||"";
+  });
 }
 
 /* ================= Views ================= */
@@ -3001,17 +3440,18 @@ function formatDateLong(key){
    ugcnet.nta.nic.in) send no CORS headers, so a browser on this
    static site cannot fetch their pages directly — verified
    30 Dec 2026. Instead this card fetches the same-origin file
-   data:application/json;base64,ewogICJjeWNsZSI6ICJKdW5lIDIwMjciLAogICJzdGF0dXMiOiAibm90LWFubm91bmNlZCIsCiAgInBzeWNob2xvZ3lEYXRlIjogIiIsCiAgInNoaWZ0IjogIiIsCiAgIndpbmRvd0xhYmVsIjogIiIsCiAgImRlZmF1bHREYXRlIjogIjIwMjctMDctMDEiLAogICJsYXN0Q3ljbGVMYWJlbCI6ICJEZWNlbWJlciAyMDI2IiwKICAibGFzdEN5Y2xlV2luZG93IjogIjE04oCTMTggYW5kIDIxIERlY2VtYmVyIDIwMjYiLAogICJsYXN0UHN5Y2hvbG9neURhdGUiOiAiMjAyNi0xMi0xNSIsCiAgImxhc3RTaGlmdCI6ICJTaGlmdCAyICgz4oCTNiBwbSkiLAogICJjaGVja2VkT24iOiAiMjAyNi0xMi0zMCIsCiAgInNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJOVEEgbm90aWNlcyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9udGEuYWMuaW4vTm90aWNlQm9hcmRBcmNoaXZlIgogICAgfSwKICAgIHsKICAgICAgImxhYmVsIjogIlVHQyBORVQgcG9ydGFsIiwKICAgICAgInVybCI6ICJodHRwczovL3VnY25ldC5udGEubmljLmluIgogICAgfQogIF0sCiAgIl9ob3dUb1VwZGF0ZSI6ICJTY2hlZHVsZWQgY2hlY2s6IHJlYWQgaHR0cHM6Ly9udGEuYWMuaW4vTm90aWNlQm9hcmRBcmNoaXZlIGFuZCBodHRwczovL3VnY25ldC5udGEubmljLmluIGZvciBhIFVHQy1ORVQgbm90aWNlIC8gaW5mb3JtYXRpb24gYnVsbGV0aW4gLyBzdWJqZWN0LXdpc2Ugc2NoZWR1bGUgZm9yIHRoZSBjeWNsZSBhYm92ZS4gV2hpbGUgTlRBIGhhcyBub3QgYW5ub3VuY2VkIGRhdGVzLCBrZWVwIHN0YXR1cyBub3QtYW5ub3VuY2VkLCBwc3ljaG9sb2d5RGF0ZSBlbXB0eSwgYW5kIGRlZmF1bHREYXRlIGF0IDEgSnVseSAoSnVuZS9KdWx5IGN5Y2xlKSBvciAxIERlY2VtYmVyIChEZWNlbWJlciBjeWNsZSkg4oCUIHRoZSBob21lIGNhcmQgY291bnRzIGRvd24gdG8gdGhhdCBjbGVhcmx5IGxhYmVsbGVkIGRlZmF1bHQgdGFyZ2V0LiBXaGVuIE5UQSBhbm5vdW5jZXMgZGF0ZXMsIHNldCBzdGF0dXMgdG8gYW5ub3VuY2VkLCBwc3ljaG9sb2d5RGF0ZSB0byB0aGUgUHN5Y2hvbG9neSBleGFtIGRheSAoWVlZWS1NTS1ERCksIHNoaWZ0LCB3aW5kb3dMYWJlbCAoZnVsbCBleGFtIHdpbmRvdyksIGFuZCBjaGVja2VkT24gdG8gdGhlIGNoZWNrIGRhdGU7IHRoZSBhbm5vdW5jZWQgcHN5Y2hvbG9neURhdGUgb3ZlcnJpZGVzIHRoZSBkZWZhdWx0LiBOZXZlciBlbnRlciBhIGd1ZXNzZWQgb3IgdGhpcmQtcGFydHkgZGF0ZSBhcyBwc3ljaG9sb2d5RGF0ZS4gVGhlIGhvbWUgY2FyZCBmZXRjaGVzIHRoaXMgZmlsZSBvbiBldmVyeSBsb2FkLiIKfQo= on every home load; a scheduled
+   assets/data/exam-date.json on every home load; a scheduled
    check of the NTA notice board / UGC NET portal updates that
    one file when NTA announces a date, and the card picks it up
    with no code change. The object below is the baked fallback
    (same content) if that fetch fails. Never put a guessed date
    in psychologyDate: it stays "" until NTA announces it, and an
    announced psychologyDate always overrides the default below.
-   Until then the card counts down to a clearly labelled default
-   target — 1 July for the June/July cycle, 1 December for the
-   December cycle — so learners always have a date to plan
-   against. The default is expected, never presented as official.
+   Until then the card counts down to a default target —
+   1 July for the June/July cycle, 1 December for the December
+   cycle — so learners always have a date to plan against.
+   The default is expected, not official; the card shows only
+   the cycle and the days remaining.
    Checked 30 Dec 2026: December 2026 cycle held 14-18 & 21 Dec
    2026, Psychology 15 Dec Shift 2 (NTA subject-wise schedule,
    19 Nov 2026); June 2027 not announced and not in NTA's exam
@@ -3076,13 +3516,13 @@ function loadNtaExamDate(){
 }
 /* Exam readiness, repository renderNetCountdown structure.
    Countdown priority: the learner's own saved date, then NTA's
-   announced Psychology date, then the labelled default target
+   announced Psychology date, then the default target
    (1 July / 1 December) while NTA has not announced one.
+   Only the cycle and days-to-go are shown.
    Coverage is started micro-topics out of the verified 553. */
 function renderNetCountdown(){
   var root=$("#netCountdown");if(!root)return;
   var started=startedMicroCount(),total=TOTAL_MICROS;
-  var remaining=Math.max(0,total-started);
   var coverage=total?Math.round(started/total*100):0;
   var userDays=examDaysLeft();
   var officialDays=ntaOfficialDays();
@@ -3101,7 +3541,7 @@ function renderNetCountdown(){
       :'<strong class="set-date">Date not announced yet</strong>');
   root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div>'
     +'<div class="net-countdown-copy">'+copyHTML+'</div>'
-    +'<div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong>'
+    +'<div class="syllabus-coverage">'+psyDeco("pyramid","psy-coverage")+'<div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong>'
     +'<div class="coverage-bar" role="progressbar" aria-valuenow="'+coverage+'" aria-valuemin="0" aria-valuemax="100" aria-label="Syllabus coverage"><i style="width:'+coverage+'%"></i></div>'
     +'<span>'+started+' of '+total+' micro-topics started</span></div>'
     +'</div>';
@@ -3112,9 +3552,9 @@ function renderDailyLearning(){
   var wrap=$("#today");if(!wrap)return;
   var dueCount=dueItemsToday().length;
   var cards={
-    learn:'<a class="daily-focus-card" href="#daily-learning" data-nav="today"><strong>LEARN</strong><span>→</span></a>',
-    practice:'<a class="daily-focus-card" href="#daily-practice" data-nav="dailypractice"><strong>PRACTICE</strong><span>→</span></a>',
-    revision:'<a class="daily-focus-card daily-focus-revision" href="#revision" data-nav="revision" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span>→</span></a>'
+    learn:'<a class="daily-focus-card" href="#daily-learning" data-nav="today"><strong>LEARN</strong><span class="psy-end">'+psyDeco("brain","psy-daily")+'<span>→</span></span></a>',
+    practice:'<a class="daily-focus-card" href="#daily-practice" data-nav="dailypractice"><strong>PRACTICE</strong><span class="psy-end">'+psyDeco("bell","psy-daily")+'<span>→</span></span></a>',
+    revision:'<a class="daily-focus-card daily-focus-revision" href="#revision" data-nav="revision" aria-label="Revise '+dueCount+' concepts due now"><strong>REVISE <small>'+dueCount+' DUE</small></strong><span class="psy-end">'+psyDeco("curve","psy-daily")+'<span>→</span></span></a>'
   };
   var sequence=[cards.learn,cards.revision,cards.practice];
   wrap.innerHTML='<section class="study-focus study-focus-enhanced"><div class="study-focus-main"><div class="eyebrow">YOUR DAILY LEARNING</div><p>Choose the next useful action: learn something new, revisit what is due, or test what you know.</p></div><div class="study-focus-actions daily-focus-actions">'+sequence.join("")+'</div></section>';
@@ -3141,7 +3581,7 @@ function renderHomeQuickLearn(){
     if(copy)copy=copy.charAt(0).toUpperCase()+copy.slice(1);
   });
   wrap.innerHTML='<section class="quick-learn-card"><div class="quick-learn-top"><div class="eyebrow">QUICK LEARN</div>'
-    +'<span class="quick-learn-type">CHAPTER '+m.u+'</span></div>'
+    +'<span class="quick-learn-end">'+psyDeco("illusion","psy-quick")+'<span class="quick-learn-type">CHAPTER '+m.u+'</span></span></div>'
     +'<div class="quick-learn-body"><h3>'+esc(title)+'</h3>'
     +'<p>'+esc(copy)+'</p>'
     +(note.length>1?'<p class="quick-learn-secondary"><strong>Remember:</strong> '+esc(note[note.length-1])+'</p>':"")
@@ -3156,9 +3596,9 @@ function renderHome(){
   if(hero){
     if(hasLearnerProgress()){
       var resume=state.reading&&byId(state.reading.lessonId);
-      hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">YOUR NEXT STEP</div></div><h1>KEEP BUILDING KNOWLEDGE YOU CAN RECALL.</h1><p>Learn at your own pace, strengthen recall, revise at the right time, and practice what you know.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" '+(resume?'data-continue="1"':'data-nav="today"')+'><span>CONTINUE LEARNING</span><b>→</b></a></div>';
+      hero.innerHTML=psyDeco("fig1","psy-hero-l")+psyDeco("fig2","psy-hero-r")+'<div class="hero-kicker"><div class="eyebrow">YOUR NEXT STEP</div></div><h1>KEEP BUILDING KNOWLEDGE YOU CAN RECALL.</h1><p>Learn at your own pace, strengthen recall, revise at the right time, and practice what you know.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" '+(resume?'data-continue="1"':'data-nav="today"')+'><span>CONTINUE LEARNING</span><b>→</b></a></div>';
     }else{
-      hero.innerHTML='<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" data-nav="today"><span>START LEARNING</span></a></div>';
+      hero.innerHTML=psyDeco("fig1","psy-hero-l")+psyDeco("fig2","psy-hero-r")+'<div class="hero-kicker"><div class="eyebrow">UGC NET PSYCHOLOGY</div></div><h1>LEARN. RECALL. REVISE.<br>PRACTICE.</h1><p>Learn the concept. Check your recall. Revise it at the right time. Practice when you are ready.</p><div class="hero-actions"><a class="hero-cta" href="#daily-learning" data-nav="today"><span>START LEARNING</span></a></div>';
     }
   }
   renderNetCountdown();
@@ -3188,7 +3628,7 @@ function renderChapters(){
       +'<span class="grow"><span class="t">'+esc(u.s)+'</span>'
       +'<span class="c">'+u.topicCount+' topics · '+u.microCount+' micro-topics · '+u.pyq+' PYQs · '
       +lc+' lesson'+(lc===1?"":"s")+(st?' · '+st+' started':"")+'</span></span>'
-      +'<span class="row-chev" aria-hidden="true">›</span></button>';
+      +psyDeco(PSY_UNIT[u.n-1],"psy-unit")+'<span class="row-chev" aria-hidden="true">›</span></button>';
   }).join("");
 }
 
@@ -3466,7 +3906,7 @@ function openPending(m){
      '<button data-unit="'+u.n+'">Chapter '+u.n+': '+esc(u.s)+'</button>',
      '<button data-topic="'+m.u+'-'+m.t+'">'+esc(shortTaxonomyTitle(m.tt))+'</button>',
      '<span aria-current="page">'+esc(shortTaxonomyTitle(m.mt))+'</span>'])
-   +'<article class="lesson">'
+   +'<article class="lesson">'+psyDeco(PSY_UNIT[m.u-1],"psy-lesson")
    +'<h1 class="lesson-title">'+esc(shortTaxonomyTitle(m.mt))+'</h1>'
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
    +'<div class="lesson-meta"><span class="meta-main">Chapter '+m.u+' · ~'+noteMins+' min</span>'
@@ -3900,7 +4340,7 @@ function openLesson(id,scrollTo){
    '<nav class="crumbs" aria-label="Breadcrumb"><button data-nav="home">Home</button><span>›</span>'
    +'<button data-unit="'+l.unit+'">Chapter '+l.unit+': '+esc(u.s)+'</button><span>›</span>'
    +'<button data-topic="'+l.unit+'-'+l.topicId+'">'+esc(shortTaxonomyTitle(l.topic))+'</button><span>›</span><span aria-current="page">'+esc(shortTaxonomyTitle(l.micro))+'</span></nav>'
-   +'<article class="lesson">'
+   +'<article class="lesson">'+psyDeco(PSY_UNIT[l.unit-1],"psy-lesson")
    +'<h1 class="lesson-title">'+esc(lessonShortTitle(l))+'</h1>'
    +(lessonSubtitle(l)?'<p class="lesson-subtitle">'+esc(lessonSubtitle(l))+'</p>':"")
    +'<p class="standfirst">'+esc(l.sum)+'</p>'
@@ -4919,7 +5359,7 @@ function refreshTodayUI(){
 }
 function completeBannerHTML(plan){
   var streak=currentStreak();
-  return '<div class="complete-banner"><h2>Today complete ✓</h2>'
+  return '<div class="complete-banner">'+psyDeco("brain","psy-banner")+'<h2>Today complete ✓</h2>'
     +'<p>Streak: '+streak+' day'+(streak===1?"":"s")+'. New plan after midnight.</p></div>';
 }
 function renderToday(){
@@ -6286,7 +6726,7 @@ function provisionalMastery(l){
 }
 function provisionalMasteryHTML(l){
   var m=provisionalMastery(l);
-  return '<section class="prov-mastery" aria-label="Mastery">'
+  return '<section class="prov-mastery" aria-label="Mastery">'+psyDeco("pyramid","psy-banner")
    +'<h2>Mastery: '+esc(m.label)+'</h2>'
    +'<p class="row-note">A topic is mastered after learning, active recall, and '
    +'three spaced revisions — 1, 3 and 7 days — each followed by practice. '
@@ -7799,6 +8239,7 @@ applyMissedRevisionRules();
 initMobileNavigation();
 applyDisplaySettings();
 ensureTodayPlan();
+fillPsyDeco();
 renderHome();
 loadNtaExamDate();
 
