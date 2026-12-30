@@ -482,7 +482,47 @@ async function runTests() {
   assert.equal(feedbackStore[1].status, 'dismissed', 'Second report must be marked dismissed.');
 
   assert.equal(alerts.length, 0, 'No alerts should have been raised during tests: ' + alerts.join('; '));
-  console.log('Admin workbench tests passed: 7 pools, quickCards, NEEDS_REVISION filter/reset, 5 rapid verification writes, 7-pool PR editors, and Learner Error Reports triage.');
+
+  // 5. Verify learner verification badge helpers in app/runtime.js and SW adminRead bypass in sw.js
+  const runtimeSource = fs.readFileSync(path.join(root, 'app/runtime.js'), 'utf8');
+  assert.match(runtimeSource, /fetchJSON\('data\/verification-state\.json'/, 'The learner runtime must lazily fetch data/verification-state.json for verification badges.');
+  assert.match(runtimeSource, /loadVerificationState\(\)\.catch\(\(\)=>\{\}\);/, 'loadStudyData must load verification-state.json lazily and fail gracefully when offline or missing.');
+  assert.match(runtimeSource, /learnerVerificationTag\('microtopics',k\)/, 'micro() must render learner verification badges.');
+  assert.match(runtimeSource, /learnerVerificationTag\('deepDive',k\)/, 'deepDive() must render learner verification badges.');
+  assert.match(runtimeSource, /learnerVerificationTag\('activeRecall',k\)/, 'activeRecall() must render learner verification badges.');
+  assert.match(runtimeSource, /learnerVerificationTag\('questions',q\.id\)/, 'mcqHTML() must render learner verification badges.');
+  assert.match(runtimeSource, /learnerVerificationLabel\('quickCards',quick\.id\)/, 'renderQuickLearn() must render learner verification badges for quickCards.');
+
+  const labelFnMatch = runtimeSource.match(/function learnerVerificationLabel\(type,id\)\{[\s\S]*?\n\}/);
+  const tagFnMatch = runtimeSource.match(/function learnerVerificationTag\(type,id\)\{[\s\S]*?\n\}/);
+  assert.ok(labelFnMatch && tagFnMatch, 'Expected learnerVerificationLabel and learnerVerificationTag definitions in app/runtime.js.');
+  const badgeCtx = {
+    VERIFICATION_STATE: {
+      schema_version: 3,
+      items: {
+        microtopics: { '1-1-1': 'EXPERT VERIFIED', '1-1-2': 'VERIFIED', '1-1-3': 'NEEDS_REVISION', '1-1-4': 'AI REVIEWED' },
+        questions: { 'Q1': 'EXPERT VERIFIED' },
+        quickCards: { '1-1-1|CORE IDEA': 'VERIFIED' }
+      }
+    },
+    esc: s => String(s ?? ''),
+    String
+  };
+  vm.runInNewContext(labelFnMatch[0] + '\n' + tagFnMatch[0], badgeCtx);
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-1')", badgeCtx), 'EXPERT VERIFIED');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-2')", badgeCtx), 'VERIFIED');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-3')", badgeCtx), '', 'NEEDS_REVISION must never be exposed to learners.');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '1-1-4')", badgeCtx), '', 'AI REVIEWED must never be exposed to learners.');
+  assert.equal(vm.runInNewContext("learnerVerificationLabel('microtopics', '9-9-9')", badgeCtx), '', 'Unverified items must render no label.');
+  assert.match(vm.runInNewContext("learnerVerificationTag('questions', 'Q1')", badgeCtx), /learner-verification-badge[^>]*>EXPERT VERIFIED</);
+  assert.match(vm.runInNewContext("learnerVerificationTag('quickCards', '1-1-1|CORE IDEA')", badgeCtx), /learner-verification-badge[^>]*>VERIFIED</);
+  assert.doesNotMatch(vm.runInNewContext("learnerVerificationTag('microtopics', '1-1-3')", badgeCtx), /NEEDS_REVISION|learner-verification-badge/, 'NEEDS_REVISION must never render a visible learner badge.');
+
+  const swSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(swSource, /url\.searchParams\.has\('adminRead'\)/, 'sw.js must bypass cache for adminRead requests.');
+  assert.match(swSource, /\b(?:req|request)\.cache\s*===\s*'no-store'/, 'sw.js must bypass cache for no-store requests.');
+
+  console.log('Admin workbench tests passed: 7 pools, quickCards, NEEDS_REVISION filter/reset, 5 rapid verification writes, 7-pool PR editors, Learner Error Reports triage, learner badges, and SW adminRead bypass.');
 }
 
 runTests().catch(err => {
