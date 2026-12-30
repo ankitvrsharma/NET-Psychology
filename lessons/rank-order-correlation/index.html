@@ -65,9 +65,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Resists outliers.</li>
 <li>Ranking discards interval information.</li>
 </ul>
+<h2>Learn</h2>
+<p>Ranks in, rho out; monotonic is enough: Spearman prices consistent direction, straight line or not.</p>
+<h3>Pearson on ranks</h3>
+<p>Spearman&#39;s rank-order correlation is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships. Ranking discards interval information, buying robustness.</p>
+<h3>Outliers and curves</h3>
+<p>It resists outliers and captures any consistently increasing or decreasing relationship, linear or not — monotonic enough. Pearson would understate a curved but consistent relation; rho captures it.</p>
+<h3>Ties</h3>
+<p>Tied ranks take average ranks, with correction when ties are many.</p>
 <h2>In depth</h2>
 <p>Order association measured. Curve and outlier resistant. Power traded for robustness.</p>
 <p>NET examines: Formula with d differences. Monotonic, not necessarily linear. Trap: rho preferred with clean interval data.</p>
+<h3>Kendall&#39;s tau</h3>
+<p>Tau counts concordant against discordant pairs, an alternative rank correlation.</p>
+<h3>Choice rule</h3>
+<p>Interval and linear: Pearson. Ordinal, skewed or monotonic: Spearman.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Rank transformation"><svg viewBox="0 0 720 260" role="img" aria-label="Rank transformation"><title>Rank transformation</title><desc>Figure. Scores become ranks; monotonic order association measured, outliers capped.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Scores</text><text x="120" y="52" class="fig-sm" text-anchor="start">ranked</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Relation</text><text x="166" y="108" class="fig-sm" text-anchor="start">monotonic</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Outliers</text><text x="212" y="164" class="fig-sm" text-anchor="start">capped</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Cost</text><text x="258" y="220" class="fig-sm" text-anchor="start">interval lost</text></svg></div><figcaption><b>Rank transformation.</b> Figure. Scores become ranks; monotonic order association measured, outliers capped.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Choice sorter"><table class="data-table"><caption>Choice sorter</caption><thead><tr><th scope="col">Situation</th><th scope="col">Coefficient</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row">Ordinal ratings</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Ranks native</td></tr><tr><th scope="row">Curved monotonic</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Direction consistent</td></tr><tr><th scope="row">Interval linear clean</th><td data-label="Coefficient">Pearson</td><td data-label="Reason">Power retained</td></tr><tr><th scope="row">Extreme outliers</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Influence capped</td></tr></tbody></table></div>
 <h2>Rank transformation</h2>
 <p>Replace scores with ranks, compute Pearson on ranks: association of orderings. Formula without ties: rho = 1 − 6Σd²/[n(n²−1)], d difference between paired ranks. Ties require correction/averaged ranks.</p>
