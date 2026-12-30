@@ -42,6 +42,7 @@ const esc = s => { let t = String(s), prev; do { prev = t; t = t.replace(/<[^>]*
 const slug = s => s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const firstSentence = s => { const m = String(s).match(/^[^.!?]+[.!?]/); return (m ? m[0] : String(s)).trim(); };
 const trunc = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
+const pyqLabel = n => n === 1 ? '1 PYQ' : `${n} PYQs`;
 const bandLabel = b => ({A:'Asked 8+ times',B:'Asked 4–7 times',C:'Asked 2–3 times',D:'Asked once',none:'Not asked yet'}[b] || 'Not asked yet');
 
 // Taxonomy lookup: micro key "chapter-topic-micro" -> context
@@ -162,7 +163,7 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <main>
 ${body}
 </main>
-<footer><a href="${base}#about">About</a><a href="${base}#privacy">Privacy Policy</a><a href="${base}#terms">Terms of Service</a><a href="${base}sitemap/">Sitemap</a></footer>
+<footer><a href="${base}about/">About</a><a href="${base}privacy/">Privacy Policy</a><a href="${base}terms/">Terms of Service</a><a href="${base}sitemap/">Sitemap</a></footer>
 </body>
 </html>
 `;
@@ -170,7 +171,8 @@ ${body}
 const ul = items => `<ul>\n${items.map(i => `<li>${esc(i)}</li>`).join('\n')}\n</ul>`;
 const paras = items => items.map(p => `<p>${esc(p)}</p>`).join('\n');
 
-for (const d of ['chapters', 'sitemap', 'lessons', 'micro-topics']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
+// micro-topics/ holds committed redirects; never delete it
+for (const d of ['chapters', 'sitemap', 'lessons', 'about', 'privacy', 'terms']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
 const urls = [`${SITE}/`];
 let topicTotal = 0, microTotal = 0;
 const chapterLinks = [];
@@ -195,7 +197,7 @@ ${tmicros.map(([mid, mtitle, mpyq]) => {
     const key = `${n}-${tid}-${mid}`;
     const l = lessonByMicroKey.get(key);
     const name = `<a href="../../${canonicalHrefFor(key)}">${esc(mtitle)}</a>`;
-    return `<li>${name}${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}${l ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
+    return `<li>${name}${mpyq ? ` <span class="pyq">(${pyqLabel(mpyq)})</span>` : ''}${l ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
   }).join('\n')}
 </ul>
 </section>`).join('\n');
@@ -204,7 +206,7 @@ ${tmicros.map(([mid, mtitle, mpyq]) => {
 <section>
 <h2>Lessons in this chapter</h2>
 <ul>
-${lessons.map(l => `<li><a href="../../${lessonHref(l)}">${esc(conceptOf(l))}</a>${l._ctx.pyq ? ` <span class="pyq">(${l._ctx.pyq} PYQs)</span>` : ''}</li>`).join('\n')}
+${lessons.map(l => `<li><a href="../../${lessonHref(l)}">${esc(conceptOf(l))}</a>${l._ctx.pyq ? ` <span class="pyq">(${pyqLabel(l._ctx.pyq)})</span>` : ''}</li>`).join('\n')}
 </ul>
 </section>` : '';
 
@@ -213,7 +215,6 @@ ${lessons.map(l => `<li><a href="../../${lessonHref(l)}">${esc(conceptOf(l))}</a
 <p class="meta">${topics.length} topics &middot; ${micros} micro-topics &middot; ${lessons.length} lessons &middot; ${pyq} mapped previous-year questions</p>
 <p>${esc(desc)}</p>
 <p><a class="cta" href="../../#learn">Study this chapter in the app</a></p>
-${lessonHtml}
 ${topicHtml}`;
   fs.writeFileSync(path.join(dir, 'index.html'), page({
     title: `${title} — UGC NET Psychology Notes & PYQs`,
@@ -234,7 +235,7 @@ for (const l of ordered) {
   urls.push(canonical);
   const conceptClash = LESSONS.some(x => x.id !== l.id && conceptOf(x).toLowerCase() === concept.toLowerCase());
   const title = `${concept}${conceptClash && subtitle ? ': ' + subtitle : ''} — UGC NET Psychology | Notes & PYQs`;
-  const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped PYQs. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
+  const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped ${ctx.pyq === 1 ? 'PYQ' : 'PYQs'}. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
   const siblings = byChapter.get(ctx.chapter);
   const pos = siblings.indexOf(l);
   const prev = siblings[pos - 1], next = siblings[pos + 1];
@@ -279,7 +280,7 @@ for (const l of ordered) {
 
   const body = `<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../${chapterHref(ctx.chapter, ctx.chapterTitle)}">Chapter ${ctx.chapter}: ${esc(ctx.chapterTitle)}</a> &rsaquo; ${esc(concept)}</p>
 <h1>${esc(concept)}</h1>
-${subtitle ? `<p class="meta">${esc(subtitle)}</p>\n` : ''}<p class="meta">Chapter ${ctx.chapter} &middot; ${esc(ctx.topicTitle)} &middot; ${esc(ctx.microTitle)} &middot; ${deep.mins || l.mins} min lesson &middot; ${ctx.pyq} mapped PYQs (${bandLabel(ctx.band).toLowerCase()})</p>
+${subtitle ? `<p class="meta">${esc(subtitle)}</p>\n` : ''}<p class="meta">Chapter ${ctx.chapter} &middot; ${esc(ctx.topicTitle)} &middot; ${esc(ctx.microTitle)} &middot; ${deep.mins || l.mins} min lesson &middot; ${pyqLabel(ctx.pyq)} mapped (${bandLabel(ctx.band).toLowerCase()})</p>
 <p>${esc(l.desc)}</p>
 <p><a class="cta" href="../../#lesson/${esc(l.id)}">Open this lesson in the app</a><a class="cta" href="../../#lesson/${esc(l.id)}">Practise its ${ctx.pyq} PYQs</a></p>
 ${sections.join('\n')}
@@ -351,8 +352,8 @@ ${bullets.length ? ul(bullets) : ''}
 <p>${esc(oneLine)}</p>
 <h2>Where this sits</h2>
 <p>${esc(m.topicTitle)} is part of Chapter ${m.chapter}: ${esc(m.chapterTitle)}. ${esc(m.topicExpl || '')}</p>
-${topicLessons.length ? `<h2>Lessons in this topic</h2>\n<ul>\n${topicLessons.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(canonicalNameFor(x.key))}</a>${x.pyq ? ` <span class="pyq">(${x.pyq} PYQs)</span>` : ''}</li>`).join('\n')}\n</ul>` : ''}
-${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(x.microTitle)}</a>${x.pyq ? ` <span class="pyq">(${x.pyq} PYQs)</span>` : ''}${lessonByMicroKey.has(x.key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`).join('\n')}\n</ul>` : ''}
+${topicLessons.length ? `<h2>Lessons in this topic</h2>\n<ul>\n${topicLessons.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(canonicalNameFor(x.key))}</a>${x.pyq ? ` <span class="pyq">(${pyqLabel(x.pyq)})</span>` : ''}</li>`).join('\n')}\n</ul>` : ''}
+${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li><a href="../../${canonicalHrefFor(x.key)}">${esc(x.microTitle)}</a>${x.pyq ? ` <span class="pyq">(${pyqLabel(x.pyq)})</span>` : ''}${lessonByMicroKey.has(x.key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`).join('\n')}\n</ul>` : ''}
 <nav class="prevnext">
 <span>${prev ? `&larr; <a href="../../${canonicalHrefFor(prev.key)}">${esc(prev.microTitle)}</a>` : ''}</span>
 <span>${next ? `<a href="../../${canonicalHrefFor(next.key)}">${esc(next.microTitle)}</a> &rarr;` : ''}</span>
@@ -379,6 +380,35 @@ ${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li
   microBytes += Buffer.byteLength(html);
 }
 
+
+// --- Trust pages from existing in-app copy ---
+for (const [slugName, title, descText] of [
+  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, beta limits and contact.'],
+  ['privacy', 'Privacy Policy — UGC NET Psychology', 'Privacy: optional accounts, local progress storage, Supabase sync, no analytics or tracking cookies.'],
+  ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent beta study resource, accuracy limits, official keys, and contact.'],
+]) {
+  const start = src.indexOf(`id="view-${slugName}"`);
+  if (start < 0) throw new Error('trust view missing: ' + slugName);
+  const innerStart = src.indexOf('>', src.indexOf('info-page', start)) + 1;
+  const end = src.indexOf('\n  <!-- ', start);
+  let body = src.slice(innerStart, end).replace(/\s*<\/div><\/div>\s*$/, '');
+  body = body
+    .replace(/href="#about"/g, 'href="../about/"')
+    .replace(/href="#privacy"/g, 'href="../privacy/"')
+    .replace(/href="#terms"/g, 'href="../terms/"')
+    .replace(/<div class="info-actions">[\s\S]*?<\/div>/, '<p><a class="cta" href="../">Open the app</a><a class="cta" href="../sitemap/">Browse all topics</a></p>')
+    .replace(/<button class="link-btn" type="button" data-nav="settings">Study settings<\/button>/g, 'Study settings in the app');
+  const canonical = `${SITE}/${slugName}/`;
+  urls.push(canonical);
+  const dir = path.join(outDir, slugName);
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(path.join(dir, 'index.html'), page({
+    title, desc: descText, canonical, base: '../',
+    body: `<p class="crumb"><a href="../">Home</a> &rsaquo; ${esc(title.split(' — ')[0])}</p>\n${body}`,
+    jsonld: {'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical}
+  }));
+}
+
 // Human HTML sitemap: chapters with topics and every micro-topic nested
 const smDir = path.join(outDir, 'sitemap');
 fs.mkdirSync(smDir, {recursive: true});
@@ -389,6 +419,7 @@ fs.writeFileSync(path.join(smDir, 'index.html'), page({
   canonical: `${SITE}/sitemap/`,
   body: `<p class="crumb"><a href="../">Home</a> &rsaquo; Sitemap</p>
 <h1>Sitemap</h1>
+<p><a href="../about/">About</a> &middot; <a href="../privacy/">Privacy Policy</a> &middot; <a href="../terms/">Terms of Service</a></p>
 ${SYLLABUS.map(([n, title, , pyq, , topics]) => {
     const lessons = byChapter.get(n) || [];
     const micros = topics.reduce((a, t) => a + t[5].length, 0);
@@ -397,7 +428,7 @@ ${topics.map(([tid, ttitle, , , , tmicros]) => `<h3>${esc(ttitle)}</h3>
 <ul>
 ${tmicros.map(([mid, mtitle, mpyq]) => {
       const key = `${n}-${tid}-${mid}`;
-      return `<li><a href="../${canonicalHrefFor(key)}">${esc(mtitle)}</a>${mpyq ? ` <span class="pyq">(${mpyq} PYQs)</span>` : ''}${lessonByMicroKey.has(key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
+      return `<li><a href="../${canonicalHrefFor(key)}">${esc(mtitle)}</a>${mpyq ? ` <span class="pyq">(${pyqLabel(mpyq)})</span>` : ''}${lessonByMicroKey.has(key) ? ' <span class="pyq">· lesson</span>' : ''}</li>`;
     }).join('\n')}
 </ul>`).join('\n')}`;
   }).join('\n')}`,
