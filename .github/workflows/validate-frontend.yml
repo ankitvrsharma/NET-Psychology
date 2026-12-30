@@ -48,6 +48,11 @@ jobs:
           set -euo pipefail
           find . -type f \( -name "*.js" -o -name "*.mjs" \) -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./www/*" -print0 |
             xargs -0 -n1 node --check
+      - name: Check runtime for undeclared identifiers (ESLint no-undef)
+        run: |
+          npx --yes eslint --no-config-lookup --rule 'no-undef: error' \
+            --global window,document,localStorage,sessionStorage,location,navigator,fetch,URL,URLSearchParams,setTimeout,setInterval,clearInterval,console \
+            app/runtime.js
       - name: Check content automation Python syntax
         run: |
           python -m py_compile scripts/source_to_content.py scripts/validate_content.py scripts/reconcile_pyq_yield.py scripts/test_reconcile_pyq_yield.py scripts/sync_documentation.py scripts/prepare_chatgpt_packet.py scripts/import_chatgpt_response.py scripts/test_chatgpt_pipeline.py

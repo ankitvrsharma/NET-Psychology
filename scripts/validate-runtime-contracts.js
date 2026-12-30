@@ -766,9 +766,212 @@ async function runServiceWorkerContractTests() {
   assert.ok(fetchCalls.every(call => call.cacheMode === 'no-store'), 'Preview requests must use cache: no-store.');
 }
 
+async function runMicroAndPoolContractTests() {
+  const unitShardPathFn = runtime.match(/function unitShardPath\([\s\S]*?\n\}/)?.[0];
+  const fetchJsonFn = runtime.match(/async function fetchJSON\([\s\S]*?\n\}/)?.[0];
+  const loadPoolFn = runtime.match(/async function loadPool\([\s\S]*?\n\}/)?.[0];
+  const loadUnitShardFn = runtime.match(/async function loadUnitShard\([\s\S]*?\n\}/)?.[0];
+  const microFn = runtime.match(/function micro\(\)\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(unitShardPathFn && fetchJsonFn && loadPoolFn && loadUnitShardFn && microFn, 'Expected pool loader helpers and micro() in app/runtime.js.');
+
+  function createMicroContext(options = {}) {
+    const query = new URLSearchParams(options.query || 'unit=1&topic=1&micro=1');
+    const events = [];
+    const progressStore = { ...(options.progress || {}) };
+    let renderedHtml = '';
+    let toggleHandler = null;
+    const deepBody = { innerHTML: '' };
+    const deepDetails = {
+      dataset: { deepLoaded: options.deepAlreadyLoaded ? '1' : '' },
+      open: false,
+      addEventListener(type, fn) {
+        if (type === 'toggle') toggleHandler = fn;
+      },
+      querySelector(sel) {
+        return sel === '[data-deep-dive-body]' ? deepBody : null;
+      }
+    };
+    const rootEl = {
+      get innerHTML() {
+        return renderedHtml;
+      },
+      set innerHTML(val) {
+        events.push('innerHTML');
+        if (options.throwOnInnerHTML) throw new Error('Simulated DOM render failure');
+        renderedHtml = String(val);
+      },
+      querySelector(sel) {
+        if (sel === '.micro-support-details') return renderedHtml.includes('micro-support-details') ? deepDetails : null;
+        return null;
+      }
+    };
+    const u = { id: 1, title: 'Emergence of Psychology' };
+    const t = { id: 1, title: 'Historical Foundations' };
+    const m1 = { id: '1-1-1', title: 'Structuralism', expert_explanation: 'Structuralism analyzes consciousness into basic elements.', key_points: ['Wundt', 'Introspection'], application_question: 'How did structuralism study experience?' };
+    const m2 = { id: '1-1-2', title: 'Functionalism', expert_explanation: 'Functionalism focuses on the adaptive purpose of mental processes.' };
+    const m3 = { id: '1-1-3', title: 'Behaviorism', expert_explanation: 'Behaviorism studies observable behavior.' };
+    const allItems = [
+      { u, t, m: m1, k: '1-1-1' },
+      { u, t, m: m2, k: '1-1-2' },
+      { u, t, m: m3, k: '1-1-3' }
+    ];
+    const dailyKeys = options.dailyKeys || [];
+    const fetchLog = [];
+    const ctx = {
+      Q: query,
+      DATA_VERSION: '1.11.21',
+      urlFor: p => './' + String(p || '').replace(/^\.\//, ''),
+      CONTENT_POOLS: Object.assign(Object.create(null), options.contentPools || {}),
+      CONTENT_POOL_PROMISES: Object.create(null),
+      CONTENT_POOL_PATHS: {
+        deepDive: 'content/deep-dive/deep_dive.json',
+        microtopics: 'content/microtopics/micro_topics.json'
+      },
+      UNIT_SHARD_DIRS: {
+        deepDive: 'content/deep-dive/units',
+        microtopics: 'content/microtopics/units'
+      },
+      LOADED_UNIT_SHARDS: new Set(options.loadedUnitShards || []),
+      PENDING_UNIT_SHARDS: new Map(),
+      FULL_POOLS_LOADED: new Set(options.fullPoolsLoaded || []),
+      QUESTION_UNIT_SHARDS: Object.create(null),
+      invalidateAllCache: () => {},
+      fetch: async url => {
+        fetchLog.push(String(url));
+        if (options.fetchImpl) return options.fetchImpl(String(url));
+        return { ok: false, status: 404, async json() { return {}; } };
+      },
+      find: () => ({ u, t, m: m1, k: '1-1-1' }),
+      $: sel => (sel === '#microPage' ? rootEl : null),
+      getP: k => progressStore[k] || { status: 'NEW' },
+      setP: (k, patch) => {
+        events.push('setP');
+        progressStore[k] = { ...(progressStore[k] || {}), ...patch };
+        return progressStore[k];
+      },
+      document: { title: '' },
+      hasLearningContent: () => true,
+      dailySessionKeys: () => dailyKeys,
+      dailySessionNext: k => {
+        const idx = dailyKeys.indexOf(k);
+        if (idx < 0 || idx + 1 >= dailyKeys.length) return null;
+        return allItems.find(x => x.k === dailyKeys[idx + 1]) || null;
+      },
+      all: () => allItems,
+      microtopicHref: (uu, tt, mm, extra = {}) => {
+        const p = new URLSearchParams({ unit: String(uu.id), topic: String(tt.id), micro: String(mm.id) });
+        for (const [ek, ev] of Object.entries(extra)) if (ev != null) p.set(ek, String(ev));
+        return 'microtopic.html?' + p.toString();
+      },
+      activeRecallHref: (uu, tt, mm, extra = {}) => {
+        const p = new URLSearchParams({ unit: String(uu.id), topic: String(tt.id), micro: String(mm.id) });
+        for (const [ek, ev] of Object.entries(extra)) if (ev != null) p.set(ek, String(ev));
+        return 'active-recall.html?' + p.toString();
+      },
+      esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
+      renderLearningRichText: s => '<p>' + String(s ?? '') + '</p>',
+      learnerFeedbackHTML: () => '',
+      questionCountFor: () => (options.qCount ?? 2),
+      microNumericId: (_u, _t, mId) => String(mId).split('-').pop(),
+      encodeURIComponent,
+      Date,
+      Array,
+      Set,
+      Map,
+      Object,
+      String,
+      Error
+    };
+    vm.runInNewContext([unitShardPathFn, fetchJsonFn, loadPoolFn, loadUnitShardFn, microFn].join('\n'), ctx);
+    return {
+      ctx,
+      events,
+      progressStore,
+      fetchLog,
+      deepDetails,
+      deepBody,
+      getHtml: () => renderedHtml,
+      triggerDeepToggle: async () => {
+        deepDetails.open = true;
+        if (toggleHandler) await toggleHandler();
+      }
+    };
+  }
+
+  // 1. Standard route: renders cleanly, includes mapped PYQ link, defers setP() until after innerHTML
+  const std = createMicroContext({ query: 'unit=1&topic=1&micro=1', qCount: 2 });
+  std.ctx.micro();
+  assert.ok(std.getHtml().includes('class="micro-learn-page"'), 'Standard micro() route must render .micro-learn-page.');
+  assert.ok(std.getHtml().includes('class="micro-breadcrumb"'), 'Standard micro() route must render .micro-breadcrumb.');
+  assert.ok(std.getHtml().includes('href="./learn.html"'), 'Standard micro() breadcrumb must link to learn.html.');
+  assert.ok(!std.getHtml().includes('class="micro-daily-banner"'), 'Standard micro() route must not render .micro-daily-banner.');
+  assert.ok(std.getHtml().includes('class="micro-learning-next-links"'), 'Standard micro() route must render .micro-learning-next-links.');
+  assert.ok(std.getHtml().includes('PRACTICE 2 MAPPED PYQS'), 'Standard micro() route must include mapped PYQ CTA when qCount > 0.');
+  assert.ok(std.getHtml().includes('href="active-recall.html?unit=1&topic=1&micro=1-1-1"'), 'Standard micro() recallHref must not add daily3/revision params.');
+  assert.deepEqual(std.events, ['innerHTML', 'setP'], 'micro() must call setP() only after root.innerHTML assignment succeeds.');
+  assert.equal(std.progressStore['1-1-1']?.status, 'LEARNING', 'Standard micro() must mark NEW concept as LEARNING after render.');
+  assert.equal(std.progressStore['1-1-1']?.started, true, 'Standard micro() must mark concept started after render.');
+
+  // 2. Daily3 route (dailyIndex >= 0): renders daily banner, daily breadcrumb, daily handoff, and from=daily3 recallHref
+  const d3 = createMicroContext({ query: 'unit=1&topic=1&micro=1&from=daily3', dailyKeys: ['1-1-1', '1-1-2', '1-1-3'] });
+  d3.ctx.micro();
+  assert.ok(d3.getHtml().includes('class="micro-daily-banner"'), 'daily3 micro() route must render .micro-daily-banner.');
+  assert.ok(d3.getHtml().includes('Daily Concept 1 of 3'), 'daily3 banner must show current concept step and total.');
+  assert.ok(d3.getHtml().includes('href="./daily3.html">Daily Learning</a>'), 'daily3 breadcrumb must link to daily3.html.');
+  assert.ok(d3.getHtml().includes('class="micro-daily-handoff"'), 'daily3 micro() route must render .micro-daily-handoff.');
+  assert.ok(d3.getHtml().includes('active-recall.html?unit=1&topic=1&micro=1-1-1&from=daily3'), 'daily3 micro() must propagate from=daily3 on recallHref.');
+
+  // 3. Daily3 edge case when dailyIndex === -1: empty dailyBanner and standard learn.html breadcrumb
+  const d3Miss = createMicroContext({ query: 'unit=1&topic=1&micro=1&from=daily3', dailyKeys: ['1-1-2', '1-1-3'] });
+  d3Miss.ctx.micro();
+  assert.ok(!d3Miss.getHtml().includes('class="micro-daily-banner"'), 'from=daily3 with dailyIndex === -1 must render empty dailyBanner.');
+  assert.ok(d3Miss.getHtml().includes('href="./learn.html">Learn</a>'), 'from=daily3 with dailyIndex === -1 must fall back to learn.html breadcrumb.');
+
+  // 4. Revision route: preserves from=revision on recallHref without daily banner
+  const rev = createMicroContext({ query: 'unit=1&topic=1&micro=1&from=revision', dailyKeys: ['1-1-1', '1-1-2', '1-1-3'] });
+  rev.ctx.micro();
+  assert.ok(!rev.getHtml().includes('class="micro-daily-banner"'), 'from=revision micro() route must not render .micro-daily-banner.');
+  assert.ok(rev.getHtml().includes('href="./learn.html">Learn</a>'), 'from=revision micro() route must use standard learn.html breadcrumb.');
+  assert.ok(rev.getHtml().includes('active-recall.html?unit=1&topic=1&micro=1-1-1&from=revision'), 'from=revision micro() must preserve from=revision on recallHref.');
+
+  // 5. Preview mode guard and render-failure guard: setP() must not run
+  const prev = createMicroContext({ query: 'unit=1&topic=1&micro=1&preview=1' });
+  prev.ctx.micro();
+  assert.deepEqual(prev.events, ['innerHTML'], 'preview=1 must not mutate progress via setP().');
+  assert.equal(prev.progressStore['1-1-1'], undefined, 'preview=1 must leave NEW concept untouched.');
+
+  const failing = createMicroContext({ query: 'unit=1&topic=1&micro=1', throwOnInnerHTML: true });
+  assert.throws(() => failing.ctx.micro(), /Simulated DOM render failure/);
+  assert.deepEqual(failing.events, ['innerHTML'], 'Failed micro() render must not call setP().');
+  assert.equal(failing.progressStore['1-1-1'], undefined, 'Failed micro() render must leave NEW concept unmodified.');
+
+  // 6. Deep-dive 404 shard fallback and FULL_POOLS_LOADED caching
+  const deepFallback = createMicroContext({
+    query: 'unit=1&topic=1&micro=1',
+    fetchImpl: async url => {
+      if (url.includes('content/deep-dive/units/unit-')) {
+        return { ok: false, status: 404, async json() { return {}; } };
+      }
+      if (url.includes('content/deep-dive/deep_dive.json')) {
+        return { ok: true, status: 200, async json() { return { '1-1-1': { detailed_explanation: 'Full pool deep explanation' } }; } };
+      }
+      return { ok: false, status: 500, async json() { return {}; } };
+    }
+  });
+  deepFallback.ctx.micro();
+  await deepFallback.triggerDeepToggle();
+  assert.ok(deepFallback.ctx.FULL_POOLS_LOADED.has('deepDive'), 'loadPool("deepDive") must add "deepDive" to FULL_POOLS_LOADED.');
+  assert.ok(deepFallback.deepBody.innerHTML.includes('Full pool deep explanation'), 'Expanding detailed explanation must render fallback deep_dive.json content on shard 404.');
+  assert.equal(deepFallback.fetchLog.length, 2, 'Missing deep-dive shard should issue 1 shard request (404) followed by 1 full-pool fallback request.');
+  await deepFallback.ctx.loadUnitShard('deepDive', '2');
+  await deepFallback.ctx.loadPool('deepDive');
+  assert.equal(deepFallback.fetchLog.length, 2, 'Subsequent loadUnitShard/loadPool calls must reuse FULL_POOLS_LOADED without duplicate fetches.');
+}
+
 runServiceWorkerContractTests()
+  .then(() => runMicroAndPoolContractTests())
   .then(() => {
-    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, micro() renderer & deepDive fallback, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
   })
   .catch(err => {
     console.error(err);
