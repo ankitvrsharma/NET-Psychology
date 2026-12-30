@@ -1,7 +1,6 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { buildContentShards } from './build-content-shards.mjs';
-import { generateStaticPages } from './generate-static-pages.mjs';
 
 const root = process.cwd();
 const out = join(root, 'www');
@@ -10,7 +9,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
-const rootDirs = new Set(['assets', 'app', 'data', 'content']);
+const rootDirs = new Set(['assets', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'about', 'privacy', 'terms']);
 const LESSON_FIELDS = [
   'expert_explanation', 'detailed_explanation', 'deep_learning', 'deep',
   'content_notes', 'study_notes', 'application_question', 'recall_cue',
@@ -207,7 +206,7 @@ const microTopics = await readJson('content/microtopics/micro_topics.json');
 await buildUnitShards(syllabus, microTopics);
 console.log('Prepared minified static web assets and unit shards in www/');
 
-const summary = await generateStaticPages({ root, out });
+const summary = { totalStaticPages: 0, unitCount: 0, topicCount: 0, microCount: 0, sitemapCount: 0 }; // committed static tree copied above; legacy generator disabled
 console.log(
   `Prepared static web assets in www/ with ${summary.totalStaticPages} syllabus pages ` +
   `(${summary.unitCount} units, ${summary.topicCount} topics, ${summary.microCount} micro-topics) ` +
