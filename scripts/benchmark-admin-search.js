@@ -379,9 +379,18 @@ async function verifyEdgeFunctionPatch() {
 }
 
 async function run() {
-  const adminSource = fs.readFileSync(path.join(rootDir, 'admin.js'), 'utf8');
-  const structureSource = fs.readFileSync(path.join(rootDir, 'admin-structure.js'), 'utf8');
-  const versionSource = fs.readFileSync(path.join(rootDir, 'content-version.js'), 'utf8');
+  const adminPath = path.join(rootDir, 'admin.js');
+  const structurePath = path.join(rootDir, 'admin-structure.js');
+  if (!fs.existsSync(adminPath) || !fs.existsSync(structurePath)) {
+    await verifyEdgeFunctionPatch();
+    console.log('Legacy admin shell files (admin.js / admin-structure.js) removed on main; verified admin-github-write patch_content_item Edge Function checks.');
+    return;
+  }
+
+  const adminSource = fs.readFileSync(adminPath, 'utf8');
+  const structureSource = fs.readFileSync(structurePath, 'utf8');
+  const versionPath = path.join(rootDir, 'content-version.js');
+  const versionSource = fs.existsSync(versionPath) ? fs.readFileSync(versionPath, 'utf8') : '';
   const dataVersion = versionSource.match(/NETPSY_DATA_VERSION\s*=\s*["']([^"']+)["']/)?.[1] || '1.11.21';
 
   // Static assertions on admin-structure.js
