@@ -417,7 +417,27 @@ async function loadIndex(name){
   QUESTIONS_INDEX_CACHE={items:questions.filter(q=>q&&q.id!=null).map(q=>({id:q.id,unit:q.unit!=null&&q.unit!==''?String(q.unit):'unmapped',category:q.questionCategory}))};
   return QUESTIONS_INDEX_CACHE;
 }
-const syllabusItems=()=>units().flatMap(u=>(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(m=>({u,t,m,k:key(u.id,t.id,m.id)}))));
+let SYLLABUS_ITEMS_CACHE=null,SYLLABUS_BY_KEY_CACHE=null,SYLLABUS_CACHE_D=null;
+function ensureSyllabusCache(){
+  if(SYLLABUS_ITEMS_CACHE&&SYLLABUS_CACHE_D===D)return;
+  const items=new Array();
+  const byKey=new Map();
+  for(const u of units()){
+    for(const t of (u.topics||[])){
+      for(const m of (t.microtopics||[])){
+        const k=key(u.id,t.id,m.id);
+        const entry=Object.freeze({u,t,m,k});
+        items.push(entry);
+        if(!byKey.has(k))byKey.set(k,entry);
+      }
+    }
+  }
+  SYLLABUS_ITEMS_CACHE=Object.freeze(items);
+  SYLLABUS_BY_KEY_CACHE=byKey;
+  SYLLABUS_CACHE_D=D;
+}
+const syllabusItems=()=>{ensureSyllabusCache();return SYLLABUS_ITEMS_CACHE;};
+const syllabusByKey=()=>{ensureSyllabusCache();return SYLLABUS_BY_KEY_CACHE;};
 const microtopicItems=(u,t)=>((t&&t.microtopics)||[]).map(ref=>microtopicItem(u,t,ref));
 const microtopicItem=(u,t,m)=>{
   const entry=CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)];
@@ -578,27 +598,87 @@ function computeExamPace(examInfo=getExamTargetInfo(),summary=progressSummary(),
   const statusLabel=unmastered===0?'All mastered':onTrack?('On track at '+dailyTarget+'/day'):('Behind at '+dailyTarget+'/day');
   return {total,mastered,unmastered,daysLeft,requiredPerDay,dailyTarget,onTrack,statusLabel};
 }
+const UNIT_ANALYTICS_BUCKET_MS=15000;
+let UNIT_ANALYTICS_CACHE=null,UNIT_ANALYTICS_D=null,UNIT_ANALYTICS_POOL=null,UNIT_ANALYTICS_STATE=null,UNIT_ANALYTICS_TIME_BUCKET=-1,UNIT_ANALYTICS_NEXT_DUE_MS=Infinity,UNIT_ANALYTICS_COMPUTE_COUNT=0;
+function invalidateUnitAnalyticsCache(){
+  UNIT_ANALYTICS_CACHE=null;
+  UNIT_ANALYTICS_D=null;
+  UNIT_ANALYTICS_POOL=null;
+  UNIT_ANALYTICS_STATE=null;
+  UNIT_ANALYTICS_TIME_BUCKET=-1;
+  UNIT_ANALYTICS_NEXT_DUE_MS=Infinity;
+}
 function unitAnalytics(){
-  const profile=getAdaptiveProfile(),now=Date.now(),list=units();
+  const currentState=state();
+  const pool=CONTENT_POOLS.microtopics??null;
+  const now=Date.now();
+  const timeBucket=Math.floor(now/UNIT_ANALYTICS_BUCKET_MS);
+  if(
+    UNIT_ANALYTICS_CACHE&&
+    UNIT_ANALYTICS_D===D&&
+    UNIT_ANALYTICS_POOL===pool&&
+    UNIT_ANALYTICS_STATE===currentState&&
+    UNIT_ANALYTICS_TIME_BUCKET===timeBucket&&
+    now<UNIT_ANALYTICS_NEXT_DUE_MS
+  ){
+    return UNIT_ANALYTICS_CACHE;
+  }
+  UNIT_ANALYTICS_COMPUTE_COUNT++;
+  const profile=getAdaptiveProfile(),list=units(),availableByKey=allByKey();
   const maxUnitSize=Math.max(1,...list.map(u=>countMicro(u)));
-  return list.map(u=>{
-    const items=(u.topics||[]).flatMap(t=>(t.microtopics||[]).map(ref=>{
-      const k=key(u.id,t.id,ref.id);
-      return {u,t,m:microtopicItem(u,t,ref),ref,k,p:getP(k)};
-    }));
-    const total=items.length;
-    const available=items.filter(x=>hasLearningContent(x.m)).length;
-    const started=items.filter(x=>isStartedProgress(x.p)).length;
-    const learned=items.filter(x=>x.p.learnedAt||x.p.recallCompletedAt).length;
-    const mastered=items.filter(x=>x.p.status==='MASTERED').length;
-    const dueList=items.filter(x=>x.p.next&&Date.parse(x.p.next)<=now).sort((a,b)=>Date.parse(a.p.next)-Date.parse(b.p.next));
-    const due=dueList.length;
-    const overdueDaysMax=dueList.length?Math.max(0,...dueList.map(x=>(now-Date.parse(x.p.next))/86400000)):0;
-    const mcqAll=items.flatMap(x=>Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[]);
+  let nextDueTransitionMs=Infinity;
+  const result=list.map(u=>{
+    let total=0,available=0,started=0,learned=0,mastered=0,due=0;
+    let mcqTotal=0,mcqCorrect=0;
+    let earliestDueItem=null,earliestDueMs=Infinity;
+    let firstMissed=null,firstInProgress=null,firstNew=null,firstItem=null;
+    for(const t of (u.topics||[])){
+      for(const ref of (t.microtopics||[])){
+        total++;
+        const k=key(u.id,t.id,ref.id);
+        const p=getP(k);
+        let itemObj=null;
+        const asItem=()=>itemObj||(itemObj={u,t,m:microtopicItem(u,t,ref),ref,k,p});
+        if(!firstItem)firstItem=asItem();
+        if(availableByKey.has(k))available++;
+        const isStarted=isStartedProgress(p);
+        if(isStarted)started++;
+        if(p.learnedAt||p.recallCompletedAt)learned++;
+        const isMastered=p.status==='MASTERED';
+        if(isMastered)mastered++;
+        if(p.next){
+          const nextMs=Date.parse(p.next);
+          if(Number.isFinite(nextMs)){
+            if(nextMs<=now){
+              due++;
+              if(nextMs<earliestDueMs){
+                earliestDueMs=nextMs;
+                earliestDueItem=asItem();
+              }
+            }else if(nextMs<nextDueTransitionMs){
+              nextDueTransitionMs=nextMs;
+            }
+          }
+        }
+        const hist=Array.isArray(p.mcqHistory)?p.mcqHistory:null;
+        if(hist&&hist.length>0){
+          mcqTotal+=hist.length;
+          for(let i=0;i<hist.length;i++){
+            if(hist[i]?.correct===true)mcqCorrect++;
+          }
+          if(!firstMissed&&hist[hist.length-1].correct===false&&!isMastered){
+            firstMissed=asItem();
+          }
+        }
+        if(!firstInProgress&&isStarted&&!isMastered)firstInProgress=asItem();
+        if(!firstNew&&p.status==='NEW')firstNew=asItem();
+      }
+    }
+    const overdueDaysMax=due>0?Math.max(0,(now-earliestDueMs)/86400000):0;
     const diag=profile.diagnosticScores?.[String(u.id)]||null;
     const fam=profile.unitFamiliarity?.[String(u.id)]||null;
-    const totalAnswers=mcqAll.length+(diag?Number(diag.total||1):0);
-    const totalCorrect=mcqAll.filter(a=>a.correct===true).length+(diag?Number(diag.correct||0):0);
+    const totalAnswers=mcqTotal+(diag?Number(diag.total||1):0);
+    const totalCorrect=mcqCorrect+(diag?Number(diag.correct||0):0);
     const accuracy=totalAnswers>0?Math.round((totalCorrect/totalAnswers)*100):null;
     const errorRate=totalAnswers>0?1-(totalCorrect/totalAnswers):null;
     let weakness=null;
@@ -616,13 +696,7 @@ function unitAnalytics(){
     const dueComponent=Math.min(20,due*6+Math.min(8,overdueDaysMax*2));
     const sizeComponent=(unmastered/maxUnitSize)*15;
     const priorityScore=unmastered===0?-1:Number((errorComponent+weaknessComponent+dueComponent+sizeComponent).toFixed(2));
-    const missedItems=items.filter(x=>{
-      const hist=Array.isArray(x.p.mcqHistory)?x.p.mcqHistory:[];
-      return hist.length>0&&hist[hist.length-1].correct===false&&x.p.status!=='MASTERED';
-    });
-    const inProgressItems=items.filter(x=>isStartedProgress(x.p)&&x.p.status!=='MASTERED');
-    const newItems=items.filter(x=>x.p.status==='NEW');
-    const recommendedItem=dueList[0]||missedItems[0]||inProgressItems[0]||newItems[0]||items[0]||null;
+    const recommendedItem=earliestDueItem||firstMissed||firstInProgress||firstNew||firstItem||null;
     let reason='High syllabus weight';
     if(due>0)reason=due+' due revision'+(due===1?'':'s');
     else if(errorRate!==null&&errorRate>=0.4)reason=Math.round(errorRate*100)+'% error rate';
@@ -634,6 +708,13 @@ function unitAnalytics(){
       masteryPct,coveragePct,readinessPct,priorityScore,recommendedItem,reason
     };
   });
+  UNIT_ANALYTICS_CACHE=Object.freeze(result);
+  UNIT_ANALYTICS_D=D;
+  UNIT_ANALYTICS_POOL=pool;
+  UNIT_ANALYTICS_STATE=currentState;
+  UNIT_ANALYTICS_TIME_BUCKET=timeBucket;
+  UNIT_ANALYTICS_NEXT_DUE_MS=nextDueTransitionMs;
+  return UNIT_ANALYTICS_CACHE;
 }
 function topRecommendedAction(){
   const ranked=unitAnalytics().slice().sort((a,b)=>b.priorityScore-a.priorityScore||a.id-b.id);
@@ -779,10 +860,7 @@ function questionMicroKey(q){
 }
 function resolveQuestionMicrotopic(q){
   if(q?.unit==null||q?.topic==null||q?.micro==null)return null;
-  const u=units().find(x=>String(x.id)===String(q.unit));
-  const t=u?.topics.find(x=>String(x.id)===String(q.topic));
-  const m=t?.microtopics.find(x=>String(x.id)===String(q.micro));
-  return u&&t&&m?{u,t,m,k:key(u.id,t.id,m.id)}:null;
+  return syllabusByKey().get(key(q.unit,q.topic,q.micro))||null;
 }
 function learningHrefForQuestion(q){
   const match=resolveQuestionMicrotopic(q);
@@ -838,9 +916,15 @@ function selectDailyPracticeSet(allQuestions,seed,limit=10){
     }
     return added;
   };
-  const tier1Pool=allQuestions.filter(q=>ctx.todayKeys.has(questionMicroKey(q))&&Boolean(resolveQuestionMicrotopic(q)));
-  const tier2Pool=allQuestions.filter(q=>ctx.tier2Keys.has(questionMicroKey(q))&&Boolean(resolveQuestionMicrotopic(q)));
-  const tier3Pool=allQuestions.filter(q=>q?.unit!=null&&ctx.startedUnitIds.has(String(q.unit))&&Boolean(resolveQuestionMicrotopic(q)));
+  const syllabusMap=syllabusByKey();
+  const tier1Pool=[],tier2Pool=[],tier3Pool=[];
+  for(const q of allQuestions){
+    const mk=questionMicroKey(q);
+    if(!mk||!syllabusMap.has(mk))continue;
+    if(ctx.todayKeys.has(mk))tier1Pool.push(q);
+    if(ctx.tier2Keys.has(mk))tier2Pool.push(q);
+    if(ctx.startedUnitIds.has(String(q.unit)))tier3Pool.push(q);
+  }
   const tier1Count=takeFrom(tier1Pool,seed+11,false);
   const tier2Count=takeFrom(tier2Pool,seed+23,false);
   const tier3Count=takeFrom(tier3Pool,seed+37,false);
@@ -919,11 +1003,7 @@ function questionIdOf(q){
 }
 function mappedSyllabusRef(q){
   if(q?.unit==null||q?.topic==null||q?.micro==null)return null;
-  const u=units().find(x=>String(x.id)===String(q.unit));
-  const t=u?.topics?.find(x=>String(x.id)===String(q.topic));
-  const m=t?.microtopics?.find(x=>String(x.id)===String(q.micro));
-  if(!u||!t||!m)return null;
-  return {u,t,m,k:key(u.id,t.id,m.id)};
+  return syllabusByKey().get(key(q.unit,q.topic,q.micro))||null;
 }
 function collectPracticeSignals(extraSeenIds=null){
   const progress=state();
@@ -1233,9 +1313,9 @@ const loadStudyData=async()=>{
   return true;
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function invalidateStateCache(){STATE_CACHE=null}
+function invalidateStateCache(){STATE_CACHE=null;invalidateUnitAnalyticsCache();}
 const state=()=>{if(STATE_CACHE)return STATE_CACHE;try{STATE_CACHE=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{STATE_CACHE={}}return STATE_CACHE};
-const save=s=>{STATE_CACHE=s;localStorage.setItem(KEY,JSON.stringify(s));};
+const save=s=>{STATE_CACHE=s;invalidateUnitAnalyticsCache();localStorage.setItem(KEY,JSON.stringify(s));};
 const key=(u,t,m)=>`${u}-${t}-${m}`;
 const getP=k=>state()[k]||{status:'NEW',stage:0,lastCompletedStage:-1};
 const setP=(k,patch)=>{const s=state();s[k]={...getP(k),...patch};save(s);return s[k]};
@@ -1315,7 +1395,6 @@ const computeHasLearningContent=m=>{
     if(v&&typeof v==='object')return JSON.stringify(v);
     return String(v||'');
   }).join(' ').replace(/\s+/g,' ').trim();
-  const placeholderPattern=/(?:source-grounded UGC NET Psychology micro-topic|Identify its defining construct|application.context|Use source terminology and do not infer beyond the study material)/i;
   if(placeholderPattern.test(text))return false;
   return text.length>=80;
 };
@@ -1327,11 +1406,11 @@ const hasLearningContent=m=>{
   return result;
 };
 let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
-function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;}
+function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;SYLLABUS_ITEMS_CACHE=null;SYLLABUS_BY_KEY_CACHE=null;SYLLABUS_CACHE_D=null;invalidateUnitAnalyticsCache();}
 function ensureAllCache(){
   const pool=CONTENT_POOLS.microtopics??null;
   if(ALL_CACHE&&ALL_CACHE_D===D&&ALL_CACHE_POOL===pool)return;
-  const items=Object.freeze(syllabusItems().map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})).filter(x=>hasLearningContent(x.m)));
+  const items=Object.freeze(syllabusItems().filter(x=>hasLearningContent(pool?.[x.k]||x.m)).map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)})));
   const byKey=new Map();
   for(const item of items)byKey.set(item.k,item);
   ALL_CACHE=items;
@@ -1342,7 +1421,7 @@ function ensureAllCache(){
 const all=()=>{ensureAllCache();return ALL_CACHE;};
 const allByKey=()=>{ensureAllCache();return ALL_BY_KEY_CACHE;};
 const dailyLearningItems=()=>all();
-const microAvailable=(u,t,m)=>hasLearningContent(microtopicItem(u,t,m));
+const microAvailable=(u,t,m)=>hasLearningContent(CONTENT_POOLS.microtopics?.[key(u.id,t.id,m.id)]||m);
 function todayLearningKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');const now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');return stored?.date===todayKey&&Array.isArray(stored.items)?new Set(stored.items):new Set()}catch(e){return new Set()}}
 function dailySessionKeys(){try{const stored=JSON.parse(localStorage.getItem('netPsychDaily3')||'null');return stored?.date===todayKeyString()&&Array.isArray(stored.items)?stored.items:[]}catch(e){return []}}
 function dailySessionItems(){const pool=CONTENT_POOLS.microtopics?dailyLearningItems():syllabusItems();return dailySessionKeys().map(k=>pool.find(x=>x.k===k)).filter(Boolean)}
@@ -2214,7 +2293,7 @@ function resolveQuestionMicroKey(q){
   const u=String(q.unit).trim(),t=String(q.topic).trim(),m=String(q.micro).trim();
   if(!u||!t||!m)return '';
   const mappedKey=key(u,t,m);
-  return syllabusItems().some(x=>x.k===mappedKey)?mappedKey:'';
+  return syllabusByKey().has(mappedKey)?mappedKey:'';
 }
 function isMasteredProgress(p,revisionCount=Number(p?.revisionCount)||0){
   return Boolean(p&&p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&revisionCount>=2);
@@ -3251,8 +3330,9 @@ function practice(){
     const allUnits=selectedScopes.length===0||selectedScopes.some(x=>x.dataset.scope==='all');
     const unitScope=selectedScopes;
     const groupingKey=allUnits?'unit':unitScope.some(x=>x.dataset.scope==='part')?'topic':'random';
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]')}catch{}
-    const fresh=qs.filter(q=>{const id=idOfQuestion(q);return id&&!seen.includes(id)});
+    let seen=[];try{const parsed=JSON.parse(localStorage.getItem('netPsychPracticeSeen')||'[]');if(Array.isArray(parsed))seen=parsed;}catch{}
+    const seenSet=new Set(seen.map(String));
+    const fresh=qs.filter(q=>{const id=idOfQuestion(q);return id&&!seenSet.has(id)});
     const pool=fresh.length>=limit?fresh:qs;
     qs=groupingKey==='random'?pool.sort(()=>Math.random()-.5).slice(0,limit):interleaveBy(pool.sort(()=>Math.random()-.5),x=>groupingKey==='unit'?x.unit:x.topic,limit);
     try{const next=[...seen,...qs.map(idOfQuestion).filter(Boolean)];localStorage.setItem('netPsychPracticeSeen',JSON.stringify(next.slice(-5000)))}catch{}
