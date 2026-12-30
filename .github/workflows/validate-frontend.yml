@@ -6,7 +6,6 @@ on:
     paths:
       - "*.html"
       - "*.js"
-      - "app/**"
       - "*.css"
       - "manifest.webmanifest"
       - "supabase/**"
@@ -27,7 +26,6 @@ on:
     paths:
       - "*.html"
       - "*.js"
-      - "app/**"
       - "*.css"
       - "manifest.webmanifest"
       - "supabase/**"
