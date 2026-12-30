@@ -1789,14 +1789,6 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <div id="quickLearnBody"></div>
   </div></div>
 
-  <!-- PAPER 1 -->
-  <div class="view" id="view-paper1"><div class="wrap info-page">
-    <div class="page-head has-psy"><h1>Paper 1</h1><span class="psy-deco psy-head" data-psy="cube" aria-hidden="true"></span></div>
-    <p><strong>Not yet built.</strong> Paper 1 will live here as its own area, with its own units, topics and micro-topics. It is deliberately not folded into the Paper 2 units, and no placeholder lessons or questions are shown as if they were real content.</p>
-    <p>Until its syllabus structure is verified and its content is written and reviewed, this page stays empty rather than padded. Paper 2 is complete enough to study today:</p>
-    <p><button class="btn" type="button" data-nav="chapters">Open Paper 2 chapters</button>
-    <button class="btn ghost" type="button" data-nav="today">Today’s plan</button></p>
-  </div></div>
 </main>
 
 <footer class="site">
@@ -3377,8 +3369,8 @@ function fillPsyDeco(){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",paper1:"",settings:"",about:"",privacy:"",terms:""};
-var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",paper1:"Paper 1 — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
+var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",settings:"",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
   clearToasts();
   if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
@@ -5768,7 +5760,7 @@ function routeFromHash(){
       if(parts[1]&&byId(parts[1])){startRecallFor(parts[1]);return true;}
       goNav("recall");return true;}
     if(head==="quick-learn"){goNav("quicklearn");return true;}
-    if(head==="paper-1"||head==="paper1"){goNav("paper1");return true;}
+    if(head==="paper-1"||head==="paper1"){goNav("home");return true;}
     if(head==="paper-2"||head==="paper2"){goNav("chapters");return true;}
     if(head==="coverage"){goNav("settings");return true;}
     if(head==="practice"&&parts[1]&&byId(parts[1])){openLessonPractice(parts[1]);return true;}
@@ -5853,7 +5845,7 @@ function goNav(name){
   if(name==="paper2")name="chapters";
   var navHash=name==="home"?"#learn":name==="pyqs"?"#pyqs"
     :name==="dailypractice"?"#daily-practice":name==="recall"?"#active-recall"
-    :name==="quicklearn"?"#quick-learn":name==="paper1"?"#paper-1"
+    :name==="quicklearn"?"#quick-learn"
     :name==="today"?"#daily-learning":name==="chapters"?"#chapters"
     :name==="practice"&&practiceLimit>10?"#practice?all=1"
     :name==="revision"&&revisionLimit>10?"#revision?all=1":"#"+name;
