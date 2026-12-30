@@ -128,10 +128,10 @@ function runAnalyticsEnv({
 // 1. Static HTML & script-loading coverage across all 21 HTML files
 {
   const htmlFiles = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort();
-  const excluded = new Set(['admin.html', 'site-studio.html', '404.html', 'index.html']);
+  const excluded = new Set(['admin.html', 'site-studio.html', '404.html', 'index.html', 'google831d8e1af0de3d87.html']);
   const standalone = new Set(['login.html', 'account.html', 'site-page.html']);
   const learnerPages = htmlFiles.filter(f => !excluded.has(f));
-  assert.equal(learnerPages.length, 17, 'Expected exactly 17 learner-facing HTML pages.');
+  assert.equal(learnerPages.length, 13, 'Expected exactly 13 learner-facing HTML pages.');
 
   for (const file of learnerPages) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');

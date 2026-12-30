@@ -33,7 +33,6 @@ function testAppBootstrap() {
   const learnerPages = [
     'active-recall.html',
     'daily-practice.html',
-    'daily3.html',
     'deep-dive.html',
     'learn.html',
     'learner.html',
@@ -41,10 +40,7 @@ function testAppBootstrap() {
     'practice-session.html',
     'practice.html',
     'progress.html',
-    'revision.html',
-    'start.html',
-    'topic.html',
-    'unit.html'
+    'revision.html'
   ];
 
   const expectedOrderedScripts = [

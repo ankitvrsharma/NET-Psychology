@@ -169,7 +169,7 @@ for (const file of htmlFiles) {
   }
   appPages.push(file);
 }
-assert.equal(appPages.length, 14, 'Expected exactly 14 static-defer learner HTML pages.');
+assert.equal(appPages.length, 10, 'Expected exactly 10 static-defer learner HTML pages.');
 assert.ok(navPages.length > 0, 'Expected to validate at least one page declaring #site-navigation.');
 assert.match(runtime, /function normalizeQuestionPool\(pool\)/, 'Question-bank collections must preserve canonical MCQ/PYQ categories.');
 assert.match(runtime, /qs=qs\.filter\(q=>questionCategory\(q\)===types\[0\]\)/, 'Practice filters must use canonical question categories, not optional source tags.');
@@ -836,7 +836,7 @@ runServiceWorkerContractTests()
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator, focus-visibility CSS contracts, and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
 
 // Legacy parameterized shells must carry noindex,follow so search engines index only canonical static URLs.
-const legacyShells = ['unit.html', 'topic.html', 'microtopic.html', 'deep-dive.html', 'active-recall.html'];
+const legacyShells = ['microtopic.html', 'deep-dive.html', 'active-recall.html'];
 for (const shellFile of legacyShells) {
   const shellHtml = fs.readFileSync(path.join(root, shellFile), 'utf8');
   assert.match(

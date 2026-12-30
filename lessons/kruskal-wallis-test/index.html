@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Kruskal–Wallis Test</p>
 <h1>Kruskal–Wallis Test</h1>
 <p class="meta">Ranks Across Three or More Groups</p>
-<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Kruskal-Wallis test &middot; 10 min lesson &middot; 5 mapped PYQs (asked 4–7 times)</p>
+<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Kruskal-Wallis test &middot; 10 min lesson &middot; 5 PYQs mapped (asked 4–7 times)</p>
 <p>5 mapped PYQs, one in the last five papers. The non-parametric one-way ANOVA for independent groups, H against chi-square with df = k − 1.</p>
 <p><a class="cta" href="../../#lesson/kruskal-wallis-test">Open this lesson in the app</a><a class="cta" href="../../#lesson/kruskal-wallis-test">Practise its 5 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,23 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>H evaluated against chi-square, df = k − 1.</li>
 <li>Repeated measures across conditions is Friedman, not Kruskal–Wallis.</li>
 </ul>
+<h2>Learn</h2>
+<p>Four teaching methods, skewed scores, no normality. ANOVA&#39;s assumptions fail — but ranks do not care about skew. Pool, rank, compare.</p>
+<h3>Ranks across three or more groups</h3>
+<p>The Kruskal–Wallis test compares three or more independent groups on ranked data. Pool all scores, rank them together, then compare mean ranks across groups: if groups truly differ, one group&#39;s ranks cluster high and another&#39;s low. It extends Mann–Whitney U, the two-group rank test, to many groups, and serves as the non-parametric counterpart of one-way independent-groups ANOVA.</p>
+<p>Its statistic H is evaluated against the chi-square distribution with df = k − 1, where k is the number of groups. That df formula is a direct PYQ target.</p>
+<h3>Choosing it</h3>
+<p>Reach for Kruskal–Wallis when the outcome is ordinal or badly non-normal, groups are independent, and there are three or more of them. Two independent groups: Mann–Whitney. Related or repeated measures across conditions: Friedman, not Kruskal–Wallis — independence of groups decides, and swapping these two is the planted error.</p>
+<p>A significant H says only that some group differs; pairwise follow-ups with correction locate where, just as post-hoc tests follow ANOVA.</p>
+<h3>What it does not test</h3>
+<p>Strictly it tests whether distributions differ in rank location; reading it as a pure median test needs similarly shaped distributions. It also discards magnitude information in ranking, costing some power when parametric assumptions actually hold.</p>
 <h2>In depth</h2>
 <p>Test selection is design reading: count groups, check relatedness, check measurement level. Kruskal–Wallis items give all three in the stem; the name follows mechanically once the cell is found.</p>
 <p>One mapped key names Friedman for independent groups. Keys can err; designs cannot. Answer the design — independent groups, Kruskal–Wallis — and let explanations carry the correction.</p>
+<h3>Ties</h3>
+<p>Tied scores receive average ranks, and a correction adjusts H when ties are many — common with coarse rating scales. Heavy tying weakens the test, a reason to prefer finer measurement.</p>
+<h3>Effect size</h3>
+<p>Report epsilon-squared or eta-squared for H alongside significance, so &#39;groups differ&#39; becomes &#39;groups differ by this much&#39; — NET increasingly pairs the test name with interpretation.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Choosing among rank tests"><svg viewBox="0 0 720 260" role="img" aria-label="Choosing among rank tests"><title>Choosing among rank tests</title><desc>Figure. Count groups and check relatedness: independent groups take Mann–Whitney or Kruskal–Wallis, related conditions take Wilcoxon or Friedman.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Count groups</text><text x="120" y="52" class="fig-sm" text-anchor="start">two, or three-plus</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Check relatedness</text><text x="166" y="108" class="fig-sm" text-anchor="start">same people or different</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Independent, 3+</text><text x="212" y="164" class="fig-sm" text-anchor="start">Kruskal–Wallis H</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Related, 3+</text><text x="258" y="220" class="fig-sm" text-anchor="start">Friedman</text></svg></div><figcaption><b>Choosing among rank tests.</b> Figure. Count groups and check relatedness: independent groups take Mann–Whitney or Kruskal–Wallis, related conditions take Wilcoxon or Friedman.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Parametric and non-parametric counterparts"><table class="data-table"><caption>Parametric and non-parametric counterparts</caption><thead><tr><th scope="col">Design</th><th scope="col">Parametric</th><th scope="col">Non-parametric</th></tr></thead><tbody><tr><th scope="row">2 independent groups</th><td data-label="Parametric">Independent t</td><td data-label="Non-parametric">Mann–Whitney U</td></tr><tr><th scope="row">3+ independent groups</th><td data-label="Parametric">One-way ANOVA</td><td data-label="Non-parametric">Kruskal–Wallis H</td></tr><tr><th scope="row">3+ related conditions</th><td data-label="Parametric">Repeated-measures ANOVA</td><td data-label="Non-parametric">Friedman</td></tr></tbody></table></div>
 <h2>Ranks instead of means</h2>
 <p>When data are ordinal, or interval data violate ANOVA&#39;s normality and homogeneity assumptions, Kruskal–Wallis ranks all observations together across groups and compares mean ranks. If groups come from identical populations, mean ranks should be similar; H grows as they separate. Eleven rural, eleven semi-urban and eleven urban students ranked on communication skills, tested for group differences, is the textbook setup: three independent groups, ranked outcome, Kruskal–Wallis H.</p>
@@ -193,6 +207,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../friedman-test/">Friedman Test</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
