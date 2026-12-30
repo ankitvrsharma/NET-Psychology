@@ -9,8 +9,6 @@ const CACHE='netpsych-shell-v1.11.22';
 const SHELL=[
   './',
   './index.html',
-  './practice-session.html',
-  './revision.html',
   './manifest.webmanifest',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
