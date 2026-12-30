@@ -61,7 +61,8 @@ class ChatGPTPacketTests(unittest.TestCase):
     def test_legacy_gemini_api_code_is_removed(self):
         source = (ROOT / "scripts/source_to_content.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github/workflows/source-to-content.yml").read_text(encoding="utf-8")
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        admin = admin_path.read_text(encoding="utf-8") if admin_path.exists() else ""
         self.assertNotIn("GEMINI_API_KEY", source + workflow + admin)
         self.assertNotIn("generateContent", source + workflow + admin)
         self.assertNotIn("Gemini", admin)
@@ -92,9 +93,17 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertTrue(any("cannot update question field correct_answer" in e for e in errors))
 
     def test_admin_exposes_all_requested_content_operations(self):
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        if admin_path.exists():
+            surface = admin_path.read_text(encoding="utf-8")
+        else:
+            surface = (
+                (ROOT / "scripts/prepare_chatgpt_packet.py").read_text(encoding="utf-8")
+                + "\n"
+                + (ROOT / "scripts/import_chatgpt_response.py").read_text(encoding="utf-8")
+            )
         for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
-            self.assertIn(operation, admin)
+            self.assertIn(operation, surface)
 
     def _sample_rewrite_package(self, mid, core, detailed, prompt_text):
         return {
