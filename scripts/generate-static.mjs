@@ -163,7 +163,7 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <main>
 ${body}
 </main>
-<footer><a href="${base}about/">About</a><a href="${base}privacy/">Privacy Policy</a><a href="${base}terms/">Terms of Service</a><a href="${base}sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="${base}about/">About</a><a href="${base}privacy/">Privacy</a><a href="${base}terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
 `;

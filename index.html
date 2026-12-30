@@ -71,8 +71,6 @@ main{padding:28px 0 56px;min-height:60vh}
 /* Header + five destinations */
 header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
   border-bottom:1px solid var(--line)}
-.beta-tag{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);
-  border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
 .search-btn{display:flex;align-items:center;gap:7px;margin-left:auto;padding:8px 12px;
   border:1px solid var(--line-strong);border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-soft)}
 .search-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -460,17 +458,20 @@ summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .info-meta{color:var(--faint);font-size:14px}
 .info-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
-/* Footer: compact, essentials only */
-footer.site{border-top:1px solid var(--line);background:var(--surface);padding:22px 0 26px}
-.foot-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-footer .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
-.foot-tag{color:var(--muted);font-size:14px;margin:0}
-.foot-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0}
-.foot-links a,.foot-links button{color:var(--ink-soft);font-size:14.5px;font-weight:500;
-  text-decoration:none;padding:4px 0}
-.foot-links a:hover,.foot-links button:hover{color:var(--accent);text-decoration:underline}
-.foot-note{color:var(--faint);font-size:13px;line-height:1.6}
-.foot-note a{color:var(--muted)}
+/* Footer: title and four links only */
+footer.site{border-top:1px solid var(--line);background:var(--surface);
+  padding:8px 0 calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
+.foot-title{color:var(--navy);font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:10px}
+.foot-title .brand-mark{width:30px;height:30px;border-radius:9px;font-size:17px;flex:none}
+.exam-source{font-size:12.5px!important}
+.exam-source a{color:var(--blue);font-weight:650;text-decoration:none}
+.exam-source a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 20px;margin-left:auto}
+.foot-links a{color:var(--blue);font-size:14.5px;font-weight:500;text-decoration:none;
+  min-height:44px;display:inline-flex;align-items:center;padding:6px 0}
+.foot-links a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:820px){.foot-links{margin-left:0}}
 .toast-region{position:fixed;left:50%;transform:translateX(-50%);z-index:70;
   bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:grid;gap:8px;width:min(92vw,480px)}
@@ -515,12 +516,10 @@ details.more-settings>summary,details.format-change>summary{font-weight:600;colo
 .cycle-next{margin:12px 0 0;color:var(--ink-soft);font-size:15px}
 .learn-hook{background:var(--accent-soft);border:1px solid #d3ddf7;border-radius:12px;
   padding:16px 20px;margin:0 0 20px;font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink)}
-details.in-depth{border:1px solid var(--line);border-radius:16px;background:var(--surface);
-  padding:4px 20px 8px;margin:28px 0}
-details.in-depth>summary{font-family:var(--serif);font-size:21px;font-weight:600;
-  padding:14px 0;cursor:pointer}
-details.in-depth>summary small{display:block;font-family:var(--sans);font-size:14px;
-  font-weight:500;color:var(--muted);margin-top:4px}
+.in-depth-panel{border:1px solid var(--line);border-radius:16px;background:var(--surface);
+  padding:10px 20px 20px;margin-top:28px;scroll-margin-top:84px}
+.in-depth-panel[hidden]{display:none}
+.in-depth-panel>h2{margin-top:8px}
 .stage-lock{border:1px dashed var(--line-strong);border-radius:16px;background:var(--soft);
   padding:20px;margin:16px 0}
 .stage-lock h3{margin-top:0}
@@ -623,7 +622,6 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .adaptive-pace-btn{border:0;background:transparent;color:var(--muted);padding:7px 12px;min-height:36px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease}
 .adaptive-pace-btn:hover{color:var(--navy)}
 .adaptive-pace-btn.active{background:#1d4ed8;color:#fff}
-footer.repo-footer{border-top:1px solid var(--line);background:#fff;color:var(--muted);text-align:center;padding:20px 15px;font-size:12px}
 @media(max-width:1100px){
   .study-focus-enhanced{grid-template-columns:1fr}
 }
@@ -863,11 +861,6 @@ body[data-page="home"] .daily-focus-revision{border-color:#d9e2f6}
 body[data-page="home"] .net-countdown{padding:0;border:1px solid var(--line);background:#fff;overflow:hidden}
 body[data-page="home"] .coverage-bar{margin:0}
 body[data-page="home"] main{padding:0}
-body[data-page="home"] footer.site{display:none}
-body:not([data-page="home"]) footer.repo-footer{display:none}
-footer.repo-footer{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-footer.site{padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-footer.site .brand-mark{width:28px;height:28px;border-radius:9px;font-size:16px}
 .hero h1{font-family:var(--sans);font-weight:800}
 .nav-wrap{gap:16px}
 .nav-wrap nav{margin-left:auto}
@@ -923,7 +916,7 @@ body[data-page="home"] .net-countdown-copy strong.set-date{font-size:clamp(28px,
 }
 @media(max-width:420px){.wrap{padding:0 14px}}
 @media print{
-  header.topbar,footer.repo-footer{display:none!important}
+  header.topbar,footer.site{display:none!important}
 }
 
 /* ================================================================
@@ -1090,7 +1083,6 @@ header.topbar{background:rgba(255,255,255,.97);backdrop-filter:none;border-botto
 .brand{gap:12px;font-weight:700}
 .brand b{font-weight:800}
 .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--navy);font-size:20px}
-footer.site .brand-mark{width:28px;height:28px;border-radius:8px;font-size:16px}
 .nav-link{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted)}
 .nav-link:hover{background:var(--soft);color:var(--navy)}
 .nav-link.active{background:var(--accent-soft);color:var(--accent-dark)}
@@ -1260,7 +1252,7 @@ body[data-page="home"] .learning-approach-head{margin-bottom:16px}
 body[data-page="home"] .learning-approach-head h2{font-size:28px;letter-spacing:-.02em}
 body[data-page="home"] .learning-steps{gap:12px}
 body[data-page="home"] .learning-steps>div{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
-footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:20px 24px}
+footer.site{background:var(--surface);border-top:1px solid var(--line)}
 
 /* Tablet: same system, two-column grids hold, hero steps down */
 @media(min-width:821px) and (max-width:1100px){
@@ -1303,6 +1295,41 @@ footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid va
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;animation:none!important}
+}
+
+/* Learn page: chapter/time/PYQ frequency and Bookmark share one line,
+   the five cycle indicators sit directly below it, and the two next
+   actions sit side by side as equals. Recall, revision and practice
+   live in their own sections, not as blocks on this page. */
+.lesson-meta{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
+.lesson-meta .meta-main{white-space:nowrap;font-weight:600;color:var(--ink-soft)}
+.lesson-meta .chip{white-space:nowrap}
+.lesson-meta .bookmark-btn{margin-left:auto;flex:none;min-height:40px;padding:8px 14px;font-size:14px}
+.cycle-strip{margin:0 0 8px;padding:14px 16px}
+.cycle-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex-wrap:nowrap}
+.cycle-step{justify-content:center;white-space:nowrap;padding:7px 4px;font-size:13.5px}
+.cycle-next{margin-top:10px}
+.learn-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 10px}
+.learn-actions .btn{width:100%;min-height:54px;text-align:center;line-height:1.3}
+.learn-action-note{color:var(--muted);font-size:14.5px;margin:0}
+.revision-material{margin:8px 0 2px}
+.revision-material>summary{font-size:14.5px;color:var(--accent-dark);padding:4px 0}
+.revision-material .one-minute{margin:10px 0 4px}
+@media(max-width:560px){
+  .lesson-meta{gap:6px;font-size:12.5px}
+  .lesson-meta .chip{padding:3px 8px;font-size:11.5px}
+  .lesson-meta .bookmark-btn{min-height:38px;padding:7px 10px;font-size:13px}
+  .cycle-strip{padding:12px 10px}
+  .cycle-steps{gap:4px}
+  .cycle-step{flex-direction:column;font-size:11px;gap:3px;padding:7px 2px}
+  .cycle-step .n{width:18px;height:18px;font-size:11px}
+  .learn-actions{gap:8px}
+  .learn-actions .btn{padding:12px 8px;font-size:14px}
+}
+@media(max-width:380px){
+  .lesson-meta{gap:5px;font-size:12px}
+  .lesson-meta .bookmark-btn{padding:7px 8px;font-size:12.5px}
+  .cycle-step{font-size:10.5px}
 }
 </style>
 </head>
@@ -1470,11 +1497,11 @@ footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid va
       <li>Every micro-topic now has a full lesson. Lessons for micro-topics NET has not asked yet carry site-written practice only, with no mapped PYQs.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
       <li>Answers before June 2024 are not verified, and 114 flawed questions are not scored. Exam keys are kept as printed where known — including where the official key itself was wrong — so always check against the official answer key before relying on one.</li>
-      <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="#privacy">Privacy</a>.</li>
+      <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="privacy/">Privacy</a>.</li>
     </ul>
     <h2>Contact</h2>
     <p>Found an error, or have a suggestion? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Open an issue on GitHub</a> — that is the contact route for this site. There is no contact form; an email address is collected only if you create an account to sync progress.</p>
-    <p class="info-meta">Independent study resource, in beta. Not affiliated with NTA or UGC. See <a href="#terms">Terms</a>.</p>
+    <p class="info-meta">Independent study resource, in beta. Not affiliated with NTA or UGC. See <a href="terms/">Terms</a>.</p>
     <div class="info-actions">
       <button class="btn" type="button" data-nav="today">Start today’s plan</button>
       <button class="btn ghost" type="button" data-nav="chapters">Browse chapters</button>
@@ -1511,7 +1538,7 @@ footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid va
     <h2>External links</h2>
     <p>Report and contact links open GitHub issues, and one answer-key link opens the official NTA PDF. Those sites have their own privacy policies; anything you post in a GitHub issue is public there.</p>
     <h2>Questions</h2>
-    <p>Ask via <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">GitHub issues</a>. See also <a href="#terms">Terms</a> and <a href="#about">About</a>.</p>
+    <p>Ask via <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">GitHub issues</a>. See also <a href="terms/">Terms</a> and <a href="about/">About</a>.</p>
   </div></div>
 
   <!-- TERMS -->
@@ -1531,11 +1558,11 @@ footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid va
       <li>Use the site for your own exam preparation.</li>
       <li>Past-paper questions remain the property of their respective owners and are reproduced here for study.</li>
       <li>The educational content about disorders and interventions is for exam preparation, not medical advice.</li>
-      <li>The site may change or be unavailable at any time while it is in beta. Progress lives in your browser and, if you sign in, syncs to your account (see <a href="#privacy">Privacy</a>); export a backup from Study settings if it matters to you.</li>
+      <li>The site may change or be unavailable at any time while it is in beta. Progress lives in your browser and, if you sign in, syncs to your account (see <a href="privacy/">Privacy</a>); export a backup from Study settings if it matters to you.</li>
       <li>Accounts are optional and free. Keep your password to yourself; you are responsible for activity under your account.</li>
     </ul>
     <h2>Errors and contact</h2>
-    <p>Spotted a mistake? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report it on GitHub</a> and it will be checked. See also <a href="#about">About</a>.</p>
+    <p>Spotted a mistake? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report it on GitHub</a> and it will be checked. See also <a href="about/">About</a>.</p>
   </div></div>
 
   <!-- DAILY PRACTICE -->
@@ -1572,23 +1599,15 @@ footer.repo-footer,footer.site{background:var(--surface);border-top:1px solid va
   </div></div>
 </main>
 
-<footer class="repo-footer">UGC NET Psychology · Learn · Recall · Revise · Practice<br><a href="about/">About</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="sitemap/">Sitemap</a></footer>
 <footer class="site">
-  <div class="wrap">
-    <div class="foot-top">
-      <span class="brand"><span class="brand-mark" aria-hidden="true">Ψ</span><span>UGC NET <b>Psychology</b></span><span class="beta-tag">Beta</span></span>
-      <p class="foot-tag">Free lessons, practice and revision.</p>
-    </div>
+  <div class="wrap foot-inner">
+    <span class="foot-title"><span class="brand-mark" aria-hidden="true">Ψ</span><span>UGC NET <b>Psychology</b></span></span>
     <nav class="foot-links" aria-label="Footer">
       <a href="about/">About</a>
       <a href="privacy/">Privacy</a>
       <a href="terms/">Terms</a>
-      <a href="sitemap/">Browse all topics</a>
       <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a>
-      <button data-nav="settings">Study settings</button>
-      <button data-nav="paper1">Paper 1 (coming later)</button>
     </nav>
-    <p class="foot-note"><strong>Beta</strong> under review · Independent, not affiliated with NTA/UGC · Verify answers against official keys · <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p>
   </div>
 </footer>
 <div class="toast-region" id="toastRegion"></div>
@@ -1809,6 +1828,7 @@ function lessonCountIn(unitId,topicId){
    10 keys corrected conceptually; other exam keys are kept
    as printed, including official-key errors, with flawed
    items quarantined and explanations carrying the correction.
+   9 records are flagged not scored and are never counted.
    Record: [sessionIdx, questionNumber, kindIdx, unit, topic, micro,
             answerIdx, stem, options, explanation, explanationStatus,
             provenanceCode, passageOr0, quarantineReasonOr0, mapStatus]
@@ -2976,36 +2996,161 @@ function formatDateLong(key){
   var parts=key.split("-"),d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
   return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
 }
-/* Exam readiness, repository renderNetCountdown structure. The
-   repository counts down to a configured cycle date; here the
-   date is the learner's own setting, prompted for when unset —
-   no exam date is invented. Coverage is started micro-topics
-   out of the verified 553. */
+
+/* Official exam date, from NTA. NTA's sites (nta.ac.in,
+   ugcnet.nta.nic.in) send no CORS headers, so a browser on this
+   static site cannot fetch their pages directly — verified
+   30 Dec 2026. Instead this card fetches the same-origin file
+   data:application/json;base64,ewogICJjeWNsZSI6ICJKdW5lIDIwMjciLAogICJzdGF0dXMiOiAibm90LWFubm91bmNlZCIsCiAgInBzeWNob2xvZ3lEYXRlIjogIiIsCiAgInNoaWZ0IjogIiIsCiAgIndpbmRvd0xhYmVsIjogIiIsCiAgImRlZmF1bHREYXRlIjogIjIwMjctMDctMDEiLAogICJsYXN0Q3ljbGVMYWJlbCI6ICJEZWNlbWJlciAyMDI2IiwKICAibGFzdEN5Y2xlV2luZG93IjogIjE04oCTMTggYW5kIDIxIERlY2VtYmVyIDIwMjYiLAogICJsYXN0UHN5Y2hvbG9neURhdGUiOiAiMjAyNi0xMi0xNSIsCiAgImxhc3RTaGlmdCI6ICJTaGlmdCAyICgz4oCTNiBwbSkiLAogICJjaGVja2VkT24iOiAiMjAyNi0xMi0zMCIsCiAgInNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJOVEEgbm90aWNlcyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9udGEuYWMuaW4vTm90aWNlQm9hcmRBcmNoaXZlIgogICAgfSwKICAgIHsKICAgICAgImxhYmVsIjogIlVHQyBORVQgcG9ydGFsIiwKICAgICAgInVybCI6ICJodHRwczovL3VnY25ldC5udGEubmljLmluIgogICAgfQogIF0sCiAgIl9ob3dUb1VwZGF0ZSI6ICJTY2hlZHVsZWQgY2hlY2s6IHJlYWQgaHR0cHM6Ly9udGEuYWMuaW4vTm90aWNlQm9hcmRBcmNoaXZlIGFuZCBodHRwczovL3VnY25ldC5udGEubmljLmluIGZvciBhIFVHQy1ORVQgbm90aWNlIC8gaW5mb3JtYXRpb24gYnVsbGV0aW4gLyBzdWJqZWN0LXdpc2Ugc2NoZWR1bGUgZm9yIHRoZSBjeWNsZSBhYm92ZS4gV2hpbGUgTlRBIGhhcyBub3QgYW5ub3VuY2VkIGRhdGVzLCBrZWVwIHN0YXR1cyBub3QtYW5ub3VuY2VkLCBwc3ljaG9sb2d5RGF0ZSBlbXB0eSwgYW5kIGRlZmF1bHREYXRlIGF0IDEgSnVseSAoSnVuZS9KdWx5IGN5Y2xlKSBvciAxIERlY2VtYmVyIChEZWNlbWJlciBjeWNsZSkg4oCUIHRoZSBob21lIGNhcmQgY291bnRzIGRvd24gdG8gdGhhdCBjbGVhcmx5IGxhYmVsbGVkIGRlZmF1bHQgdGFyZ2V0LiBXaGVuIE5UQSBhbm5vdW5jZXMgZGF0ZXMsIHNldCBzdGF0dXMgdG8gYW5ub3VuY2VkLCBwc3ljaG9sb2d5RGF0ZSB0byB0aGUgUHN5Y2hvbG9neSBleGFtIGRheSAoWVlZWS1NTS1ERCksIHNoaWZ0LCB3aW5kb3dMYWJlbCAoZnVsbCBleGFtIHdpbmRvdyksIGFuZCBjaGVja2VkT24gdG8gdGhlIGNoZWNrIGRhdGU7IHRoZSBhbm5vdW5jZWQgcHN5Y2hvbG9neURhdGUgb3ZlcnJpZGVzIHRoZSBkZWZhdWx0LiBOZXZlciBlbnRlciBhIGd1ZXNzZWQgb3IgdGhpcmQtcGFydHkgZGF0ZSBhcyBwc3ljaG9sb2d5RGF0ZS4gVGhlIGhvbWUgY2FyZCBmZXRjaGVzIHRoaXMgZmlsZSBvbiBldmVyeSBsb2FkLiIKfQo= on every home load; a scheduled
+   check of the NTA notice board / UGC NET portal updates that
+   one file when NTA announces a date, and the card picks it up
+   with no code change. The object below is the baked fallback
+   (same content) if that fetch fails. Never put a guessed date
+   in psychologyDate: it stays "" until NTA announces it, and an
+   announced psychologyDate always overrides the default below.
+   Until then the card counts down to a clearly labelled default
+   target — 1 July for the June/July cycle, 1 December for the
+   December cycle — so learners always have a date to plan
+   against. The default is expected, never presented as official.
+   Checked 30 Dec 2026: December 2026 cycle held 14-18 & 21 Dec
+   2026, Psychology 15 Dec Shift 2 (NTA subject-wise schedule,
+   19 Nov 2026); June 2027 not announced and not in NTA's exam
+   calendar, which runs to April 2027. */
+var NTA_EXAM_FALLBACK={
+  cycle:"June 2027",status:"not-announced",
+  psychologyDate:"",shift:"",windowLabel:"",
+  defaultDate:"2027-07-01",
+  lastCycleLabel:"December 2026",
+  lastCycleWindow:"14–18 and 21 December 2026",
+  lastPsychologyDate:"2026-12-15",lastShift:"Shift 2 (3–6 pm)",
+  checkedOn:"2026-12-30",
+  sources:[
+    {label:"NTA notices",url:"https://nta.ac.in/NoticeBoardArchive"},
+    {label:"UGC NET portal",url:"https://ugcnet.nta.nic.in"}
+  ]};
+var ntaExam=NTA_EXAM_FALLBACK;
+function ntaExamSourceHTML(){
+  var links=(ntaExam.sources||[]).filter(function(x){
+    return x&&typeof x.url==="string"&&x.url.indexOf("https://")===0;
+  }).map(function(x){
+    return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||"Source")+' ↗</a>';
+  }).join(" · ");
+  return '<p class="exam-source">Checked against NTA'
+    +(ntaExam.checkedOn?' on '+esc(formatDateLong(ntaExam.checkedOn)):"")
+    +(links?' · '+links:"")+'</p>';
+}
+function daysUntilKey(key){
+  if(!key||!/^\d{4}-\d{2}-\d{2}$/.test(key))return null;
+  var a=todayKey().split("-"),b=key.split("-");
+  return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000);
+}
+function ntaOfficialDays(){
+  return daysUntilKey(ntaExam.psychologyDate);
+}
+/* Default target while NTA has not announced a date: 1 July for
+   the June/July cycle, 1 December for the December cycle. An
+   explicit defaultDate in exam-date.json wins; otherwise it is
+   derived from the cycle name. If that date has already passed
+   (stale file, cycle over), roll forward to the next cycle's
+   default so the countdown never goes negative. Returns null
+   once an official future date exists — that overrides this. */
+function ntaDefaultTarget(){
+  var official=ntaOfficialDays();
+  if(official!=null&&official>=0)return null;
+  var today=todayKey(),date="",cycle=ntaExam.cycle||"";
+  if(ntaExam.defaultDate&&/^\d{4}-\d{2}-\d{2}$/.test(ntaExam.defaultDate)){
+    date=ntaExam.defaultDate;
+  }else{
+    var m=/(June|July|December)\s+(\d{4})/i.exec(cycle);
+    if(m)date=m[2]+(/december/i.test(m[1])?"-12-01":"-07-01");
+  }
+  if(!date||date<today){
+    var y=Number(today.slice(0,4));
+    var seq=[[y+"-07-01","June "+y],[y+"-12-01","December "+y],
+             [(y+1)+"-07-01","June "+(y+1)],[(y+1)+"-12-01","December "+(y+1)]];
+    for(var i=0;i<seq.length;i++){
+      if(seq[i][0]>=today){date=seq[i][0];cycle=seq[i][1];break;}
+    }
+  }
+  return {date:date,cycle:cycle,days:daysUntilKey(date)};
+}
+function loadNtaExamDate(){
+  if(!window.fetch)return;
+  fetch("assets/data/exam-date.json",{cache:"no-cache"})
+    .then(function(r){if(!r.ok)throw new Error("exam-date");return r.json();})
+    .then(function(data){
+      if(!data||typeof data!=="object"||typeof data.cycle!=="string")return;
+      ntaExam=data;renderNetCountdown();
+    })
+    .catch(function(){/* baked fallback already on screen */});
+}
+/* Exam readiness, repository renderNetCountdown structure.
+   Countdown priority: the learner's own saved date, then NTA's
+   announced Psychology date, then the labelled default target
+   (1 July / 1 December) while NTA has not announced one.
+   Coverage is started micro-topics out of the verified 553. */
 function renderNetCountdown(){
   var root=$("#netCountdown");if(!root)return;
   var started=startedMicroCount(),total=TOTAL_MICROS;
   var remaining=Math.max(0,total-started);
   var coverage=total?Math.round(started/total*100):0;
-  var days=examDaysLeft();
+  var userDays=examDaysLeft();
+  var officialDays=ntaOfficialDays();
+  var defaultTarget=ntaDefaultTarget();
+  var days=(userDays!=null&&userDays>=0)?userDays
+    :(officialDays!=null&&officialDays>=0)?officialDays
+    :(defaultTarget&&defaultTarget.days>=0)?defaultTarget.days:userDays;
   var pace=[3,5,8].indexOf(settings.conceptsPerDay)>-1?settings.conceptsPerDay:3;
-  var copyHTML;
-  if(days!=null&&days>=0){
-    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
-      +'<strong>'+days+' <span>DAYS TO GO</span></strong>'
-      +'<p>Your exam date: '+esc(formatDateLong(settings.examDate))
-      +' · <button class="link-btn" type="button" data-nav="settings">Change date</button></p>';
-  }else{
-    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
-      +'<strong class="set-date">Set your exam date</strong>'
-      +'<p>'+(days!=null
-          ?esc(formatDateLong(settings.examDate))+' has passed. Add your next exam date and this card works out the pace you need.'
-          :'Add it once and this card works out the pace you need.')
-      +'</p>'
-      +'<form class="exam-date-form" id="examDateForm">'
-      +'<label class="visually-hidden" for="homeExamDate">Exam date</label>'
+  var ownDateForm='<form class="exam-date-form" id="examDateForm">'
+      +'<label class="visually-hidden" for="homeExamDate">Your target exam date</label>'
       +'<input type="date" id="homeExamDate" min="'+todayKey()+'">'
       +'<button class="btn primary" type="submit">Save date</button>'
       +'<p class="exam-date-error" id="examDateError" role="alert" hidden></p></form>';
+  var copyHTML;
+  if(userDays!=null&&userDays>=0){
+    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
+      +'<strong>'+userDays+' <span>DAYS TO GO</span></strong>'
+      +'<p>Your exam date: '+esc(formatDateLong(settings.examDate))
+      +' · <button class="link-btn" type="button" data-nav="settings">Change date</button></p>'
+      +(officialDays!=null&&officialDays>=0
+        ?'<p>Official Psychology date: '+esc(formatDateLong(ntaExam.psychologyDate))
+          +(ntaExam.shift?', '+esc(ntaExam.shift):"")+'.</p>'+ntaExamSourceHTML()
+        :'<p>NTA has not announced the '+esc(defaultTarget?defaultTarget.cycle:ntaExam.cycle)+' date yet'
+          +(defaultTarget?'; the default target for that cycle is '+esc(formatDateLong(defaultTarget.date))+' (expected, not official)':"")
+          +'.</p>'+ntaExamSourceHTML());
+  }else if(officialDays!=null&&officialDays>=0){
+    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(ntaExam.cycle.toUpperCase())+'</div>'
+      +'<strong>'+officialDays+' <span>DAYS TO GO</span></strong>'
+      +'<p>Psychology: '+esc(formatDateLong(ntaExam.psychologyDate))
+      +(ntaExam.shift?', '+esc(ntaExam.shift):"")
+      +(ntaExam.windowLabel?' · Exam window: '+esc(ntaExam.windowLabel):"")
+      +'.</p>'+ntaExamSourceHTML()
+      +'<p>Sitting a different date? Set your own target:</p>'+ownDateForm;
+  }else if(defaultTarget&&defaultTarget.days>=0){
+    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(defaultTarget.cycle.toUpperCase())+'</div>'
+      +'<strong>'+defaultTarget.days+' <span>DAYS TO GO</span></strong>'
+      +'<p>Default target: '+esc(formatDateLong(defaultTarget.date))+'</p>'
+      +'<p>NTA has not announced the '+esc(defaultTarget.cycle)+' exam date yet, so this countdown uses '
+      +esc(formatDateLong(defaultTarget.date))+' as the expected date to plan against — it is not the official exam date. '
+      +'The countdown switches to the official Psychology date as soon as NTA announces it'
+      +(ntaExam.lastCycleLabel&&ntaExam.lastPsychologyDate
+        ?'. The '+esc(ntaExam.lastCycleLabel)+' cycle was held '+esc(ntaExam.lastCycleWindow)
+          +'; Psychology sat on '+esc(formatDateLong(ntaExam.lastPsychologyDate))+', '+esc(ntaExam.lastShift)
+        :"")
+      +'.</p>'
+      +ntaExamSourceHTML()
+      +'<p>'+(userDays!=null
+          ?'Your saved date has passed. '
+          :'')+'Sitting a different date? Set your own target:</p>'
+      +ownDateForm;
+  }else{
+    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(ntaExam.cycle.toUpperCase())+'</div>'
+      +'<strong class="set-date">Date not announced yet</strong>'
+      +'<p>NTA has not announced the '+esc(ntaExam.cycle)+' exam date yet. '
+      +'This card shows the official date as soon as NTA announces it.</p>'
+      +ntaExamSourceHTML()
+      +'<p>Want a countdown now? Set your own target date and this card works out the pace you need.</p>'
+      +ownDateForm;
   }
   var paceInfo;
   if(!remaining){
@@ -3021,7 +3166,7 @@ function renderNetCountdown(){
   }else{
     paceInfo='<span>At <b>'+pace+' concepts/day</b>, the '+remaining
       +' micro-topics not started yet take about '+Math.ceil(remaining/pace)+' days.</span>'
-      +'<span class="adaptive-pace-pill behind">Set a date to check pace</span>';
+      +'<span class="adaptive-pace-pill behind">Set a target date to check pace</span>';
   }
   root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div>'
     +'<div class="net-countdown-copy">'+copyHTML+'</div>'
@@ -3405,6 +3550,8 @@ function openPending(m){
       +(note.length>3?"<ul>"+note.slice(1,-2).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")
       +(note.length>1?'<div class="remember"><h3>Remember</h3><p>'+esc(note[note.length-1])+"</p></div>":"");
   }else if(m.expl){learnHTML="<p>"+esc(m.expl)+"</p>";}
+  var noteChars=note?note.join(" ").length:(m.expl||"").length;
+  var noteMins=Math.max(2,Math.min(6,Math.ceil(noteChars/900)));
   var trapHTML=(note&&note.length>2)
     ?'<section class="lesson-section"><h2>Exam trap</h2><div class="misconception"><p>'+esc(note[note.length-2])+"</p></div></section>":"";
   $("#lessonWrap").innerHTML=
@@ -3415,20 +3562,24 @@ function openPending(m){
    +'<article class="lesson">'
    +'<h1 class="lesson-title">'+esc(shortTaxonomyTitle(m.mt))+'</h1>'
    +(shortTaxonomyTitle(m.mt)!==m.mt?'<p class="lesson-subtitle">'+esc(m.mt)+'</p>':"")
-   +'<div class="lesson-meta">'+bandChipHTML(m.pyq,m.band,m.recent)
-   +(studied?'<span class="chip done">✓ Core note studied</span>':'<span class="chip pending">Core note</span>')
+   +'<div class="lesson-meta"><span class="meta-main">Chapter '+m.u+' · ~'+noteMins+' min</span>'
+   +pyqFrequencyChipHTML(m)
+   +bookmarkBtnHTML("micro:"+m.key)
    +'</div>'
-   +'<div class="bookmark-row">'+bookmarkBtnHTML("micro:"+m.key)+'</div>'
+   +cycleStripHTML(null,
+     {learn:!!studied,recall:false,rev:0,practiceRev:0,mastered:false},
+     studied
+       ?{key:"revision-waiting",next:"You have studied this — now let it rest. Revise it in a few days, just as it starts to fade; that gap is what makes it stick."}
+       :{key:"learn",next:"Read through to get the main idea. When it makes sense, mark it studied and come back to revise it in 3 days."})
    +'<section class="lesson-section"><h2>Learn</h2><div class="lesson-body">'+learnHTML+'</div></section>'
    +trapHTML
-   +'<section class="lesson-section"><h2>Practice</h2>'+pyqSectionHTML(m.key,5)+'</section>'
    +'<section class="lesson-section" id="connect"><h2>Next</h2>'
    +'<div class="next-links">'
    +(studied
      ?(next?'<button class="btn" type="button" data-micro="'+next.key+'">Continue: '+esc(shortTaxonomyTitle(next.mt))+'</button>'
            :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
        +'<button class="btn ghost" type="button" data-core-undo="'+m.key+'">Undo studied mark</button>'
-     :'<button class="btn" type="button" data-core-studied="'+m.key+'">Mark studied — revision in 3 days</button>')
+     :'<button class="btn" type="button" data-core-studied="'+m.key+'">Mark as studied</button>')
    +'</div>'
    +(siblings.length?'<details class="sibling-details"><summary>Other micro-topics in this topic ('+siblings.length+')</summary>'
      +'<div class="list-rows">'+siblings.map(function(x){return microRowHTML(x,null,true);}).join("")+'</div></details>':"")
@@ -3469,7 +3620,7 @@ function relatedTo(l){
 function bookmarkKeyForLesson(l){return "lesson:"+l.id;}
 function bookmarkBtnHTML(key){
   var on=!!(state.bookmarks&&state.bookmarks[key]);
-  return '<button class="btn ghost" type="button" data-bookmark="'+esc(key)
+  return '<button class="btn ghost bookmark-btn" type="button" data-bookmark="'+esc(key)
     +'" aria-pressed="'+on+'">'+(on?"★ Bookmarked":"☆ Bookmark")+'</button>';
 }
 function objectivesHTML(l){
@@ -3533,7 +3684,6 @@ function connectHTML(l){
   var next=i>=0&&i<list.length-1?list[i+1]:null;
   var topicCount=m?topicPYQs(m.u,m.t).length:0;
   return '<section class="lesson-section" id="connect"><h2>Next</h2>'
-    +'<p id="nextRevNote">'+esc(cycleStageInfo(l).next)+'</p>'
     +'<div class="next-links">'
     +(next?'<button class="btn" type="button" data-lesson="'+next.id+'">Continue: '+esc(lessonShortTitle(next))+'</button>'
           :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
@@ -3672,28 +3822,26 @@ function ensureCycle(l){
 function cycleStageInfo(l,c){
   c=c||cycleOf(l);
   if(c.mastered)return {key:"mastered",label:"Mastered",section:"apply-step",
-    next:"Mastered — three spaced revisions, each followed by practice, are complete."
-      +(c.due?" Optional maintenance revision "+dueLabel(c.due)+" ("+formatDateKey(c.due)+").":"")};
+    next:"You have mastered this topic — learned, recalled, then revised three times with practice after each revision. A short refresher now and then keeps it exam-ready."
+      +(c.due?" Next refresher: "+dueLabel(c.due)+".":"")};
   if(!c.learn)return {key:"learn",label:"Learn",section:"learn",
-    next:"Start with Learn. In-depth material is there only if you need it; active recall opens after learning."};
-  if(!c.recall)return {key:"recall",label:"Active recall",section:"learning-loop",
-    next:"Learn complete. Active recall is next: answer from memory, reveal, and rate yourself. Completing recall schedules Revision 1 for tomorrow."};
+    next:"Read through once to get the main idea. Then try recalling it from memory — and go deeper only where something still feels unclear."};
+  if(!c.recall)return {key:"recall",label:"Recall",section:"learning-loop",
+    next:"You have learned the idea — now say it back from memory before re-reading. A little struggle here is good: it is what makes it stick. Then let it rest and revise tomorrow, just as it starts to fade."};
   if(c.rev>=1&&c.practiceRev<c.rev)return {key:"practice",
     label:"Practice after Revision "+c.rev,section:"apply-step",
-    next:"Revision "+c.rev+" of 3 complete. This topic is in your accumulated practice pool — practice is next"
-      +(c.rev>=3?" — finish it to master this topic."
-        :". Revision "+(c.rev+1)+" of 3 follows "
-          +(c.due?dueLabel(c.due)+" ("+formatDateKey(c.due)+")":"on schedule")+".")};
+    next:"Revision "+c.rev+" of 3 done. Now answer questions on this topic while it is fresh — mistakes now teach more than re-reading."
+      +(c.rev>=3?" Finish this practice and the topic is mastered."
+        :c.due?" Next revision: "+dueLabel(c.due)+"."
+        :" The next revision comes after a gap, just as it starts to fade.")};
   var n=c.rev+1;
   if(!c.due||c.due<=todayKey())return {key:"revision",
     label:"Revision "+n+" of 3 due",section:"revision-step",
-    next:"Revision "+n+" of 3 is due now. Retrieve the one-minute version, mark the revision complete, and the topic joins your accumulated practice pool."};
+    next:"Time for Revision "+n+" of 3. Try remembering the main points before you look — revisiting just as you start to forget is what makes memory last. Practice questions follow."};
   return {key:"revision-waiting",label:"Revision "+n+" of 3 "+dueLabel(c.due),
     section:"revision-step",
-    next:"Revision "+n+" of 3 is "+dueLabel(c.due)+" ("+formatDateKey(c.due)
-      +") — spacing follows the forgetting curve ("
-      +(n===1?"1 day after recall":n===2?"3 days after Revision 1":"7 days after Revision 2")
-      +"). Practice opens after that revision."};
+    next:"Let this topic rest for now. Revision "+n+" of 3 is "+dueLabel(c.due)
+      +" — coming back after a gap, just as it starts to fade, strengthens memory far more than re-reading today. Practice follows that revision."};
 }
 function practiceUnlocked(l,c){
   c=c||cycleOf(l);
@@ -3758,8 +3906,8 @@ function completeCyclePractice(l){
 function cycleStripHTML(l,c,info){
   var steps=[
     ["Learn",!!c.learn,info.key==="learn"],
-    ["Active recall",!!c.recall,info.key==="recall"],
-    ["Revise "+c.rev+"/3",c.rev>=3,
+    ["Recall",!!c.recall,info.key==="recall"],
+    ["Revise",c.rev>=3,
       info.key==="revision"||info.key==="revision-waiting"],
     ["Practice",c.practiceRev>=3,info.key==="practice"],
     ["Mastered",!!c.mastered,info.key==="mastered"]];
@@ -3767,15 +3915,37 @@ function cycleStripHTML(l,c,info){
     +'<ol class="cycle-steps">'
     +steps.map(function(s,i){
         return '<li class="cycle-step'+(s[1]?" done":s[2]?" current":"")+'"'
-          +(s[2]?' aria-current="step"':"")+'>'
-          +'<span class="n" aria-hidden="true">'+(s[1]?"✓":(i+1))+"</span>"
+          +(s[2]?' aria-current="step"':"")
+          +' aria-label="Step '+(i+1)+': '+esc(s[0])
+          +(s[1]?", complete":s[2]?", current step":"")+'">'
+          +'<span class="n" aria-hidden="true">'+(i+1)+"</span>"
           +esc(s[0])+"</li>";
       }).join("")
     +'</ol><p class="cycle-next">'+esc(info.next)+"</p></div>";
 }
+function oneMinuteRevisionHTML(l){
+  var script=(typeof LESSON_SCRIPTS!=="undefined")?LESSON_SCRIPTS[l.id]:null;
+  var lines=(l.deep&&l.deep.lines)||[];
+  if(script)return script.map(function(p){return "<p>"+esc(p)+"</p>";}).join("");
+  if(lines.length)return "<ul>"+lines.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";
+  return "";
+}
+function pyqFrequencyChipHTML(l){
+  if(!l.pyq)return '<span class="chip bandnone">Not asked yet</span>';
+  return '<span class="chip band'+esc(l.band||"C")+'" title="'
+    +l.pyq+' previous-year questions on this topic'
+    +(l.recent!=null?" · "+(l.recent?l.recent+" in last 5 papers":"none in last 5 papers"):"")
+    +'">'+l.pyq+" PYQ"+(l.pyq===1?"":"s")+"</span>";
+}
+
 
 function openLesson(id,scrollTo){
   var l=byId(id);if(!l)return;
+  /* Recall, revision and practice are not blocks on the learn page:
+     old links to those stages land in their own sections instead. */
+  if(scrollTo==="learning-loop"){startRecallFor(id);return;}
+  if(scrollTo==="revision-step"){goNav("revision");return;}
+  if(scrollTo==="apply-step"){openLessonPractice(id);return;}
   setHash("#lesson/"+id+(scrollTo?"/"+scrollTo:""));
   state.current=id;
   var u=unitOf(l.unit);
@@ -3783,7 +3953,6 @@ function openLesson(id,scrollTo){
   var b=BOOK[l.id];
   var ld=(typeof LEARN_DEPTH!=="undefined")?LEARN_DEPTH[l.id]:null;
   var cyc=cycleOf(l),info=cycleStageInfo(l,cyc);
-  var unlocked=practiceUnlocked(l,cyc);
   function blocksHTML(blocks){
     return blocks.map(function(bl){
       return "<h3>"+esc(bl[0])+"</h3>"
@@ -3820,121 +3989,6 @@ function openLesson(id,scrollTo){
   var chronoIds={schools:1,development:1,"stress-coping":1,"motivation-emotion":1,"attention-consciousness":1,conditioning:1,memory:1};
   var formats=[];l.quiz.forEach(function(q){if(q[4]&&formats.indexOf(q[4])<0)formats.push(q[4]);});
   if(chronoIds[l.id])formats.push("Chronological order");
-  var quiz=l.quiz.map(function(q,qi){
-    return '<div class="quiz-q" data-q="'+qi+'"><p class="q">'+(qi+1)+'. '+esc(q[0])
-      +'<span class="row-note"> Practice'+(q[5]?' · '+esc(q[5]):'')+(q[4]?' · '+esc(q[4]):'')+'</span></p>'
-      +'<div class="opts" role="group" aria-label="Answer options for Practice question '+(qi+1)+'">'+q[1].map(function(o,oi){
-          return '<button class="opt" data-opt="'+oi+'"><span class="letter">'+"ABCD"[oi]+'</span><span>'+esc(o)+'</span></button>';
-        }).join("")+'</div>'
-      +'<div class="feedback" role="status" tabindex="-1"></div></div>';
-  }).join("");
-  var script=(typeof LESSON_SCRIPTS!=="undefined")?LESSON_SCRIPTS[l.id]:null;
-  var oneMinute=script
-    ?script.map(function(p){return "<p>"+esc(p)+"</p>";}).join("")
-    :((d.lines&&d.lines.length)?"<ul>"+d.lines.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"");
-  var x=(typeof masteryEntry==="function")?masteryEntry(l.microKey):null;
-  var revN=Math.min(3,cyc.rev+1);
-  var revDue=!cyc.due||cyc.due<=todayKey();
-
-  var recallHTML;
-  if(!cyc.learn){
-    recallHTML='<div class="stage-lock"><h3>Recall opens after Learn</h3>'
-      +"<p>First learn the topic above. In-depth material is there only if you need it. "
-      +"Then come back here and answer from memory — retrieving is what makes it stick.</p>"
-      +'<button class="btn" type="button" data-scroll="learn">Go to Learn</button></div>';
-  }else{
-    recallHTML="<p>Answer from memory, then reveal. No need to type — say it or write it on paper.</p>"
-      +(l.recallAll||[l.recall]).map(function(r,ri){
-          return '<div class="recall-item"><span class="rq-num">Recall '+(ri+1)+' of '+(l.recallAll?l.recallAll.length:1)+'</span>'
-            +'<p class="recall-q" style="margin-top:6px">'+esc(r[0])+'</p>'
-            +'<button class="btn ghost reveal-recall" data-target="recallAnswer-'+ri+'" aria-expanded="false" aria-controls="recallAnswer-'+ri+'">Reveal answer</button>'
-            +'<div class="reveal-box" id="recallAnswer-'+ri+'" hidden><p style="margin:0"><strong>Answer:</strong> '+esc(r[1])+'</p></div></div>';
-        }).join("")
-      +(cyc.recall
-        ?'<p class="row-note">✓ Recall complete. '+esc(info.next)+"</p>"
-        :'<div id="recallRate" hidden><h3>How did retrieval go?</h3>'
-          +'<div class="rate-row" role="group" aria-label="Rate your recall">'
-          +'<button class="btn" type="button" data-cycle-rate="got">Got it</button>'
-          +'<button class="btn ghost" type="button" data-cycle-rate="partly">Partly</button>'
-          +'<button class="btn ghost" type="button" data-cycle-rate="missed">Missed it</button></div>'
-          +'<p class="row-note">Rating completes recall and schedules Revision 1 for tomorrow — '
-          +"forgetting is steepest in the first day, whatever the rating. "
-          +"Missed it? Open In depth before tomorrow’s revision.</p></div>");
-  }
-
-  var revisionHTML;
-  if(cyc.mastered){
-    revisionHTML='<div class="complete-banner"><h3>Mastered ✓</h3>'
-      +"<p>Three spaced revisions, each followed by practice, are complete for this topic.</p>"
-      +(cyc.due?'<p>Optional maintenance revision is '+esc(dueLabel(cyc.due))
-        +" ("+esc(formatDateKey(cyc.due))+").</p>"
-        +(revDue?'<button class="btn" type="button" data-cycle-revision-done="1">Mark maintenance revision complete</button>':"")
-        :"")
-      +"</div>";
-  }else if(!cyc.recall){
-    revisionHTML='<div class="stage-lock"><h3>Revision starts after recall</h3>'
-      +"<p>Complete active recall first. Revision 1 then falls tomorrow, Revision 2 three days "
-      +"after that, and Revision 3 seven days later — spacing that follows the forgetting curve. "
-      +"Practice follows each revision.</p></div>";
-  }else if(cyc.rev>=1&&cyc.practiceRev<cyc.rev){
-    revisionHTML="<p>Revision "+cyc.rev+" of 3 is complete. Practice is the next step"
-      +(cyc.rev>=3?" — finishing it masters this topic."
-        :"; Revision "+(cyc.rev+1)+" of 3 follows "
-          +(cyc.due?esc(dueLabel(cyc.due))+" ("+esc(formatDateKey(cyc.due))+")":"on schedule")+".")
-      +'</p><div class="cycle-action">'
-      +'<button class="btn" type="button" data-scroll="apply-step">Go to Practice</button></div>';
-  }else if(revDue){
-    revisionHTML="<p>Revision "+revN+" of 3 is due now. Retrieve first: read the one-minute "
-      +"version only after trying to recall the topic unaided. Then mark the revision "
-      +"complete and practice unlocks.</p>"
-      +(oneMinute?'<h3>One-minute revision</h3>'+oneMinute:"")
-      +'<div class="cycle-action">'
-      +'<button class="btn" type="button" data-cycle-revision-done="1">Mark Revision '
-      +revN+" complete — unlock practice</button></div>";
-  }else{
-    revisionHTML="<p>Revision "+revN+" of 3 is "+esc(dueLabel(cyc.due))
-      +" ("+esc(formatDateKey(cyc.due))+"). The gap is deliberate: forgetting is steepest "
-      +"early, and each successful revision earns a longer interval — 1 day, then 3, then 7. "
-      +"Practice opens after this revision.</p>"
-      +(oneMinute
-        ?'<details class="sibling-details"><summary>Revision material — for revision day</summary>'
-          +"<h3>One-minute revision</h3>"+oneMinute+"</details>":"");
-  }
-
-  var practiceHTML;
-  if(!unlocked){
-    practiceHTML='<div class="stage-lock"><h3>Practice follows revision</h3>'
-      +"<p>Lesson practice for this topic opens after Revision 1"
-      +(cyc.recall&&cyc.due?" — "+esc(dueLabel(cyc.due))+" ("+esc(formatDateKey(cyc.due))+")"
-        :cyc.learn?" — complete active recall to schedule it"
-        :" — learn the topic and complete active recall first")
-      +". It then joins your accumulated practice pool in the Practice section, "
-      +"mixed with every other topic that has finished Revision 1 — and it stays "
-      +"in the pool from then on.</p>"
-      +'<div class="cycle-action">'
-      +'<button class="btn" type="button" data-scroll="'+info.section+'">'
-      +esc(info.label)+"</button>"
-      +'<button class="btn ghost" type="button" data-nav="practice">PYQ bank and sets — open any time</button>'
-      +"</div></div>";
-  }else{
-    practiceHTML="<p>"+l.quiz.length+" questions written for this lesson — not PYQs. "
-      +"Feedback after each answer. This topic is also in your accumulated "
-      +"practice pool in the Practice section, mixed with every topic that has "
-      +"finished Revision 1."
-      +(cyc.mastered?" This topic is mastered; practice here is maintenance."
-        :cyc.rev>=1&&cyc.practiceRev<cyc.rev
-          ?" This is the practice after Revision "+cyc.rev+" of 3"
-            +(cyc.rev>=3?" — finishing it masters the topic.":".")
-          :"")
-      +"</p>"
-      +quiz
-      +'<div class="quiz-foot"><span class="score-line" id="scoreLine"></span>'
-      +'<button class="btn ghost" id="retakeBtn" hidden>Retake</button></div>'
-      +(x&&x.n?'<p class="row-note">'+x.n+" mapped PYQs all-time · "+(x.recent?x.recent+" in the last 5 papers":"none in the last 5 papers")
-        +(x.last>=0?" · last asked "+esc(PYQ_SESSIONS[x.last]):"")+".</p>":"")
-      +pyqSectionHTML(l.microKey,5);
-  }
-
   $("#lessonWrap").innerHTML=
    '<nav class="crumbs" aria-label="Breadcrumb"><button data-nav="home">Home</button><span>›</span>'
    +'<button data-unit="'+l.unit+'">Chapter '+l.unit+': '+esc(u.s)+'</button><span>›</span>'
@@ -3943,13 +3997,10 @@ function openLesson(id,scrollTo){
    +'<h1 class="lesson-title">'+esc(lessonShortTitle(l))+'</h1>'
    +(lessonSubtitle(l)?'<p class="lesson-subtitle">'+esc(lessonSubtitle(l))+'</p>':"")
    +'<p class="standfirst">'+esc(l.sum)+'</p>'
-   +'<div class="lesson-meta"><span class="row-note">Chapter '+l.unit+' · '+l.mins+' min'
-   +(state.scores[id]!=null?' · best practice '+state.scores[id]+'/'+l.quiz.length:'')+'</span>'
-   +bandChipHTML(l.pyq,l.band,l.recent)
-   +(cyc.mastered?'<span class="chip done">✓ Mastered</span>'
-     :cyc.learn?'<span class="chip done">✓ '+esc(info.label)+'</span>':'')
+   +'<div class="lesson-meta"><span class="meta-main">Chapter '+l.unit+' · '+l.mins+' min</span>'
+   +pyqFrequencyChipHTML(l)
+   +bookmarkBtnHTML(bookmarkKeyForLesson(l))
    +'</div>'
-   +'<div class="bookmark-row">'+bookmarkBtnHTML(bookmarkKeyForLesson(l))+'</div>'
    +cycleStripHTML(l,cyc,info)
 
    +'<section class="lesson-section" id="learn"><h2>Learn</h2><div class="lesson-body">'
@@ -3960,17 +4011,25 @@ function openLesson(id,scrollTo){
    +'<div class="remember"><h3>Remember</h3><ul>'
    +l.take.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></div>'
    +(l.mental?'<div class="note"><strong>Please note:</strong> this lesson is educational material for exam preparation. It is not medical advice and does not diagnose or treat any condition. If you are struggling, please speak to a qualified professional.</div>':'')
-   +'<div class="cycle-action">'
-   +(cyc.learn
-     ?'<span class="chip done">✓ Learn complete</span>'
-       +'<button class="btn ghost" type="button" data-scroll="learning-loop">Go to active recall</button>'
-     :'<button class="btn" type="button" data-cycle-learn="1">Done learning — start active recall</button>')
+   +'<div class="learn-actions">'
+   +'<button class="btn" type="button" data-cycle-recall="1">Recall what you have learned</button>'
+   +'<button class="btn" type="button" data-open-depth="1" aria-expanded="false" aria-controls="in-depth">Learn Topic In Depth</button>'
    +"</div>"
+   +'<p class="learn-action-note">'
+   +(info.key==="mastered"
+     ?"You know this one well. Test yourself from memory now and then, or dip into the deeper material for a refresher."
+     :info.key==="practice"
+       ?"Questions will show what has really stuck — and what needs another look."
+       :info.key==="revision"
+         ?"Revision "+(cyc.rev+1)+" is due: try remembering the main points first, then check yourself."
+         :info.key==="revision-waiting"
+           ?"✓ Recalled — let it rest now. Revisiting after a gap makes it stick far better than re-reading today."
+           :"Try recalling before you re-read — pulling answers from memory, even imperfectly, builds stronger memory. Go deeper only where something still feels unclear.")
+   +"</p>"
    +'</section>'
 
-   +'<details class="in-depth" id="in-depth"><summary>In depth — only if you need it'
-   +"<small>Deeper explanation, key terms, studies, distinctions, strengths and limits, "
-   +"and how NET asks this. Skip it if Learn was enough.</small></summary>"
+   +'<section class="lesson-section in-depth-panel" id="in-depth" hidden aria-labelledby="in-depth-heading">'
+   +'<h2 id="in-depth-heading">Learn Topic In Depth</h2>'
    +(b&&b.obj?'<h3>By the end you can</h3><ul>'
      +b.obj.map(function(o){return "<li>"+esc(o)+"</li>";}).join("")+"</ul>":"")
    +'<div class="lesson-body">'
@@ -3991,19 +4050,7 @@ function openLesson(id,scrollTo){
    +"<ul>"+l.exam.map(function(v){return "<li>"+esc(v)+"</li>";}).join("")+'</ul>'
    +((d.traps&&d.traps.length)?'<h3>Traps</h3><ul>'+d.traps.map(function(v){return "<li>"+esc(v)+"</li>";}).join("")+'</ul>':"")
    +(d.mnem?'<div class="mnemonic"><b>Mnemonic:</b> '+d.mnem+'</div>':"")
-   +"</details>"
-
-   +'<section class="lesson-section" id="learning-loop"><h2>Active recall</h2>'
-   +recallHTML
-   +'</section>'
-
-   +'<section class="lesson-section" id="revision-step"><h2>Revision</h2>'
-   +revisionHTML
-   +'</section>'
-
-   +'<section class="lesson-section" id="apply-step"><h2>Practice</h2>'
-   +practiceHTML
-   +'</section>'
+   +"</section>"
 
    +connectHTML(l)
    +'</article>';
@@ -4017,55 +4064,105 @@ function openLesson(id,scrollTo){
       ?"in-depth":scrollTo;
     var el=document.getElementById(targetId);
     if(el){
-      if(targetId==="in-depth"&&el.tagName==="DETAILS")el.open=true;
+      var depthEl=document.getElementById("in-depth");
+      if(depthEl&&(el===depthEl||depthEl.contains(el))){
+        depthEl.hidden=false;
+        var depthBtnEl=$("[data-open-depth]");
+        if(depthBtnEl)depthBtnEl.setAttribute("aria-expanded","true");
+      }
       el.scrollIntoView({block:"start"});focusElement(el);
     }
   }
 }
 function bindLesson(l){
-  var learnBtn=$("[data-cycle-learn]");
-  if(learnBtn)learnBtn.addEventListener("click",function(){
+  var recallBtn=$("[data-cycle-recall]");
+  if(recallBtn)recallBtn.addEventListener("click",function(){
     markLearnDone(l);
-    showToast("Learn complete. Active recall is open.",{key:"cycle-learn"});
-    openLesson(l.id,"learning-loop");
+    startRecallFor(l.id);
   });
-  $$("[data-cycle-rate]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var result=btn.getAttribute("data-cycle-rate");
-      completeCycleRecall(l,result);
-      showToast(result==="missed"
-        ?"Recall recorded. Revision 1 is tomorrow — open In depth before it."
-        :"Recall complete. Revision 1 is tomorrow.",{key:"cycle-recall"});
-      openLesson(l.id,"revision-step");
-    });
-  });
-  var revBtn=$("[data-cycle-revision-done]");
-  if(revBtn)revBtn.addEventListener("click",function(){
-    var r=completeCycleRevision(l);
-    if(r.maintenance){
-      showToast("Maintenance revision complete. Next in 30 days.",{key:"revision-done"});
-      openLesson(l.id,"revision-step");
-    }else{
-      showToast("Revision "+r.rev+" of 3 complete. "+(r.rev===1?"This topic has joined your accumulated practice pool.":"Practice is open in your accumulated pool."),{key:"revision-done"});
-      openLesson(l.id,"apply-step");
-    }
-  });
-  var recallTotal=(l.recallAll||[l.recall]).length,recallRevealed=0;
-  $$(".reveal-recall").forEach(function(b){
-    b.addEventListener("click",function(){
-      var box=document.getElementById(b.getAttribute("data-target"));
-      if(box&&box.hidden){box.hidden=false;recallRevealed++;}
-      b.textContent="Answer shown";
-      b.setAttribute("aria-expanded","true");
-      if(recallRevealed>=recallTotal){
-        var rate=$("#recallRate");
-        if(rate){rate.hidden=false;}
-        else tickTodayTask("recall",l.id);
+  var depthBtn=$("[data-open-depth]");
+  var depth=document.getElementById("in-depth");
+  if(depthBtn&&depth){
+    depthBtn.addEventListener("click",function(){
+      depth.hidden=!depth.hidden;
+      depthBtn.setAttribute("aria-expanded",String(!depth.hidden));
+      if(!depth.hidden){
+        var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try{depth.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});}
+        catch(err){depth.scrollIntoView();}
       }
     });
-  });
+  }
+}
+
+/* Lesson practice lives in the Practice section, not on the learn
+   page. The set itself, its scoring and the cycle credit are the
+   same as before; only its home moved. Locked topics explain the
+   gate here instead of on the learn page. */
+function openLessonPractice(id){
+  var l=byId(id);if(!l)return;
+  var cyc=cycleOf(l),info=cycleStageInfo(l,cyc);
+  var unlocked=practiceUnlocked(l,cyc);
+  setHash("#practice/"+id);
+  var head='<p><button class="link-btn" type="button" data-nav="practice">← Practice</button></p>'
+    +'<div class="page-head"><h1>'+esc(lessonShortTitle(l))+'</h1>'
+    +'<p>Chapter '+l.unit+' · '+esc(shortTaxonomyTitle(l.topic))+' › '+esc(l.micro)
+    +(state.scores[id]!=null?' · best practice '+state.scores[id]+'/'+l.quiz.length:'')
+    +'</p></div>';
+  if(!unlocked){
+    $("#practiceBody").innerHTML=head
+      +'<div class="stage-lock"><h3>Practice follows revision</h3>'
+      +"<p>Lesson practice for this topic opens after Revision 1"
+      +(cyc.recall&&cyc.due?" — "+esc(dueLabel(cyc.due))+" ("+esc(formatDateKey(cyc.due))+")"
+        :cyc.learn?" — complete recall to schedule it"
+        :" — learn the topic and complete recall first")
+      +". It then joins your accumulated practice pool here in Practice, "
+      +"mixed with every other topic that has finished Revision 1 — and it stays "
+      +"in the pool from then on.</p>"
+      +'<div class="cycle-action">'
+      +'<button class="btn" type="button" data-lesson="'+l.id+'" data-scrollto="'+info.section+'">'
+      +esc(info.key==="recall"?"Recall what you have learned":info.label)+"</button>"
+      +'<button class="btn ghost" type="button" data-nav="practice">PYQ bank and sets — open any time</button>'
+      +"</div></div>";
+    showView("practice");
+    document.title="Practice — "+lessonShortTitle(l)+" — UGC NET Psychology";
+    return;
+  }
+  var quiz=l.quiz.map(function(q,qi){
+    return '<div class="quiz-q" data-q="'+qi+'"><p class="q">'+(qi+1)+'. '+esc(q[0])
+      +'<span class="row-note"> Practice'+(q[5]?' · '+esc(q[5]):'')+(q[4]?' · '+esc(q[4]):'')+'</span></p>'
+      +'<div class="opts" role="group" aria-label="Answer options for Practice question '+(qi+1)+'">'
+      +q[1].map(function(o,oi){
+          return '<button class="opt" data-opt="'+oi+'"><span class="letter">'+"ABCD"[oi]+'</span><span>'+esc(o)+'</span></button>';
+        }).join("")+'</div>'
+      +'<div class="feedback" role="status" tabindex="-1"></div></div>';
+  }).join("");
+  var x=(typeof masteryEntry==="function")?masteryEntry(l.microKey):null;
+  $("#practiceBody").innerHTML=head
+    +"<p>"+l.quiz.length+" questions written for this lesson — not PYQs. "
+    +"Feedback after each answer. This topic is also in your accumulated "
+    +"practice pool here in Practice, mixed with every topic that has "
+    +"finished Revision 1."
+    +(cyc.mastered?" This topic is mastered; practice here is maintenance."
+      :cyc.rev>=1&&cyc.practiceRev<cyc.rev
+        ?" This is the practice after Revision "+cyc.rev+" of 3"
+          +(cyc.rev>=3?" — finishing it masters the topic.":".")
+        :"")
+    +"</p>"
+    +quiz
+    +'<div class="quiz-foot"><span class="score-line" id="scoreLine"></span>'
+    +'<button class="btn ghost" id="retakeBtn" hidden>Retake</button>'
+    +'<button class="btn ghost" type="button" data-lesson="'+l.id+'">Open lesson</button></div>'
+    +(x&&x.n?'<p class="row-note">'+x.n+" mapped PYQs all-time · "+(x.recent?x.recent+" in the last 5 papers":"none in the last 5 papers")
+      +(x.last>=0?" · last asked "+esc(PYQ_SESSIONS[x.last]):"")+".</p>":"")
+    +pyqSectionHTML(l.microKey,5);
+  showView("practice");
+  document.title="Practice — "+lessonShortTitle(l)+" — UGC NET Psychology";
+  bindLessonPractice(l);
+}
+function bindLessonPractice(l){
   var answered=0,correct=0;
-  $$(".quiz-q").forEach(function(qEl){
+  $$("#practiceBody .quiz-q").forEach(function(qEl){
     var qi=Number(qEl.getAttribute("data-q")),q=l.quiz[qi];
     $$(".opt",qEl).forEach(function(opt){
       opt.addEventListener("click",function(){
@@ -4101,13 +4198,11 @@ function bindLesson(l){
             ?" Topic mastered — three revisions, each followed by practice, complete."
             :cyc.rev>=1&&cyc.rev<3&&cyc.due
               ?" Revision "+(cyc.rev+1)+" of 3 is "+dueLabel(cyc.due)
-                +" ("+formatDateKey(cyc.due)+")."
+                +" ("+formatDateKey(cyc.due)+"). It sits in your revision queue until then."
               :"";
           $("#scoreLine").textContent="Score: "+correct+" / "+l.quiz.length
-            +(correct===l.quiz.length?" — full marks.":ratio>=0.6?" — check the explanations you missed.":" — re-read In depth, then retake.")
+            +(correct===l.quiz.length?" — full marks.":ratio>=0.6?" — check the explanations you missed.":" — re-read Learn Topic In Depth, then retake.")
             +nextText;
-          var note=$("#nextRevNote");
-          if(note)note.textContent=cycleStageInfo(l,cyc).next;
           var retake=$("#retakeBtn");
           if(retake)retake.hidden=false;
           showToast(newlyMastered
@@ -4119,7 +4214,7 @@ function bindLesson(l){
     });
   });
   var retakeBtn=$("#retakeBtn");
-  if(retakeBtn)retakeBtn.addEventListener("click",function(){openLesson(l.id,"apply-step");});
+  if(retakeBtn)retakeBtn.addEventListener("click",function(){openLessonPractice(l.id);});
 }
 
 /* ================= Practice / Revision / PYQs / Progress ================= */
@@ -5331,6 +5426,7 @@ function routeFromHash(){
     if(head==="paper-1"||head==="paper1"){goNav("paper1");return true;}
     if(head==="paper-2"||head==="paper2"){goNav("chapters");return true;}
     if(head==="coverage"){goNav("settings");return true;}
+    if(head==="practice"&&parts[1]&&byId(parts[1])){openLessonPractice(parts[1]);return true;}
     if(head==="practice"||head==="revision"){
       var showAll=/(?:^|&)all=1(?:&|$)/.test(query);
       if(head==="practice")practiceLimit=showAll?LESSONS.length:10;
@@ -5959,8 +6055,8 @@ document.addEventListener("click",function(e){
     if(lessonRate){
       completeCycleRecall(lessonRate,tr[1]);
       showToast(tr[1]==="missed"
-        ?"Recall recorded. Revision 1 is tomorrow — open In depth before it."
-        :"Recall complete. Revision 1 is tomorrow.",{key:"cycle-recall"});
+        ?"Recall recorded. Topic moved to your revision queue — Revision 1 is tomorrow."
+        :"Recall complete. Topic moved to your revision queue — Revision 1 is tomorrow.",{key:"cycle-recall"});
       renderToday();
     }
     return;
@@ -6480,7 +6576,8 @@ function renderActiveRecall(){
     body.innerHTML=loopStripHTML("retrieve")
      +(doneCount?'<div class="recall-stage"><h2>Recall complete</h2><p>You retrieved '
         +doneCount+' micro-topic'+(doneCount===1?"":"s")
-        +'. Next revisions are scheduled from how each recall went.</p>'
+        +'. '+(doneCount===1?"This topic has":"These topics have")
+        +' moved to your revision queue — Revision 1 tomorrow, then 3 days, then 7, with practice after each revision.</p>'
         +'<p><button class="btn" type="button" data-nav="revision">See your revision schedule</button> '
         +'<button class="link-btn" type="button" id="recallRestart">Recall again</button></p></div>'
       :emptyHTML("Nothing to recall yet",
@@ -6519,8 +6616,8 @@ function rateRecall(result){
   sess.index++;state.recallSession=sess;saveStore();
   showToast(first
     ?(result==="missed"
-      ?"Missed — Revision 1 is tomorrow. Open In depth before it."
-      :"Recall complete. Revision 1 is tomorrow.")
+      ?"Missed — topic moved to your revision queue. Revision 1 is tomorrow; open Learn Topic In Depth before it."
+      :"Recall complete. Topic moved to your revision queue — Revision 1 is tomorrow.")
     :"Recall recorded. Your revision schedule is unchanged.",
     {key:"recall-rated"});
   renderActiveRecall();
@@ -6738,9 +6835,17 @@ renderRevision=function(){
       +" · "+revLabel+" · "+dueLabel(x.due)+(x.due?" ("+formatDateKey(x.due)+")":"");
     var open=x.kind==="pending"
       ?'<button class="btn ghost" type="button" data-micro="'+x.m.key+'">Open</button>'
-      :'<button class="btn ghost" type="button" data-lesson="'+x.l.id+'" data-scrollto="revision-step">Revise</button>';
+      :'<button class="btn ghost" type="button" data-lesson="'+x.l.id+'">Open lesson</button>';
+    var material=x.kind==="pending"?"":oneMinuteRevisionHTML(x.l);
     return '<div class="row-item" style="cursor:default"><span class="grow"><b>'+esc(title)
-      +'</b><small>'+esc(sub)+'</small></span><span class="chips">'+open
+      +'</b><small>'+esc(sub)+'</small>'
+      +(material
+        ?'<details class="revision-material"><summary>'
+          +(isDue?"Retrieve first, then check the one-minute version":"Revision material — for revision day")
+          +'</summary><div class="one-minute"><h2>One-minute revision</h2>'
+          +material+'</div></details>'
+        :"")
+      +'</span><span class="chips">'+open
       +(isDue?'<button class="btn" type="button" data-rev-complete="'+x.kind+":"+esc(key)+'">'
         +(x.kind==="pending"?"Done":"Done — unlock practice")+'</button>':"")
       +'</span></div>';
@@ -7788,6 +7893,7 @@ initMobileNavigation();
 applyDisplaySettings();
 ensureTodayPlan();
 renderHome();
+loadNtaExamDate();
 
 routeFromHash();
 appReady=true;
