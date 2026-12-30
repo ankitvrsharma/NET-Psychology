@@ -96,6 +96,11 @@ async function createRuntimeSandbox({ page = 'learner', storageInit = {} } = {})
     const clean = String(url).replace(/^\.\//, '').split('?')[0];
     let payload = null;
     if (clean === 'data/syllabus-index.json') payload = structuredClone(syllabusData);
+    else if (clean === 'content/availability.json') payload = {
+      available: Object.entries(microtopicsData)
+        .filter(([, record]) => referenceHasLearningContent(record))
+        .map(([k]) => k)
+    };
     else if (clean === 'content/microtopics/micro_topics.json') payload = structuredClone(microtopicsData);
     else if (clean === 'content/home/home-learning.json') payload = structuredClone(homeLearningData);
     else if (clean === 'exam_schedule.json' || clean === 'data/site-studio.json') payload = {};

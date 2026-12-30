@@ -299,7 +299,7 @@ assert.deepEqual(questionCounts, expectedCounts, 'data/question-counts.json must
 assert.match(runtime, /const dueCount=dueItems\(\)\.length;/, 'The homepage daily actions must calculate the current due-revision count.');
 assert.match(runtime, /function dueItems\(\)\{[^}]*CONTENT_POOLS\.microtopics\?all\(\):syllabusItems\(\)/, 'dueItems() must fall back to syllabusItems() when the micro-topic pool is not loaded.');
 assert.match(runtime, /const activeRecallHref=\(u,t,m,extra=\{\}\)=>/, 'The runtime must expose an activeRecallHref helper for consistent recall routing.');
-assert.match(runtime, /revision:\['content\/active-recall\/active_recall\.json'[^\]]*'content\/questions\/questions\.json'\]/, 'The revision page must prefetch active-recall and questions pools for recall-first revision.');
+assert.match(runtime, /revision:firstDueKey\?\['content\/active-recall\/items\/'\+firstDueKey\+'\.json'\]:\[\]/, 'The revision page must prefetch only the next due active-recall item shard for recall-first revision.');
 assert.match(runtime, /activeRecallHref\(x\.u,x\.t,x\.m,\{from:'revision'\}\)/, 'Revision due rows must route REVISE links directly to active-recall.html with from=revision.');
 assert.match(runtime, /activeRecallHref\(due\[0\]\.u,due\[0\]\.t,due\[0\]\.m,\{from:'revision'\}\)/, 'Revision summary CTA must route directly to active-recall.html with from=revision.');
 assert.match(runtime, /function micro\(\)\{[\s\S]*?activeRecallHref\(u,t,m,[^;]*from:'revision'/, 'micro() must preserve from=revision on active-recall links.');
@@ -309,9 +309,9 @@ assert.match(runtime, /Start with the next concept|START LEARNING/, 'The start p
 assert.match(runtime, /masteryAmongLearned/, 'Progress must distinguish mastery among learned concepts from syllabus-wide mastery coverage.');
 assert.match(runtime, /contentPending/, 'Progress must disclose syllabus concepts without released learning content.');
 assert.match(runtime, /placeholderPattern\.test\(text\)\)return false/, 'Generic scaffold text must not be counted as learner-ready lesson content.');
-assert.match(runtime, /'revision','progress'\]\)/, 'The progress page must load the micro-topic pool before calculating content availability.');
-assert.match(runtime, /content\/active-recall\/active_recall\.json/, 'Progressive prefetch must use the existing active-recall pool.');
-assert.match(runtime, /home:\[[^\]]*'content\/quick-learn\/quick_cards\.json'/, 'Homepage progressive prefetch must include the Quick Learn card pool.');
+assert.match(runtime, /'revision','progress'\]\)/, 'The progress page must load content availability before calculating content availability.');
+assert.match(runtime, /content\/active-recall\/items\//, 'Progressive prefetch must use lightweight active-recall item shards.');
+assert.match(runtime, /home:\['data\/syllabus-index\.json','content\/availability\.json'\]/, 'Homepage progressive prefetch must only queue lightweight syllabus and availability manifests.');
 assert.match(runtime, /if\(page==='home'\)[\s\S]*?loadPool\('quickLearn'\)/, 'The homepage must asynchronously load the Quick Learn card pool.');
 assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn must preserve the homeLearning.quick_learn fallback card.');
 
@@ -319,25 +319,35 @@ assert.match(runtime, /CONTENT_POOLS\.homeLearning\?\.quick_learn/, 'Quick Learn
 assert.doesNotMatch(runtime, /data\/content-indexes\//, 'Progressive prefetch must not request the removed content-indexes directory.');
 const prefetchScheduleMatch = runtime.match(/function scheduleProgressivePrefetch\(page\)\{([\s\S]*?)\n\}/);
 assert.ok(prefetchScheduleMatch, 'Progressive prefetch scheduler must be defined.');
+assert.doesNotMatch(
+  prefetchScheduleMatch[1],
+  /micro_topics\.json|deep_dive\.json|active_recall\.json|questions\.json|quick_cards\.json|revision_guidance\.json/,
+  'scheduleProgressivePrefetch must not queue monolithic JSON pools during idle time.'
+);
 assert.match(runtime, /micro-support-grid/, 'Micro-topic pages must provide the three learning-support cards.');
 assert.match(runtime, /Short Notes/, 'Micro-topic pages must expose concise short notes.');
 assert.match(runtime, /I Understand/, 'Micro-topic pages must provide an understanding self-check.');
 assert.match(runtime, /Detailed Explanation/, 'Micro-topic pages must expose progressive detailed explanation.');
-assert.match(runtime, /if\(page==='active-recall'\)(?:await\s+|tasks\.push\()loadPool\('activeRecall'\)/, 'Active Recall must load only the activeRecall pool (and optional guidance), not the question bank.');
+assert.match(runtime, /if\(page==='active-recall'\)[\s\S]*?loadActiveRecallShard\(/, 'Active Recall must load the single active-recall item shard, not the monolithic question bank or full activeRecall pool.');
 const activeRecallMatch = runtime.match(/function activeRecall\(\)\{([\s\S]*?)\n\}/);
 assert.ok(activeRecallMatch, 'Expected activeRecall renderer definition in app/runtime.js.');
 assert.doesNotMatch(activeRecallMatch[1], /\bpracticeFor\s*\(/, 'Active Recall must not call practiceFor or depend on PRACTICE_QUESTIONS.');
 assert.doesNotMatch(runtime, /data\/verification-state\.json/, 'The learner runtime must not fetch unused verification-state.json.');
 assert.doesNotMatch(runtime, /\bVERIFICATION_STATE\b|\blearnerVerificationTag\b/, 'Unused verification state helpers must not remain in app/runtime.js.');
 const deepDivePoolCalls = [...runtime.matchAll(/loadPool\('deepDive'\)/g)];
-assert.equal(deepDivePoolCalls.length, 1, 'Deep Dive content must only be requested from the guarded microtopic/deep-dive branch.');
-assert.match(runtime, /if\(page==='microtopic'\|\|page==='deep-dive'\)(?:await\s+|tasks\.push\()loadPool\('deepDive'\)/, 'Deep Dive content must load only on pages that display it.');
+assert.equal(deepDivePoolCalls.length, 1, 'Deep Dive monolithic pool must only exist as the 404 fallback inside loadDeepDiveShard.');
+assert.match(runtime, /if\(page==='deep-dive'\)[\s\S]*?loadDeepDiveShard\(/, 'Deep Dive page must load only the single deep-dive item shard.');
 assert.match(runtime, /loadPool\(['"]quickLearn['"]\)/, 'The homepage must hydrate the quickLearn pool asynchronously.');
 
 
 const loadStudyDataMatch = runtime.match(/const loadStudyData=async\(\)=>\{([\s\S]*?)\n\};/);
 assert.ok(loadStudyDataMatch, 'The shared runtime must define loadStudyData.');
 const loadStudyDataBody = loadStudyDataMatch[1];
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]microtopics['"]\)/, 'loadStudyData must not load monolithic micro_topics.json on learner routes.');
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]deepDive['"]\)/, 'loadStudyData must not load monolithic deep_dive.json on learner routes.');
+assert.doesNotMatch(loadStudyDataBody, /loadPool\(['"]activeRecall['"]\)/, 'loadStudyData must not load monolithic active_recall.json on learner routes.');
+assert.match(runtime, /FULL_POOLS_LOADED\.add\(name\)/, 'loadPool must record loaded pool names in FULL_POOLS_LOADED to prevent duplicate shard fetches.');
+assert.equal([...runtime.matchAll(/async function preparePracticeSessionQuestions\s*\(/g)].length, 1, 'preparePracticeSessionQuestions must be defined only once (no shadowed duplicate).');
 assert.doesNotMatch(runtime, /practiceQuestionHTML\(/, 'Practice review templates must use structuredQuestionHTML instead of the undefined practiceQuestionHTML helper.');
 assert.match(runtime, /let answered=Boolean\(answers\[current\]\)/, 'Daily practice must declare answered with let so option clicks can mark a question answered.');
 
@@ -543,9 +553,14 @@ for (const part of allUnitParts) {
   assert.ok(restored, 'Unit part ' + part.id + ' (unit ' + part.unit + ') must restore cleanly.');
 }
 assert.match(
-  runtime,
-  /if\(page==='practice'\|\|page==='topic'\)[\s\S]*?PRACTICE_QUESTIONS=normalizeQuestionPool\(CONTENT_POOLS\.questions\);/,
-  'loadStudyData() must load and normalize the questions pool for both practice and topic pages.'
+  loadStudyDataBody,
+  /if\(page==='topic'\)[\s\S]*?loadTopicShard\(topicKey\)[\s\S]*?loadQuestionCounts\(\)/,
+  'loadStudyData() must load the topic summary shard and lightweight question counts on topic pages.'
+);
+assert.match(
+  loadStudyDataBody,
+  /if\(page==='practice'\)[\s\S]*?loadIndex\('questions'\)/,
+  'loadStudyData() must load the questions index instead of monolithic questions.json on practice pages.'
 );
 assert.match(
   runtime.slice(dailyPracticeStart, unitPageStart),
@@ -767,13 +782,154 @@ async function runServiceWorkerContractTests() {
 }
 
 runServiceWorkerContractTests()
+  .then(() => runShardLoadingRegressionTests())
   .then(() => {
-    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
+    console.log('Runtime contract checks passed: aligned SemVer (' + releaseVersion + '), service worker versioned cache/prefetch/network-first/offline/preview rules, route-scoped shard loading regression checks, routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
   })
   .catch(err => {
     console.error(err);
     process.exit(1);
   });
+
+async function runShardLoadingRegressionTests() {
+  const MONOLITHIC_POOLS = new Set([
+    'content/microtopics/micro_topics.json',
+    'content/deep-dive/deep_dive.json',
+    'content/active-recall/active_recall.json',
+    'content/questions/questions.json'
+  ]);
+  const builtWww = path.join(root, 'www');
+  const readBuiltJson = rel => JSON.parse(fs.readFileSync(path.join(builtWww, rel), 'utf8'));
+  const makeEl = () => ({
+    innerHTML: '',
+    textContent: '',
+    hidden: false,
+    dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    setAttribute() {},
+    removeAttribute() {},
+    hasAttribute() { return false; },
+    addEventListener() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    appendChild() {},
+    scrollIntoView() {}
+  });
+  const makeStorage = (init = {}) => {
+    const map = new Map(Object.entries(init));
+    return {
+      getItem: k => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => { map.set(k, String(v)); },
+      removeItem: k => { map.delete(k); },
+      clear: () => { map.clear(); }
+    };
+  };
+
+  async function bootRoute({ page, search = '', sessionInit = {}, storageInit = {}, simulate404 = null } = {}) {
+    const fetched = [];
+    const idleCallbacks = [];
+    const elements = new Map();
+    const getEl = sel => {
+      if (!elements.has(sel)) elements.set(sel, makeEl());
+      return elements.get(sel);
+    };
+    const fetchMock = async rawUrl => {
+      const clean = String(rawUrl).replace(/^https?:\/\/[^/]+\//, '').replace(/^\.\//, '').split('?')[0];
+      fetched.push(clean);
+      if (simulate404 && simulate404(clean)) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      if (clean === 'exam_schedule.json' || clean === 'data/site-studio.json') {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      const fullPath = path.join(builtWww, clean);
+      if (!fs.existsSync(fullPath)) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      return { ok: true, status: 200, json: async () => readBuiltJson(clean) };
+    };
+    const documentMock = {
+      readyState: 'complete',
+      title: '',
+      baseURI: 'https://example.test/',
+      body: { dataset: { page }, classList: { add() {}, remove() {}, contains() { return false; } } },
+      documentElement: { dataset: {} },
+      querySelector: sel => (sel === '.menu-toggle' || sel === '#site-navigation' ? null : getEl(sel)),
+      querySelectorAll: () => [],
+      addEventListener() {},
+      createElement: () => makeEl()
+    };
+    const windowMock = {
+      NETPSY_DATA_VERSION: releaseVersion,
+      innerWidth: 1280,
+      addEventListener() {},
+      requestIdleCallback: cb => { idleCallbacks.push(cb); }
+    };
+    const context = {
+      console, Date, Math, Map, Set, WeakMap, Object, Array, String, Number, Boolean, RegExp, JSON, Error, Promise, Intl, URL, URLSearchParams, encodeURIComponent, decodeURIComponent,
+      setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+      fetch: fetchMock,
+      localStorage: makeStorage(storageInit),
+      sessionStorage: makeStorage(sessionInit),
+      document: documentMock,
+      window: windowMock,
+      location: { search, href: 'https://example.test/' + page + '.html' + search, reload() {} },
+      navigator: { onLine: true }
+    };
+    context.globalThis = context;
+    windowMock.window = windowMock;
+    const hook = ';globalThis.__SHARD_TEST__={loadPool,loadUnitShard,loadQuestionsForUnits,loadDeepDiveShard,FULL_POOLS_LOADED,QUESTION_COUNTS,AVAILABLE_KEYS,PRACTICE_QUESTIONS:()=>PRACTICE_QUESTIONS};})();';
+    const closingIndex = runtime.lastIndexOf('})();');
+    vm.runInNewContext(runtime.slice(0, closingIndex) + hook, context, { filename: 'app/runtime.js' });
+    for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
+    const coldFetched = [...fetched];
+    for (const cb of idleCallbacks) await cb();
+    for (let i = 0; i < 4; i++) await new Promise(resolve => setImmediate(resolve));
+    return { coldFetched, allFetched: fetched, api: context.__SHARD_TEST__ };
+  }
+
+  const routeCases = [
+    { page: 'microtopic', search: '?unit=1&topic=1&micro=1', mustInclude: ['content/microtopics/items/1-1-1.json', 'content/availability.json', 'data/question-counts.json'] },
+    { page: 'deep-dive', search: '?unit=1&topic=1&micro=1', mustInclude: ['content/deep-dive/items/1-1-1.json'] },
+    { page: 'topic', search: '?unit=1&topic=1', mustInclude: ['content/microtopics/topics/1-1.json', 'data/question-counts.json'] },
+    { page: 'active-recall', search: '?unit=1&topic=1&micro=1', mustInclude: ['content/active-recall/items/1-1-1.json'] },
+    { page: 'learn', mustInclude: ['content/availability.json'] },
+    { page: 'unit', search: '?id=1', mustInclude: ['content/availability.json'] },
+    { page: 'daily3', mustInclude: ['content/availability.json'] },
+    { page: 'revision', mustInclude: ['content/availability.json'] },
+    { page: 'progress', mustInclude: ['content/availability.json'] },
+    { page: 'practice', mustInclude: ['content/questions/questions-index.json'] },
+    { page: 'daily-practice', mustInclude: ['content/questions/questions-index.json'] },
+    { page: 'practice-session', sessionInit: { netPsychPracticeSetup: JSON.stringify({ size: '10', type: 'pyq', mode: 'self-paced', units: [{ scope: 'unit', value: '1', unit: '1' }] }) }, mustInclude: ['content/questions/units/unit-1.json'] }
+  ];
+
+  for (const tc of routeCases) {
+    const res = await bootRoute(tc);
+    const badCold = res.coldFetched.filter(p => MONOLITHIC_POOLS.has(p));
+    assert.deepEqual(badCold, [], `Route ${tc.page} must not fetch monolithic pools on cold load; got ${badCold.join(', ')}`);
+    const badIdle = res.allFetched.filter(p => MONOLITHIC_POOLS.has(p) || p === 'content/quick-learn/quick_cards.json' || p === 'content/revision/revision_guidance.json');
+    assert.deepEqual(badIdle, [], `Route ${tc.page} idle prefetch must not fetch monolithic pools; got ${badIdle.join(', ')}`);
+    for (const expectedPath of tc.mustInclude) {
+      assert.ok(res.coldFetched.includes(expectedPath), `Route ${tc.page} expected to fetch ${expectedPath}; got ${res.coldFetched.join(', ')}`);
+    }
+  }
+
+  // Verify FULL_POOLS_LOADED prevents duplicate unit-shard fetches after loadPool('questions')
+  const dedupRes = await bootRoute({ page: 'practice' });
+  await dedupRes.api.loadPool('questions');
+  assert.ok(dedupRes.api.FULL_POOLS_LOADED.has('questions'), 'loadPool("questions") must populate FULL_POOLS_LOADED.');
+  const beforeCount = dedupRes.allFetched.length;
+  await dedupRes.api.loadQuestionsForUnits(['1', '2']);
+  assert.equal(dedupRes.allFetched.length, beforeCount, 'loadQuestionsForUnits must skip unit-shard fetches when FULL_POOLS_LOADED already has questions.');
+
+  // Verify 404 fallback to loadPool in unbuilt local environments
+  const fallbackRes = await bootRoute({
+    page: 'microtopic',
+    search: '?unit=1&topic=1&micro=1',
+    simulate404: p => p.startsWith('content/microtopics/items/') || p === 'content/availability.json'
+  });
+  assert.ok(fallbackRes.coldFetched.includes('content/microtopics/micro_topics.json'), 'Missing micro-topic shard (404) must fall back gracefully to loadPool("microtopics").');
+}
 
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator, focus-visibility CSS contracts, and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
 
