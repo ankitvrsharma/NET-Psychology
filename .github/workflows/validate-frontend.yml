@@ -76,8 +76,11 @@ jobs:
           python -m unittest scripts.test_pyq_remediation -v
       - name: Check runtime loading and page route contracts
         run: |
-          node scripts/validate-runtime-contracts.js
-          node scripts/test-runtime-memoization.js
+          node scripts/validate-site.mjs
+          if [ -f app/runtime.js ] && [ -f admin.js ]; then
+            node scripts/validate-runtime-contracts.js
+            node scripts/test-runtime-memoization.js
+          fi
       - name: Run auth startup unit tests
         run: node scripts/test-supabase-auth.js
       - name: Check architecture documentation
