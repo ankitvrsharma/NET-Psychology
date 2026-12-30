@@ -1,0 +1,24 @@
+{
+  "cycle": "June 2027",
+  "status": "not-announced",
+  "psychologyDate": "",
+  "shift": "",
+  "windowLabel": "",
+  "defaultDate": "2027-07-01",
+  "lastCycleLabel": "December 2026",
+  "lastCycleWindow": "14–18 and 21 December 2026",
+  "lastPsychologyDate": "2026-12-15",
+  "lastShift": "Shift 2 (3–6 pm)",
+  "checkedOn": "2026-12-30",
+  "sources": [
+    {
+      "label": "NTA notices",
+      "url": "https://nta.ac.in/NoticeBoardArchive"
+    },
+    {
+      "label": "UGC NET portal",
+      "url": "https://ugcnet.nta.nic.in"
+    }
+  ],
+  "_howToUpdate": "Scheduled check: read https://nta.ac.in/NoticeBoardArchive and https://ugcnet.nta.nic.in for a UGC-NET notice / information bulletin / subject-wise schedule for the cycle above. While NTA has not announced dates, keep status not-announced, psychologyDate empty, and defaultDate at 1 July (June/July cycle) or 1 December (December cycle) — the home card counts down to that clearly labelled default target. When NTA announces dates, set status to announced, psychologyDate to the Psychology exam day (YYYY-MM-DD), shift, windowLabel (full exam window), and checkedOn to the check date; the announced psychologyDate overrides the default. Never enter a guessed or third-party date as psychologyDate. The home card fetches this file on every load."
+}

@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Factor Extraction</p>
 <h1>Factor Extraction</h1>
 <p class="meta">How Many Factors?</p>
-<p class="meta">Chapter 2 &middot; Factor Analysis &middot; Factor extraction &middot; 11 min lesson &middot; 4 mapped PYQs (asked 4–7 times)</p>
+<p class="meta">Chapter 2 &middot; Factor Analysis &middot; Factor extraction &middot; 11 min lesson &middot; 4 PYQs mapped (asked 4–7 times)</p>
 <p>4 mapped PYQs. Eigenvalues, scree plots and parallel analysis — retention as judgement, not readout.</p>
 <p><a class="cta" href="../../#lesson/factor-extraction">Open this lesson in the app</a><a class="cta" href="../../#lesson/factor-extraction">Practise its 4 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,23 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Too many factors split dimensions; too few merge them.</li>
 <li>Retention is judgement backed by criteria, not automatic readout.</li>
 </ul>
+<h2>Learn</h2>
+<p>Eigenvalues, scree, parallel analysis — then judgement. How many factors to retain is decided, not read off the data.</p>
+<h3>Estimating loadings, counting factors</h3>
+<p>Factor extraction estimates loadings from the correlation matrix and decides how many factors to retain. Principal components method is one extraction approach — components summarising total variance — distinguished from common factor methods modelling shared variance only. Exploratory factor analysis lets structure emerge without a prior model; confirmatory tests one.</p>
+<p>Extracting too many factors splits real dimensions into fragments; too few merges distinct ones into mush. Retention is where extraction succeeds or fails.</p>
+<h3>Retention rules</h3>
+<p>The eigenvalue-greater-than-one Kaiser criterion retains factors accounting for more variance than a single variable. The scree plot graphs eigenvalues; the elbow where the slope levels marks retention. Parallel analysis compares observed eigenvalues with those from random data, retaining factors beating chance. Theoretical interpretability arbitrates: factors must make sense.</p>
+<p>Items test which criterion a scenario used. The number of factors is a judgement backed by criteria, not read off the data automatically.</p>
+<h3>Communality revisited</h3>
+<p>Extraction estimates communalities, variable variance shared with factors. Low communalities warn that variables barely belong to the factor space, whatever the retention rule says.</p>
 <h2>In depth</h2>
 <p>Factor retention is model selection under uncertainty: parsimony against fidelity, statistical criteria against substantive meaning. The honest solution reports the disagreement.</p>
 <p>NET scenarios name procedures indirectly. Translate description to criterion name.</p>
+<h3>Parallel analysis standing</h3>
+<p>Parallel analysis is generally the most accurate retention rule in simulations; Kaiser over-retains, especially with many variables. Method choice changes published structures.</p>
+<h3>Components against factors</h3>
+<p>Principal components analyse total variance including uniqueness; common factor analysis models shared variance. For latent-trait claims, the factor model matches the theory.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="A scree plot and its elbow"><svg viewBox="0 0 720 340" role="img" aria-label="A scree plot and its elbow"><title>A scree plot and its elbow</title><desc>Figure. Eigenvalues fall steeply then level into scree; factors before the elbow are retained, and parallel analysis checks them against chance.</desc><line x1="74" y1="34" x2="74" y2="282" class="fig-axis"/><line x1="74" y1="282" x2="690" y2="282" class="fig-axis"/><text x="151" y="302" class="fig-sm" text-anchor="middle">1</text><text x="228" y="302" class="fig-sm" text-anchor="middle">2</text><text x="305" y="302" class="fig-sm" text-anchor="middle">3</text><text x="382" y="302" class="fig-sm" text-anchor="middle">4</text><text x="459" y="302" class="fig-sm" text-anchor="middle">5</text><text x="536" y="302" class="fig-sm" text-anchor="middle">6</text><text x="613" y="302" class="fig-sm" text-anchor="middle">7</text><text x="690" y="302" class="fig-sm" text-anchor="middle">8</text><polyline points="151.0,62.3 228.0,207.6 305.0,235.9 382.0,244.8 459.0,250.1 536.0,253.7 613.0,257.2 690.0,260.7" fill="none" stroke="#3f67d9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="248.74285714285713" class="fig-lbl" text-anchor="end">observed</text><polyline points="151.0,232.4 228.0,237.7 305.0,241.3 382.0,244.8 459.0,247.3 536.0,250.1 613.0,251.9 690.0,253.7" fill="none" stroke="#8a97ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="241.65714285714284" class="fig-lbl" text-anchor="end">random (parallel)</text><text x="382" y="326" class="fig-lbl" text-anchor="middle">Factor number</text><text x="22" y="158" class="fig-lbl" text-anchor="middle">Eigenvalue</text></svg></div><figcaption><b>A scree plot and its elbow.</b> Figure. Eigenvalues fall steeply then level into scree; factors before the elbow are retained, and parallel analysis checks them against chance.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Extraction methods"><table class="data-table"><caption>Extraction methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Variance modelled</th><th scope="col">Use</th></tr></thead><tbody><tr><th scope="row">Principal components</th><td data-label="Variance modelled">Total variance</td><td data-label="Use">Data reduction</td></tr><tr><th scope="row">Principal axis factoring</th><td data-label="Variance modelled">Shared variance</td><td data-label="Use">Latent structure</td></tr><tr><th scope="row">Maximum likelihood</th><td data-label="Variance modelled">Shared, with fit tests</td><td data-label="Use">Model testing</td></tr></tbody></table></div>
 <h2>What extraction does</h2>
 <p>Factor analysis begins with correlations among many variables and extracts a smaller set of latent factors accounting for their covariation. Principal components analysis extracts components accounting for total variance; common factor methods (principal axis, maximum likelihood) model shared variance only, separating uniqueness. Each extracted factor has an eigenvalue — the variance it accounts for — and loadings, correlations between variables and factor.</p>
@@ -188,6 +202,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../randomized-block-design/">Randomized Block Designs</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>

@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Point-Biserial Correlation</p>
 <h1>Point-Biserial Correlation</h1>
 <p class="meta">Group Meets Score</p>
-<p class="meta">Chapter 2 &middot; Special Correlation Methods &middot; Point biserial correlation &middot; 11 min lesson &middot; 2 mapped PYQs (asked 2–3 times)</p>
+<p class="meta">Chapter 2 &middot; Special Correlation Methods &middot; Point biserial correlation &middot; 11 min lesson &middot; 2 PYQs mapped (asked 2–3 times)</p>
 <p>2 mapped PYQs, latest December 2024. Genuinely dichotomous with continuous: point-biserial.</p>
 <p><a class="cta" href="../../#lesson/point-biserial-correlation">Open this lesson in the app</a><a class="cta" href="../../#lesson/point-biserial-correlation">Practise its 2 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Significance test equals independent t-test.</li>
 <li>Artificial dichotomy belongs to biserial instead.</li>
 </ul>
+<h2>Learn</h2>
+<p>One variable is a score, the other is simply which group you are in. Point-biserial correlation is built for that pairing.</p>
+<h3>The defining pairing</h3>
+<p>Point-biserial correlation measures association between a continuous variable and a true dichotomy — treatment against control, male against female in older datasets, pass group against fail group where membership is genuinely categorical. The word point signals that one variable takes only two values. If both variables are dichotomies, you are in phi coefficient territory instead.</p>
+<h3>Pearson in disguise</h3>
+<p>Algebraically, point-biserial r is Pearson&#39;s correlation computed with the dichotomy coded 0 and 1. Its significance test is equivalent to the independent-groups t-test, and it doubles as an effect size for a group difference, convertible to Cohen&#39;s d. That equivalence is a favourite NET check: same data, same verdict.</p>
+<h3>True against artificial dichotomy</h3>
+<p>If the dichotomy is artificial — a continuous variable chopped at the median, say high and low scorers — the appropriate coefficient is the biserial correlation, which estimates the underlying continuous relationship. Tetrachoric handles two artificially dichotomised variables. True dichotomy, point-biserial; artificial, biserial: that fork answers most items.</p>
 <h2>In depth</h2>
 <p>Point-biserial correlation dissolves a false boundary: group differences and correlations are the same association in different units, which is why d, t and r_pb convert into one another.</p>
 <p>NET examines: Genuinely dichotomous plus continuous pairing. Biserial, tetrachoric and phi as sorted neighbours. Point-biserial as two-group effect size.</p>
+<h3>Unequal groups</h3>
+<p>The maximum attainable point-biserial value shrinks when group sizes are very unequal, so comparing its size across studies needs care.</p>
+<h3>Coding direction</h3>
+<p>Swapping 0 and 1 flips the sign but not the magnitude; interpretation must state which group was coded higher.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Coding groups for correlation"><svg viewBox="0 0 720 260" role="img" aria-label="Coding groups for correlation"><title>Coding groups for correlation</title><desc>Figure. Code true group membership 0 and 1, correlate with the continuous score, and Pearson's r becomes point-biserial.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">True dichotomy</text><text x="120" y="52" class="fig-sm" text-anchor="start">treated / control</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Code 0 and 1</text><text x="166" y="108" class="fig-sm" text-anchor="start">dummy variable</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Continuous score</text><text x="212" y="164" class="fig-sm" text-anchor="start">anxiety, marks</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Point-biserial r</text><text x="258" y="220" class="fig-sm" text-anchor="start">Pearson on codes</text></svg></div><figcaption><b>Coding groups for correlation.</b> Figure. Code true group membership 0 and 1, correlate with the continuous score, and Pearson's r becomes point-biserial.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Coefficient sorter"><table class="data-table"><caption>Coefficient sorter</caption><thead><tr><th scope="col">Pairing</th><th scope="col">Coefficient</th><th scope="col">Cue</th></tr></thead><tbody><tr><th scope="row">True dichotomy + continuous</th><td data-label="Coefficient">Point-biserial</td><td data-label="Cue">Mapped pairing</td></tr><tr><th scope="row">Artificial dichotomy + continuous</th><td data-label="Coefficient">Biserial</td><td data-label="Cue">Sliced continuum</td></tr><tr><th scope="row">True + true dichotomies</th><td data-label="Coefficient">Phi</td><td data-label="Cue">2×2 table</td></tr><tr><th scope="row">Artificial + artificial</th><td data-label="Coefficient">Tetrachoric</td><td data-label="Cue">Two sliced continua</td></tr></tbody></table></div>
 <h2>The defining pairing</h2>
 <p>One variable is continuous (anxiety score, marks), the other genuinely dichotomous (treated/untreated, present/absent). Both mapped items ask exactly this pairing and key point-biserial against biserial, tetrachoric and phi. The 2024 stem&#39;s wording is loose — &#39;two categorical, or dichotomous variable&#39; — but the keyed pairing is continuous with dichotomous.</p>
@@ -193,6 +205,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../tetrachoric-correlation/">Two Artificial Dichotomies</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
