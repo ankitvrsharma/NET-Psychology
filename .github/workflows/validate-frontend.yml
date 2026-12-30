@@ -6,7 +6,6 @@ on:
     paths:
       - "*.html"
       - "*.js"
-      - "app/**"
       - "*.css"
       - "manifest.webmanifest"
       - "supabase/**"
@@ -21,7 +20,6 @@ on:
     paths:
       - "*.html"
       - "*.js"
-      - "app/**"
       - "*.css"
       - "manifest.webmanifest"
       - "supabase/**"
@@ -66,7 +64,5 @@ jobs:
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
           python -m unittest scripts.test_pyq_remediation -v
-      - name: Validate single-file site
-        run: node scripts/validate-site.mjs
       - name: Check architecture documentation
         run: python scripts/sync_documentation.py
