@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Factor Rotation</p>
 <h1>Factor Rotation</h1>
 <p class="meta">Varimax, Oblique and Simple Structure</p>
-<p class="meta">Chapter 2 &middot; Factor Analysis &middot; Rotation &middot; 11 min lesson &middot; 3 mapped PYQs (asked 2–3 times)</p>
+<p class="meta">Chapter 2 &middot; Factor Analysis &middot; Rotation &middot; 11 min lesson &middot; 3 PYQs mapped (asked 2–3 times)</p>
 <p>3 mapped PYQs, latest June 2025. Rotating factors for interpretation — fit unchanged.</p>
 <p><a class="cta" href="../../#lesson/factor-rotation">Open this lesson in the app</a><a class="cta" href="../../#lesson/factor-rotation">Practise its 3 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,23 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Simple structure: high on one factor, near zero else.</li>
 <li>Oblique suits correlated psychological constructs.</li>
 </ul>
+<h2>Learn</h2>
+<p>Extraction finds factors; rotation makes them readable. It changes nothing about fit — and everything about interpretation.</p>
+<h3>Toward simple structure</h3>
+<p>Rotation turns extracted factors toward simple structure — each variable loading high on one factor and near zero on the rest — without changing overall fit, communalities or total variance explained. Unrotated factors are mathematically adequate and psychologically blurry, with every variable loading on the first factor; rotation redistributes loadings for interpretation.</p>
+<p>Rotation does not improve how much variance is explained. Claiming better fit after rotation is the trap; fit is identical, readability is not.</p>
+<h3>Orthogonal against oblique</h3>
+<p>Orthogonal rotation, varimax being standard, keeps factors uncorrelated — axes stay at right angles. Oblique rotation, promax or oblimin, allows correlated factors, usually more realistic in psychology where abilities, traits and symptoms intercorrelate. Varimax uncorrelated, oblique correlated; fit unchanged.</p>
+<p>Forcing uncorrelated factors on correlated reality distorts loadings; allowing correlation when factors are truly independent costs little. Many methodologists therefore default oblique and inspect the factor correlations.</p>
+<h3>Naming follows rotation</h3>
+<p>Factor names are read off the rotated loadings: the variables loading high define what the factor is taken to mean. Different rotations can suggest different names for the same data — interpretation is partly chosen, not merely found.</p>
 <h2>In depth</h2>
 <p>Rotation is where factor analysis becomes psychology: mathematics supplies a space, rotation supplies a viewpoint, and theory must justify the viewpoint chosen. Reporting the choice honestly is part of the result.</p>
 <p>NET examines: Varimax against promax/oblimin classification; What rotation does not change (fit, communality); Simple structure definition.</p>
+<h3>Varimax criterion</h3>
+<p>Varimax maximises the variance of squared loadings within each factor, pushing loadings toward high or near zero — simple structure as an explicit optimisation target.</p>
+<h3>Rotation and replication</h3>
+<p>Rotated solutions replicate across samples better when simple structure is real. Unstable rotation across samples warns the structure was noise.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="From extraction to interpretation"><svg viewBox="0 0 720 260" role="img" aria-label="From extraction to interpretation"><title>From extraction to interpretation</title><desc>Figure. Rotation repositions axes within the extracted space until loadings approach simple structure; fit never changes.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Extraction</text><text x="120" y="52" class="fig-sm" text-anchor="start">muddy general factor</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Rotation</text><text x="166" y="108" class="fig-sm" text-anchor="start">axes repositioned</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Simple structure</text><text x="212" y="164" class="fig-sm" text-anchor="start">high / near-zero loadings</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Naming</text><text x="258" y="220" class="fig-sm" text-anchor="start">follow high loaders</text></svg></div><figcaption><b>From extraction to interpretation.</b> Figure. Rotation repositions axes within the extracted space until loadings approach simple structure; fit never changes.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Rotation at a glance"><table class="data-table"><caption>Rotation at a glance</caption><thead><tr><th scope="col">Method</th><th scope="col">Family</th><th scope="col">Factor correlation</th></tr></thead><tbody><tr><th scope="row">Varimax</th><td data-label="Family">Orthogonal</td><td data-label="Factor correlation">Fixed at zero</td></tr><tr><th scope="row">Quartimax</th><td data-label="Family">Orthogonal</td><td data-label="Factor correlation">Fixed at zero</td></tr><tr><th scope="row">Promax</th><td data-label="Family">Oblique</td><td data-label="Factor correlation">Estimated</td></tr><tr><th scope="row">Oblimin</th><td data-label="Family">Oblique</td><td data-label="Factor correlation">Estimated</td></tr></tbody></table></div>
 <h2>Why rotate at all</h2>
 <p>Extraction (principal components, principal axis) yields mathematically tidy but psychologically muddy factors: the first factor soaks up general variance and most variables load on everything. Rotation repositions the axes within the same factor space so loadings become interpretable — high or near zero — while the space itself, communalities and explained variance stay identical.</p>
@@ -187,6 +201,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../factor-interpretation/">Factor Interpretation</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>

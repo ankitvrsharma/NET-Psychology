@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; ANOVA</p>
 <h1>ANOVA</h1>
 <p class="meta">Testing Means Through Variance</p>
-<p class="meta">Chapter 2 &middot; ANOVA &middot; ANOVA &middot; 11 min lesson &middot; 3 mapped PYQs (asked 2–3 times)</p>
+<p class="meta">Chapter 2 &middot; ANOVA &middot; ANOVA &middot; 11 min lesson &middot; 3 PYQs mapped (asked 2–3 times)</p>
 <p>3 mapped PYQs, latest December 2023. F = between over within; post-hoc locates differences.</p>
 <p><a class="cta" href="../../#lesson/anova">Open this lesson in the app</a><a class="cta" href="../../#lesson/anova">Practise its 3 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Post-hoc tests find which means differ.</li>
 <li>Assumptions: independence, normality, equal variance.</li>
 </ul>
+<h2>Learn</h2>
+<p>Three teaching methods, three mean scores. ANOVA asks whether those means differ by more than the noise inside each group would produce on its own.</p>
+<h3>Partitioning variance</h3>
+<p>Analysis of variance tests mean differences across groups by comparing between-group variance with within-group, or error, variance: F equals MS-between divided by MS-within. Despite the name it tests means; variance is the tool. Total variability is partitioned into the part explained by group membership and the part left over. A large F means group means spread out far relative to the scatter within groups.</p>
+<h3>Why not many t-tests</h3>
+<p>Running pairwise t-tests instead inflates Type I error — each test risks a false positive, and the risks accumulate. ANOVA holds the overall error rate in one omnibus test. Assumptions are independence of observations, roughly normal distributions and equal variances across groups, though the test tolerates moderate violations with balanced samples.</p>
+<h3>After a significant F</h3>
+<p>A significant F says some means differ, not which ones. Post-hoc comparisons then locate the differences while controlling error. Reporting should include effect size, such as eta squared, alongside F.</p>
 <h2>In depth</h2>
 <p>ANOVA is variance bookkeeping in service of mean comparison: partition everything, ask whether treatment&#39;s share exceeds error&#39;s, then locate differences honestly.</p>
 <p>NET examines: F-ratio composition; Why not multiple t-tests; Post-hoc purpose and Tukey.</p>
+<h3>Factorial extensions</h3>
+<p>Two-way ANOVA tests two factors and, crucially, their interaction — whether one factor&#39;s effect depends on the other&#39;s level, often the real finding.</p>
+<h3>ANCOVA</h3>
+<p>Adding a covariate adjusts group means for a measured nuisance variable, sharpening the comparison when randomisation alone leaves imbalance.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Partitioning variance (illustrative mean squares)"><svg viewBox="0 0 720 182" role="img" aria-label="Partitioning variance (illustrative mean squares)"><title>Partitioning variance (illustrative mean squares)</title><desc>Figure. Total variance partitions into between-group and within-group parts; F is their mean-square ratio. Here MS between 60 over MS within 15 gives F = 4.</desc><text x="238" y="44" class="fig-lbl" text-anchor="end">MS between (treatment+error)</text><rect x="250" y="24" width="325.7142857142857" height="26" rx="6" fill="#3f67d9"/><text x="583.7142857142858" y="43" class="fig-sm" text-anchor="start">60</text><text x="238" y="90" class="fig-lbl" text-anchor="end">MS within (error)</text><rect x="250" y="70" width="81.42857142857143" height="26" rx="6" fill="#3f67d9"/><text x="339.42857142857144" y="89" class="fig-sm" text-anchor="start">15</text><text x="238" y="136" class="fig-lbl" text-anchor="end">F ratio</text><rect x="250" y="116" width="21.714285714285715" height="26" rx="6" fill="#18805d"/><text x="279.7142857142857" y="135" class="fig-sm" text-anchor="start">4.0</text></svg></div><figcaption><b>Partitioning variance (illustrative mean squares).</b> Figure. Total variance partitions into between-group and within-group parts; F is their mean-square ratio. Here MS between 60 over MS within 15 gives F = 4.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="After F"><table class="data-table"><caption>After F</caption><thead><tr><th scope="col">Result</th><th scope="col">Next step</th><th scope="col">Report</th></tr></thead><tbody><tr><th scope="row">Not significant</th><td data-label="Next step">Stop; no post-hoc</td><td data-label="Report">F, df, p, effect size</td></tr><tr><th scope="row">Significant, planned</th><td data-label="Next step">Contrasts</td><td data-label="Report">Contrast estimates, CIs</td></tr><tr><th scope="row">Significant, exploratory</th><td data-label="Next step">Tukey HSD</td><td data-label="Report">Pairwise differences, CIs</td></tr></tbody></table></div>
 <h2>Partitioning variance</h2>
 <p>Total variability splits into systematic between-group differences (treatment plus error) and within-group error (individual differences plus error). Mean squares divide sums of squares by degrees of freedom. If treatment does nothing, both estimate the same error variance and F ≈ 1; real effects inflate the numerator and F grows. One-way, factorial and repeated-measures ANOVAs extend the partition to factors and within-subject error.</p>
@@ -188,6 +200,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../one-way-anova/">One Factor</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>

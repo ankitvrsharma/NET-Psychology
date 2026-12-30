@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Phi Coefficient</p>
 <h1>Phi Coefficient</h1>
 <p class="meta">Two Dichotomies, One Table</p>
-<p class="meta">Chapter 2 &middot; Special Correlation Methods &middot; Phi coefficient &middot; 11 min lesson &middot; 2 mapped PYQs (asked 2–3 times)</p>
+<p class="meta">Chapter 2 &middot; Special Correlation Methods &middot; Phi coefficient &middot; 11 min lesson &middot; 2 PYQs mapped (asked 2–3 times)</p>
 <p>2 mapped PYQs, latest March 2023. Phi from chi-square; both variables dichotomous and nominal.</p>
 <p><a class="cta" href="../../#lesson/phi-coefficient">Open this lesson in the app</a><a class="cta" href="../../#lesson/phi-coefficient">Practise its 2 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Chi-square-derived: phi and contingency coefficient.</li>
 <li>Unequal margins cap phi below 1.</li>
 </ul>
+<h2>Learn</h2>
+<p>Two yes-or-no variables, one two-by-two table. Phi is the correlation for that smallest possible dataset.</p>
+<h3>The 2x2 association</h3>
+<p>The phi coefficient measures association between two true dichotomies in a 2 by 2 contingency table — treatment or control against recovered or not, for example. Two true dichotomies: phi. One dichotomy with a continuous variable is point-biserial instead, and the match between coefficient and variable types is the NET test.</p>
+<h3>Derived from chi-square</h3>
+<p>Phi equals the square root of chi-square divided by n, and equals Pearson&#39;s r computed on 0/1 codes. It serves as the effect size for chi-square tests of two nominal variables. Phi and the contingency coefficient are the chi-square-derived family in match items.</p>
+<h3>Margins matter</h3>
+<p>Unequal margins cap phi below 1: if group sizes differ greatly, even perfect association cannot reach the maximum, so comparing phi across tables needs care.</p>
 <h2>In depth</h2>
 <p>Phi completes the correlation family: every pairing of continuous, ranked and dichotomous variables has its coefficient, and most are Pearson&#39;s r wearing coding disguises.</p>
 <p>NET examines: Match definition: both dichotomous and nominal. Chi-square-derived set: phi and contingency coefficient. Point-biserial as one-continuous neighbour.</p>
+<h3>Cramer&#39;s V</h3>
+<p>For larger tables, Cramer&#39;s V generalises phi, adjusting for table dimensions.</p>
+<h3>Odds ratios</h3>
+<p>Medical research often prefers odds ratios for 2 by 2 tables, answering a slightly different question.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="The 2×2 table behind phi"><svg viewBox="0 0 720 344" role="img" aria-label="The 2×2 table behind phi"><title>The 2×2 table behind phi</title><desc>Figure. Two true dichotomies cross-classify into four cells; phi summarises their association as √(χ²/n).</desc><text x="360" y="26" class="fig-lbl" text-anchor="middle">Recovered</text><text x="360" y="326" class="fig-lbl" text-anchor="middle">Not recovered</text><rect x="150" y="44" width="204" height="116" rx="10" fill="#e7f3ee" stroke="#3f67d9" stroke-width="1.6"/><text x="252" y="86" class="fig-lbl" text-anchor="middle">TREATED + RECOVERED</text><rect x="370" y="44" width="204" height="116" rx="10" fill="#fdf3e2" stroke="#3f67d9" stroke-width="1.6"/><text x="472" y="86" class="fig-lbl" text-anchor="middle">CONTROL + RECOVERED</text><rect x="150" y="176" width="204" height="116" rx="10" fill="#eef2fb" stroke="#3f67d9" stroke-width="1.6"/><text x="252" y="218" class="fig-lbl" text-anchor="middle">TREATED + NOT</text><rect x="370" y="176" width="204" height="116" rx="10" fill="#fdecec" stroke="#3f67d9" stroke-width="1.6"/><text x="472" y="218" class="fig-lbl" text-anchor="middle">CONTROL + NOT</text><text x="132" y="160" class="fig-sm" text-anchor="end">Treated</text><text x="588" y="160" class="fig-sm" text-anchor="start">Control</text></svg></div><figcaption><b>The 2×2 table behind phi.</b> Figure. Two true dichotomies cross-classify into four cells; phi summarises their association as √(χ²/n).</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Derived-measure sorter"><table class="data-table"><caption>Derived-measure sorter</caption><thead><tr><th scope="col">Measure</th><th scope="col">From χ²?</th><th scope="col">Pairing</th></tr></thead><tbody><tr><th scope="row">Phi</th><td data-label="From χ²?">Yes</td><td data-label="Pairing">Two true dichotomies</td></tr><tr><th scope="row">Contingency coefficient</th><td data-label="From χ²?">Yes</td><td data-label="Pairing">Nominal tables</td></tr><tr><th scope="row">Spearman rho</th><td data-label="From χ²?">No</td><td data-label="Pairing">Ranks</td></tr><tr><th scope="row">Biserial r</th><td data-label="From χ²?">No</td><td data-label="Pairing">Artificial dichotomy + continuous</td></tr></tbody></table></div>
 <h2>The 2×2 association</h2>
 <p>Gender by pass/fail, treatment by recovered/not: both variables genuinely dichotomous and nominal. The match item defines phi exactly so — correlation when both measured variables are dichotomous and nominal, and effect size for a chi-square test — against point-biserial (one continuous), regression (prediction) and partial correlation (third variable removed).</p>
@@ -193,6 +205,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../simple-linear-regression/">Simple Linear Regression</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
