@@ -3090,7 +3090,6 @@ function renderNetCountdown(){
   var days=(userDays!=null&&userDays>=0)?userDays
     :(officialDays!=null&&officialDays>=0)?officialDays
     :(defaultTarget&&defaultTarget.days>=0)?defaultTarget.days:userDays;
-  var pace=[3,5,8].indexOf(settings.conceptsPerDay)>-1?settings.conceptsPerDay:3;
   /* The block shows only the cycle and the countdown; the
      default/official/user date logic above stays internal. */
   var cycleLabel=(officialDays!=null&&officialDays>=0)?ntaExam.cycle
@@ -3100,41 +3099,12 @@ function renderNetCountdown(){
     +((days!=null&&days>=0)
       ?'<strong>'+days+' <span>DAYS TO GO</span></strong>'
       :'<strong class="set-date">Date not announced yet</strong>');
-  var paceInfo;
-  if(!remaining){
-    paceInfo='<span>Pace needed: <b>0 concepts/day</b> (every micro-topic started)</span>'
-      +'<span class="adaptive-pace-pill on-track">All started</span>';
-  }else if(days!=null&&days>0){
-    var needed=Math.ceil(remaining/days);
-    paceInfo='<span>Pace needed: <b>'+needed+' concept'+(needed===1?"":"s")+'/day</b> ('+remaining+' not started yet)</span>'
-      +'<span class="adaptive-pace-pill '+(pace>=needed?"on-track":"behind")+'">'
-      +(pace>=needed?"On track at "+pace+"/day":"Behind at "+pace+"/day")+'</span>';
-  }else if(days===0){
-    paceInfo='<span>Exam day — revise what is due.</span>';
-  }else{
-    paceInfo='<span>At <b>'+pace+' concepts/day</b>, the '+remaining
-      +' micro-topics not started yet take about '+Math.ceil(remaining/pace)+' days.</span>'
-      +'<span class="adaptive-pace-pill behind">Set a target date to check pace</span>';
-  }
   root.innerHTML='<div class="net-countdown-inner"><div class="exam-status-head"><div class="eyebrow">EXAM READINESS</div><span>UGC NET PSYCHOLOGY</span></div>'
     +'<div class="net-countdown-copy">'+copyHTML+'</div>'
     +'<div class="syllabus-coverage"><div class="eyebrow">SYLLABUS COVERAGE</div><strong>'+coverage+'%</strong>'
     +'<div class="coverage-bar" role="progressbar" aria-valuenow="'+coverage+'" aria-valuemin="0" aria-valuemax="100" aria-label="Syllabus coverage"><i style="width:'+coverage+'%"></i></div>'
     +'<span>'+started+' of '+total+' micro-topics started</span></div>'
-    +'<div class="countdown-pace-row"><div class="countdown-pace-info">'+paceInfo+'</div>'
-    +'<div class="adaptive-pace-segmented" role="group" aria-label="Daily study load">'
-    +[3,5,8].map(function(n){
-        return '<button type="button" class="adaptive-pace-btn'+(pace===n?" active":"")+'" data-countdown-pace="'+n+'" aria-pressed="'+(pace===n)+'">'+n+' / day</button>';
-      }).join("")
-    +'</div></div></div>';
-  $$("#netCountdown [data-countdown-pace]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      settings.conceptsPerDay=Number(btn.getAttribute("data-countdown-pace"));
-      saveStore();regenerateToday();renderNetCountdown();
-      var fresh=$('#netCountdown [data-countdown-pace="'+settings.conceptsPerDay+'"]');
-      if(fresh)fresh.focus();
-    });
-  });
+    +'</div>';
 }
 /* Your daily learning, repository cards and order. Learn opens
    today's plan, Revise the due queue, Practice today's set. */
