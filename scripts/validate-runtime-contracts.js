@@ -68,7 +68,7 @@ for (const entry of routeMap.split(',')) {
   if (key && /[A-Za-z]/.test(key[0])) routeKeys.add(key);
 }
 
-const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith('.html'));
+const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith('.html') && !/^google[a-f0-9]+\.html$/i.test(name));
 const ignoredProtocols = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 function assertLocalTargetExists(value, fromFile) {
   if (!value || ignoredProtocols.test(value)) return;
@@ -939,14 +939,15 @@ for (const shellFile of legacyShells) {
 // Validate pre-rendered static syllabus output in www/.
 const wwwDir = path.join(root, 'www');
 assert.ok(fs.existsSync(wwwDir), 'Built www/ directory is missing. Run `node scripts/build-web.mjs` first.');
+const hasLegacyStaticTree = fs.existsSync(path.join(wwwDir, 'units'));
 for (const requiredAsset of [
   'data/syllabus-index.json',
   'content/microtopics/micro_topics.json',
   'content/deep-dive/deep_dive.json',
   'content/active-recall/active_recall.json',
   'content/questions/questions.json',
-  'app/runtime.js',
-  'sw.js'
+  'sw.js',
+  ...(hasLegacyStaticTree ? ['app/runtime.js'] : ['assets/icons/icon.svg'])
 ]) {
   assert.ok(fs.existsSync(path.join(wwwDir, requiredAsset)), 'Built www/ is missing required runtime asset: ' + requiredAsset);
 }
@@ -961,7 +962,6 @@ const slugify = value =>
     .slice(0, 80)
     .replace(/-+$/g, '') || 'item';
 
-const hasLegacyStaticTree = fs.existsSync(path.join(wwwDir, 'units'));
 if (hasLegacyStaticTree) {
   const expectedStaticPages = [];
   const expectedUnitLinks = [];

@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; The Sign Test</p>
 <h1>The Sign Test</h1>
 <p class="meta">Direction Without Magnitude</p>
-<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Sign test &middot; 15 min lesson &middot; 0 mapped PYQs (not asked yet)</p>
+<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Sign test &middot; 15 min lesson &middot; 0 PYQs mapped (not asked yet)</p>
 <p>The simplest non-parametric test for paired data: count pluses and minuses, drop the ties, and let the binomial distribution decide.</p>
 <p><a class="cta" href="../../#lesson/sign-test">Open this lesson in the app</a><a class="cta" href="../../#lesson/sign-test">Practise its 0 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Under H₀ each sign has probability 0.5, so the count of pluses follows a binomial distribution.</li>
 <li>It ignores magnitude, so it is less powerful than the Wilcoxon signed-rank test when differences can be ranked.</li>
 </ul>
+<h2>Learn</h2>
+<p>Direction without magnitude: the sign test counts pluses and minuses and asks if the coin is fair.</p>
+<h3>How it works</h3>
+<p>The sign test asks only whether paired scores tend to go up or down. Each pair contributes a plus or minus; ties are discarded and n reduced — a favourite exam trap. Under the null, pluses and minuses are equally likely, a binomial coin toss with probability one half.</p>
+<h3>When to use</h3>
+<p>Use it for paired or matched observations, or one sample against a hypothesised median, when only direction is trustworthy — ordinal judgements, crude measures.</p>
+<h3>Power cost</h3>
+<p>It ignores magnitude, so it is less powerful than Wilcoxon signed-rank when differences can be ranked. Simplicity is bought with information.</p>
 <h2>In depth</h2>
 <p>The sign test keeps the least information a paired design can offer: for each pair, only whether the second score is higher or lower. That austerity is its use. When measurement is merely ordinal, paired-t assumptions fail, or only direction of change is meaningful, magnitude cannot be trusted but sign can. Ties carry no direction and are dropped, shrinking the effective n, and the count of pluses is judged against the binomial distribution with p = 0.5, the fair-coin null of no systematic change. Arbuthnot&#39;s 1710 count of male births exceeding female births in 82 consecutive years is the ancestral form of the argument; Dixon and Mood formalised it in 1946.</p>
 <p>Test choice is a classification exercise before it is a calculation. Paired with rankable differences calls for Wilcoxon signed-rank, which uses magnitude and is therefore more powerful. Independent groups with ranks call for Mann-Whitney U. Paired binary outcomes call for McNemar on discordant pairs. Interval data meeting assumptions return to paired t. The sign test&#39;s weakness, discarding magnitude, is exactly the assertion-reason NET asks: less information, less power, wider use.</p>
+<h3>McNemar relation</h3>
+<p>McNemar&#39;s test is the sign test&#39;s cousin for paired categorical change.</p>
+<h3>Exact binomial</h3>
+<p>Small n uses exact binomial probabilities rather than normal approximation.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Non-parametric tests and when to use them"><table class="data-table"><caption>Non-parametric tests and when to use them</caption><thead><tr><th scope="col">Test</th><th scope="col">Data</th><th scope="col">Parametric counterpart</th></tr></thead><tbody><tr><th scope="row">Sign test</th><td data-label="Data">Direction of paired differences only</td><td data-label="Parametric counterpart">Paired t-test</td></tr><tr><th scope="row">Wilcoxon signed-rank</th><td data-label="Data">Ranks of paired differences</td><td data-label="Parametric counterpart">Paired t-test</td></tr><tr><th scope="row">Mann–Whitney U</th><td data-label="Data">Ranks, two independent groups</td><td data-label="Parametric counterpart">Independent t-test</td></tr><tr><th scope="row">Kruskal–Wallis</th><td data-label="Data">Ranks, 3+ independent groups</td><td data-label="Parametric counterpart">One-way ANOVA</td></tr><tr><th scope="row">Friedman</th><td data-label="Data">Ranks, repeated measures 3+</td><td data-label="Parametric counterpart">Repeated-measures ANOVA</td></tr><tr><th scope="row">Chi-square</th><td data-label="Data">Frequencies in categories</td><td data-label="Parametric counterpart">—</td></tr></tbody></table></div>
 <h2>When the sign test is the right tool</h2>
 <p>Choose the sign test when data are paired — before/after, matched twins, two conditions for the same person — but the measurement scale is only ordinal, assumptions for a paired t-test fail, or only the direction of change is meaningful. It can also test whether a sample median differs from a hypothesised value.</p>
@@ -194,6 +206,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../wilcoxon-signed-rank/">Wilcoxon Signed-Rank Test</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>

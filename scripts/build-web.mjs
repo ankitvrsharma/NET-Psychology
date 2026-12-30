@@ -8,7 +8,6 @@ import {
   sanitizeMicroRecord,
   sanitizeRevisionGuidanceRecord
 } from './content-sanitizer.mjs';
-import { generateStaticPages } from './generate-static-pages.mjs';
 
 const root = process.cwd();
 const out = join(root, 'www');
@@ -17,7 +16,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
-const rootDirs = new Set(['assets', 'app', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'micro-topics', 'about', 'privacy', 'terms']);
+const rootDirs = new Set(['assets', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'about', 'privacy', 'terms']);
 
 function sanitizePoolMap(pool, sanitizer) {
   const cleaned = {};
