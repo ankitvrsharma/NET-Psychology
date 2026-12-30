@@ -61,10 +61,12 @@ class ChatGPTPacketTests(unittest.TestCase):
     def test_legacy_gemini_api_code_is_removed(self):
         source = (ROOT / "scripts/source_to_content.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github/workflows/source-to-content.yml").read_text(encoding="utf-8")
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        admin = admin_path.read_text(encoding="utf-8") if admin_path.exists() else ""
         self.assertNotIn("GEMINI_API_KEY", source + workflow + admin)
         self.assertNotIn("generateContent", source + workflow + admin)
-        self.assertNotIn("Gemini", admin)
+        if admin:
+            self.assertNotIn("Gemini", admin)
 
     def test_pyq_update_cannot_rewrite_authentic_question(self):
         qstore = {"pyq": [{"id": "PYQ-1", "question": "Which theory explains learning?", "options": ["A", "B", "C", "D"], "answer": "A", "year": 2024, "explanation": "Old explanation."}]}
@@ -92,7 +94,10 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertTrue(any("cannot update question field correct_answer" in e for e in errors))
 
     def test_admin_exposes_all_requested_content_operations(self):
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        if not admin_path.exists():
+            self.skipTest("Legacy admin.js removed on main")
+        admin = admin_path.read_text(encoding="utf-8")
         for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 

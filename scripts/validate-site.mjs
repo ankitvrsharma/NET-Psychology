@@ -1,5 +1,6 @@
 // Basic validation for the single-file site. Run: node scripts/validate-site.mjs
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 const required = ['index.html','404.html','robots.txt','sitemap.xml','manifest.webmanifest','sw.js','assets/og-image.svg','assets/icons/icon.svg'];
 let fail = 0;
 for (const f of required) { if (!existsSync(f)) { console.error('missing', f); fail++; } }
@@ -19,5 +20,36 @@ const checks = [
   ['format practice', /function drawFormatIds/],
 ];
 for (const [name, re] of checks) { if (!re.test(html)) { console.error('failed check', name); fail++; } }
+
+if (existsSync('www/content') && existsSync('data/content-boilerplate-patterns.json')) {
+  const patterns = JSON.parse(readFileSync('data/content-boilerplate-patterns.json', 'utf8'));
+  const toRe = list => new RegExp(list.join('|'), 'i');
+  const placeholderRe = toRe(patterns.placeholder_patterns);
+  const editorialRuleRe = toRe(patterns.editorial_rule_paragraph_patterns);
+  const metaPipelineRe = toRe(patterns.meta_pipeline_patterns);
+  const collectJsonFiles = (dirPath, out = []) => {
+    if (!existsSync(dirPath)) return out;
+    for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+      const full = join(dirPath, entry.name);
+      if (entry.isDirectory()) collectJsonFiles(full, out);
+      else if (entry.name.endsWith('.json')) out.push(full);
+    }
+    return out;
+  };
+  for (const check of [
+    { dir: 'www/content/deep-dive', checkMeta: true },
+    { dir: 'www/content/active-recall', checkMeta: true },
+    { dir: 'www/content/revision', checkMeta: true },
+    { dir: 'www/content/microtopics', checkMeta: false },
+  ]) {
+    for (const jsonFile of collectJsonFiles(check.dir)) {
+      const raw = readFileSync(jsonFile, 'utf8');
+      if (placeholderRe.test(raw)) { console.error('placeholder boilerplate in', relative('.', jsonFile)); fail++; }
+      if (editorialRuleRe.test(raw)) { console.error('leaked editorial rule in', relative('.', jsonFile)); fail++; }
+      if (check.checkMeta && metaPipelineRe.test(raw)) { console.error('meta-pipeline text in', relative('.', jsonFile)); fail++; }
+    }
+  }
+}
+
 console.log(fail ? `validation failed: ${fail}` : 'validation passed');
 process.exit(fail ? 1 : 0);
