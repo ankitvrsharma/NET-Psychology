@@ -218,14 +218,15 @@ assert.match(appLoaderSource, /app\/runtime\.js\?v=['"]\+VERSION/, 'app.js must 
 assert.equal(registry.version, releaseVersion, 'content-pools/registry.json version must match content-version.js.');
 
 const standaloneBetaPages = new Set(['index.html', '404.html']);
-const appShellHtmlFiles = htmlFiles.filter(file => !standaloneBetaPages.has(file));
+const isNonAppShellHtml = file => standaloneBetaPages.has(file) || /^google[a-f0-9]+\.html$/i.test(file);
+const appShellHtmlFiles = htmlFiles.filter(file => !isNonAppShellHtml(file));
 const styleVersions = new Set();
 const homeCssPages = [];
 const adminCssPages = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   const styleMatch = html.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css\?v=([^"']+)["'][^>]*>/i);
-  if (!standaloneBetaPages.has(file)) {
+  if (!isNonAppShellHtml(file)) {
     assert.ok(styleMatch, file + ' must link style.css with a semantic version query string (?v=MAJOR.MINOR.PATCH).');
     assert.match(styleMatch[1], /^\d+\.\d+\.\d+$/, file + ' style.css version must be MAJOR.MINOR.PATCH semantic versioning: ' + styleMatch[1]);
     styleVersions.add(styleMatch[1]);
@@ -846,7 +847,8 @@ runServiceWorkerContractTests()
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator, focus-visibility CSS contracts, and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');
 
 // Legacy parameterized shells must carry noindex,follow so search engines index only canonical static URLs.
-const legacyShells = ['unit.html', 'topic.html', 'microtopic.html', 'deep-dive.html', 'active-recall.html'];
+const legacyShells = ['unit.html', 'topic.html', 'microtopic.html', 'deep-dive.html', 'active-recall.html']
+  .filter(shellFile => fs.existsSync(path.join(root, shellFile)));
 for (const shellFile of legacyShells) {
   const shellHtml = fs.readFileSync(path.join(root, shellFile), 'utf8');
   assert.match(
@@ -856,21 +858,40 @@ for (const shellFile of legacyShells) {
   );
 }
 
-// Validate pre-rendered static syllabus output in www/.
+// Validate pre-rendered static output in www/.
 const wwwDir = path.join(root, 'www');
 assert.ok(fs.existsSync(wwwDir), 'Built www/ directory is missing. Run `node scripts/build-web.mjs` first.');
-for (const requiredAsset of [
+const requiredWwwAssets = [
   'data/syllabus-index.json',
   'content/microtopics/micro_topics.json',
   'content/deep-dive/deep_dive.json',
   'content/active-recall/active_recall.json',
   'content/questions/questions.json',
-  'app/runtime.js',
   'sw.js'
-]) {
+];
+if (!isBetaSw) requiredWwwAssets.push('app/runtime.js');
+for (const requiredAsset of requiredWwwAssets) {
   assert.ok(fs.existsSync(path.join(wwwDir, requiredAsset)), 'Built www/ is missing required runtime asset: ' + requiredAsset);
 }
 const SITE_BASE = 'https://ankitvrsharma.github.io/NET-Psychology/';
+const usesStaticBookTree = fs.existsSync(path.join(wwwDir, 'lessons')) &&
+  fs.existsSync(path.join(wwwDir, 'chapters')) &&
+  !fs.existsSync(path.join(wwwDir, 'units'));
+
+if (usesStaticBookTree) {
+  for (const requiredStatic of ['sitemap/index.html', 'about/index.html', 'privacy/index.html', 'terms/index.html', 'sitemap.xml']) {
+    assert.ok(fs.existsSync(path.join(wwwDir, requiredStatic)), 'Built www/ is missing required static page: ' + requiredStatic);
+  }
+  const sitemapXml = fs.readFileSync(path.join(wwwDir, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'www/sitemap.xml must start with XML declaration.');
+  assert.match(sitemapXml, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/[^"]+">[\s\S]*<\/urlset>/, 'www/sitemap.xml must be a valid urlset.');
+  const locMatches = [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m => m[1]);
+  const uniqueLocs = new Set(locMatches);
+  assert.ok(locMatches.length >= 500, 'www/sitemap.xml must list static lesson and chapter URLs (found ' + locMatches.length + ').');
+  assert.equal(uniqueLocs.size, locMatches.length, 'www/sitemap.xml URLs must all be unique.');
+  assert.ok(locMatches.every(u => u.startsWith(SITE_BASE)), 'Every www/sitemap.xml URL must start with ' + SITE_BASE);
+  console.log('Static book-tree checks passed: lessons/, chapters/, trust pages, and ' + uniqueLocs.size + '-URL sitemap.xml.');
+} else {
 const slugify = value =>
   String(value ?? '')
     .toLowerCase()
@@ -983,4 +1004,5 @@ for (const canonical of seenCanonicals) {
 }
 
 console.log('Static syllabus checks passed: ' + expectedStaticPages.length + ' pages (' + unitPageCount + ' units, ' + topicPageCount + ' topics, ' + microPageCount + ' micro-topics), unique titles/descriptions, self-referencing canonicals, Open Graph, JSON-LD, hub unit links, and ' + uniqueLocs.size + '-URL sitemap.xml.');
+}
 console.log('Runtime contract checks passed: routes, question categories, offline learner shell, daily revision action, optional onboarding, progress denominator and content-pool validity; ' + appPages.length + ' app.js-powered pages map to a renderer.');

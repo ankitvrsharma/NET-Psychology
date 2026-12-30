@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; ANCOVA</p>
 <h1>ANCOVA</h1>
 <p class="meta">ANOVA With a Covariate Controlled</p>
-<p class="meta">Chapter 2 &middot; Experimental Designs &middot; ANCOVA &middot; 11 min lesson &middot; 3 mapped PYQs (asked 2–3 times)</p>
+<p class="meta">Chapter 2 &middot; Experimental Designs &middot; ANCOVA &middot; 11 min lesson &middot; 3 PYQs mapped (asked 2–3 times)</p>
 <p>3 mapped PYQs, latest December 2024. Adjusted means, parallel slopes, honest limits.</p>
 <p><a class="cta" href="../../#lesson/ancova">Open this lesson in the app</a><a class="cta" href="../../#lesson/ancova">Practise its 3 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,23 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Slopes must be parallel across groups.</li>
 <li>Measured covariate only; confounds remain.</li>
 </ul>
+<h2>Learn</h2>
+<p>ANOVA plus a covariate: adjust group means for what they started with, shrink error, gain power — if slopes are parallel.</p>
+<h3>Adjusting for a covariate</h3>
+<p>ANCOVA, analysis of covariance, is ANOVA with a continuous covariate statistically controlled: group means on the dependent variable are adjusted to a common covariate value, error variance shrinks, and power rises when the covariate correlates with the outcome. Pretest scores are the classic covariate in intervention studies.</p>
+<p>A randomised unbalanced 3×2 factorial design with a covariate is still ANCOVA territory — factorial structure and covariate adjustment combine. Degrees of freedom fall by one per covariate, the small arithmetic NET checks.</p>
+<h3>Homogeneity of slopes</h3>
+<p>ANCOVA assumes homogeneity of regression slopes: the covariate–outcome relation must be similar across groups. If slopes differ, the treatment effect itself varies with covariate level, and a single adjusted mean difference misdescribes every subgroup. Parallel slopes, or model the interaction instead.</p>
+<p>Treatment groups should be selected at random from the population for clean inference — randomisation plus adjustment is the strong combination.</p>
+<h3>What it cannot repair</h3>
+<p>ANCOVA does not repair non-random assignment. Adjusting for one measured covariate leaves unmeasured confounds untouched, and adjusting for a covariate affected by treatment can bias results. Lord&#39;s paradox — adjustment and change-score analyses disagreeing — warns that the question, not just the arithmetic, decides the method.</p>
 <h2>In depth</h2>
 <p>ANCOVA embodies statistical control at its best and its most abused: precise when design is sound, cosmetic when groups differ in unmeasured ways. Design first, adjustment second.</p>
 <p>NET examines: Definition and purpose of covariate adjustment; Homogeneity of regression slopes; Limits with non-random groups.</p>
+<h3>Covariate choice</h3>
+<p>Choose covariates correlated with the outcome and measured before treatment. A covariate unrelated to the outcome costs a degree of freedom and buys nothing.</p>
+<h3>Adjusted means reporting</h3>
+<p>Report adjusted means with the covariate value they are adjusted to, usually its grand mean, so readers know the comparison being made.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="ANCOVA logic"><svg viewBox="0 0 720 260" role="img" aria-label="ANCOVA logic"><title>ANCOVA logic</title><desc>Figure. The covariate's share of variance is removed first; groups are then compared at a common covariate level.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Measure covariate</text><text x="120" y="52" class="fig-sm" text-anchor="start">baseline, pre-treatment</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Regress DV on covariate</text><text x="166" y="108" class="fig-sm" text-anchor="start">within groups</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Adjust means</text><text x="212" y="164" class="fig-sm" text-anchor="start">common covariate level</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">F test</text><text x="258" y="220" class="fig-sm" text-anchor="start">on adjusted differences</text></svg></div><figcaption><b>ANCOVA logic.</b> Figure. The covariate's share of variance is removed first; groups are then compared at a common covariate level.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Covariate checklist"><table class="data-table"><caption>Covariate checklist</caption><thead><tr><th scope="col">Requirement</th><th scope="col">Why</th><th scope="col">Violation cost</th></tr></thead><tbody><tr><th scope="row">Pre-treatment</th><td data-label="Why">Not caused by IV</td><td data-label="Violation cost">Effect adjusted away</td></tr><tr><th scope="row">Correlates with DV</th><td data-label="Why">Error reduction</td><td data-label="Violation cost">No power gain</td></tr><tr><th scope="row">Reliable measure</th><td data-label="Why">Clean adjustment</td><td data-label="Violation cost">Under-adjustment</td></tr><tr><th scope="row">Parallel slopes</th><td data-label="Why">One adjustment fits</td><td data-label="Violation cost">Misleading means</td></tr></tbody></table></div>
 <h2>What the covariate does</h2>
 <p>A covariate is a continuous variable measured before treatment (pretest score, age, baseline anxiety) that predicts the DV. ANCOVA regresses the DV on the covariate within groups, then compares adjusted group means as if all groups started equal on the covariate. Variance the covariate explains leaves the error term, so the F test sharpens.</p>
@@ -188,6 +202,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../single-subject-designs/">Single-Subject Designs</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
