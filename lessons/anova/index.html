@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANOVA — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="3 mapped PYQs, latest December 2023. F = between over within; post-hoc locates differences. 3 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/anova/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="ANOVA — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="3 mapped PYQs, latest December 2023. F = between over within; post-hoc locates differences. 3 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/anova/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"ANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"ANOVA","description":"3 mapped PYQs, latest December 2023. F = between over within; post-hoc locates differences. 3 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/anova/","keywords":"anova analysis variance f ratio between within groups post hoc type i error","about":{"@type":"Thing","name":"ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; ANOVA</p>
+<h1>ANOVA</h1>
+<p class="meta">Testing Means Through Variance</p>
+<p class="meta">Chapter 2 &middot; ANOVA &middot; ANOVA &middot; 11 min lesson &middot; 3 PYQs mapped (asked 2–3 times)</p>
+<p>3 mapped PYQs, latest December 2023. F = between over within; post-hoc locates differences.</p>
+<p><a class="cta" href="../../#lesson/anova">Open this lesson in the app</a><a class="cta" href="../../#lesson/anova">Practise its 3 PYQs</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>F-ratio composition.</li>
+<li>Why not multiple t-tests.</li>
+<li>Post-hoc purpose and Tukey.</li>
+</ul>
+<h2>Summary</h2>
+<p>ANOVA tests mean differences across groups by comparing between-group variance with within-group (error) variance: F = MS_between/MS_within. Despite the name it tests means; variance is the tool. A significant F says some means differ, not which — post-hoc tests locate them. Running many t-tests instead inflates Type I error, exactly what ANOVA avoids.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>F = between over within.</li>
+<li>ANOVA controls Type I error vs many t-tests.</li>
+<li>Post-hoc tests find which means differ.</li>
+<li>Assumptions: independence, normality, equal variance.</li>
+</ul>
+<h2>Learn</h2>
+<p>Three teaching methods, three mean scores. ANOVA asks whether those means differ by more than the noise inside each group would produce on its own.</p>
+<h3>Partitioning variance</h3>
+<p>Analysis of variance tests mean differences across groups by comparing between-group variance with within-group, or error, variance: F equals MS-between divided by MS-within. Despite the name it tests means; variance is the tool. Total variability is partitioned into the part explained by group membership and the part left over. A large F means group means spread out far relative to the scatter within groups.</p>
+<h3>Why not many t-tests</h3>
+<p>Running pairwise t-tests instead inflates Type I error — each test risks a false positive, and the risks accumulate. ANOVA holds the overall error rate in one omnibus test. Assumptions are independence of observations, roughly normal distributions and equal variances across groups, though the test tolerates moderate violations with balanced samples.</p>
+<h3>After a significant F</h3>
+<p>A significant F says some means differ, not which ones. Post-hoc comparisons then locate the differences while controlling error. Reporting should include effect size, such as eta squared, alongside F.</p>
+<h2>In depth</h2>
+<p>ANOVA is variance bookkeeping in service of mean comparison: partition everything, ask whether treatment&#39;s share exceeds error&#39;s, then locate differences honestly.</p>
+<p>NET examines: F-ratio composition; Why not multiple t-tests; Post-hoc purpose and Tukey.</p>
+<h3>Factorial extensions</h3>
+<p>Two-way ANOVA tests two factors and, crucially, their interaction — whether one factor&#39;s effect depends on the other&#39;s level, often the real finding.</p>
+<h3>ANCOVA</h3>
+<p>Adding a covariate adjusts group means for a measured nuisance variable, sharpening the comparison when randomisation alone leaves imbalance.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Partitioning variance (illustrative mean squares)"><svg viewBox="0 0 720 182" role="img" aria-label="Partitioning variance (illustrative mean squares)"><title>Partitioning variance (illustrative mean squares)</title><desc>Figure. Total variance partitions into between-group and within-group parts; F is their mean-square ratio. Here MS between 60 over MS within 15 gives F = 4.</desc><text x="238" y="44" class="fig-lbl" text-anchor="end">MS between (treatment+error)</text><rect x="250" y="24" width="325.7142857142857" height="26" rx="6" fill="#3f67d9"/><text x="583.7142857142858" y="43" class="fig-sm" text-anchor="start">60</text><text x="238" y="90" class="fig-lbl" text-anchor="end">MS within (error)</text><rect x="250" y="70" width="81.42857142857143" height="26" rx="6" fill="#3f67d9"/><text x="339.42857142857144" y="89" class="fig-sm" text-anchor="start">15</text><text x="238" y="136" class="fig-lbl" text-anchor="end">F ratio</text><rect x="250" y="116" width="21.714285714285715" height="26" rx="6" fill="#18805d"/><text x="279.7142857142857" y="135" class="fig-sm" text-anchor="start">4.0</text></svg></div><figcaption><b>Partitioning variance (illustrative mean squares).</b> Figure. Total variance partitions into between-group and within-group parts; F is their mean-square ratio. Here MS between 60 over MS within 15 gives F = 4.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="After F"><table class="data-table"><caption>After F</caption><thead><tr><th scope="col">Result</th><th scope="col">Next step</th><th scope="col">Report</th></tr></thead><tbody><tr><th scope="row">Not significant</th><td data-label="Next step">Stop; no post-hoc</td><td data-label="Report">F, df, p, effect size</td></tr><tr><th scope="row">Significant, planned</th><td data-label="Next step">Contrasts</td><td data-label="Report">Contrast estimates, CIs</td></tr><tr><th scope="row">Significant, exploratory</th><td data-label="Next step">Tukey HSD</td><td data-label="Report">Pairwise differences, CIs</td></tr></tbody></table></div>
+<h2>Partitioning variance</h2>
+<p>Total variability splits into systematic between-group differences (treatment plus error) and within-group error (individual differences plus error). Mean squares divide sums of squares by degrees of freedom. If treatment does nothing, both estimate the same error variance and F ≈ 1; real effects inflate the numerator and F grows. One-way, factorial and repeated-measures ANOVAs extend the partition to factors and within-subject error.</p>
+<p>F near 1 means no effect; large F means between exceeds within beyond chance.</p>
+<h2>Assumptions and robustness</h2>
+<p>Independent observations, approximately normal residuals within groups, homogeneity of variance across groups. ANOVA is fairly robust to mild non-normality with equal group sizes; unequal variances with unequal n distort F — Welch correction or transformations help. Ordinal/severely skewed data point to Kruskal–Wallis.</p>
+<p>Homogeneity of variance is the named assumption; Levene&#39;s test checks it.</p>
+<p>F = MS_between / MS_within,Tests means, variance is the tool,Significant F: some means differ, not which,Post-hoc (Tukey) locates differences</p>
+<h2>After a significant F</h2>
+<p>Omnibus F does not say which groups differ. Planned contrasts test prior hypotheses; post-hoc procedures (Tukey HSD for all pairs, Bonferroni for selected) control familywise error. Report effect size: eta-squared or partial eta-squared, preferably omega-squared for less bias, with group means and confidence intervals.</p>
+<p>Many t-tests inflate Type I error: 6 tests at .05 approach 26% familywise.</p>
+<h2>Key definitions</h2>
+<dl>
+<dt>Between-group variance</dt><dd>Variability of group means around grand mean.</dd>
+<dt>Within-group variance</dt><dd>Error variability inside groups.</dd>
+<dt>Mean square</dt><dd>Sum of squares divided by df.</dd>
+<dt>Post-hoc test</dt><dd>Pairwise location after significant F.</dd>
+<dt>Eta-squared</dt><dd>Proportion of variance explained.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Fisher&#39;s ANOVA origins</h3>
+<p><strong>Aim:</strong> Agricultural field trials</p>
+<p><strong>Method:</strong> Partition plot variance by treatment</p>
+<p><strong>Finding:</strong> F test for treatment effects</p>
+<p><strong>Conclusion:</strong> Design-based inference</p>
+<h3>Therapy outcome trials</h3>
+<p><strong>Aim:</strong> Compare treatments</p>
+<p><strong>Method:</strong> Multi-arm RCT, ANOVA + Tukey</p>
+<p><strong>Finding:</strong> Active treatments beat control</p>
+<p><strong>Conclusion:</strong> Standard clinical analysis</p>
+<h2>Distinctions: Group-difference tests</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Group-difference tests"><table>
+<thead><tr><th>Test</th><th>Groups</th><th>Data</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>t-test</td><td>2</td><td>Interval</td><td>One comparison</td></tr>
+<tr><td>ANOVA</td><td>3+ / factorial</td><td>Interval</td><td>Omnibus F, post-hoc</td></tr>
+<tr><td>ANCOVA</td><td>3+</td><td>Interval + covariate</td><td>Adjusted means</td></tr>
+<tr><td>Kruskal–Wallis</td><td>3+</td><td>Ordinal/ranks</td><td>Non-parametric ANOVA</td></tr>
+</tbody>
+</table></div>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Efficient multi-group/factorial testing with error control.</li>
+<li>Variance partitioning extends to interactions and covariates.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Omnibus result alone is uninformative about pattern.</li>
+<li>Sensitive to variance heterogeneity with unequal n.</li>
+</ul>
+<p>Three-plus means, one F, then post-hoc: ANOVA sequence.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>F-ratio composition.</li>
+<li>Why not multiple t-tests.</li>
+<li>Post-hoc purpose and Tukey.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Saying ANOVA tests variances as its purpose.</li>
+<li>Claiming F identifies which groups differ.</li>
+<li>Running uncorrected multiple t-tests.</li>
+<li>Ignoring homogeneity of variance.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Given MS_between=60, MS_within=15, compute F and state next analytic step if significant.</p>
+<h3>Example</h3>
+<p>Three therapies, anxiety outcomes: F significant, Tukey shows CBT and ACT both beat waitlist but not each other — omnibus first, location second.</p>
+<h2>Common misconception</h2>
+<p>ANOVA does not prove treatments caused differences unless design (randomisation) supports causal inference.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>F = between over within.</li>
+<li>ANOVA controls Type I error vs many t-tests.</li>
+<li>Post-hoc tests find which means differ.</li>
+<li>Assumptions: independence, normality, equal variance.</li>
+<li>Between and within estimate the same error variance: no treatment effect.</li>
+</ul>
+<p><strong>Mnemonic:</strong> F = between over within.</p>
+<h2>Go further</h2>
+<p>Continue with The t-Test: Two Means, One Standard Error, Factorial ANOVA: Main Effects and Interaction and ANCOVA: ANOVA With a Covariate Controlled.</p>
+<h2>Active recall</h2>
+<details><summary>What does F ≈ 1 mean?</summary><p>Between and within estimate the same error variance: no treatment effect.</p></details>
+<details><summary>Degrees of freedom between?</summary><p>k − 1 for k groups.</p></details>
+<details><summary>Effect size options?</summary><p>Eta-squared, partial eta-squared, omega-squared.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>The F ratio in ANOVA is:</p>
+<ol type="A"><li>MS_within/MS_between</li><li>MS_between/MS_within</li><li>Mean/SD</li><li>Variance/mean</li></ol>
+<details><summary>Answer</summary><p><strong>B. MS_between/MS_within</strong> — Between-group over within-group mean squares.</p></details></li>
+<li><p>ANOVA is preferred over many t-tests because it:</p>
+<ol type="A"><li>Is faster</li><li>Controls inflated Type I error</li><li>Needs no assumptions</li><li>Uses ranks</li></ol>
+<details><summary>Answer</summary><p><strong>B. Controls inflated Type I error</strong> — Familywise error stays at alpha.</p></details></li>
+<li><p>A significant omnibus F tells you:</p>
+<ol type="A"><li>Which groups differ</li><li>Some means differ, not which</li><li>Effect size</li><li>Causality</li></ol>
+<details><summary>Answer</summary><p><strong>B. Some means differ, not which</strong> — Post-hoc tests locate the differences.</p></details></li>
+<li><p>Scenario: Four teaching methods compared; F significant; researcher runs six uncorrected t-tests. Problem:</p>
+<ol type="A"><li>Low power</li><li>Inflated Type I error</li><li>Non-normality</li><li>Too few groups</li></ol>
+<details><summary>Answer</summary><p><strong>B. Inflated Type I error</strong> — Uncorrected pairs inflate familywise error; use Tukey.</p></details></li>
+<li><p>Which statement is NOT correct?</p>
+<ol type="A"><li>ANOVA tests means via variance</li><li>Tukey HSD follows significant F</li><li>F near 1 indicates strong effect</li><li>Equal variance assumed</li></ol>
+<details><summary>Answer</summary><p><strong>C. F near 1 indicates strong effect</strong> — F near 1 means between ≈ within: no effect.</p></details></li>
+<li><p>Assertion (A): Post-hoc tests are needed after significant F. Reason (R): Omnibus F does not identify which means differ.</p>
+<ol type="A"><li>Both true, R explains A</li><li>Both true, R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both true, R explains A</strong> — Location requires pairwise procedures.</p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../t-test/">The t-Test</a></li>
+<li><a href="../factorial-anova/">Factorial ANOVA</a></li>
+<li><a href="../ancova/">ANCOVA</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../single-subject-designs/">Single-Subject Designs</a></span>
+<span><a href="../one-way-anova/">One Factor</a> &rarr;</span>
+</nav>
+</main>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
+</body>
+</html>
