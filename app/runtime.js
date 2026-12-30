@@ -156,6 +156,7 @@ const PENDING_UNIT_SHARDS=new Map();
 const FULL_POOLS_LOADED=new Set();
 const QUESTION_UNIT_SHARDS=Object.create(null);
 let QUESTIONS_INDEX_CACHE=null;
+let QUESTION_COVERAGE_INDEX=null;
 let STATE_CACHE=null;
 let AVAILABLE_KEYS=null;
 function unitShardPath(poolName,unitId){
@@ -166,7 +167,7 @@ function unitShardPath(poolName,unitId){
 async function fetchJSON(path,label){
   const previewRequest=Q.get('preview')==='1'||!!Q.get('previewQuestion')||!!Q.get('previewData');
   const response=await fetch(urlFor(path)+'?v='+DATA_VERSION+(previewRequest?'&previewData='+Date.now():''),{cache:previewRequest?'no-store':'default'});
-  if(!response.ok)throw new Error(label+' request failed: '+response.status);
+  if(!response.ok){const err=new Error(label+' request failed: '+response.status);err.status=response.status;throw err;}
   return response.json();
 }
 async function loadPool(name){
@@ -177,6 +178,8 @@ async function loadPool(name){
   const pending=fetchJSON(path,'Content pool '+name).then(value=>{
     CONTENT_POOLS[name]=value;
     if(name==='microtopics')invalidateAllCache();
+    if(name==='questions'||name==='practiceMcqs')QUESTION_COVERAGE_INDEX=null;
+    if(name==='questions')FULL_POOLS_LOADED.add('questions');
     delete CONTENT_POOL_PROMISES[name];
     return value;
   },err=>{
@@ -385,6 +388,40 @@ function normalizePracticeMcqPool(pool){
   }
   return out;
 }
+function buildQuestionCoverageIndex(questions){
+  const canonicalKeys=new Set(syllabusItems().map(x=>x.k));
+  const index=Object.create(null);
+  for(const k of canonicalKeys)index[k]=false;
+  for(const q of (Array.isArray(questions)?questions:[])){
+    if(!q||q.quarantined)continue;
+    if(q.unit==null||q.topic==null||q.micro==null)continue;
+    const u=String(q.unit).trim(),t=String(q.topic).trim(),m=String(q.micro).trim();
+    if(!u||!t||!m)continue;
+    const k=key(u,t,m);
+    if(canonicalKeys.has(k))index[k]=true;
+  }
+  QUESTION_COVERAGE_INDEX=index;
+  return index;
+}
+function hasMappedQuestions(k){
+  if(!k)return true;
+  if(!QUESTION_COVERAGE_INDEX&&(CONTENT_POOLS.questions||CONTENT_POOLS.practiceMcqs)&&D&&Array.isArray(D.units)){
+    const combined=[
+      ...normalizeQuestionPool(CONTENT_POOLS.questions),
+      ...normalizePracticeMcqPool(CONTENT_POOLS.practiceMcqs)
+    ];
+    buildQuestionCoverageIndex(combined);
+  }
+  if(QUESTION_COVERAGE_INDEX&&Object.prototype.hasOwnProperty.call(QUESTION_COVERAGE_INDEX,k)){
+    return Boolean(QUESTION_COVERAGE_INDEX[k]);
+  }
+  return true;
+}
+async function ensureQuestionCoverageIndex(){
+  if(QUESTION_COVERAGE_INDEX)return QUESTION_COVERAGE_INDEX;
+  const merged=await loadMergedQuestions();
+  return D&&Array.isArray(D.units)?buildQuestionCoverageIndex(merged):QUESTION_COVERAGE_INDEX;
+}
 async function loadMergedQuestions(){
   const [qpool,practicePool]=await Promise.all([
     loadPool('questions'),
@@ -392,13 +429,15 @@ async function loadMergedQuestions(){
   ]);
   const combined=[...normalizeQuestionPool(qpool),...normalizePracticeMcqPool(practicePool)];
   const seen=new Set();
-  return combined.filter(q=>{
+  const merged=combined.filter(q=>{
     const id=q?.id!=null?String(q.id):'';
     if(!id)return true;
     if(seen.has(id))return false;
     seen.add(id);
     return true;
   });
+  if(D&&Array.isArray(D.units))buildQuestionCoverageIndex(merged);
+  return merged;
 }
 async function loadIndex(name){
   if(name!=='questions')throw new Error('Unknown content index: '+name);
@@ -1058,9 +1097,7 @@ function selectWeightedQuestions(candidates,{limit=10,focus='adaptive',seed=null
 }
 async function prepareDailyPracticeQuestions(){
   await loadIndex('questions');
-  await loadPool('questions');
-  const pool=CONTENT_POOLS.questions;
-  const allQuestions=normalizeQuestionPool(pool);
+  const allQuestions=await loadMergedQuestions();
   const byId=new Map(allQuestions.map(q=>[String(q.id),q]));
   const today=todayKeyString();
   const currentSeed=dailyPracticeSeed(today);
@@ -1140,28 +1177,11 @@ function formatPracticeScopeLabel(setup){
   return parts.join(' · ');
 }
 async function preparePracticeSessionQuestions(){
-  const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  const checkpoint=readPracticeCheckpoint();
-  if(!saved&&!checkpoint)return;
-  await loadPool('questions');
-  const qpool=CONTENT_POOLS.questions||{pyq:[],practice:[]};
-  PRACTICE_QUESTIONS=normalizeQuestionPool(qpool);
-
-  const wanted=new Set(ids.map(String));
-  const itemUnitById=new Map(items.map(x=>[String(x.id),x.unit!=null&&x.unit!==''?String(x.unit):'unmapped']));
-  const neededUnits=[...new Set(ids.map(id=>itemUnitById.get(String(id))||'unmapped'))];
-  const loadedQuestions=neededUnits.length?await loadQuestionsForUnits(neededUnits):normalizeQuestionPool(await loadPool('questions'));
-  PRACTICE_QUESTIONS=loadedQuestions.filter(q=>wanted.has(String(q.id)));
-}
-async function preparePracticeSessionQuestions(){
   const hasMicroParams=Boolean(practiceSessionMicroParams());
   const saved=(()=>{try{return JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return null}})();
-  if(!saved)return;
-  const unitEntries=Array.isArray(saved.units)?saved.units:[];
-  const wantsAll=!unitEntries.length||unitEntries.some(u=>u.scope==='all');
-  const allUnitIds=(D?.units?.length?D.units.map(u=>String(u.id)):['1','2','3','4','5','6','7','8','9','10']).concat(['unmapped']);
-  const unitIds=wantsAll?allUnitIds:[...new Set(unitEntries.map(u=>String(u.scope==='unit'?u.value:u.unit||'')).filter(Boolean))];
-  PRACTICE_QUESTIONS=await loadQuestionsForUnits(unitIds);
+  const checkpoint=readPracticeCheckpoint();
+  if(!saved&&!checkpoint&&!hasMicroParams)return;
+  PRACTICE_QUESTIONS=await loadMergedQuestions();
 }
 function progressivePrefetch(paths){
   if(!Array.isArray(paths)||!paths.length||!progressivePrefetchAllowed())return;
@@ -1202,10 +1222,10 @@ const loadStudyData=async()=>{
   if(microPages.has(page))tasks.push(loadPool('microtopics'));
   if(page==='microtopic'||page==='deep-dive')tasks.push(loadPool('deepDive'));
   if(page==='home')tasks.push(loadPool('homeLearning'));
-  if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadPool('questions'));
+  if(page==='practice'||page==='topic'||page==='daily-practice')tasks.push(loadMergedQuestions());
   if(page==='practice-session'){
-    const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
-    if(hasSavedSetup)tasks.push(loadPool('questions'));
+    const hasSavedSetup=(()=>{if(Q.get('previewQuestion'))return true;if(readPracticeCheckpoint())return true;try{return !!JSON.parse(sessionStorage.getItem('netPsychPracticeSetup')||'null')}catch(e){return false}})();
+    if(hasSavedSetup)tasks.push(loadMergedQuestions());
   }
   if(page==='active-recall')tasks.push(loadPool('activeRecall'),loadPool('revisionGuidance').catch(()=>null));
   await Promise.all(tasks);
@@ -1213,7 +1233,7 @@ const loadStudyData=async()=>{
   invalidateAllCache();
   if(!D||!Array.isArray(D.units))throw new Error('Syllabus index has an invalid structure');
   if(page==='practice'||page==='topic'){
-    PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+    PRACTICE_QUESTIONS=await loadMergedQuestions();
   }
   if(['home','start','learner','daily3','progress'].includes(page)){
     await loadExamSchedule().catch(()=>null);
@@ -1221,7 +1241,7 @@ const loadStudyData=async()=>{
   if(page==='daily-practice')await prepareDailyPracticeQuestions();
   if(page==='practice-session'){
     if(Q.get('previewQuestion')){
-      PRACTICE_QUESTIONS=normalizeQuestionPool(CONTENT_POOLS.questions);
+      PRACTICE_QUESTIONS=await loadMergedQuestions();
     }else await preparePracticeSessionQuestions();
   }
   if(page==='home'||page==='start')prepareHomeDecision();
@@ -1327,7 +1347,7 @@ const hasLearningContent=m=>{
   return result;
 };
 let ALL_CACHE=null,ALL_BY_KEY_CACHE=null,ALL_CACHE_D=null,ALL_CACHE_POOL=null;
-function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;}
+function invalidateAllCache(){ALL_CACHE=null;ALL_BY_KEY_CACHE=null;ALL_CACHE_D=null;ALL_CACHE_POOL=null;QUESTION_COVERAGE_INDEX=null;}
 function ensureAllCache(){
   const pool=CONTENT_POOLS.microtopics??null;
   if(ALL_CACHE&&ALL_CACHE_D===D&&ALL_CACHE_POOL===pool)return;
@@ -1363,8 +1383,8 @@ function sourceNames(m){return sourceEntries(m).map(s=>s.title)}
 function isStartedProgress(p){return !!(p&&((p.status&&p.status!=='NEW')||p.started===true||p.last||p.lastRevision))}
 function startedMicrotopics(){return syllabusItems().filter(x=>isStartedProgress(getP(x.k))).map(x=>({...x,m:microtopicItem(x.u,x.t,x.m)}))}
 function progressSummary(){
-  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length,overconfident=ps.filter(p=>p.calibrationFlag==='overconfident').length,underconfident=ps.filter(p=>p.calibrationFlag==='underconfident').length,calibrated=ps.filter(p=>p.calibrationFlag==='calibrated').length,answered=ps.flatMap(p=>(p.mcqHistory||[]).filter(item=>item.source!=='practice'&&item.source!=='daily')),practice=state()._practiceHistory||[],allAnswers=answered.concat(practice),correct=allAnswers.filter(x=>x.correct).length;
-  return {total,available,contentPending:Math.max(0,total-available),started,learned,activelyRecalled,revision,mastered,overconfident,underconfident,calibrated,revisionScheduled:revision,coverage:total?Math.round(learned/total*100):0,mastery:total?Math.round(mastered/total*100):0,masteryAmongLearned:learned?Math.round(mastered/learned*100):0,retention:learned?Math.round(revision/learned*100):0,accuracy:allAnswers.length?Math.round(correct/allAnswers.length*100):0,answers:allAnswers.length};
+  const items=syllabusItems(),ps=items.map(x=>getP(x.k)),total=items.length,available=all().length,started=ps.filter(isStartedProgress).length,learned=ps.filter(p=>p.learnedAt||p.recallCompletedAt).length,activelyRecalled=ps.filter(p=>p.recallCompletedAt).length,revision=ps.filter(p=>p.revisionCount>0||p.lastRevision).length,mastered=ps.filter(p=>p.status==='MASTERED').length,mcqVerifiedMastered=ps.filter(p=>p.status==='MASTERED'&&p.masteryBasis==='mcq_verified').length,recallVerifiedMastered=ps.filter(p=>p.status==='MASTERED'&&p.masteryBasis==='recall_verified').length,overconfident=ps.filter(p=>p.calibrationFlag==='overconfident').length,underconfident=ps.filter(p=>p.calibrationFlag==='underconfident').length,calibrated=ps.filter(p=>p.calibrationFlag==='calibrated').length,answered=ps.flatMap(p=>(p.mcqHistory||[]).filter(item=>item.source!=='practice'&&item.source!=='daily')),practice=state()._practiceHistory||[],allAnswers=answered.concat(practice),correct=allAnswers.filter(x=>x.correct).length;
+  return {total,available,contentPending:Math.max(0,total-available),started,learned,activelyRecalled,revision,mastered,mcqVerifiedMastered,recallVerifiedMastered,overconfident,underconfident,calibrated,revisionScheduled:revision,coverage:total?Math.round(learned/total*100):0,mastery:total?Math.round(mastered/total*100):0,masteryAmongLearned:learned?Math.round(mastered/learned*100):0,retention:learned?Math.round(revision/learned*100):0,accuracy:allAnswers.length?Math.round(correct/allAnswers.length*100):0,answers:allAnswers.length};
 }
 function progressTopicSummary(){
   const topics=units().flatMap(u=>(u.topics||[]).map(t=>({u,t,microtopics:t.microtopics||[]})));
@@ -2002,11 +2022,13 @@ function activeRecall(){
   setBeforeUnloadGuard(hasUnsavedWork());
   if(recallCards.length&&checked.size===recallCards.length)maybeFinish(true);
   if(!recallCards.length)$('#confirmRecall')?.addEventListener('click',()=>finishRecall(false));
-  root.querySelectorAll('[data-revision-rating]').forEach(btn=>btn.addEventListener('click',()=>{
+  root.querySelectorAll('[data-revision-rating]').forEach(btn=>btn.addEventListener('click',async()=>{
+    if(ratingSubmitted)return;
     ratingSubmitted=true;
     clearRecallDraft();
     const rating=btn.dataset.revisionRating;
     const sessionConfidence=summarizeConfidence(Object.values(sessionConfidences));
+    await ensureQuestionCoverageIndex().catch(()=>null);
     const next=scheduleRevision(k,rating,sessionConfidence);
     const updated=getP(k);
     const isMastered=updated.status==='MASTERED';
@@ -2216,29 +2238,17 @@ function resolveQuestionMicroKey(q){
   const mappedKey=key(u,t,m);
   return syllabusItems().some(x=>x.k===mappedKey)?mappedKey:'';
 }
-function isMasteredProgress(p,revisionCount=Number(p?.revisionCount)||0){
-  return Boolean(p&&p.learnedAt&&p.recallCompletedAt&&(p.mcqHistory||[]).some(item=>item.correct===true)&&revisionCount>=2);
-}
-function recordPracticeAnswer(q,wasCorrect,source='practice',options={}){
-  const s=state(),at=options.at||new Date().toISOString(),correct=Boolean(wasCorrect);
-  const questionId=q?.id!=null&&String(q.id).trim()!==''?String(q.id):null;
-  const globalEntry={correct,at,source};
-  if(questionId!=null)globalEntry.questionId=questionId;
-  s._practiceHistory=[...(s._practiceHistory||[]),globalEntry].slice(-200);
-  const mappedKey=resolveQuestionMicroKey(q);
-  if(mappedKey){
-    const current=s[mappedKey]||{status:'NEW',stage:0,lastCompletedStage:-1};
-    const mcqHistory=[...(current.mcqHistory||[]),{correct,at,questionId,source}].slice(-50);
-    const nextRecord={...current,mcqHistory};
-    if(isMasteredProgress(nextRecord)){
-      nextRecord.status='MASTERED';
-      nextRecord.next=null;
-      nextRecord.nextInterval=null;
-    }
-    s[mappedKey]=nextRecord;
-  }
-  if(options.persist!==false)save(s);
-  return mappedKey;
+function isMasteredProgress(p,revisionCount=Number(p?.revisionCount)||0,options={}){
+  if(!p||!p.learnedAt||!p.recallCompletedAt||revisionCount<2)return false;
+  const hasCorrectMcq=(p.mcqHistory||[]).some(item=>item.correct===true);
+  const hasQuestions=typeof options?.hasQuestions==='boolean'
+    ? options.hasQuestions
+    : (options?.key?hasMappedQuestions(options.key):true);
+  if(hasQuestions)return hasCorrectMcq;
+  if(hasCorrectMcq)return true;
+  const rating=options?.rating??p.lastRating??p.rating;
+  const calibrationFlag=options?.calibrationFlag!==undefined?options.calibrationFlag:p.calibrationFlag;
+  return (rating==='good'||rating==='easy')&&calibrationFlag!=='overconfident'&&calibrationFlag!=='underconfident';
 }
 function scheduleRevision(k,rating='initial',confidence=null){
   const p=getP(k),now=new Date(),history=Array.isArray(p.revisionHistory)?p.revisionHistory.slice(-20):[];
@@ -2264,11 +2274,17 @@ function scheduleRevision(k,rating='initial',confidence=null){
     days=Math.max(2,Math.round(days*0.75));
   }
   const calibrationAllowsMastery=calibrationFlag!=='overconfident'&&calibrationFlag!=='underconfident';
-  const mastered=Boolean((rating==='good'||rating==='easy')&&isMasteredProgress(p,count)&&calibrationAllowsMastery);
+  const mastered=Boolean((rating==='good'||rating==='easy')&&isMasteredProgress(p,count,{key:k,rating,calibrationFlag})&&calibrationAllowsMastery);
   const next=mastered?null:new Date(now.getTime()+days*86400000);
   const entry={rating,at:now.toISOString(),interval:mastered?0:days};
   if(conf){entry.confidence=conf;entry.calibrationFlag=calibrationFlag;}
   const patch={next:next?next.toISOString():null,nextInterval:mastered?null:days,revisionCount:count,lastRevision:now.toISOString(),lastRating:rating,rating,status:mastered?'MASTERED':'RETENTION',revisionHistory:[...history,entry].slice(-20),last:now.toISOString()};
+  if(mastered){
+    patch.masteryBasis=(p.mcqHistory||[]).some(item=>item&&item.correct===true)?'mcq_verified':'recall_verified';
+    patch.statusChangedAt=now.toISOString();
+  }else if(p.status==='MASTERED'){
+    patch.statusChangedAt=now.toISOString();
+  }
   if(conf){patch.lastConfidence=conf;patch.calibrationFlag=calibrationFlag;}
   setP(k,patch);
   window.NETPSY_ANALYTICS?.trackMilestone?.('revision_scheduled',{unit,topic,micro,rating:String(rating),mastered});
@@ -2293,8 +2309,25 @@ function recordPracticeAttempt(q,wasCorrect,source='practice',at=new Date().toIS
   save(s);
   if(ref){
     const p=getP(ref.k);
-    setP(ref.k,{mcqHistory:[...(Array.isArray(p.mcqHistory)?p.mcqHistory:[]),{questionId:questionId||null,key:ref.k,correct,at,source}].slice(-50)});
-    if(!correct){
+    const mcqHistory=[...(Array.isArray(p.mcqHistory)?p.mcqHistory:[]),{questionId:questionId||null,key:ref.k,correct,at,source}].slice(-50);
+    const patch={mcqHistory,last:at};
+    if(correct){
+      const candidate={...p,...patch};
+      const calibrationAllowsMastery=candidate.calibrationFlag!=='overconfident'&&candidate.calibrationFlag!=='underconfident';
+      if(calibrationAllowsMastery&&isMasteredProgress(candidate,Number(candidate.revisionCount)||0,{key:ref.k,hasQuestions:true})){
+        patch.status='MASTERED';
+        patch.next=null;
+        patch.nextInterval=null;
+        patch.masteryBasis='mcq_verified';
+        if(p.status!=='MASTERED')patch.statusChangedAt=at;
+      }
+      setP(ref.k,patch);
+    }else{
+      if(p.status==='MASTERED'){
+        patch.status='RETENTION';
+        patch.statusChangedAt=at;
+      }
+      setP(ref.k,patch);
       scheduleRevision(ref.k,'initial');
     }
   }
