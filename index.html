@@ -1201,7 +1201,7 @@ body[data-page="home"] .net-countdown{margin:0 0 24px;border:1px solid var(--lin
 body[data-page="home"] .exam-status-head{height:44px;padding:0 24px;background:var(--soft);border-bottom:1px solid var(--line)}
 body[data-page="home"] .exam-status-head span{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
 body[data-page="home"] .net-countdown-inner{padding-top:44px}
-body[data-page="home"] .net-countdown-copy{padding:24px}
+body[data-page="home"] .net-countdown-copy{padding:24px;display:flex;flex-direction:column;justify-content:center}
 body[data-page="home"] .syllabus-coverage{padding:24px;background:transparent;border-left:1px solid var(--line)}
 body[data-page="home"] .net-countdown-copy strong{font-size:clamp(32px,3.6vw,44px);letter-spacing:-.03em;line-height:1.08;margin:4px 0 8px}
 body[data-page="home"] .net-countdown-copy p{font-size:14px;line-height:1.55;color:var(--muted)}
@@ -3029,16 +3029,6 @@ var NTA_EXAM_FALLBACK={
     {label:"UGC NET portal",url:"https://ugcnet.nta.nic.in"}
   ]};
 var ntaExam=NTA_EXAM_FALLBACK;
-function ntaExamSourceHTML(){
-  var links=(ntaExam.sources||[]).filter(function(x){
-    return x&&typeof x.url==="string"&&x.url.indexOf("https://")===0;
-  }).map(function(x){
-    return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||"Source")+' ↗</a>';
-  }).join(" · ");
-  return '<p class="exam-source">Checked against NTA'
-    +(ntaExam.checkedOn?' on '+esc(formatDateLong(ntaExam.checkedOn)):"")
-    +(links?' · '+links:"")+'</p>';
-}
 function daysUntilKey(key){
   if(!key||!/^\d{4}-\d{2}-\d{2}$/.test(key))return null;
   var a=todayKey().split("-"),b=key.split("-");
@@ -3101,57 +3091,15 @@ function renderNetCountdown(){
     :(officialDays!=null&&officialDays>=0)?officialDays
     :(defaultTarget&&defaultTarget.days>=0)?defaultTarget.days:userDays;
   var pace=[3,5,8].indexOf(settings.conceptsPerDay)>-1?settings.conceptsPerDay:3;
-  var ownDateForm='<form class="exam-date-form" id="examDateForm">'
-      +'<label class="visually-hidden" for="homeExamDate">Your target exam date</label>'
-      +'<input type="date" id="homeExamDate" min="'+todayKey()+'">'
-      +'<button class="btn primary" type="submit">Save date</button>'
-      +'<p class="exam-date-error" id="examDateError" role="alert" hidden></p></form>';
-  var copyHTML;
-  if(userDays!=null&&userDays>=0){
-    copyHTML='<div class="eyebrow">NEXT UGC NET</div>'
-      +'<strong>'+userDays+' <span>DAYS TO GO</span></strong>'
-      +'<p>Your exam date: '+esc(formatDateLong(settings.examDate))
-      +' · <button class="link-btn" type="button" data-nav="settings">Change date</button></p>'
-      +(officialDays!=null&&officialDays>=0
-        ?'<p>Official Psychology date: '+esc(formatDateLong(ntaExam.psychologyDate))
-          +(ntaExam.shift?', '+esc(ntaExam.shift):"")+'.</p>'+ntaExamSourceHTML()
-        :'<p>NTA has not announced the '+esc(defaultTarget?defaultTarget.cycle:ntaExam.cycle)+' date yet'
-          +(defaultTarget?'; the default target for that cycle is '+esc(formatDateLong(defaultTarget.date))+' (expected, not official)':"")
-          +'.</p>'+ntaExamSourceHTML());
-  }else if(officialDays!=null&&officialDays>=0){
-    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(ntaExam.cycle.toUpperCase())+'</div>'
-      +'<strong>'+officialDays+' <span>DAYS TO GO</span></strong>'
-      +'<p>Psychology: '+esc(formatDateLong(ntaExam.psychologyDate))
-      +(ntaExam.shift?', '+esc(ntaExam.shift):"")
-      +(ntaExam.windowLabel?' · Exam window: '+esc(ntaExam.windowLabel):"")
-      +'.</p>'+ntaExamSourceHTML()
-      +'<p>Sitting a different date? Set your own target:</p>'+ownDateForm;
-  }else if(defaultTarget&&defaultTarget.days>=0){
-    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(defaultTarget.cycle.toUpperCase())+'</div>'
-      +'<strong>'+defaultTarget.days+' <span>DAYS TO GO</span></strong>'
-      +'<p>Default target: '+esc(formatDateLong(defaultTarget.date))+'</p>'
-      +'<p>NTA has not announced the '+esc(defaultTarget.cycle)+' exam date yet, so this countdown uses '
-      +esc(formatDateLong(defaultTarget.date))+' as the expected date to plan against — it is not the official exam date. '
-      +'The countdown switches to the official Psychology date as soon as NTA announces it'
-      +(ntaExam.lastCycleLabel&&ntaExam.lastPsychologyDate
-        ?'. The '+esc(ntaExam.lastCycleLabel)+' cycle was held '+esc(ntaExam.lastCycleWindow)
-          +'; Psychology sat on '+esc(formatDateLong(ntaExam.lastPsychologyDate))+', '+esc(ntaExam.lastShift)
-        :"")
-      +'.</p>'
-      +ntaExamSourceHTML()
-      +'<p>'+(userDays!=null
-          ?'Your saved date has passed. '
-          :'')+'Sitting a different date? Set your own target:</p>'
-      +ownDateForm;
-  }else{
-    copyHTML='<div class="eyebrow">NEXT UGC NET · '+esc(ntaExam.cycle.toUpperCase())+'</div>'
-      +'<strong class="set-date">Date not announced yet</strong>'
-      +'<p>NTA has not announced the '+esc(ntaExam.cycle)+' exam date yet. '
-      +'This card shows the official date as soon as NTA announces it.</p>'
-      +ntaExamSourceHTML()
-      +'<p>Want a countdown now? Set your own target date and this card works out the pace you need.</p>'
-      +ownDateForm;
-  }
+  /* The block shows only the cycle and the countdown; the
+     default/official/user date logic above stays internal. */
+  var cycleLabel=(officialDays!=null&&officialDays>=0)?ntaExam.cycle
+    :(defaultTarget?defaultTarget.cycle:ntaExam.cycle);
+  var copyHTML='<div class="eyebrow">NEXT UGC NET'
+    +(cycleLabel?' \u00b7 '+esc(cycleLabel.toUpperCase()):"")+'</div>'
+    +((days!=null&&days>=0)
+      ?'<strong>'+days+' <span>DAYS TO GO</span></strong>'
+      :'<strong class="set-date">Date not announced yet</strong>');
   var paceInfo;
   if(!remaining){
     paceInfo='<span>Pace needed: <b>0 concepts/day</b> (every micro-topic started)</span>'
@@ -3186,17 +3134,6 @@ function renderNetCountdown(){
       var fresh=$('#netCountdown [data-countdown-pace="'+settings.conceptsPerDay+'"]');
       if(fresh)fresh.focus();
     });
-  });
-  var dateForm=$("#examDateForm");
-  if(dateForm)dateForm.addEventListener("submit",function(e){
-    e.preventDefault();
-    var value=$("#homeExamDate").value,err=$("#examDateError");
-    if(!value||value<todayKey()){
-      err.textContent="Pick your exam date — today or later.";
-      err.hidden=false;$("#homeExamDate").focus();return;
-    }
-    settings.examDate=value;saveStore();regenerateToday();renderHome();
-    showToast("Exam date saved: "+formatDateLong(value)+".",{key:"exam-date"});
   });
 }
 /* Your daily learning, repository cards and order. Learn opens
