@@ -1,5 +1,5 @@
-// Static-HTML generator: chapter hubs + lesson pages + micro-topic pages
-// (remaining micro-topics without a lesson). Reads split content data from
+// Static-HTML generator: chapter hubs + lesson pages (every micro-topic
+// has a lesson; micro-topics/ redirect pages were removed 2026-12-30). Reads split content data from
 // assets/data/*.js in the order index.html references them (single source
 // of truth) and writes complete no-JS pages + sitemaps alongside the app.
 // Usage: node generate-static.mjs [appIndexHtml] [outDir]
@@ -82,7 +82,7 @@ const lessonByMicroKey = new Map(LESSONS.map(l => [LESSON_MAP[l.id].join('-'), l
 // Batch 2: remaining micro-topics without a full lesson. One canonical page
 // per concept: where a lesson exists the lesson page is canonical and no
 // micro-topic page is generated.
-const microPages = allMicros.filter(m => !lessonByMicroKey.has(m.key));
+const microPages = []; // no micro-topic pages: lesson page is canonical for every micro-topic
 for (const m of microPages)
   if (!CORE_NOTES[m.key] || CORE_NOTES[m.key].length < 3)
     throw new Error('micro-topic missing/thin core note: ' + m.key + ' ' + m.microTitle);
@@ -171,7 +171,6 @@ ${body}
 const ul = items => `<ul>\n${items.map(i => `<li>${esc(i)}</li>`).join('\n')}\n</ul>`;
 const paras = items => items.map(p => `<p>${esc(p)}</p>`).join('\n');
 
-// micro-topics/ holds committed redirects; never delete it
 for (const d of ['chapters', 'sitemap', 'lessons', 'about', 'privacy', 'terms']) fs.rmSync(path.join(outDir, d), {recursive: true, force: true});
 const urls = [`${SITE}/`];
 let topicTotal = 0, microTotal = 0;
@@ -446,7 +445,7 @@ ${tmicros.map(([mid, mtitle, mpyq]) => {
 }));
 
 // XML sitemap: single file up to 700 URLs, otherwise a sitemap index
-// pointing at per-section files (chapters / lessons / micro-topics).
+// pointing at per-section files (chapters / lessons).
 const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
 ${list.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
@@ -459,8 +458,7 @@ if (urls.length <= 700) {
   const sections = {
     'sitemap-chapters.xml': urls.filter(u => u === `${SITE}/` || u.includes('/chapters/') || u === `${SITE}/sitemap/`),
     'sitemap-lessons.xml': urls.filter(u => u.includes('/lessons/')),
-    'sitemap-micro-topics.xml': urls.filter(u => u.includes('/micro-topics/')),
-  };
+      };
   for (const [file, list] of Object.entries(sections))
     fs.writeFileSync(path.join(outDir, file), urlset(list));
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
