@@ -392,9 +392,9 @@ ${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li
 
 // --- Trust pages from existing in-app copy ---
 for (const [slugName, title, descText] of [
-  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, beta limits and contact.'],
+  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, limits and contact.'],
   ['privacy', 'Privacy Policy — UGC NET Psychology', 'Privacy: optional accounts, local progress storage, Supabase sync, no analytics or tracking cookies.'],
-  ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent beta study resource, accuracy limits, official keys, and contact.'],
+  ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent study resource, accuracy limits, official keys, and contact.'],
 ]) {
   const start = src.indexOf(`id="view-${slugName}"`);
   if (start < 0) throw new Error('trust view missing: ' + slugName);
