@@ -48,7 +48,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; One Factor</p>
 <h1>One Factor</h1>
 <p class="meta">df (k−1, N−k)</p>
-<p class="meta">Chapter 2 &middot; ANOVA &middot; One-way ANOVA &middot; 10 min lesson &middot; 0 mapped PYQs (not asked yet)</p>
+<p class="meta">Chapter 2 &middot; ANOVA &middot; One-way ANOVA &middot; 10 min lesson &middot; 0 PYQs mapped (not asked yet)</p>
 <p>No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor.</p>
 <p><a class="cta" href="../../#lesson/one-way-anova">Open this lesson in the app</a><a class="cta" href="../../#lesson/one-way-anova">Practise its 0 PYQs</a></p>
 <h2>Learning objectives</h2>
@@ -66,9 +66,21 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>Two groups: F = t².</li>
 <li>Omnibus test; post-hoc locates differences.</li>
 </ul>
+<h2>Learn</h2>
+<p>One factor, degrees of freedom k minus 1 and N minus k: one-way ANOVA compares means across levels of a single factor.</p>
+<h3>Structure</h3>
+<p>One-way ANOVA compares means across levels of a single factor: df-between equals k minus 1 groups, df-within equals N minus k. F equals MS-between over MS-within. One factor: df (k-1, N-k).</p>
+<h3>Relation to t</h3>
+<p>With two groups, F equals independent t squared — ANOVA generalises the t-test to many groups in one omnibus test controlling Type I error.</p>
+<h3>After F</h3>
+<p>Omnibus test first; post-hoc comparisons locate which means differ.</p>
 <h2>In depth</h2>
 <p>Variance partition decides. (k−1, N−k) always. Omnibus first, post-hoc after.</p>
 <p>NET examines: df formulas both. F ratio definition. Trap: significant F naming differing pair.</p>
+<h3>Effect size</h3>
+<p>Eta squared reports variance explained alongside F.</p>
+<h3>Assumptions</h3>
+<p>Independence, normality, equal variances — robustness grows with balanced n.</p>
 <figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Variance partition"><svg viewBox="0 0 720 260" role="img" aria-label="Variance partition"><title>Variance partition</title><desc>Figure. Between-groups variance judged against within-groups error via F ratio.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Between</text><text x="120" y="52" class="fig-sm" text-anchor="start">treatment + error</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Within</text><text x="166" y="108" class="fig-sm" text-anchor="start">error alone</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">F</text><text x="212" y="164" class="fig-sm" text-anchor="start">MS ratio</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">df</text><text x="258" y="220" class="fig-sm" text-anchor="start">(k−1, N−k)</text></svg></div><figcaption><b>Variance partition.</b> Figure. Between-groups variance judged against within-groups error via F ratio.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="df sorter"><table class="data-table"><caption>df sorter</caption><thead><tr><th scope="col">Design</th><th scope="col">Groups/participants</th><th scope="col">df</th></tr></thead><tbody><tr><th scope="row">One-way</th><td data-label="Groups/participants">k=4, N=40</td><td data-label="df">(3,36)</td></tr><tr><th scope="row">One-way</th><td data-label="Groups/participants">k=3, N=30</td><td data-label="df">(2,27)</td></tr><tr><th scope="row">One-way</th><td data-label="Groups/participants">k=2, N=20</td><td data-label="df">(1,18), F=t²</td></tr><tr><th scope="row">One-way</th><td data-label="Groups/participants">k=5, N=50</td><td data-label="df">(4,45)</td></tr></tbody></table></div>
 <h2>Logic</h2>
 <p>Total variance partitioned: between-groups variance (treatment plus error) against within-groups variance (error alone). F ratio large when group means differ beyond error. One factor, k levels, N participants total.</p>
@@ -185,6 +197,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <span><a href="../factorial-anova/">Factorial ANOVA</a> &rarr;</span>
 </nav>
 </main>
-<footer><a href="../../#about">About</a><a href="../../#privacy">Privacy Policy</a><a href="../../#terms">Terms of Service</a><a href="../../sitemap/">Sitemap</a></footer>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
 </body>
 </html>
