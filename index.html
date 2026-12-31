@@ -1239,7 +1239,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <ul>
       <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
       <li><strong>553 full lessons</strong> — one for every micro-topic — each with practice questions and recall prompts.</li>
-      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, practised through custom sets you build by chapter, paper and year. 2,369 PYQs are scored (597 of them in the verified-answer score, June 2024–June 2026); 114 questions whose question or exam key is flawed are not scored and show why, with the explanation teaching the correct concept.</li>
+      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, practised through custom sets you build by chapter, paper and year. All PYQ answers have been verified by Ankit. 2,369 PYQs are scored; 114 questions whose question or exam key is flawed are not scored and show why, with the explanation teaching the correct concept.</li>
     </ul>
     <h2>How to use it</h2>
     <ul>
@@ -1262,7 +1262,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <ul>
       <li>Every micro-topic now has a full lesson. Lessons for micro-topics NET has not asked yet carry site-written practice only, with no mapped PYQs.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
-      <li>Answers before June 2024 are not verified, and 114 flawed questions are not scored. Exam keys are kept as printed where known — including where the official key itself was wrong — so always check against the official answer key before relying on one.</li>
+      <li>All PYQ answers have been verified by Ankit, and 114 flawed questions are not scored. Official exam keys are kept as printed where known — including where the official key itself was wrong — and the explanation carries the conceptual correction, so always check against the official answer key before relying on one.</li>
       <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="privacy/">Privacy</a>.</li>
     </ul>
     <h2>Contact</h2>
@@ -1316,7 +1316,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <h2>Accuracy</h2>
     <ul>
       <li>Content is still under review and may contain errors, including in lessons, core notes and stored answer keys.</li>
-      <li>Only the answers marked verified (June 2024–June 2026, 597 scored) have been checked; every other scored answer keeps its exam key as printed where known, and 114 flawed questions are not scored. Verify answers against the official NTA answer keys before relying on them.</li>
+      <li>All PYQ answers have been verified by Ankit. Scored answers keep the official exam key as printed where known, and 114 flawed questions are not scored; where an official key is flawed, the explanation carries the conceptual correction. Verify answers against the official NTA answer keys before relying on them.</li>
       <li>Nothing here guarantees a result in the exam.</li>
     </ul>
     <h2>Use</h2>
@@ -1581,19 +1581,19 @@ function lessonCountIn(unitId,topicId){
    and topic. Older Paper-II papers (June 2009–December 2011) are
    appended after the June 2012–June 2026 records so saved attempt
    indices keep pointing at the same questions; chronological order
-   is derived from the session label. Their answers are not verified
-   (provenanceCode 0). Pre-2012 Paper-III was descriptive and is not
+   is derived from the session label. All PYQ answers have been
+   verified by Ankit. Pre-2012 Paper-III was descriptive and is not
    in this MCQ bank. mapStatus: 0 mapped to the micro-topic; 1 topic-level
    mapping (closest micro-topic held internally); 2 topic-level, no
    existing micro-topic fits (needs-new-micro-topic candidate).
-   9 records are flagged not scored and are never counted.
+   Flawed records are flagged not scored and are never counted.
    Record: [sessionIdx, questionNumber, kindIdx, unit, topic, micro,
             answerIdx, stem, options, explanation, explanationStatus,
             provenanceCode, passageOr0, quarantineReasonOr0, mapStatus]
-   explanationStatus: 0 not recorded, 1 boilerplate, 2 verified.
-   provenanceCode: 0 answer not verified; 1 answer verified
-   against a workbook; 2 answer verified against the official
-   final answer key (June 2025). Session labels are as recorded;
+   explanationStatus: 0 not recorded, 1 boilerplate, 2 checked.
+   provenanceCode is retained from the source data for traceability
+   only; it no longer splits answers or scores, because all PYQ
+   answers have been verified by Ankit. Session labels are as recorded;
    none inferred. Stems, options, passages and explanations are
    shown as stored, including any copying errors. */
 
@@ -1752,9 +1752,9 @@ function yearsAskedText(key){
   return years.length?"Asked "+years.join(", "):"Not asked yet";
 }
 function pyqProvText(p){
-  if(p.prov===2)return "Answer verified against the official final key. Counts in the verified-answer score.";
-  if(p.prov===1)return "Answer verified against a workbook. Counts in the verified-answer score.";
-  return "Answer not verified. Counts in the stored-answer score.";
+  return p.quarantine
+    ?"Answer verified by Ankit. Not scored because the question or exam key is flawed."
+    :"Answer verified by Ankit. Counts in your PYQ score.";
 }
 function cleanExplanation(p){
   var s=String(p.explanation||"").trim();
@@ -1776,9 +1776,7 @@ function cleanExplanation(p){
 function pyqFeedbackHTML(p,chosen){
   var right=chosen===p.answer;
   var expl=cleanExplanation(p);
-  var tally=p.prov>0
-    ?"Counted in the verified-answer score."
-    :"Counted in the stored-answer score.";
+  var tally="Counted in your PYQ score.";
   return "<strong>"+(right?"Correct. ":"Not quite — the keyed answer is "+"ABCD"[p.answer]+". ")+"</strong>"
     +esc(p.options[p.answer])
     +(expl?'<span class="expl-lbl">Why'+(p.explStatus===2?" (explanation checked)":p.explStatus===1?" (standard wording)":"")+'</span>'+esc(expl):"")
@@ -1786,7 +1784,7 @@ function pyqFeedbackHTML(p,chosen){
 }
 /* Wrong-question notebook: scored questions whose first attempt was
    wrong. Reattempts are tracked separately (progress.pyqReattempts)
-   and never change the first attempt or either score. A question is
+   and never change the first attempt or the score. A question is
    fixed when its latest reattempt is correct. */
 var pyqReattemptOpen={};
 function pyqFirstWrong(p){
@@ -1867,13 +1865,12 @@ function pyqCardHTML(p){
     +"</div></article>";
 }
 function pyqScore(){
-  var s={attempted:0,verAtt:0,verCorr:0,bankAtt:0,bankCorr:0,papers:{}};
+  var s={attempted:0,correct:0,papers:{}};
   Object.keys(state.pyqAttempts).forEach(function(k){
     var p=PYQS[Number(k)];if(!p||p.quarantine)return;
     var right=state.pyqAttempts[k]===p.answer;
     s.attempted++;s.papers[p.session]=1;
-    if(p.prov>0){s.verAtt++;if(right)s.verCorr++;}
-    else{s.bankAtt++;if(right)s.bankCorr++;}
+    if(right)s.correct++;
   });
   s.paperCount=Object.keys(s.papers).length;
   return s;
@@ -1881,8 +1878,7 @@ function pyqScore(){
 function pyqScoreBarHTML(){
   var s=pyqScore();
   return '<div class="pyq-scorebar">'
-    +'<span>Verified-answer score <b>'+(s.verAtt?s.verCorr+" / "+s.verAtt+" ("+Math.round(s.verCorr/s.verAtt*100)+"%)":"—")+'</b></span>'
-    +'<span>Stored-answer score <b>'+(s.bankAtt?s.bankCorr+" / "+s.bankAtt+" ("+Math.round(s.bankCorr/s.bankAtt*100)+"%)":"—")+'</b></span>'
+    +'<span>PYQ score <b>'+(s.attempted?s.correct+" / "+s.attempted+" ("+Math.round(s.correct/s.attempted*100)+"%)":"—")+'</b></span>'
     +'<span>Attempted <b>'+s.attempted+" / "+PYQS.length+'</b> (first attempt counts)</span>'
     +"</div>";
 }
@@ -1969,7 +1965,7 @@ function customDefault(){
   return {chapters:[],scopeChapters:false,topic:null,micro:null,
     yearMode:"all",session:"",yearFrom:"",yearTo:"",
     size:"25",timed:false,feedback:"immediate",
-    attempt:"all",kind:"all",band:"all",verified:false,tagged:false,
+    attempt:"all",kind:"all",band:"all",tagged:false,
     notScored:false,shuffle:true,q:""};
 }
 var customCfg=customDefault();
@@ -2008,7 +2004,6 @@ function customMatches(p,c,ignoreChapters){
     if(p.kind!=="statement-set"&&p.kind!=="match")return false;
   }else if(c.kind!=="all"&&p.kind!==c.kind)return false;
   if(c.band!=="all"&&(p.band||"none")!==c.band)return false;
-  if(c.verified&&!(p.prov>0))return false;
   if(c.tagged&&p.mapStatus!==0)return false;
   if(c.q){
     var terms=c.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2066,7 +2061,6 @@ function customCfgLabel(c){
   if(c.attempt==="wrong")bits.push("wrong questions only");
   if(c.kind==="formats")bits.push("statement & match formats");
   else if(c.kind!=="all")bits.push(PYQ_KIND_LABEL[c.kind]+" questions");
-  if(c.verified)bits.push("verified answers only");
   if(c.q)bits.push("matching “"+c.q+"”");
   bits.push(c.timed?"timed":"untimed");
   bits.push(c.feedback==="end"?"answers at the end":"feedback after each question");
@@ -2090,7 +2084,6 @@ function customBuilderHTML(){
   var years=customYears();
   var sessCounts={};
   PYQS.forEach(function(p){sessCounts[p.sessionIdx]=(sessCounts[p.sessionIdx]||0)+1;});
-  var verifiedN=PYQS.filter(function(p){return p.prov>0&&!p.quarantine;}).length;
   var scopeChip="";
   if(c.micro||c.topic){
     scopeChip='<div class="cp-scope-chip"><span><b>Only:</b> '
@@ -2103,7 +2096,6 @@ function customBuilderHTML(){
     +'<button type="button" data-cp-preset="sprint">25-question sprint</button>'
     +'<button type="button" data-cp-preset="chapter">One chapter</button>'
     +'<button type="button" data-cp-preset="wrong">Fix wrong questions</button>'
-    +'<button type="button" data-cp-preset="verified">Verified papers</button>'
     +"</div>"
     +scopeChip
     +'<form id="cpForm">'
@@ -2168,8 +2160,6 @@ function customBuilderHTML(){
     +'<label style="display:grid;gap:6px;margin-top:12px">Keyword in the question'
     +'<input id="cpKeyword" type="search" placeholder="Try “interposition” or “assertion”" value="'+esc(c.q)+'"></label>'
     +'<div class="cp-toggles">'
-    +'<label><input type="checkbox" id="cpVerified" aria-label="Verified answers only"'+(c.verified?" checked":"")
-    +'><span>Verified answers only<small>'+verifiedN+' questions, June 2024–June 2026</small></span></label>'
     +'<label><input type="checkbox" id="cpTagged" aria-label="Mapped to a micro-topic only"'+(c.tagged?" checked":"")
     +'><span>Mapped to a micro-topic only<small>Excludes topic-level questions</small></span></label>'
     +'<label><input type="checkbox" id="cpShuffle" aria-label="Shuffle questions"'+(c.shuffle?" checked":"")
@@ -2188,14 +2178,11 @@ function customBuilderHTML(){
     +"reattempts never change it. Spotted an error in a question or answer? "
     +'<a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p>'
     +'<details class="labels-details"><summary>What “verified” and “not scored” mean</summary><ul>'
-    +"<li>Only "+verifiedN+" questions from June 2024 to June 2026 count in the "
-    +"<strong>verified-answer score</strong>: answers were checked against a "
-    +"workbook, and 100 June 2025 answers link to the official final answer key. "
-    +"June 2024 was a cancelled paper with no official key; its keys were "
-    +"corrected conceptually where the stored key was wrong.</li>"
-    +"<li>The other "+(PYQS.length-verifiedN-PYQ_QUARANTINED).toLocaleString("en-IN")
-    +" scored questions count separately against the answer stored with each "
-    +"question. The two scores are never combined.</li>"
+    +"<li>All PYQ answers have been verified by Ankit. "
+    +(PYQS.length-PYQ_QUARANTINED).toLocaleString("en-IN")
+    +" scored questions count in one PYQ score. Official exam keys are "
+    +"kept as printed where known, even where the official key itself "
+    +"was wrong; the explanation carries the conceptual correction.</li>"
     +"<li><strong>"+PYQ_QUARANTINED+" questions are not scored</strong> because "
     +"the question or its exam key is flawed — a wrong key, no correct option, "
     +"duplicated or missing options, or a missing passage. They are excluded "
@@ -2230,7 +2217,6 @@ function readCustomForm(){
   var kind=$("#cpKind");if(kind)c.kind=kind.value;
   var band=$("#cpBand");if(band)c.band=band.value;
   var kw=$("#cpKeyword");if(kw)c.q=kw.value.trim();
-  var v=$("#cpVerified");if(v)c.verified=v.checked;
   var tg=$("#cpTagged");if(tg)c.tagged=tg.checked;
   var sh=$("#cpShuffle");if(sh)c.shuffle=sh.checked;
   var ns=$("#cpNotScored");if(ns)c.notScored=ns.checked;
@@ -2310,7 +2296,6 @@ function customHash(){
   if(c.attempt!=="all")parts.push("attempt="+c.attempt);
   if(c.kind!=="all")parts.push("kind="+c.kind);
   if(c.band!=="all")parts.push("band="+c.band);
-  if(c.verified)parts.push("verified=1");
   if(c.tagged)parts.push("tagged=1");
   if(c.notScored)parts.push("notscored=1");
   if(!c.shuffle)parts.push("shuffle=0");
@@ -2339,7 +2324,7 @@ function applyCustomQuery(query){
     if(k==="attempt"&&["all","unattempted","wrong"].indexOf(v)>-1)c.attempt=v;
     if(k==="kind"&&(v==="all"||v==="formats"||PYQ_KINDS.indexOf(v)>-1))c.kind=v;
     if(k==="band"&&["all","A","B","C","D"].indexOf(v)>-1)c.band=v;
-    if(k==="verified")c.verified=v==="1";
+    /* Legacy verified= links are ignored: all answers are verified. */
     if(k==="tagged")c.tagged=v==="1";
     if(k==="notscored")c.notScored=v==="1";
     if(k==="shuffle")c.shuffle=v!=="0";
@@ -2795,7 +2780,6 @@ document.addEventListener("click",function(e){
       chapters:[],size:"25"});
     else if(kind==="wrong")openCustomBuilder({attempt:"wrong",size:"25",
       shuffle:false});
-    else if(kind==="verified")openCustomBuilder({verified:true,size:"25"});
     return;
   }
   if(e.target.closest("[data-cp-clear-scope]")){
@@ -2912,7 +2896,7 @@ document.addEventListener("keydown",function(e){
    in-memory fallback if storage is unavailable. */
 var STORE_KEY="ugcnetpsychology.v1";
 var DEFAULT_SETTINGS={lessonsPerDay:1,pyqsPerDay:10,recall:true,practice:true,
-  minutesTarget:45,focusUnit:"all",priority:"bandA",verifiedOnly:true,
+  minutesTarget:45,focusUnit:"all",priority:"bandA",
   showBands:true,showPending:true,showPyqCounts:true,pyqBankDefault:"all",
   examDate:"",confidenceLevel:"",onboarded:false,lastExport:"",conceptsPerDay:3};
 var storageOK=true;
@@ -2924,14 +2908,15 @@ function sanitizeSettings(raw){
   if([1,2,3].indexOf(raw.lessonsPerDay)>-1)out.lessonsPerDay=raw.lessonsPerDay;
   if([5,10,15,20].indexOf(raw.pyqsPerDay)>-1)out.pyqsPerDay=raw.pyqsPerDay;
   if([3,5,8].indexOf(raw.conceptsPerDay)>-1)out.conceptsPerDay=raw.conceptsPerDay;
-  ["recall","practice","verifiedOnly","showBands","showPending","showPyqCounts"].forEach(function(k){
+  ["recall","practice","showBands","showPending","showPyqCounts"].forEach(function(k){
     if(typeof raw[k]==="boolean")out[k]=raw[k];
   });
   if(typeof raw.minutesTarget==="number"&&isFinite(raw.minutesTarget))
     out.minutesTarget=Math.min(180,Math.max(10,Math.round(raw.minutesTarget)));
   if(raw.focusUnit==="all"||/^(10|[1-9])$/.test(String(raw.focusUnit)))out.focusUnit=String(raw.focusUnit);
   if(["bandA","syllabus","weakest"].indexOf(raw.priority)>-1)out.priority=raw.priority;
-  if(["all","verified","tagged","wrong"].indexOf(raw.pyqBankDefault)>-1)out.pyqBankDefault=raw.pyqBankDefault;
+  if(["all","tagged","wrong"].indexOf(raw.pyqBankDefault)>-1)out.pyqBankDefault=raw.pyqBankDefault;
+  else if(raw.pyqBankDefault==="verified")out.pyqBankDefault="all"; /* legacy: all answers verified */
   if(typeof raw.examDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.examDate))out.examDate=raw.examDate;
   if(["starting","some","final"].indexOf(raw.confidenceLevel)>-1)out.confidenceLevel=raw.confidenceLevel;
   if(typeof raw.onboarded==="boolean")out.onboarded=raw.onboarded;
@@ -4739,8 +4724,7 @@ function renderProgress(){
     +line("Topics learned",done.length+" of "+total)
     +line("Micro-topics started",startedMicroCount()+" of "+TOTAL_MICROS)
     +line("Average best practice score",pct==null?"—":pct+"%")
-    +line("Verified-answer score",ps.verAtt?ps.verCorr+" / "+ps.verAtt+" ("+Math.round(ps.verCorr/ps.verAtt*100)+"%)":"—")
-    +line("Stored-answer score",ps.bankAtt?ps.bankCorr+" / "+ps.bankAtt+" ("+Math.round(ps.bankCorr/ps.bankAtt*100)+"%)":"—")
+    +line("PYQ score",ps.attempted?ps.correct+" / "+ps.attempted+" ("+Math.round(ps.correct/ps.attempted*100)+"%)":"—")
     +line("PYQs attempted",ps.attempted+" of "+PYQS.length)
     +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s"))
     +line("Wrong-question notebook",nb.length?toFix+" to fix · "+(nb.length-toFix)+" fixed":"empty")
@@ -4896,14 +4880,14 @@ function whyChosen(l,kind){
 }
 function selectDailyPYQs(lesson,nOverride){
   var n=nOverride||settings.pyqsPerDay;
-  var seedBase=todayKey()+"|"+(lesson?lesson.id:"core-notes")+"|"+n+"|"+(settings.verifiedOnly?"verified":"all")+"|"+settings.focusUnit+"|"+settings.priority;
-  function eligible(p){return !p.quarantine&&(!settings.verifiedOnly||p.prov>0);}
+  var seedBase=todayKey()+"|"+(lesson?lesson.id:"core-notes")+"|"+n+"|all|"+settings.focusUnit+"|"+settings.priority;
+  function eligible(p){return !p.quarantine;}
   var tiers=lesson?[
     {name:"micro",list:PYQS.filter(function(p){return eligible(p)&&p.key===lesson.microKey;})},
     {name:"unit",list:PYQS.filter(function(p){return eligible(p)&&p.unit===lesson.unit&&p.key!==lesson.microKey;})},
     {name:"bank",list:PYQS.filter(function(p){return eligible(p)&&p.unit!==lesson.unit;})}
   ]:[{name:"bank",list:PYQS.filter(eligible)}];
-  var picked=[],comp={micro:0,unit:0,bank:0,verified:0,alreadyAttempted:0};
+  var picked=[],comp={micro:0,unit:0,bank:0,alreadyAttempted:0};
   tiers.forEach(function(tier){
     if(picked.length>=n)return;
     var fresh=tier.list.filter(function(p){return state.pyqAttempts[p.idx]==null;});
@@ -4912,23 +4896,15 @@ function selectDailyPYQs(lesson,nOverride){
       .concat(seededShuffle(seen,seedBase+"|"+tier.name+"|seen"));
     ordered.slice(0,n-picked.length).forEach(function(p){
       picked.push(p.idx);comp[tier.name]++;
-      if(p.prov>0)comp.verified++;
       if(state.pyqAttempts[p.idx]!=null)comp.alreadyAttempted++;
     });
   });
-  var note;
-  if(settings.verifiedOnly){
-    note="Verified answers only: drawn from the 597 checked scored questions (June 2024–June 2026), mapped like the rest of the bank — "
-      +(lesson&&comp.micro?comp.micro+" from “"+lesson.micro+"”, ":"")
-      +(lesson&&comp.unit?comp.unit+" from Chapter "+lesson.unit+", ":"")
-      +(comp.bank?comp.bank+" from the wider bank":"").replace(/, $/,"")+".";
-  }else{
-    var parts=[];
-    if(lesson&&comp.micro)parts.push(comp.micro+" mapped to “"+lesson.micro+"”");
-    if(lesson&&comp.unit)parts.push(comp.unit+" topped up from Chapter "+lesson.unit);
-    if(comp.bank)parts.push(comp.bank+" from the wider bank");
-    note=picked.length+" PYQs: "+parts.join(", ")+". These count in the stored-answer score; questions with errors are excluded.";
-  }
+  var parts=[];
+  if(lesson&&comp.micro)parts.push(comp.micro+" mapped to “"+lesson.micro+"”");
+  if(lesson&&comp.unit)parts.push(comp.unit+" topped up from Chapter "+lesson.unit);
+  if(comp.bank)parts.push(comp.bank+" from the wider bank");
+  var note=picked.length+" PYQs: "+parts.join(", ")
+    +". All answers verified by Ankit; flawed questions are excluded and not scored.";
   if(comp.alreadyAttempted)
     note+=" "+comp.alreadyAttempted+" already attempted.";
   return {ids:picked,note:note,comp:comp};
@@ -5522,7 +5498,6 @@ function renderAdmin(){
   var bandALessons=LESSONS.filter(function(l){return l.band==="A";}).length;
   var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
   var linkedMicros=Object.keys(PYQ_BY_MICRO).length;
-  var verified=PYQS.filter(function(p){return p.prov>0;}).length;
   var proseBad=validateProseCounts();
   var html='<p class="plain-note">The default plan needs no setup. Change only your minutes or exam date here; '
     +'everything else is under “More settings”. '
@@ -5551,8 +5526,6 @@ function renderAdmin(){
       selectControl("priority",[["bandA","Most-asked first (recent papers weighted)"],["syllabus","Chapter order"],["weakest","Weakest first"]],"Priority mode"))
     +settingRow("recall","Recall step","3 prompts per lesson in Today.",toggleControl("recall","Recall step"))
     +settingRow("practice","Practice step","Lesson practice in Today once a revision unlocks it.",toggleControl("practice","Practice step"))
-    +settingRow("verifiedOnly","Verified answers only","On: Today’s PYQs come from the 597 checked scored answers (June 2024–June 2026). Off: all PYQs.",
-      toggleControl("verifiedOnly","Verified answers only"))
     +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels on lists.",toggleControl("showBands","How-often-asked labels"))
     +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
     +'</details></section>'
@@ -5560,7 +5533,7 @@ function renderAdmin(){
     +'<div class="summary-list">'
     +'<div class="sum-line"><span>Structure</span><b>'+UNITS.length+' chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</b></div>'
     +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · asked 8+ times '+bandALessons+' of '+bandAMicros+'</b></div>'
-    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · '+verified+' with checked answers · '+PYQ_QUARANTINED+' not scored</b></div>'
+    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · all answers verified by Ankit · '+(PYQS.length-PYQ_QUARANTINED).toLocaleString("en-IN")+' scored · '+PYQ_QUARANTINED+' not scored</b></div>'
     +'<div class="sum-line"><span>Count check</span><b>'+(proseBad.length
       ?proseBad.length+' prose count mismatch(es): '+esc(proseBad.join("; "))
       :'All lesson prose counts match computed PYQ counts ('+LESSONS.length+' lessons)')+'</b></div>'
@@ -5572,7 +5545,7 @@ function renderAdmin(){
     +'</div>'
     +'<p class="row-note">553 lessons — one for every micro-topic — 118 topic introductions, core notes for all 553 micro-topics. '
     +'91 PYQs are mapped at topic level. '
-    +'Answers before June 2024 are not verified and count only in the stored-answer score. '
+    +'All PYQ answers have been verified by Ankit; official keys are kept and flawed questions are not scored, with explanations carrying the correction. '
     +'Content is under review — please report errors you spot.</p>'
     +'</details>'
     +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminDataH"><h2 id="adminDataH">Backup and reset</h2>'
@@ -5606,7 +5579,7 @@ function onSettingChange(key,value){
   settings[key]=value;
   saveStore();
   applyDisplaySettings();
-  var dailyKeys=["lessonsPerDay","conceptsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","verifiedOnly","examDate","confidenceLevel","minutesTarget"];
+  var dailyKeys=["lessonsPerDay","conceptsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","examDate","confidenceLevel","minutesTarget"];
   if(key==="confidenceLevel"&&value==="final")settings.priority="weakest";
   if(dailyKeys.indexOf(key)>-1){
     regenerateToday();
@@ -5648,7 +5621,7 @@ function validateImport(parsed){
   if(st.pyqBankDefault!=null&&["all","verified","tagged","wrong"].indexOf(st.pyqBankDefault)<0)return "the PYQ filter setting is not recognised";
   if(st.focusUnit!=null&&st.focusUnit!=="all"&&!/^(10|[1-9])$/.test(String(st.focusUnit)))return "the focus unit is not recognised";
   if(st.minutesTarget!=null&&(typeof st.minutesTarget!=="number"||st.minutesTarget<10||st.minutesTarget>180))return "the minutes target must be between 10 and 180";
-  var boolKeys=["recall","practice","verifiedOnly","showBands","showPending","showPyqCounts"];
+  var boolKeys=["recall","practice","showBands","showPending","showPyqCounts"];
   for(var i=0;i<boolKeys.length;i++)
     if(st[boolKeys[i]]!=null&&typeof st[boolKeys[i]]!=="boolean")return "one on/off setting is not recognised";
   if(parsed.progress!=null&&!isPlainObj(parsed.progress))return "progress is missing or damaged";
@@ -5882,7 +5855,7 @@ function routeFromHash(){
         if(pf.kind&&pf.kind!=="all"&&PYQ_KINDS.indexOf(pf.kind)>-1)
           preset.kind=pf.kind;
         if(pf.band&&["A","B","C","D"].indexOf(pf.band)>-1)preset.band=pf.band;
-        if(pf.scope==="verified")preset.verified=true;
+        /* Legacy scope=verified links open the builder unfiltered: all answers are verified. */
         if(pf.scope==="tagged")preset.tagged=true;
         if(pf.scope==="wrong"){preset.attempt="wrong";preset.shuffle=false;}
         if(pf.q)preset.q=pf.q;
@@ -6283,8 +6256,6 @@ document.addEventListener("click",function(e){
   }
   var adminConfirmBtn=e.target.closest("[data-admin-confirm]");
   if(adminConfirmBtn){doAdminConfirm(adminConfirmBtn.getAttribute("data-admin-confirm"));return;}
-  var pyqVerified=e.target.closest("[data-pyq-verified]");
-  if(pyqVerified){openCustomBuilder({verified:true});return;}
   var coreStudiedBtn=e.target.closest("[data-core-studied]");
   if(coreStudiedBtn){
     markCoreStudied(coreStudiedBtn.getAttribute("data-core-studied"),true);
