@@ -433,6 +433,7 @@ for (const [slugName, title, descText] of [
     .replace(/href="#about"/g, 'href="../about/"')
     .replace(/href="#privacy"/g, 'href="../privacy/"')
     .replace(/href="#terms"/g, 'href="../terms/"')
+    .replace(/href="(about|privacy|terms)\/"/g, 'href="../$1/"')
     .replace(/<div class="info-actions">[\s\S]*?<\/div>/, '<p><a class="cta" href="../">Open the app</a><a class="cta" href="../sitemap/">Browse all topics</a></p>')
     .replace(/<button class="link-btn" type="button" data-nav="settings">Study settings<\/button>/g, 'Study settings in the app');
   const canonical = `${SITE}/${slugName}/`;
