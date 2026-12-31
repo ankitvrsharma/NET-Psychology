@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranks In, Rho Out; Monotonic Is Enough — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="No mapped PYQs yet by name. Spearman&#39;s rho is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/rank-order-correlation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="Ranks In, Rho Out; Monotonic Is Enough — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="No mapped PYQs yet by name. Spearman&#39;s rho is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/rank-order-correlation/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Ranks In, Rho Out; Monotonic Is Enough","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/rank-order-correlation/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Ranks In, Rho Out; Monotonic Is Enough","description":"No mapped PYQs yet by name. Spearman's rho is Pearson's formula applied to ranks, for ordinal data or monotonic relationships. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/rank-order-correlation/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/rank-order-correlation/","keywords":"rank order correlation spearman rho ordinal monotonic outliers formula ties ranks","about":{"@type":"Thing","name":"Rank Order correlation"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Ranks In, Rho Out; Monotonic Is Enough</p>
+<h1>Ranks In, Rho Out; Monotonic Is Enough</h1>
+<p class="meta">Chapter 2 &middot; Correlational Analysis &middot; Rank Order correlation &middot; 10 min lesson &middot; 0 PYQs mapped (not asked yet)</p>
+<p>No mapped PYQs yet by name. Spearman&#39;s rho is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships.</p>
+<p><a class="cta" href="../../#lesson/rank-order-correlation">Open this lesson in the app</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Formula with d differences.</li>
+<li>Monotonic, not necessarily linear.</li>
+<li>Trap: rho preferred with clean interval data.</li>
+</ul>
+<h2>Summary</h2>
+<p>Spearman&#39;s rank-order correlation (rho) is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships. It resists outliers and captures any consistently increasing or decreasing relationship, linear or not.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>Ranks in, rho out; monotonic enough.</li>
+<li>Pearson formula applied to ranks.</li>
+<li>Resists outliers.</li>
+<li>Ranking discards interval information.</li>
+</ul>
+<h2>Learn</h2>
+<p>Ranks in, rho out; monotonic is enough: Spearman prices consistent direction, straight line or not.</p>
+<h3>Pearson on ranks</h3>
+<p>Spearman&#39;s rank-order correlation is Pearson&#39;s formula applied to ranks, for ordinal data or monotonic relationships. Ranking discards interval information, buying robustness.</p>
+<h3>Outliers and curves</h3>
+<p>It resists outliers and captures any consistently increasing or decreasing relationship, linear or not — monotonic enough. Pearson would understate a curved but consistent relation; rho captures it.</p>
+<h3>Ties</h3>
+<p>Tied ranks take average ranks, with correction when ties are many.</p>
+<h2>In depth</h2>
+<p>Order association measured. Curve and outlier resistant. Power traded for robustness.</p>
+<p>NET examines: Formula with d differences. Monotonic, not necessarily linear. Trap: rho preferred with clean interval data.</p>
+<h3>Kendall&#39;s tau</h3>
+<p>Tau counts concordant against discordant pairs, an alternative rank correlation.</p>
+<h3>Choice rule</h3>
+<p>Interval and linear: Pearson. Ordinal, skewed or monotonic: Spearman.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Rank transformation"><svg viewBox="0 0 720 260" role="img" aria-label="Rank transformation"><title>Rank transformation</title><desc>Figure. Scores become ranks; monotonic order association measured, outliers capped.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Scores</text><text x="120" y="52" class="fig-sm" text-anchor="start">ranked</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Relation</text><text x="166" y="108" class="fig-sm" text-anchor="start">monotonic</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Outliers</text><text x="212" y="164" class="fig-sm" text-anchor="start">capped</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><text x="258" y="202" class="fig-lbl" text-anchor="start">Cost</text><text x="258" y="220" class="fig-sm" text-anchor="start">interval lost</text></svg></div><figcaption><b>Rank transformation.</b> Figure. Scores become ranks; monotonic order association measured, outliers capped.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Choice sorter"><table class="data-table"><caption>Choice sorter</caption><thead><tr><th scope="col">Situation</th><th scope="col">Coefficient</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row">Ordinal ratings</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Ranks native</td></tr><tr><th scope="row">Curved monotonic</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Direction consistent</td></tr><tr><th scope="row">Interval linear clean</th><td data-label="Coefficient">Pearson</td><td data-label="Reason">Power retained</td></tr><tr><th scope="row">Extreme outliers</th><td data-label="Coefficient">Spearman</td><td data-label="Reason">Influence capped</td></tr></tbody></table></div>
+<h2>Rank transformation</h2>
+<p>Replace scores with ranks, compute Pearson on ranks: association of orderings. Formula without ties: rho = 1 − 6Σd²/[n(n²−1)], d difference between paired ranks. Ties require correction/averaged ranks.</p>
+<p>Order association measured.</p>
+<h2>Monotonic advantage</h2>
+<p>Any consistently increasing or decreasing relationship — curved but monotonic — yields strong rho where Pearson understates. Outliers become merely top rank, influence capped. Ordinal data (ratings, positions) handled natively.</p>
+<p>Curve and outlier resistant.</p>
+<h2>Cost</h2>
+<p>Ranking throws away interval distances: gap between 1st–2nd treated equal to 9th–10th whatever score gaps. Clean interval linear data: Pearson more powerful. Choose rho for ordinal, monotonic, contaminated data.</p>
+<p>Power traded for robustness.</p>
+<h2>Key definitions</h2>
+<dl>
+<dt>Spearman rho</dt><dd>Rank-order correlation coefficient.</dd>
+<dt>Monotonic</dt><dd>Consistently increasing or decreasing.</dd>
+<dt>Rank difference d</dt><dd>Gap between paired ranks.</dd>
+<dt>Ties</dt><dd>Equal scores sharing averaged ranks.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Rank correlation methodology</h3>
+<p><strong>Aim:</strong> Derive rho properties/formula.</p>
+<p><strong>Method:</strong> Statistical derivation on ranks.</p>
+<p><strong>Finding:</strong> Monotonic association captured.</p>
+<p><strong>Conclusion:</strong> Ordinal standard.</p>
+<h3>Robustness simulations</h3>
+<p><strong>Aim:</strong> Compare outlier influence.</p>
+<p><strong>Method:</strong> Contaminated data simulations.</p>
+<p><strong>Finding:</strong> Rho stable, r swings.</p>
+<p><strong>Conclusion:</strong> Robustness quantified.</p>
+<h2>Distinctions: Pearson versus Spearman</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Pearson versus Spearman"><table>
+<thead><tr><th>Feature</th><th>Pearson</th><th>Spearman</th></tr></thead>
+<tbody>
+<tr><td>Data</td><td>Interval</td><td>Ordinal/ranks</td></tr>
+<tr><td>Relation</td><td>Linear</td><td>Monotonic</td></tr>
+<tr><td>Outliers</td><td>Vulnerable</td><td>Resistant</td></tr>
+<tr><td>Power clean data</td><td>Higher</td><td>Lower</td></tr>
+</tbody>
+</table></div>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Robust to outliers and non-linearity.</li>
+<li>Native for ordinal measurement.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Less powerful with clean interval data.</li>
+<li>Ties complicate computation.</li>
+</ul>
+<p>Formula with d differences.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Formula with d differences.</li>
+<li>Monotonic, not necessarily linear.</li>
+<li>Trap: rho preferred with clean interval data.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Rho requiring linearity.</li>
+<li>Clean interval data routed to rho.</li>
+<li>Formula d misdefined.</li>
+<li>Ties ignored.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Rank two short score lists and compute rho by formula.</p>
+<h3>Example</h3>
+<p>Judges&#39; rankings of performances correlated across two competitions: ordinal data, Spearman rho correct choice.</p>
+<h2>Common misconception</h2>
+<p>Robustness is purchased with power; choose deliberately.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>Ranks in, rho out; monotonic enough.</li>
+<li>Pearson formula applied to ranks.</li>
+<li>Resists outliers.</li>
+<li>Ranking discards interval information.</li>
+<li>Pearson formula on ranks; ordinal/monotonic association.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Ranks in, rho out; monotonic is enough.</p>
+<h2>Go further</h2>
+<p>Continue with Correlation: Strength, Direction and Shared Variance, Multiple Correlation: Many Predictors, One Criterion, Pearson: Interval Data, Linear Relation and df = n−2.</p>
+<h2>Active recall</h2>
+<details><summary>Spearman rho defined?</summary><p>Pearson formula on ranks; ordinal/monotonic association.</p></details>
+<details><summary>Formula core?</summary><p>1 − 6Σd²/[n(n²−1)], no ties.</p></details>
+<details><summary>Advantage?</summary><p>Monotonic capture, outlier resistance.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>Rho captures relationships that are:</p>
+<ol type="A"><li>Linear only</li><li>Monotonic, linear or not</li><li>Nominal</li><li>Causal</li></ol>
+<details><summary>Answer</summary><p><strong>B. Monotonic, linear or not</strong> — Consistent direction enough.</p></details></li>
+<li><p>Outliers affect rho:</p>
+<ol type="A"><li>Severely</li><li>Mildly; capped as top rank</li><li>Not at all possible</li><li>Reversing sign</li></ol>
+<details><summary>Answer</summary><p><strong>B. Mildly; capped as top rank</strong> — Rank caps influence.</p></details></li>
+<li><p>Ranking cost is:</p>
+<ol type="A"><li>Bias</li><li>Discarding interval information</li><li>Complexity</li><li>Ties only</li></ol>
+<details><summary>Answer</summary><p><strong>B. Discarding interval information</strong> — Distances lost.</p></details></li>
+<li><p>Scenario: Ordinal ratings, curved monotonic relation, outliers present. Coefficient:</p>
+<ol type="A"><li>Pearson</li><li>Spearman rho</li><li>Phi</li><li>Tetrachoric</li></ol>
+<details><summary>Answer</summary><p><strong>B. Spearman rho</strong> — Ranks fit data.</p></details></li>
+<li><p>Which is NOT rho property?</p>
+<ol type="A"><li>Rank-based</li><li>Monotonic capture</li><li>Outlier resistance</li><li>Uses full interval distances</li></ol>
+<details><summary>Answer</summary><p><strong>D. Uses full interval distances</strong> — Distances discarded. </p></details></li>
+<li><p>Assertion (A): Pearson beats rho on clean interval data. Reason (R): Ranking discards interval information Pearson exploits.</p>
+<ol type="A"><li>Both true, R explains A</li><li>Both true, R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both true, R explains A</strong> — Power–robustness trade. </p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../correlation-stats/">Correlation</a></li>
+<li><a href="../multiple-correlation/">Multiple Correlation</a></li>
+<li><a href="../product-moment-correlation/">Pearson</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../product-moment-correlation/">Pearson</a></span>
+<span><a href="../partial-correlation/">Remove the Third Variable From Both, Then Correlate</a> &rarr;</span>
+</nav>
+</main>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
+</body>
+</html>

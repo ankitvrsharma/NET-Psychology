@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quasi-Experiments — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="5 mapped PYQs. Non-equivalent groups, time series, regression discontinuity — and selection bias as the headline threat. 5 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="Quasi-Experiments — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="5 mapped PYQs. Non-equivalent groups, time series, regression discontinuity — and selection bias as the headline threat. 5 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Quasi-Experiments","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Quasi-Experiments","description":"5 mapped PYQs. Non-equivalent groups, time series, regression discontinuity — and selection bias as the headline threat. 5 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/quasi-experimental-method/","keywords":"quasi experimental non equivalent control group interrupted time series regression discontinuity selection bias random assignment campbell","about":{"@type":"Thing","name":"Quasi-experimental method"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Quasi-Experiments</p>
+<h1>Quasi-Experiments</h1>
+<p class="meta">Intervention Without Random Assignment</p>
+<p class="meta">Chapter 2 &middot; Methods of Research &middot; Quasi-experimental method &middot; 11 min lesson &middot; 5 PYQs mapped (asked 4–7 times)</p>
+<p>5 mapped PYQs. Non-equivalent groups, time series, regression discontinuity — and selection bias as the headline threat.</p>
+<p><a class="cta" href="../../#lesson/quasi-experimental-method">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/5">Practise its 5 PYQs in the app</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Define quasi-experiment by absent random assignment.</li>
+<li>List and distinguish the three main forms.</li>
+<li>State selection bias and its defences.</li>
+</ul>
+<h2>Summary</h2>
+<p>Quasi-experiments test interventions or group differences without random assignment: groups are pre-existing or assignment follows a rule, as in non-equivalent control group, interrupted time-series and regression-discontinuity designs. They retain manipulation or comparison structure but surrender randomisation, so selection bias — groups differing before the study begins — is the headline threat to causal inference.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>Defining absence: no random assignment. Manipulation and comparison usually remain.</li>
+<li>Forms: non-equivalent control group, time series, regression discontinuity.</li>
+<li>Survey is not quasi-experimental — NET&#39;s classification item.</li>
+<li>Experimental and quasi cannot be distinguished by manipulation, causal aim or statistics — only assignment.</li>
+</ul>
+<h2>Learn</h2>
+<p>A new curriculum rolls out to one district, not another. No randomisation — yet the comparison can still teach, if selection bias is respected.</p>
+<h3>Intervention without random assignment</h3>
+<p>Quasi-experiments test interventions or group differences without random assignment: groups are pre-existing or assignment follows a rule. Common forms are the non-equivalent control group design, interrupted time series with repeated measures before and after intervention, and regression discontinuity, where a cut-off score assigns treatment and cases near the threshold are compared.</p>
+<p>Quasi-experimental is not &#39;almost correlational&#39;: there is usually an intervention or comparison structure. What is surrendered is randomisation, and with it the guarantee that groups started equal.</p>
+<h3>Selection bias rules</h3>
+<p>Selection bias is the headline threat: groups may differ before the study begins, and those differences, not the intervention, may produce the outcome gap. Every quasi-experimental defence is an attempt to make pre-existing differences visible and adjustable — pretests, matching, trend lines, threshold comparisons.</p>
+<p>Interrupted time series uses the pre-intervention trend as its own control; regression discontinuity compares people just above and below a cut-off who are nearly identical except for treatment. Design ingenuity substitutes for the missing coin flip.</p>
+<h3>Where they belong</h3>
+<p>Policy, education and clinical settings often forbid randomisation ethically or practically. Quasi-experiments are how evidence accumulates there, with causal claims graded to the design&#39;s strength.</p>
+<h2>In depth</h2>
+<p>Campbell&#39;s quasi-experimentation was an honesty programme: where randomisation is impossible, name the threats design by design and choose the arrangement that answers the most of them. Feasibility and external validity are bought with internal validity, openly.</p>
+<p>NET examines the boundary: which designs belong, what feature defines the family, which groups are encountered. One question — random assignment? — settles classification.</p>
+<h3>Statistical adjustment limits</h3>
+<p>Covariate adjustment and propensity matching balance measured differences only. Unmeasured selection remains the irreducible worry, which is why design-based controls outrank statistical ones.</p>
+<h3>Applying analysis is not design</h3>
+<p>One mapped answer rejects &#39;applying statistical analysis&#39; as what makes a study quasi-experimental. Assignment mechanism defines the design; analysis follows.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="Quasi-experimental logic"><svg viewBox="0 0 720 316" role="img" aria-label="Quasi-experimental logic"><title>Quasi-experimental logic</title><desc>Figure. Intervention and comparison remain; random assignment is removed, and selection bias must be defended against.</desc><circle cx="90" cy="38" r="17" fill="#3f67d9"/><text x="90" y="44" class="fig-num" text-anchor="middle">1</text><line x1="90" y1="56" x2="136" y2="76" stroke="#8a97ad" stroke-width="2"/><text x="120" y="34" class="fig-lbl" text-anchor="start">Intervention occurs</text><text x="120" y="52" class="fig-sm" text-anchor="start">policy, programme, protocol</text><circle cx="136" cy="94" r="17" fill="#3f67d9"/><text x="136" y="100" class="fig-num" text-anchor="middle">2</text><line x1="136" y1="112" x2="182" y2="132" stroke="#8a97ad" stroke-width="2"/><text x="166" y="90" class="fig-lbl" text-anchor="start">Groups pre-existing</text><text x="166" y="108" class="fig-sm" text-anchor="start">no random assignment</text><circle cx="182" cy="150" r="17" fill="#3f67d9"/><text x="182" y="156" class="fig-num" text-anchor="middle">3</text><line x1="182" y1="168" x2="228" y2="188" stroke="#8a97ad" stroke-width="2"/><text x="212" y="146" class="fig-lbl" text-anchor="start">Comparison structured</text><text x="212" y="164" class="fig-sm" text-anchor="start">pretests, trends or thresholds</text><circle cx="228" cy="206" r="17" fill="#3f67d9"/><text x="228" y="212" class="fig-num" text-anchor="middle">4</text><line x1="228" y1="224" x2="274" y2="244" stroke="#8a97ad" stroke-width="2"/><text x="258" y="202" class="fig-lbl" text-anchor="start">Selection bias threatened</text><text x="258" y="220" class="fig-sm" text-anchor="start">groups may differ beforehand</text><circle cx="274" cy="262" r="17" fill="#3f67d9"/><text x="274" y="268" class="fig-num" text-anchor="middle">5</text><text x="304" y="258" class="fig-lbl" text-anchor="start">Causal claim qualified</text><text x="304" y="276" class="fig-sm" text-anchor="start">defences stated openly</text></svg></div><figcaption><b>Quasi-experimental logic.</b> Figure. Intervention and comparison remain; random assignment is removed, and selection bias must be defended against.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Quasi-experimental forms"><table class="data-table"><caption>Quasi-experimental forms</caption><thead><tr><th scope="col">Design</th><th scope="col">Assignment</th><th scope="col">Control logic</th></tr></thead><tbody><tr><th scope="row">Non-equivalent control group</th><td data-label="Assignment">Pre-existing groups</td><td data-label="Control logic">Similar comparison plus pretests</td></tr><tr><th scope="row">Interrupted time series</th><td data-label="Assignment">Time of intervention</td><td data-label="Control logic">Pre-trend as own control</td></tr><tr><th scope="row">Regression discontinuity</th><td data-label="Assignment">Cut-off score</td><td data-label="Control logic">Near-threshold equivalence</td></tr></tbody></table></div>
+<h2>What &#39;quasi&#39; removes</h2>
+<p>A true experiment manipulates an independent variable, randomly assigns participants to conditions, and thereby equates groups in expectation. A quasi-experiment keeps the intervention and comparison but assignment is by pre-existing group, self-selection, geography or administrative rule. Schools adopt a curriculum, hospitals introduce a protocol, a law changes in one state: the researcher studies the contrast without controlling who receives what.</p>
+<p>NET&#39;s distinction item is precise: experimental and quasi-experimental designs cannot be distinguished on manipulation of the independent variable, studying causal relationships, or applying statistical analysis — all can be present in both. Random assignment of subjects to conditions is the sole defining difference.</p>
+<h2>The design family</h2>
+<p>Non-equivalent control group design compares an intervention group with a similar but non-randomised comparison group, ideally with pretests to expose initial differences; non-equivalent groups are often encountered in quasi-experimental research, NET&#39;s repeated assertion. Interrupted time-series design takes repeated measurements before and after an intervention, the pre-intervention trend serving as its own control. Regression-discontinuity design assigns by a cut-off score — above, treatment; below, control — and compares outcomes near the threshold where groups are near-equivalent.</p>
+<p>NET&#39;s classification item lists time-series, regression-discontinuity and non-equivalent control group as quasi-experimental, with survey as the intruder: surveys describe, they do not structure an intervention contrast.</p>
+<p>Non-equivalent control group — pre-existing comparison,Interrupted time series — trend as own control,Regression discontinuity — cut-off assignment,Survey — not quasi-experimental</p>
+<h2>Selection bias and defences</h2>
+<p>Without randomisation, groups may differ before the intervention in ways that mimic or mask effects: selection bias, compounded by selection interacting with history, maturation and testing. Defences include pretests and matching, statistical adjustment, multiple comparison groups, time-series baselines, and discontinuity thresholds where assignment is as-good-as-random near the cut.</p>
+<p>Quasi-experiments earn their place where randomisation is impossible or unethical — policies, curricula, clinical rollouts — trading internal validity for feasibility and external validity. Campbell&#39;s programme was to make that trade honestly, design by design, threat by threat.</p>
+<h2>Key definitions</h2>
+<dl>
+<dt>Quasi-experiment</dt><dd>Intervention comparison without random assignment.</dd>
+<dt>Non-equivalent control group</dt><dd>Comparison group not formed by randomisation.</dd>
+<dt>Interrupted time series</dt><dd>Repeated measures before/after intervention, trend as control.</dd>
+<dt>Regression discontinuity</dt><dd>Assignment by cut-off score; compare near threshold.</dd>
+<dt>Selection bias</dt><dd>Pre-existing group differences confounding the contrast.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Policy rollout comparison</h3>
+<p><strong>Aim:</strong> Evaluate an intervention without randomisation.</p>
+<p><strong>Method:</strong> Compare adopting and non-adopting districts with pretests.</p>
+<p><strong>Finding:</strong> Gains estimated after adjusting initial differences.</p>
+<p><strong>Conclusion:</strong> Feasible causal evidence with stated threats.</p>
+<h3>Regression discontinuity</h3>
+<p><strong>Aim:</strong> Exploit cut-off assignment.</p>
+<p><strong>Method:</strong> Compare students just above and below a scholarship threshold.</p>
+<p><strong>Finding:</strong> Near-threshold groups are near-equivalent.</p>
+<p><strong>Conclusion:</strong> Strongest quasi-experimental credibility near the cut.</p>
+<h2>Distinctions: Experiment against quasi-experiment</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Experiment against quasi-experiment"><table>
+<thead><tr><th>Feature</th><th>True experiment</th><th>Quasi-experiment</th></tr></thead>
+<tbody>
+<tr><td>Manipulation</td><td>Yes</td><td>Usually yes</td></tr>
+<tr><td>Random assignment</td><td>Yes</td><td>No</td></tr>
+<tr><td>Causal aim</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Statistics</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Headline threat</td><td>Artificiality</td><td>Selection bias</td></tr>
+</tbody>
+</table></div>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Feasible where randomisation is impossible: policy, education, clinical practice.</li>
+<li>Regression discontinuity and time series can approach experimental credibility.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Selection bias is never fully removable by adjustment.</li>
+<li>Causal claims remain weaker than randomised experiments.</li>
+</ul>
+<p>Ask one question: were participants randomly assigned? No, with an intervention contrast, means quasi-experimental.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Quasi designs list: time series, regression discontinuity, non-equivalent groups; survey excluded.</li>
+<li>Distinguishing feature: random assignment only.</li>
+<li>Non-equivalent control groups often encountered in quasi-experimental research.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Calling quasi-experiments correlational; intervention structure usually exists.</li>
+<li>Including survey among quasi-experimental designs.</li>
+<li>Distinguishing by manipulation or statistics; assignment is the line.</li>
+<li>Ignoring pre-existing differences in non-equivalent groups.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Classify: (1) Districts self-select a curriculum — quasi, non-equivalent groups. (2) Monthly accident rates before/after a law — interrupted time series. (3) Scholarship by cut-off — regression discontinuity. (4) Attitude questionnaire sample — survey, not quasi.</p>
+<h3>Example</h3>
+<p>One district adopts a reading programme, a neighbouring district does not. Comparing gains is quasi-experimental: intervention and comparison exist, but districts chose themselves, so pre-existing differences threaten the causal claim. Pretests and matched districts are the defence.</p>
+<h2>Common misconception</h2>
+<p>Quasi-experimental does not mean almost correlational. Intervention and comparison structure remain; only random assignment is surrendered, which is why causal ambition survives with caveats.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>No random assignment: the defining absence.</li>
+<li>Non-equivalent groups, time series, regression discontinuity.</li>
+<li>Survey is not quasi-experimental.</li>
+<li>Selection bias is the headline threat.</li>
+<li>Pretests, matching and thresholds defend the contrast.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Quasi: Questionable assignment, real intervention.</p>
+<h2>Go further</h2>
+<p>Research designs and field studies are the neighbouring lessons; cohort studies share the non-randomised comparison logic over time.</p>
+<h2>Active recall</h2>
+<details><summary>What single feature distinguishes experimental from quasi-experimental designs?</summary><p>Random assignment of participants to conditions. Manipulation, causal intent and statistical analysis can be present in both.</p></details>
+<details><summary>Why is regression discontinuity comparatively credible?</summary><p>Near the cut-off, assignment is as-good-as-random, so groups are near-equivalent.</p></details>
+<details><summary>Name defences against selection bias.</summary><p>Pretests, matching, statistical adjustment, multiple comparisons, time-series baselines.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>Which are quasi-experimental designs?</p>
+<ol type="A"><li>Time series, survey, non-equivalent groups</li><li>Time series, regression discontinuity, non-equivalent groups</li><li>Survey and case study</li><li>True experiment and survey</li></ol>
+<details><summary>Answer</summary><p><strong>B. Time series, regression discontinuity, non-equivalent groups</strong> — Time series, regression discontinuity and non-equivalent control group are quasi-experimental; survey is not.</p></details></li>
+<li><p>Which single feature distinguishes experimental from quasi-experimental designs?</p>
+<ol type="A"><li>Manipulation of independent variable</li><li>Random assignment</li><li>Studying causal relationships</li><li>Applying statistical analysis</li></ol>
+<details><summary>Answer</summary><p><strong>B. Random assignment</strong> — Both manipulate variables, seek causes and use statistics; only true experiments assign participants randomly to conditions.</p></details></li>
+<li><p>The headline threat in quasi-experiments is:</p>
+<ol type="A"><li>Experimenter expectancy only</li><li>Selection bias</li><li>Mortality only</li><li>Instrumentation only</li></ol>
+<details><summary>Answer</summary><p><strong>B. Selection bias</strong> — Pre-existing group differences from non-random assignment threaten causal inference.</p></details></li>
+<li><p>Scenario: A hospital introduces a protocol; a similar hospital does not. Outcomes compared with pretests. Design:</p>
+<ol type="A"><li>True experiment</li><li>Quasi-experiment: non-equivalent control group</li><li>Survey</li><li>Case study</li></ol>
+<details><summary>Answer</summary><p><strong>B. Quasi-experiment: non-equivalent control group</strong> — Intervention contrast without random assignment.</p></details></li>
+<li><p>Which is NOT quasi-experimental?</p>
+<ol type="A"><li>Interrupted time series</li><li>Regression discontinuity</li><li>Non-equivalent control group</li><li>Cross-sectional survey</li></ol>
+<details><summary>Answer</summary><p><strong>D. Cross-sectional survey</strong> — Surveys describe populations without intervention contrast.</p></details></li>
+<li><p>Assertion (A): Non-equivalent control groups are often encountered in quasi-experimental research. Reason (R): Assignment follows pre-existing groups rather than randomisation.</p>
+<ol type="A"><li>Both true, R explains A</li><li>Both true, R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both true, R explains A</strong> — Non-random assignment produces non-equivalent groups by construction.</p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../research-designs/">The Experimental Method</a></li>
+<li><a href="../field-studies/">Field Studies</a></li>
+<li><a href="../cohort-studies/">Cohort Studies</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../research-designs/">The Experimental Method</a></span>
+<span><a href="../field-studies/">Field Studies</a> &rarr;</span>
+</nav>
+</main>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
+</body>
+</html>

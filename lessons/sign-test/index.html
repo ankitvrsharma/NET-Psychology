@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sign Test — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="The simplest non-parametric test for paired data: count pluses and minuses, drop the ties, and let the binomial distribution decide. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/sign-test/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="The Sign Test — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="The simplest non-parametric test for paired data: count pluses and minuses, drop the ties, and let the binomial distribution decide. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/sign-test/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"The Sign Test","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sign-test/"}]},{"@context":"https://schema.org","@type":"Article","headline":"The Sign Test","description":"The simplest non-parametric test for paired data: count pluses and minuses, drop the ties, and let the binomial distribution decide. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sign-test/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/sign-test/","keywords":"sign test nonparametric paired binomial ties median wilcoxon signed rank mcnemar mann whitney direction magnitude","about":{"@type":"Thing","name":"Sign test"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; The Sign Test</p>
+<h1>The Sign Test</h1>
+<p class="meta">Direction Without Magnitude</p>
+<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Sign test &middot; 15 min lesson &middot; 0 PYQs mapped (not asked yet)</p>
+<p>The simplest non-parametric test for paired data: count pluses and minuses, drop the ties, and let the binomial distribution decide.</p>
+<p><a class="cta" href="../../#lesson/sign-test">Open this lesson in the app</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Choose the sign test for paired data where only direction is trustworthy.</li>
+<li>Run the procedure: signs, dropped ties, binomial comparison at p = 0.5.</li>
+<li>Distinguish sign, Wilcoxon, Mann-Whitney, McNemar and paired t by design.</li>
+</ul>
+<h2>Summary</h2>
+<p>The sign test asks only whether paired scores tend to go up or down. Each pair contributes a plus or a minus, ties are discarded, and under the null hypothesis pluses and minuses should be equally likely — a binomial coin toss.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>Use it for paired/matched observations (or one sample against a hypothesised median) when only direction is trustworthy.</li>
+<li>Ties (zero differences) are dropped and n is reduced accordingly — a favourite exam trap.</li>
+<li>Under H₀ each sign has probability 0.5, so the count of pluses follows a binomial distribution.</li>
+<li>It ignores magnitude, so it is less powerful than the Wilcoxon signed-rank test when differences can be ranked.</li>
+</ul>
+<h2>Learn</h2>
+<p>Direction without magnitude: the sign test counts pluses and minuses and asks if the coin is fair.</p>
+<h3>How it works</h3>
+<p>The sign test asks only whether paired scores tend to go up or down. Each pair contributes a plus or minus; ties are discarded and n reduced — a favourite exam trap. Under the null, pluses and minuses are equally likely, a binomial coin toss with probability one half.</p>
+<h3>When to use</h3>
+<p>Use it for paired or matched observations, or one sample against a hypothesised median, when only direction is trustworthy — ordinal judgements, crude measures.</p>
+<h3>Power cost</h3>
+<p>It ignores magnitude, so it is less powerful than Wilcoxon signed-rank when differences can be ranked. Simplicity is bought with information.</p>
+<h2>In depth</h2>
+<p>The sign test keeps the least information a paired design can offer: for each pair, only whether the second score is higher or lower. That austerity is its use. When measurement is merely ordinal, paired-t assumptions fail, or only direction of change is meaningful, magnitude cannot be trusted but sign can. Ties carry no direction and are dropped, shrinking the effective n, and the count of pluses is judged against the binomial distribution with p = 0.5, the fair-coin null of no systematic change. Arbuthnot&#39;s 1710 count of male births exceeding female births in 82 consecutive years is the ancestral form of the argument; Dixon and Mood formalised it in 1946.</p>
+<p>Test choice is a classification exercise before it is a calculation. Paired with rankable differences calls for Wilcoxon signed-rank, which uses magnitude and is therefore more powerful. Independent groups with ranks call for Mann-Whitney U. Paired binary outcomes call for McNemar on discordant pairs. Interval data meeting assumptions return to paired t. The sign test&#39;s weakness, discarding magnitude, is exactly the assertion-reason NET asks: less information, less power, wider use.</p>
+<h3>McNemar relation</h3>
+<p>McNemar&#39;s test is the sign test&#39;s cousin for paired categorical change.</p>
+<h3>Exact binomial</h3>
+<p>Small n uses exact binomial probabilities rather than normal approximation.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Non-parametric tests and when to use them"><table class="data-table"><caption>Non-parametric tests and when to use them</caption><thead><tr><th scope="col">Test</th><th scope="col">Data</th><th scope="col">Parametric counterpart</th></tr></thead><tbody><tr><th scope="row">Sign test</th><td data-label="Data">Direction of paired differences only</td><td data-label="Parametric counterpart">Paired t-test</td></tr><tr><th scope="row">Wilcoxon signed-rank</th><td data-label="Data">Ranks of paired differences</td><td data-label="Parametric counterpart">Paired t-test</td></tr><tr><th scope="row">Mann–Whitney U</th><td data-label="Data">Ranks, two independent groups</td><td data-label="Parametric counterpart">Independent t-test</td></tr><tr><th scope="row">Kruskal–Wallis</th><td data-label="Data">Ranks, 3+ independent groups</td><td data-label="Parametric counterpart">One-way ANOVA</td></tr><tr><th scope="row">Friedman</th><td data-label="Data">Ranks, repeated measures 3+</td><td data-label="Parametric counterpart">Repeated-measures ANOVA</td></tr><tr><th scope="row">Chi-square</th><td data-label="Data">Frequencies in categories</td><td data-label="Parametric counterpart">—</td></tr></tbody></table></div>
+<h2>When the sign test is the right tool</h2>
+<p>Choose the sign test when data are paired — before/after, matched twins, two conditions for the same person — but the measurement scale is only ordinal, assumptions for a paired t-test fail, or only the direction of change is meaningful. It can also test whether a sample median differs from a hypothesised value.</p>
+<p>No PYQs are currently mapped to this micro-topic itself; it is examined through the neighbouring test-choice items of this topic, where test name is matched against data type and design. Your first move in any such item is to classify the design — paired or independent, number of groups, scale of measurement — before naming a test.</p>
+<ul>
+<li>Paired + direction only → sign test</li>
+<li>Paired + rankable differences → Wilcoxon signed-rank</li>
+<li>Independent groups + ranks → Mann–Whitney U</li>
+<li>Paired + binary outcome → McNemar test</li>
+<li>Paired + interval data, assumptions met → paired t-test</li>
+</ul>
+<h2>The procedure, step by step</h2>
+<p>Compute the difference for each pair and record only its sign. Discard ties, so the effective n shrinks. Count the less frequent sign (or the pluses) and compare with the binomial distribution at p = 0.5: if 10 of 11 non-tied pairs improve, that split is far too lopsided to be a fair coin.</p>
+<p>Worked example: 12 patients rate pain before and after treatment; 10 improve, 1 worsens, 1 is unchanged. Drop the tie: n = 11, x = 10 pluses. The one-tailed binomial probability of 10 or more pluses is 12/2048 ≈ 0.006 — significant. Note how the tie never entered the calculation.</p>
+<h2>Power, assumptions and limits</h2>
+<p>Because magnitude is thrown away, a tiny improvement and a dramatic one count equally. That robustness is the virtue — outliers cannot dominate — and the cost: lower statistical power than Wilcoxon signed-rank, which ranks the sizes of differences, or a paired t-test when its assumptions hold.</p>
+<p>Assumptions are light but real: pairs must be independent of one another, and within a pair the two measurements must be comparable enough to say which is larger. It is not a test for independent groups, and not for purely nominal paired data, where McNemar&#39;s test belongs.</p>
+<h2>Key definitions</h2>
+<dl>
+<dt>Sign test</dt><dd>A non-parametric test for paired data (or one sample versus a median) based only on the direction, plus or minus, of differences.</dd>
+<dt>Tie (zero difference)</dt><dd>A pair with no difference; it is dropped from the sign test, reducing the effective n.</dd>
+<dt>Binomial basis</dt><dd>Under H₀, plus and minus are equally likely (p = 0.5), so the count of pluses follows a binomial distribution.</dd>
+<dt>Wilcoxon signed-rank test</dt><dd>The paired non-parametric test that also ranks magnitudes of differences — more powerful than the sign test.</dd>
+<dt>McNemar test</dt><dd>The paired test for binary/nominal outcomes, based on discordant pairs — not interchangeable with the sign test.</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Arbuthnot&#39;s birth records (1710)</h3>
+<p><strong>Aim:</strong> Test whether male and female births were equally likely.</p>
+<p><strong>Method:</strong> Counted the direction of the sex difference across 82 years of London records.</p>
+<p><strong>Finding:</strong> 82 consecutive years with more male births.</p>
+<p><strong>Conclusion:</strong> More boys every single year — under a fair-coin null, essentially impossible; an early sign-test argument.</p>
+<h3>Dixon and Mood (1946)</h3>
+<p><strong>Aim:</strong> Formalise a simple test based on signs.</p>
+<p><strong>Method:</strong> Derived the binomial procedure for plus/minus counts in paired observations.</p>
+<p><strong>Finding:</strong> A simple binomial decision rule for sign counts.</p>
+<p><strong>Conclusion:</strong> The sign test entered the statistical canon as the simplest non-parametric test.</p>
+<h3>Worked example: pain ratings</h3>
+<p><strong>Aim:</strong> Decide if treatment tends to reduce pain in 12 patients.</p>
+<p><strong>Method:</strong> 10 improve, 1 worsens, 1 ties; drop the tie, n = 11, x = 10 pluses.</p>
+<p><strong>Finding:</strong> 10 of 11 non-tied pairs move in the same direction.</p>
+<p><strong>Conclusion:</strong> One-tailed binomial p ≈ 0.006 — reject H₀; direction is consistent beyond chance.</p>
+<h2>Distinctions: Choosing a paired test</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Choosing a paired test"><table>
+<thead><tr><th>Feature</th><th>Sign test</th><th>Wilcoxon / paired t</th></tr></thead>
+<tbody>
+<tr><td>Data needed</td><td>Direction of difference only</td><td>Wilcoxon: rankable differences · t: interval data, normality of differences</td></tr>
+<tr><td>Uses magnitude?</td><td>No — plus/minus only</td><td>Yes — ranks (Wilcoxon) or raw values (t)</td></tr>
+<tr><td>Power</td><td>Lowest of the three</td><td>Higher when assumptions and data quality allow</td></tr>
+<tr><td>Ties</td><td>Dropped, n reduced</td><td>Wilcoxon handles with care; t retains all pairs</td></tr>
+</tbody>
+</table></div>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Minimal assumptions; works with ordinal paired data and is immune to outliers.</li>
+<li>Transparent logic: a binomial test on pluses versus minuses.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Discards magnitude, so power is low; real effects can be missed.</li>
+<li>Ties reduce n, further weakening an already modest test.</li>
+</ul>
+<p>Elimination cue: classify the design first — paired or independent, scale of outcome. Options naming a test for the wrong design fall immediately.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Test-choice items in this topic: sign, Wilcoxon, Mann–Whitney, McNemar and paired t against design descriptions (no PYQs mapped to the sign test itself).</li>
+<li>Scenario items: paired ordinal data with ties — spot the dropped zeros and reduced n.</li>
+<li>Assertion–reason on why the sign test is less powerful than Wilcoxon signed-rank.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Counting ties in n — zero differences are dropped before the binomial calculation.</li>
+<li>Using the sign test for independent groups; that design calls for Mann–Whitney U or the median test.</li>
+<li>Claiming it uses magnitude — that is Wilcoxon signed-rank, the standard planted swap.</li>
+<li>Applying it to paired nominal data, where McNemar&#39;s test on discordant pairs belongs.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Eleven patients rate pain before and after treatment: 9 improve, 1 worsens, 1 is unchanged. Drop the tie, n = 10, x = 9 pluses. One-tailed probability of 9 or more is 11/1024, about 0.011: significant.</p>
+<h3>Example</h3>
+<p>A teacher tries a new revision routine and simply records, for each of 20 students, whether the next test score rose or fell. She does not trust the exact marks across two different papers, but direction is meaningful — exactly the sign test&#39;s home ground.</p>
+<h2>Common misconception</h2>
+<p>Ties are not counted as half a success or kept in n. Zero differences are dropped before the binomial calculation, so the effective sample is smaller than the recruited one.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>Sign test: paired data, direction only, binomial p = 0.5 under H₀.</li>
+<li>Ties drop out; n is the number of non-tied pairs.</li>
+<li>Less powerful than Wilcoxon because magnitude is ignored.</li>
+<li>Independent groups → Mann–Whitney; paired binary → McNemar.</li>
+<li>Arbuthnot 1710: the sign test&#39;s logic predates modern statistics.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Signs, not sizes — if you only know plus or minus, it is the sign test; the moment ranks of differences appear, think Wilcoxon.</p>
+<h2>Go further</h2>
+<p>The sign test has a distinguished pedigree: John Arbuthnot used its logic in 1710 on London birth records, noting more boys than girls born every year for 82 years — under a fair-coin null that run is essentially impossible. Dixon and Mood formalised the test in 1946. NET occasionally rewards knowing that the humble sign test is among the oldest significance tests.</p>
+<h2>Active recall</h2>
+<details><summary>A study has 15 pairs: 9 improve, 3 worsen, 3 tie. What is n for the sign test, and what distribution decides significance?</summary><p>Ties are dropped, so n = 12. Under H₀ the number of pluses follows a binomial distribution with p = 0.5; 9 or more pluses out of 12 is tested against that distribution.</p></details>
+<details><summary>When would you prefer Wilcoxon signed-rank over the sign test?</summary><p>When differences can be meaningfully ranked: Wilcoxon uses magnitude information and is more powerful, while the sign test is reserved for direction-only or heavily assumption-violating data.</p></details>
+<details><summary>A one-sample sign test is used to test what?</summary><p>Whether a sample median differs from a hypothesised value: observations are signed plus or minus relative to that value, ties at the value dropped.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>The sign test is most appropriate when:</p>
+<ol type="A"><li>Paired outcomes are purely nominal categories</li><li>Two independent groups have interval scores</li><li>Paired observations can be classified only by direction of difference</li><li>Three or more groups are compared on ranks</li></ol>
+<details><summary>Answer</summary><p><strong>C. Paired observations can be classified only by direction of difference</strong> — Paired data plus trustworthy direction only is the sign test&#39;s niche. Independent groups call for Mann–Whitney; nominal paired data for McNemar.</p></details></li>
+<li><p>In a sign test, pairs with zero difference are:</p>
+<ol type="A"><li>Counted as pluses</li><li>Counted as minuses</li><li>Dropped, reducing n</li><li>Split equally between plus and minus</li></ol>
+<details><summary>Answer</summary><p><strong>C. Dropped, reducing n</strong> — Ties carry no directional information and are discarded; the effective sample size falls.</p></details></li>
+<li><p>Under the null hypothesis of the sign test, the number of plus signs follows:</p>
+<ol type="A"><li>A binomial distribution with p = 0.5</li><li>A chi-square distribution</li><li>An F distribution</li><li>A normal distribution with mean 0</li></ol>
+<details><summary>Answer</summary><p><strong>A. A binomial distribution with p = 0.5</strong> — If treatment does nothing, plus and minus are equally likely, so the count of pluses is binomial with p = 0.5.</p></details></li>
+<li><p>Match: A. Sign test  B. Mann–Whitney U  C. McNemar  D. Wilcoxon signed-rank — 1. Independent groups, ranks  2. Paired binary outcomes  3. Paired, direction only  4. Paired, ranked differences</p>
+<ol type="A"><li>A-3, B-1, C-2, D-4</li><li>A-4, B-1, C-3, D-2</li><li>A-3, B-2, C-1, D-4</li><li>A-1, B-3, C-2, D-4</li></ol>
+<details><summary>Answer</summary><p><strong>A. A-3, B-1, C-2, D-4</strong> — Sign is paired direction-only; Mann–Whitney independent ranks; McNemar paired binary; Wilcoxon paired ranked differences. Swaps confuse paired with independent designs.</p></details></li>
+<li><p>Assertion (A): The sign test is less powerful than the Wilcoxon signed-rank test. Reason (R): The sign test discards the magnitude of differences, using direction alone.</p>
+<ol type="A"><li>Both true and R explains A</li><li>Both true but R does not explain A</li><li>A true, R false</li><li>Both false</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both true and R explains A</strong> — Ignoring magnitude throws away information, which is exactly why power is lower.</p></details></li>
+<li><p>A researcher records for 18 matched pairs whether method A or B produced the higher score: A higher in 13, B higher in 4, tied in 1. The sign test uses:</p>
+<ol type="A"><li>n = 18, x = 13</li><li>n = 17, x = 13</li><li>n = 17, x = 4 only, with no binomial calculation</li><li>n = 18, x = 14</li></ol>
+<details><summary>Answer</summary><p><strong>B. n = 17, x = 13</strong> — Drop the tie: n = 17 non-tied pairs, with 13 in the favoured direction, tested against binomial p = 0.5. Keeping n = 18 is the tie trap.</p></details></li>
+</ol>
+
+<nav class="prevnext">
+<span>&larr; <a href="../non-parametric-tests/">Non-Parametric Tests</a></span>
+<span><a href="../wilcoxon-signed-rank/">Wilcoxon Signed-Rank Test</a> &rarr;</span>
+</nav>
+</main>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
+</body>
+</html>

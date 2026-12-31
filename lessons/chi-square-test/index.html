@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi-Square Test — UGC NET Psychology | Notes &amp; PYQs</title>
+<meta name="description" content="8 mapped PYQs, nearly all calculation: cell contributions and degrees of freedom in contingency tables. 8 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<link rel="canonical" href="https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UGC NET Psychology">
+<meta property="og:title" content="Chi-Square Test — UGC NET Psychology | Notes &amp; PYQs">
+<meta property="og:description" content="8 mapped PYQs, nearly all calculation: cell contributions and degrees of freedom in contingency tables. 8 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/">
+<meta name="robots" content="index, follow">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
+header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
+footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}.crumb{font-size:.85rem;color:#5a6b7d}.crumb a{color:#2456a6}
+.meta{color:#43566b}.cta{display:inline-block;background:#2456a6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;margin:.2em .4em .2em 0}
+h2{margin-top:1.6em;font-size:1.15rem}h3{margin-top:1.2em;font-size:1rem}ul,ol{padding-left:1.2em}li{margin:.25em 0}.pyq{color:#68798c;font-size:.85em}
+table{border-collapse:collapse;width:100%;margin:.6em 0}th,td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}
+dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0}summary{cursor:pointer}
+.prevnext{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:2em;border-top:1px solid #cfd8e3;padding-top:1em}
+/* Lesson data tables and figures: scroll-safe on phones (mirrors app CSS) */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid #cfd8e3;border-radius:12px;background:#fff}
+.table-scroll:focus-visible,.fig-scroll:focus-visible{outline:3px solid #c7d4f5;outline-offset:2px}
+.table-scroll table{margin:0;min-width:540px}
+.data-table{width:100%;min-width:540px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.data-table caption{text-align:left;font-weight:700;color:#17335f;padding:12px 14px 6px;font-size:15px}
+.data-table th,.data-table td{border:0;border-top:1px solid #cfd8e3;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.data-table thead th{background:#eef2fb;border-top:0;font-weight:700}
+.data-table tbody th{font-weight:650;background:#fbfcff}
+.lesson-fig{margin:22px 0;background:#fff;border:1px solid #cfd8e3;border-radius:16px;padding:18px 18px 12px}
+.lesson-fig svg{display:block;width:100%;height:auto}
+.lesson-fig figcaption{font-size:14px;color:#43566b;line-height:1.55;margin-top:10px}
+.lesson-fig figcaption b{color:#17335f}
+.lesson-fig text{fill:#24324a}
+.fig-lbl{font-size:13.5px;font-weight:650}
+.fig-sm{font-size:11.5px;fill:#43566b}
+.fig-num{font-size:14px;font-weight:700;fill:#fff}
+.fig-axis{stroke:#9aa7bd;stroke-width:1.5}
+@media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Chi-Square Test","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Chi-Square Test","description":"8 mapped PYQs, nearly all calculation: cell contributions and degrees of freedom in contingency tables. 8 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/chi-square-test/","keywords":"chi square contingency table degrees freedom observed expected frequency goodness of fit independence nonparametric categorical","about":{"@type":"Thing","name":"Chi-square test"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+</head>
+<body>
+<header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
+<main>
+<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../chapters/2-research-methodology-and-statistics/">Chapter 2: Research Methodology and Statistics</a> &rsaquo; Chi-Square Test</p>
+<h1>Chi-Square Test</h1>
+<p class="meta">Counts Against Expectation</p>
+<p class="meta">Chapter 2 &middot; Parametric and Non-Parametric Tests &middot; Chi-square test &middot; 11 min lesson &middot; 8 PYQs mapped (asked 8+ times)</p>
+<p>8 mapped PYQs, nearly all calculation: cell contributions and degrees of freedom in contingency tables.</p>
+<p><a class="cta" href="../../#lesson/chi-square-test">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/8">Practise its 8 PYQs in the app</a></p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Compute cell contributions and degrees of freedom accurately under time pressure.</li>
+<li>Distinguish goodness-of-fit from independence and state each null hypothesis.</li>
+<li>List the assumptions and convert percentages back to counts before testing.</li>
+</ul>
+<h2>Summary</h2>
+<p>The chi-square test compares observed frequencies with the frequencies expected if the null hypothesis were true: χ² = Σ(O − E)²/E, summed over all cells. Large values mean the counts depart from expectation more than chance comfortably allows. It works on categorical counts — never on means or percentages.</p>
+<h3>Key takeaways</h3>
+<ul>
+<li>χ² = Σ(O − E)²/E over every cell; each cell contributes (O − E)²/E.</li>
+<li>Independence test: df = (rows − 1)(columns − 1); goodness-of-fit: df = categories − 1.</li>
+<li>Expected frequency E = (row total × column total) / grand total.</li>
+<li>Assumptions: independent observations, categorical data, expected frequencies not too small (conventionally at least 5).</li>
+</ul>
+<h2>Learn</h2>
+<p>Sixty students prefer morning classes, forty prefer evening. Is that a real preference or chance wobble? Chi-square weighs counts against expectation.</p>
+<h3>What the test is asking</h3>
+<p>The chi-square test compares observed frequencies with the frequencies expected if the null hypothesis were true: χ² = Σ(O − E)²/E, summed over all cells. Each cell contributes (O − E)²/E — squaring removes sign, dividing by E scales the discrepancy by what chance alone would produce. Large χ² means counts depart from expectation more than chance comfortably allows. The test works on categorical counts only: never means, never percentages without the underlying numbers, because percentages hide sample size.</p>
+<p>Two forms cover the uses. The goodness-of-fit test compares one variable&#39;s counts against a hypothesised distribution. The test of independence cross-tabulates two categorical variables and asks whether they are associated.</p>
+<h3>Expected frequencies and degrees of freedom</h3>
+<p>For independence, each cell&#39;s expected frequency is E = (row total × column total) / grand total — the count predicted if row and column were unrelated. Degrees of freedom are (rows − 1)(columns − 1) for a contingency table, and categories − 1 for goodness of fit. NET asks both directions: given a table, find df; given df and one dimension, recover the other. A 3 × 4 table has (2)(3) = 6 degrees of freedom. Cell-contribution calculations give O and E and ask for (O − E)²/E — arithmetic, not interpretation.</p>
+<h3>Assumptions and limits</h3>
+<p>Observations must be independent — each case in exactly one cell — data categorical, and expected frequencies not too small, conventionally at least 5 in most cells; tiny expectations inflate χ² and Fisher&#39;s exact test takes over for small 2 × 2 tables. Chi-square establishes association, not strength or direction: Cramér&#39;s phi or Cramér&#39;s V supplies magnitude, and standardised residuals show which cells drive a significant result.</p>
+<h2>In depth</h2>
+<p>Chi-square is the workhorse for the data psychology collects when variables are kinds rather than amounts: diagnosis by treatment outcome, gender by preference, pass or fail by teaching method. Its logic is transparent — build the table the null hypothesis predicts, then measure how far reality sits from it, weighting each departure by the size of the expectation. That weighting is the statistical conscience of the test: missing an expectation of 100 by 9 is unremarkable, missing an expectation of 10 by 9 is not.</p>
+<p>The calculation items NET sets are deliberately small: one cell, one table shape. They reward formula fluency over interpretation, so drill (O − E)²/E and (r − 1)(c − 1) until both are automatic, including the backwards form where df and rows are given and columns must be recovered. Interpretation items then test the limits: association is not causation, significance is not strength, and small expected counts undermine the approximation.</p>
+<h3>Chi-square and sample size</h3>
+<p>χ² grows with sample size for the same proportional pattern, so significance alone cannot convey importance. Report an effect size — phi for 2 × 2, Cramér&#39;s V beyond — exactly as correlation work reports r beside p.</p>
+<h3>Yates and continuity</h3>
+<p>Yates&#39; correction shrinks χ² for 2 × 2 tables to approximate the discrete distribution; modern practice often prefers Fisher&#39;s exact test. Either way, the correction exists because counts are discrete while the chi-square distribution is continuous.</p>
+<figure class="lesson-fig"><div class="fig-scroll" tabindex="0" role="region" aria-label="The chi-square distribution is skewed"><svg viewBox="0 0 720 340" role="img" aria-label="The chi-square distribution is skewed"><title>The chi-square distribution is skewed</title><desc>Figure. Chi-square values cannot be negative and the distribution is right-skewed, especially with few degrees of freedom; large values mean observed counts depart from expectation.</desc><line x1="74" y1="34" x2="74" y2="282" class="fig-axis"/><line x1="74" y1="282" x2="690" y2="282" class="fig-axis"/><text x="74" y="302" class="fig-sm" text-anchor="middle">0</text><text x="228" y="302" class="fig-sm" text-anchor="middle">4</text><text x="382" y="302" class="fig-sm" text-anchor="middle">8</text><text x="536" y="302" class="fig-sm" text-anchor="middle">12</text><text x="690" y="302" class="fig-sm" text-anchor="middle">16</text><polyline points="74.0,56.5 151.0,146.7 228.0,203.1 305.0,236.9 420.5,261.7 536.0,273.0 690.0,279.7" fill="none" stroke="#3f67d9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="267.74545454545455" class="fig-lbl" text-anchor="end">df = 2</text><polyline points="74.0,270.7 151.0,203.1 228.0,146.7 305.0,135.5 382.0,158.0 497.5,214.4 613.0,248.2 690.0,265.1" fill="none" stroke="#18805d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="253.09090909090912" class="fig-lbl" text-anchor="end">df = 6</text><text x="382" y="326" class="fig-lbl" text-anchor="middle">χ² value</text><text x="22" y="158" class="fig-lbl" text-anchor="middle">Density</text></svg></div><figcaption><b>The chi-square distribution is skewed.</b> Figure. Chi-square values cannot be negative and the distribution is right-skewed, especially with few degrees of freedom; large values mean observed counts depart from expectation.</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Chi-square: goodness of fit vs independence"><table class="data-table"><caption>Chi-square: goodness of fit vs independence</caption><thead><tr><th scope="col"></th><th scope="col">Goodness of fit</th><th scope="col">Test of independence</th></tr></thead><tbody><tr><th scope="row">Question</th><td data-label="Goodness of fit">Do counts fit an expected distribution?</td><td data-label="Test of independence">Are two categorical variables associated?</td></tr><tr><th scope="row">Table</th><td data-label="Goodness of fit">One variable, k categories</td><td data-label="Test of independence">r × c contingency table</td></tr><tr><th scope="row">Expected frequency</th><td data-label="Goodness of fit">From theory / proportions</td><td data-label="Test of independence">Row total × column total ÷ grand total</td></tr><tr><th scope="row">df</th><td data-label="Goodness of fit">k − 1</td><td data-label="Test of independence">(r − 1)(c − 1)</td></tr><tr><th scope="row">Assumption</th><td data-label="Goodness of fit">Expected frequencies ≥ 5 (approx.)</td><td data-label="Test of independence">Independent observations; counts, not percentages</td></tr></tbody></table></div>
+<h2>What the test is asking</h2>
+<p>Chi-square belongs to the non-parametric family because it makes no assumption about a normal population distribution; it works with frequencies in categories. In a goodness-of-fit test, one variable’s observed counts are compared with a hypothesised distribution. In a test of independence, two categorical variables are cross-tabulated and the question is whether knowing one tells you anything about the other.</p>
+<p>The expected frequencies are computed under the null. For independence, each cell’s expectation is its row total multiplied by its column total, divided by the grand total — the count that cell would hold if the variables were unrelated. The statistic then accumulates squared discrepancies, each weighted by its expectation, so a difference of 9 matters more against an expectation of 10 than against 100.</p>
+<h2>Degrees of freedom and cell contributions</h2>
+<p>Degrees of freedom count the cells free to vary once the margins are fixed. A contingency table with r rows and c columns has (r − 1)(c − 1) degrees of freedom: a 3 × 4 table gives 2 × 3 = 6, and a 4 × 4 table gives 9. Working backwards is a favourite item — six degrees of freedom with three rows means (3 − 1)(c − 1) = 6, so c − 1 = 3 and there are four columns.</p>
+<p>Single-cell contributions are asked just as often. With observed 16 and expected 25, the contribution is (16 − 25)²/25 = 81/25 = 3.24. With observed 18 and expected 12, it is 36/12 = 3.0. Square the difference first, then divide by the expected value — dividing by the observed value is the planted error.</p>
+<h2>Assumptions and limits</h2>
+<p>Chi-square needs independent observations: each case contributes to exactly one cell. Expected frequencies should not be too small — the conventional rule wants at least 5 in most cells — because the chi-square distribution approximates the true sampling distribution only when counts are adequate. With tiny expectations, categories are combined or an exact test is used. The test also assumes a reasonably large sample, which is why older items pair it with that description.</p>
+<p>A significant chi-square says the variables are associated, not how strongly or in which direction; effect-size measures such as Cramér’s V and inspection of cell residuals answer those questions. And because the statistic grows with sample size, percentages must be converted back to raw counts before testing — the same proportions in a sample of 40 and of 4,000 are very different evidence.</p>
+<ul>
+<li>Goodness-of-fit: one variable, df = categories − 1</li>
+<li>Independence: two variables, df = (rows − 1)(columns − 1)</li>
+<li>Counts only — convert percentages back first</li>
+</ul>
+<h2>Key definitions</h2>
+<dl>
+<dt>Observed frequency (O)</dt><dd>The actual count falling in a cell of the table.</dd>
+<dt>Expected frequency (E)</dt><dd>The count predicted in a cell if the null hypothesis of independence or fit were true.</dd>
+<dt>Contingency table</dt><dd>Cross-tabulation of two categorical variables, cells holding joint frequencies.</dd>
+<dt>Goodness-of-fit test</dt><dd>Chi-square comparing one variable’s observed counts with a hypothesised distribution.</dd>
+<dt>Degrees of freedom</dt><dd>Number of cells free to vary given the fixed margins: (rows − 1)(columns − 1).</dd>
+</dl>
+<h2>Landmark studies</h2>
+<h3>Pearson’s chi-square (1900)</h3>
+<p><strong>Aim:</strong> Test whether observed counts depart from theoretical expectation.</p>
+<p><strong>Method:</strong> Derived the sampling distribution of Σ(O − E)²/E under the null hypothesis.</p>
+<p><strong>Finding:</strong> The statistic follows the chi-square distribution with degrees of freedom set by the table.</p>
+<p><strong>Conclusion:</strong> Categorical data gained a rigorous significance test.</p>
+<h3>Mendel’s ratios re-examined</h3>
+<p><strong>Aim:</strong> Check whether inheritance counts fit predicted proportions.</p>
+<p><strong>Method:</strong> Compare observed offspring categories with 9:3:3:1 expectations using goodness-of-fit.</p>
+<p><strong>Finding:</strong> Deviations were small enough to retain the genetic model.</p>
+<p><strong>Conclusion:</strong> Goodness-of-fit logic: theory supplies E, data supply O.</p>
+<h2>Distinctions: Two chi-square uses</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Two chi-square uses"><table>
+<thead><tr><th>Feature</th><th>Goodness-of-fit</th><th>Test of independence</th></tr></thead>
+<tbody>
+<tr><td>Variables</td><td>One categorical variable</td><td>Two categorical variables</td></tr>
+<tr><td>Expected counts from</td><td>Hypothesised proportions</td><td>Row × column totals / grand total</td></tr>
+<tr><td>Degrees of freedom</td><td>Categories − 1</td><td>(Rows − 1)(columns − 1)</td></tr>
+<tr><td>Null hypothesis</td><td>Data follow the stated distribution</td><td>Variables are unrelated</td></tr>
+</tbody>
+</table></div>
+<h2>Strengths and limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Handles purely categorical data where means are meaningless.</li>
+<li>One transparent formula covers both goodness-of-fit and independence.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Sensitive to sample size: trivial associations become significant in huge samples.</li>
+<li>Says association exists without direction or strength unless supplemented.</li>
+</ul>
+<p>Elimination cue: any option dividing by O, or giving df as the full cell count, is wrong before you finish reading it.</p>
+<h2>How NET asks this</h2>
+<ul>
+<li>Cell contribution calculations: (O − E)²/E with given observed and expected frequencies.</li>
+<li>Degrees of freedom from table dimensions, forwards and backwards.</li>
+<li>Which test suits categorical frequencies or assumes a large sample.</li>
+</ul>
+<h3>Common traps</h3>
+<ul>
+<li>Dividing by the observed frequency instead of the expected frequency in cell contributions.</li>
+<li>Computing df as rows × columns instead of (rows − 1)(columns − 1).</li>
+<li>Feeding means or percentages into the formula instead of raw counts.</li>
+<li>Reading a significant result as proof of causation or of a strong association.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Table 3 rows × 4 columns: df = 2 × 3 = 6. Cell with O = 17, E = 10 contributes (17 − 10)²/10 = 49/10 = 4.90. Cell with O = 20, E = 30 contributes 100/30 ≈ 3.33. Sum such contributions over all 12 cells to obtain χ², then compare with the critical value at df = 6.</p>
+<h3>Example</h3>
+<p>A counsellor records whether 120 students prefer morning or evening revision, split by gender. The 2 × 2 table’s expected counts assume preference is independent of gender; chi-square with df = 1 tests whether the observed split departs from that expectation beyond chance.</p>
+<h2>Common misconception</h2>
+<p>Chi-square does not compare means and does not measure how strong an association is. It tests whether counts depart from null expectation; strength needs a separate effect-size measure.</p>
+<h2>One-minute revision</h2>
+<ul>
+<li>χ² = Σ(O − E)²/E — square first, divide by expected.</li>
+<li>df = (rows − 1)(columns − 1); 3 × 4 gives 6.</li>
+<li>E = row total × column total / grand total.</li>
+<li>Counts only, expected values not too small.</li>
+<li>Significant means associated, not caused.</li>
+</ul>
+<p><strong>Mnemonic:</strong> Observed minus Expected, squared, over Expected — and df loses one from each dimension.</p>
+<h2>Go further</h2>
+<p>For 2 × 2 tables with small expected counts, Fisher’s exact test replaces the chi-square approximation, and Yates’ continuity correction historically adjusted the statistic. Modern software reports exact or simulated p-values readily, but NET still expects the classical formula and df rules.</p>
+<h2>Active recall</h2>
+<details><summary>A 3 × 2 contingency table is analysed with chi-square. What are the degrees of freedom, and why?</summary><p>df = (3 − 1)(2 − 1) = 2. Once row and column totals are fixed, only two cells can vary freely; the rest are determined by the margins.</p></details>
+<details><summary>Observed 20, expected 30: what is the cell contribution?</summary><p>(20 − 30)²/30 = 100/30 ≈ 3.33.</p></details>
+<details><summary>Why must percentages be converted back to counts before a chi-square test?</summary><p>The statistic depends on sample size; identical percentages from n = 40 and n = 4,000 carry very different evidence, and only raw counts preserve that.</p></details>
+<h2>Practice questions</h2>
+<p class="meta">Practice questions written for this site — not previous-year questions.</p>
+<ol>
+<li><p>In a 3 × 4 contingency table, the degrees of freedom for chi-square are:</p>
+<ol type="A"><li>12</li><li>9</li><li>7</li><li>6</li></ol>
+<details><summary>Answer</summary><p><strong>D. 6</strong> — df = (3 − 1)(4 − 1) = 2 × 3 = 6.</p></details></li>
+<li><p>A cell has observed frequency 16 and expected frequency 25. Its contribution to chi-square is:</p>
+<ol type="A"><li>3.24</li><li>5.06</li><li>9.00</li><li>81.00</li></ol>
+<details><summary>Answer</summary><p><strong>A. 3.24</strong> — (16 − 25)²/25 = 81/25 = 3.24.</p></details></li>
+<li><p>Chi-square computed for a contingency table has six degrees of freedom. If the table has three rows, how many columns does it have?</p>
+<ol type="A"><li>2</li><li>3</li><li>4</li><li>6</li></ol>
+<details><summary>Answer</summary><p><strong>C. 4</strong> — (3 − 1)(c − 1) = 6 gives c − 1 = 3, so c = 4 columns.</p></details></li>
+<li><p>Scenario: In a 2 × 3 table (gender by preferred study mode), one cell has O = 18 and E = 12, and the table’s df is asked alongside. The correct pair is:</p>
+<ol type="A"><li>Contribution 3.0, df = 2</li><li>Contribution 6.0, df = 6</li><li>Contribution 0.5, df = 2</li><li>Contribution 3.0, df = 5</li></ol>
+<details><summary>Answer</summary><p><strong>A. Contribution 3.0, df = 2</strong> — (18 − 12)²/12 = 36/12 = 3.0, and df = (2 − 1)(3 − 1) = 2.</p></details></li>
+<li><p>Which of the following is NOT an assumption or requirement of the chi-square test?</p>
+<ol type="A"><li>Independent observations</li><li>Categorical frequency data</li><li>Normally distributed population scores</li><li>Expected frequencies not too small</li></ol>
+<details><summary>Answer</summary><p><strong>C. Normally distributed population scores</strong> — Chi-square is non-parametric precisely because it does not assume normal population scores; it works on counts.</p></details></li>
+<li><p>Assertion (A): Chi-square values grow with sample size even when proportions stay fixed. Reason (R): The statistic is computed from raw frequencies, so larger counts produce larger squared discrepancies relative to expectation.</p>
+<ol type="A"><li>Both A and R are true and R explains A</li><li>Both true but R does not explain A</li><li>A true, R false</li><li>A false, R true</li></ol>
+<details><summary>Answer</summary><p><strong>A. Both A and R are true and R explains A</strong> — Doubling every count doubles χ² at identical proportions, which is why percentages alone cannot be tested.</p></details></li>
+</ol>
+<h2>Related lessons</h2>
+<ul>
+<li><a href="../levels-of-measurement/">Levels of Measurement</a></li>
+<li><a href="../descriptive-inferential-stats/">Descriptive and Inferential Statistics</a></li>
+<li><a href="../t-test/">The t-Test</a></li>
+</ul>
+<nav class="prevnext">
+<span>&larr; <a href="../friedman-test/">Friedman Test</a></span>
+<span><a href="../power-analysis/">Power Analysis</a> &rarr;</span>
+</nav>
+</main>
+<footer><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong><a href="../../about/">About</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Contact</a></footer>
+</body>
+</html>
