@@ -3278,7 +3278,7 @@ function renderBrowse(){
     if(b.kind==="topic"){
       var tl2=topicPYQs(b.unitId,b.topicId);
       var topicLevel=tl2.filter(function(p){return p.mapStatus!==0;}).length;
-      html+='<div class="bank-actions"><button class="btn ghost" type="button" data-bank-topicset="'+b.unitId+'-'+b.topicId+'">Topic PYQs ('+tl2.length+')</button>'
+      html+='<div class="bank-actions"><button class="btn ghost" type="button" data-bank-topicset="'+b.unitId+'-'+b.topicId+'">Topic PYQs ('+tl2.length+' in this topic')</button>'
         +(topicLevel?'<span class="row-note">'+topicLevel+' mapped at topic level</span>':"")+'</div>';
     }
     html+='<div class="sec-head"><h2>Micro-topics</h2></div>'
@@ -3544,7 +3544,7 @@ function connectHTML(l){
     +'<div class="next-links">'
     +(next?'<button class="btn" type="button" data-lesson="'+next.id+'">Continue: '+esc(lessonShortTitle(next))+'</button>'
           :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
-    +(m?'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQs ('+topicCount+')</button>':"")
+    +(m?'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQs ('+topicCount+' in this topic')</button>':"")
     +'</div>'
     +conceptLinksHTML(l)
     +'<div class="related" id="related"><h3>Related lessons</h3>'
