@@ -22,6 +22,35 @@ vm.createContext(ctx);
 for (const name of dataFiles)
   vm.runInContext(fs.readFileSync(path.join(appDir, 'assets/data', name), 'utf8'), ctx, {filename: name});
 const {SYLLABUS, LESSONS, DEEP, BOOK, LESSON_MAP, CONCEPT_LINKS, SHORT_TITLES, CORE_NOTES, VISUALS, LEARN_DEPTH} = ctx;
+// Recompute PYQ counts exactly as the app does (PYQ_RAW + PYQ_REMAP from
+// index.html): stored syllabus counts are stale. Micro counts cover
+// micro-mapped questions; topic/chapter counts include topic-level ones.
+const PYQ_RAW = ctx.PYQ_RAW;
+if (!PYQ_RAW) throw new Error('PYQ_RAW missing after loading assets/data');
+const remapMatch = src.match(/var PYQ_REMAP=(\{[\s\S]*?\});/);
+if (!remapMatch) throw new Error('PYQ_REMAP not found in index.html');
+const PYQ_REMAP = vm.runInContext('(' + remapMatch[1] + ')', ctx);
+for (const [k, v] of Object.entries(PYQ_REMAP)) {
+  const r = PYQ_RAW[Number(k)]; if (!r) continue;
+  r[3] = v[0]; r[4] = v[1]; r[5] = v[2]; r[14] = 0;
+}
+const pyqByMicro = {}, pyqByTopic = {}, pyqByUnit = {};
+let pyqMicroMapped = 0, pyqTopicLevel = 0;
+for (const r of PYQ_RAW) {
+  if ((r[14] || 0) === 0) { pyqMicroMapped++; const k = `${r[3]}-${r[4]}-${r[5]}`; pyqByMicro[k] = (pyqByMicro[k] || 0) + 1; }
+  else pyqTopicLevel++;
+  const tk = `${r[3]}-${r[4]}`; pyqByTopic[tk] = (pyqByTopic[tk] || 0) + 1;
+  pyqByUnit[r[3]] = (pyqByUnit[r[3]] || 0) + 1;
+}
+const bandForCount = n => n >= 8 ? 'A' : n >= 4 ? 'B' : n >= 2 ? 'C' : n === 1 ? 'D' : 'none';
+for (const u of SYLLABUS) {
+  u[3] = pyqByUnit[u[0]] || 0; u[4] = bandForCount(u[3]);
+  for (const t of u[5]) {
+    t[3] = pyqByTopic[`${u[0]}-${t[0]}`] || 0; t[4] = bandForCount(t[3]);
+    for (const m of t[5]) { m[2] = pyqByMicro[`${u[0]}-${t[0]}-${m[0]}`] || 0; m[3] = bandForCount(m[2]); }
+  }
+}
+const pyqTotal = PYQ_RAW.length;
 for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS,LEARN_DEPTH}))
   if (!v) throw new Error(k + ' missing after loading assets/data');
 // visualsHTML lives in the app shell; evaluate it against data globals.
@@ -159,7 +188,7 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>
 <body>
-<header><a href="${base}"><strong>UGC NET Psychology</strong></a></header>
+<header><a href="${base}"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
 <main>
 ${body}
 </main>
@@ -290,7 +319,7 @@ for (const l of ordered) {
 <h1>${esc(concept)}</h1>
 ${subtitle ? `<p class="meta">${esc(subtitle)}</p>\n` : ''}<p class="meta">Chapter ${ctx.chapter} &middot; ${esc(ctx.topicTitle)} &middot; ${esc(ctx.microTitle)} &middot; ${deep.mins || l.mins} min lesson &middot; ${pyqLabel(ctx.pyq)} mapped (${bandLabel(ctx.band).toLowerCase()})</p>
 <p>${esc(l.desc)}</p>
-<p><a class="cta" href="../../#lesson/${esc(l.id)}">Open this lesson in the app</a><a class="cta" href="../../#lesson/${esc(l.id)}">Practise its ${ctx.pyq} PYQs</a></p>
+<p><a class="cta" href="../../#lesson/${esc(l.id)}">Open this lesson in the app</a>${ctx.pyq ? `<a class="cta" href="../../#pyqs/topic/${ctx.chapter}/${ctx.topicId}">Practise its ${pyqLabel(ctx.pyq)} in the app</a>` : ''}</p>
 ${sections.join('\n')}
 ${related.length ? `<h2>Related lessons</h2>\n<ul>\n${related.map(r => `<li><a href="../${lessonSlug(r)}/">${esc(conceptOf(r))}</a></li>`).join('\n')}\n</ul>` : ''}
 <nav class="prevnext">
@@ -349,8 +378,8 @@ for (const m of microPages) {
   const oneLine = note[note.length - 1];
   const body = `<p class="crumb"><a href="../../">Home</a> &rsaquo; <a href="../../${chapterHref(m.chapter, m.chapterTitle)}">Chapter ${m.chapter}: ${esc(m.chapterTitle)}</a> &rsaquo; ${esc(m.topicTitle)} &rsaquo; ${esc(m.microTitle)}</p>
 <h1>${esc(m.microTitle)}</h1>
-<p class="meta">Chapter ${m.chapter} &middot; ${esc(m.topicTitle)} &middot; ${m.pyq} mapped PYQs (${bandLabel(m.band).toLowerCase()})</p>
-<p><a class="cta" href="../../#micro/${esc(m.key)}">Open this concept in the app</a><a class="cta" href="../../#micro/${esc(m.key)}">Practise its ${m.pyq} PYQs</a></p>
+<p class="meta">Chapter ${m.chapter} &middot; ${esc(m.topicTitle)} &middot; ${pyqLabel(m.pyq)} mapped (${bandLabel(m.band).toLowerCase()})</p>
+<p><a class="cta" href="../../#micro/${esc(m.key)}">Open this concept in the app</a>${m.pyq ? `<a class="cta" href="../../#pyqs/topic/${m.chapter}/${m.topicId}">Practise its ${pyqLabel(m.pyq)} in the app</a>` : ''}</p>
 <h2>Core note</h2>
 <p>${esc(note[0])}</p>
 ${bullets.length ? ul(bullets) : ''}
@@ -391,7 +420,7 @@ ${related.length ? `<h2>Related micro-topics</h2>\n<ul>\n${related.map(x => `<li
 
 // --- Trust pages from existing in-app copy ---
 for (const [slugName, title, descText] of [
-  ['about', 'About — UGC NET Psychology', 'About UGC NET Psychology: 553 lessons, 2,483 mapped PYQs, how learning works, limits and contact.'],
+  ['about', 'About — UGC NET Psychology', `About UGC NET Psychology: 553 lessons and ${pyqTotal.toLocaleString('en-IN')} PYQs (${pyqMicroMapped.toLocaleString('en-IN')} mapped to micro-topics), how learning works, limits and contact.`],
   ['privacy', 'Privacy Policy — UGC NET Psychology', 'Privacy: optional accounts, local progress storage, Supabase sync, no analytics or tracking cookies.'],
   ['terms', 'Terms of Service — UGC NET Psychology', 'Terms: free independent study resource, accuracy limits, official keys, and contact.'],
 ]) {
@@ -428,6 +457,7 @@ fs.writeFileSync(path.join(smDir, 'index.html'), page({
   body: `<p class="crumb"><a href="../">Home</a> &rsaquo; Sitemap</p>
 <h1>Sitemap</h1>
 <p><a href="../about/">About</a> &middot; <a href="../privacy/">Privacy Policy</a> &middot; <a href="../terms/">Terms of Service</a></p>
+<p>Chapter PYQ counts include ${pyqTopicLevel} questions mapped at topic level; micro-topic counts cover the ${pyqMicroMapped.toLocaleString('en-IN')} questions mapped to a micro-topic, of ${pyqTotal.toLocaleString('en-IN')} PYQs in the bank.</p>
 ${SYLLABUS.map(([n, title, , pyq, , topics]) => {
     const lessons = byChapter.get(n) || [];
     const micros = topics.reduce((a, t) => a + t[5].length, 0);
@@ -447,7 +477,7 @@ ${tmicros.map(([mid, mtitle, mpyq]) => {
 // XML sitemap: single file up to 700 URLs, otherwise a sitemap index
 // pointing at per-section files (chapters / lessons).
 const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${list.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
 </urlset>
 `;
@@ -463,7 +493,7 @@ if (urls.length <= 700) {
     fs.writeFileSync(path.join(outDir, file), urlset(list));
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'),
 `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/200.9">
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(sections).map(f => `  <sitemap><loc>${SITE}/${f}</loc></sitemap>`).join('\n')}
 </sitemapindex>
 `);
