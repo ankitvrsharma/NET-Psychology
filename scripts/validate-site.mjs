@@ -16,7 +16,7 @@ const checks = [
   ['priority score', /function priorityScore/],
   ['core-note rotation', /progress\.coreDone|coreDone/],
   ['exam triage', /function examMode/],
-  ['format practice', /function drawFormatIds/],
+  ['format practice', /function openFormatPractice/],
 ];
 for (const [name, re] of checks) { if (!re.test(html)) { console.error('failed check', name); fail++; } }
 console.log(fail ? `validation failed: ${fail}` : 'validation passed');
