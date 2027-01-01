@@ -1,13 +1,14 @@
-// UGC NET Psychology service worker.
-// Navigations and HTML are network-first so a new release on GitHub
-// Pages reaches returning learners on their next visit instead of
-// being pinned to a stale cached shell; the cache is only the
-// offline fallback. Static assets use stale-while-revalidate.
-// Versioned runtime data pools and content shards use versioned ?v=
-// cache keys with lazy-indexed batched pruning and bounded parallel prefetch.
-// Bump CACHE on every release that changes the shell files.
-const CACHE = 'net-psychology-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './assets/icons/icon.svg', './assets/og-image.svg'];
+/* Cache-first, versioned. Bump VERSION when shell/data change.
+   Only the app shell (root / index.html) is cached as shell;
+   static subpages are cached under their own URLs, never as shell.
+   Versioned runtime data pools and content shards use versioned ?v=
+   cache keys with lazy-indexed batched pruning and bounded parallel prefetch. */
+const VERSION = 'netpsy-v4-2027-01-01';
+const SHELL = ['./', './index.html', './404.html', './manifest.webmanifest',
+  './assets/icons/icon.svg', './assets/og-image.svg'];
+/* Only the boot payload is precached; full data files are cached
+   cache-first as routes actually fetch them (lazy loading). */
+const DATA = ['assets/data/syllabus.js', 'assets/data/meta.js'];
 
 // Cache only explicitly listed public study-data pools and generated shards
 // under versioned ?v= runtime cache keys. Authentication, preview requests,
@@ -108,7 +109,7 @@ async function pruneOldRuntimeVersions(cache, url, keepHref) {
 }
 
 async function findRuntimeFallback(url) {
-  const cache = await caches.open(CACHE);
+  const cache = await caches.open(VERSION);
   const index = await ensureRuntimeKeyIndex(cache);
   const indexed = index.get(pathKeyForUrl(url));
   if (indexed && indexed.size) {
@@ -133,8 +134,8 @@ async function findRuntimeFallback(url) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+    caches.open(VERSION)
+      .then((cache) => cache.addAll([...SHELL, ...DATA].map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -144,7 +145,7 @@ self.addEventListener('activate', (event) => {
   runtimeKeyIndexPromise = null;
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -153,7 +154,7 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.type !== 'NETPSY_PREFETCH' || !Array.isArray(data.urls) || !data.urls.length) return;
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(VERSION);
     const writtenRuntime = new Map();
     await Promise.all(data.urls.slice(0, 4).map(async (raw) => {
       try {
@@ -177,20 +178,18 @@ self.addEventListener('message', (event) => {
   })());
 });
 
-function isHTMLRequest(request, url) {
-  return request.mode === 'navigate'
-    || url.pathname.endsWith('/')
-    || url.pathname.endsWith('.html');
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (url.searchParams.has('preview') || url.searchParams.has('previewQuestion') || url.searchParams.has('previewData')) {
     event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
+
+  if (url.pathname.endsWith('exam-date.json')) { /* always fresh */
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
     return;
   }
 
@@ -202,7 +201,7 @@ self.addEventListener('fetch', (event) => {
         const fresh = await fetch(request, { cache: 'no-store' });
         if (fresh.ok) {
           const copy = fresh.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(cacheKey, copy)));
+          event.waitUntil(caches.open(VERSION).then((cache) => cache.put(cacheKey, copy)));
           return fresh;
         }
       } catch (e) {}
@@ -213,19 +212,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isHTMLRequest(request, url)) {
-    // Network-first: fresh HTML when online, cached shell offline.
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
-    );
+  if (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    event.respondWith(fetch(request).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        event.waitUntil(caches.open(VERSION).then((cache) => cache.put(request, copy)));
+      }
+      return res;
+    }).catch(() => caches.match(request, { ignoreSearch: true })
+      .then((hit) => hit || caches.match('./index.html'))));
     return;
   }
 
@@ -237,7 +232,7 @@ self.addEventListener('fetch', (event) => {
       const refresh = fetch(request).then((res) => {
         if (!res.ok) throw new Error('Network response ' + res.status);
         const copy = res.clone();
-        event.waitUntil(caches.open(CACHE).then(async (cache) => {
+        event.waitUntil(caches.open(VERSION).then(async (cache) => {
           await cache.put(cacheKey, copy);
           await pruneOldRuntimeVersions(cache, url, cacheKey.url);
         }));
@@ -256,19 +251,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: serve cache immediately, refresh in background.
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
-  );
+  event.respondWith(caches.match(request, { ignoreSearch: true }).then((hit) => {
+    if (hit) return hit; /* cache-first: no revalidation writes on return visits */
+    return fetch(request).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        event.waitUntil(caches.open(VERSION).then((cache) => cache.put(request, copy)));
+      }
+      return res;
+    }).catch(() => {
+      if (request.mode === 'navigate') return caches.match('./index.html');
+    });
+  }));
 });
