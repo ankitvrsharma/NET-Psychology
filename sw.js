@@ -1,69 +1,50 @@
-// UGC NET Psychology service worker.
-// Navigations and HTML are network-first so a new release on GitHub
-// Pages reaches returning learners on their next visit instead of
-// being pinned to a stale cached shell; the cache is only the
-// offline fallback. Static assets use stale-while-revalidate.
-// Bump CACHE on every release that changes the shell files.
-const CACHE = 'net-psychology-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './assets/icons/icon.svg', './assets/og-image.svg'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
-  );
+/* Cache-first, versioned. Bump VERSION when shell/data change.
+   Only the app shell (root / index.html) is cached as shell;
+   static subpages are cached under their own URLs, never as shell. */
+const VERSION = 'netpsy-v4-2027-01-01';
+const SHELL = ['./', './index.html', './404.html', './manifest.webmanifest',
+  './assets/icons/icon.svg', './assets/og-image.svg'];
+/* Only the boot payload is precached; full data files are cached
+   cache-first as routes actually fetch them (lazy loading). */
+const DATA = ['assets/data/syllabus.js', 'assets/data/meta.js'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll([...SHELL, ...DATA].map(u => new Request(u, {cache:'reload'}))))
+    .then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
-
-function isHTMLRequest(request, url) {
-  return request.mode === 'navigate'
-    || url.pathname.endsWith('/')
-    || url.pathname.endsWith('.html');
-}
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (isHTMLRequest(request, url)) {
-    // Network-first: fresh HTML when online, cached shell offline.
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
-    );
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.endsWith('exam-date.json')) { /* always fresh */
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     return;
   }
-
-  // Static assets: serve cache immediately, refresh in background.
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
-  );
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    e.respondWith(fetch(e.request).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(VERSION).then(c => c.put(e.request, copy)));
+      }
+      return res;
+    }).catch(() => caches.match(e.request, {ignoreSearch:true})
+      .then(hit => hit || caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(e.request, {ignoreSearch:true}).then(hit => {
+    if (hit) return hit; /* cache-first: no revalidation writes on return visits */
+    return fetch(e.request).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(VERSION).then(c => c.put(e.request, copy)));
+      }
+      return res;
+    }).catch(() => {
+      if (e.request.mode === 'navigate') return caches.match('./index.html');
+    });
+  }));
 });
