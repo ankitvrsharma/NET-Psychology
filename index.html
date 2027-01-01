@@ -96,9 +96,6 @@ body.no-pending .chip.pending{display:none}
 .account-msg.err{color:var(--bad)}
 .account-status{font-weight:600;color:var(--ink)}
 .account-card .data-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.format-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
-.format-controls label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink-soft)}
-.format-controls select{width:auto;min-width:150px}
 .reattempt-note{margin:12px 0 0;font-size:14px;color:var(--ink-soft)}
 .result-count,.row-note{color:var(--muted);font-size:14px}
 .plain-note{color:var(--ink-soft);background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px}
@@ -151,7 +148,6 @@ details{margin:14px 0}
 summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .help-details p,.labels-details li,.sibling-details p{color:var(--muted);font-size:14px}
 .labels-details ul{margin:8px 0;padding-left:20px}
-.search-pyqs{margin-top:28px}
 
 /* Hub tabs (Practise / Revise) */
 
@@ -239,20 +235,79 @@ summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .pyq-body{white-space:normal}
 .pyq-warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500;margin-bottom:12px}
 .pyq-prov{color:var(--muted);font-size:13px;margin-top:12px}
-.pyq-filters{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:20px 0;max-width:900px}
-@media (min-width:720px){.pyq-filters{grid-template-columns:2fr 1fr 1fr 1fr}}
-.pyq-filters label{display:grid;gap:6px}
-.pyq-more-filters{grid-column:1/-1;margin:0}
-.pyq-more-grid{display:grid;gap:12px;margin-top:12px}
-@media (min-width:720px){.pyq-more-grid{grid-template-columns:repeat(3,1fr)}}
-.pyq-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
-.pyq-toolbar .result-count{margin:0 auto 0 0}
 .pyq-scorebar{display:flex;flex-wrap:wrap;gap:8px 28px;background:var(--soft);border-radius:12px;padding:14px 18px;margin:14px 0;font-size:15px;max-width:900px}
 .pyq-scorebar b{font-weight:700}
 .pyq-top{margin:24px 0}
+/* Practice: learnt-topics pool + custom set builder and runner */
+body[data-cp-set="1"] #practiceHead{display:none}
+.practice-sec{margin-top:36px}
+.practice-sec:first-child{margin-top:8px}
+.practice-sec>.sec-head{margin-top:0}
+.practice-sec .sec-sub{color:var(--muted);font-size:15px;margin:-4px 0 16px;max-width:720px}
+.cp-builder{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:880px}
+.cp-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cp-presets button{border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);min-height:44px;padding:9px 16px;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.cp-presets button:hover{border-color:var(--blue);color:var(--accent-dark)}
+.cp-field{margin:0 0 18px}
+.cp-field>legend,.cp-label{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px;padding:0}
+.cp-field{border:0;padding:0;min-width:0}
+.cp-seg{display:flex;flex-wrap:wrap;gap:8px}
+.cp-seg label{position:relative}
+.cp-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.cp-seg span{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1px solid var(--line-strong);border-radius:999px;font-weight:600;font-size:14.5px;color:var(--ink-soft);background:var(--surface)}
+.cp-seg input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.cp-seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.cp-chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.cp-chapters label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+.cp-chapters label:has(input:checked){border-color:var(--blue);background:var(--accent-soft)}
+.cp-chapters input{margin-top:2px}
+.cp-chapters small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.cp-scope-chip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--psy-teal-soft);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:15px}
+.cp-scope-chip button{font-weight:700;color:var(--psy-teal);text-decoration:underline;text-underline-offset:2px;min-height:44px}
+.cp-row{display:grid;gap:12px}
+@media(min-width:640px){.cp-row{grid-template-columns:1fr 1fr}.cp-row3{grid-template-columns:1fr 1fr 1fr}}
+.cp-row label{display:grid;gap:6px}
+.cp-more{border-top:1px solid var(--line);padding-top:6px}
+.cp-toggles{display:grid;gap:4px;margin-top:10px}
+@media(min-width:640px){.cp-toggles{grid-template-columns:1fr 1fr}}
+.cp-toggles label{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;cursor:pointer;font-size:15px;color:var(--ink)}
+.cp-toggles small{display:block;color:var(--muted);font-size:13px}
+.cp-count{background:var(--soft);border-radius:12px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.55}
+.cp-count b{color:var(--navy)}
+.cp-count .cp-warn{color:var(--amber);font-weight:600}
+.cp-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cp-start .btn{min-width:200px}
+.cp-note{color:var(--muted);font-size:14px;margin-top:14px;max-width:720px}
+.cp-setbar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:16px 0;max-width:880px;font-size:15px}
+.cp-setbar .cp-timer{font-weight:800;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}
+.cp-setbar .cp-timer.low{color:var(--bad)}
+.cp-progress{height:8px;background:var(--bar-track);border-radius:999px;overflow:hidden;max-width:880px;margin:0 0 6px}
+.cp-progress i{display:block;height:100%;background:var(--psy-teal);border-radius:999px;transition:transform .2s ease-out;transform-origin:left}
+.cp-qcard{max-width:880px}
+.opt .letter{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.opt.correct .letter{background:var(--good);color:#fff}
+.opt.wrong .letter{background:var(--bad);color:#fff}
+.cp-qcard .opt[aria-pressed="true"]{border-color:var(--blue);background:var(--accent-soft)}
+.cp-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0;max-width:880px}
+.cp-nav .spacer{flex:1}
+.cp-palette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cp-palette button{width:44px;height:44px;border:1px solid var(--line-strong);border-radius:10px;font-weight:600;font-size:14px;background:var(--surface);color:var(--ink-soft)}
+.cp-palette button.answered{background:var(--psy-teal-soft);border-color:var(--psy-teal);color:var(--psy-teal)}
+.cp-palette button.flagged{box-shadow:inset 0 0 0 2px var(--amber)}
+.cp-palette button.current{background:var(--navy);border-color:var(--navy);color:#fff}
+.cp-confirm{background:var(--amber-bg);border-radius:12px;padding:14px 16px;margin:14px 0;max-width:880px}
+.cp-confirm p{margin-bottom:10px}
+.cp-results{max-width:880px}
+.cp-score{font-size:clamp(30px,5vw,42px);font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1.1}
+.cp-breakdown{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0 22px;table-layout:fixed}
+.cp-breakdown th:first-child,.cp-breakdown td:first-child{width:36%;overflow-wrap:break-word}
+.cp-breakdown th,.cp-breakdown td{border-bottom:1px solid var(--line);text-align:left;padding:9px 4px;vertical-align:top}
+.cp-breakdown th{color:var(--muted);font-size:13px}
+.cp-breakdown td.num,.cp-breakdown th.num{text-align:right;font-variant-numeric:tabular-nums}
+.cp-review .pyq-card{max-width:880px}
+@media(max-width:600px){.cp-builder{padding:16px}.cp-start .btn{width:100%}.cp-nav .btn{flex:1 1 auto}}
+
 .bank-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.bank-search{max-width:480px;margin:14px 0}
-.year-summary{display:grid;gap:4px}
 
 /* Today */
 .today-summary{max-width:760px;margin-bottom:20px}
@@ -1109,7 +1164,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
   <div class="search-drawer" id="searchDrawer">
     <div class="wrap">
       <form class="search-row" id="drawerSearchForm" role="search">
-        <label class="visually-hidden" for="drawerSearchInput">Search lessons, core notes and questions</label><input id="drawerSearchInput" type="search" placeholder="Lesson, topic or question — try “conditioning”" aria-describedby="drawerSearchInputError">
+        <label class="visually-hidden" for="drawerSearchInput">Search lessons, core notes and topics</label><input id="drawerSearchInput" type="search" placeholder="Lesson or topic — try “conditioning”" aria-describedby="drawerSearchInputError">
         <button type="submit">Search</button>
       </form>
       <p class="search-error" id="drawerSearchInputError" role="alert" hidden></p>
@@ -1144,8 +1199,8 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
 
   <!-- PRACTICE -->
   <div class="view" id="view-practice"><div class="wrap">
-    <div class="page-head has-psy"><h1>Practise</h1><span class="psy-deco psy-head" data-psy="bell" aria-hidden="true"></span>
-    <p>Practice accumulates: every micro-topic whose Revision 1 is done joins your practice pool and stays in it, so mixed practice grows topic by topic toward all 553. The PYQ bank and topic sets below stay open any time.</p></div>
+    <div class="page-head has-psy" id="practiceHead"><h1>Practise</h1><span class="psy-deco psy-head" data-psy="bell" aria-hidden="true"></span>
+    <p>Two ways to practise. First, the topics you have already learnt — your accumulated pool, mixed together. Second, a custom set you build yourself from all 2,483 previous-year questions: one chapter or several, a paper or a year range, 10 to 100 questions or a full paper, timed or untimed.</p></div>
     <div id="practiceBody"></div>
   </div></div>
 
@@ -1154,62 +1209,6 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <div class="page-head has-psy"><h1>Revise</h1><span class="psy-deco psy-head" data-psy="curve" aria-hidden="true"></span>
     <p>Revision follows the forgetting curve: 1 day after recall, then 3 days, then 7. Three revisions, each followed by practice, master a topic. What is due comes first.</p></div>
     <div id="revisionBody"></div>
-  </div></div>
-
-  <!-- PYQS -->
-  <div class="view" id="view-pyqs"><div class="wrap">
-    <div class="page-head has-psy"><h1>PYQ bank</h1><span class="psy-deco psy-head" data-psy="inkblot" aria-hidden="true"></span>
-    <p>2,483 questions from June 2009 to June 2026, every one mapped to a chapter and topic in the syllabus. Answers for the June 2009–December 2011 papers are not verified and count only in the stored-answer score.</p><p class="report-row">Spotted an error in a question or answer? <a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p></div>
-    <p><button class="link-btn" type="button" data-nav="practice">← Practise</button></p>
-    <div id="pyqHub"></div>
-    <div id="pyqBank"></div>
-    <div id="pyqAll">
-    <details class="labels-details"><summary>What “verified” means</summary>
-      <ul>
-        <li>597 scored questions from June 2024 to June 2026 count in the <strong>verified-answer score</strong>: answers were checked against a workbook, and 100 June 2025 answers link to the official final answer key. June 2024 was a cancelled paper with no official key; its keys were corrected conceptually where the stored key was wrong.</li>
-        <li>The other scored questions keep their exam key as printed where known and are scored separately against the answer stored with each question. The two scores are never combined.</li>
-        <li><strong>114 questions are not scored</strong> because the question or its exam key is flawed — a wrong key, no correct option, duplicated or missing options, or a missing passage. Each one shows the reason; the key is shown as printed and the explanation teaches the correct concept. Official keys are kept even where the official key itself was wrong.</li>
-        <li>“Asked 8+ times” means 8 or more PYQs mapped to that micro-topic across all papers (2009–2026); the other labels are 4–7 times, 2–3 times, and once. Beside the all-time count, labels show how many came in the last 5 papers in the bank, so a topic NET has stopped asking does not look current. Study order weights recent papers more: all-time count plus twice the last-5 count.</li>
-        <li>Your first attempt at a question is the one that counts in the scores. Questions you got wrong first time collect in the wrong-question notebook (Show → Wrong first attempt), where you can reattempt them; reattempts never change the first-attempt score.</li>
-        <li>91 questions fit a topic better than any single micro-topic; those are labelled topic-level and show their chapter and topic path.</li>
-        <li>Questions and explanations are shown as stored, including copying errors. Explanations marked “standard wording” were not separately checked.</li>
-      </ul>
-    </details>
-    <div class="pyq-filters" role="group" aria-label="Filter PYQs">
-      <label class="pyq-search">Search question text<input id="pyqSearch" type="search" placeholder="Try “interposition” or “assertion”"></label>
-      <label>Chapter<select id="pyqUnit"></select></label>
-      <label>Show<select id="pyqScope">
-        <option value="all">All PYQs</option>
-        <option value="verified">Verified answers only (597)</option>
-        <option value="tagged">Mapped to a micro-topic only</option>
-        <option value="wrong">Wrong first attempt — notebook</option>
-      </select></label>
-      <label>Order<select id="pyqSort">
-        <option value="new">Newest paper first</option>
-        <option value="old">Oldest paper first</option>
-      </select></label>
-      <details class="pyq-more-filters" id="pyqMoreFilters">
-        <summary id="pyqMoreSummary">More filters</summary>
-        <div class="pyq-more-grid">
-          <label>Topic<select id="pyqTopic"></select></label>
-          <label>Micro-topic<select id="pyqMicro"></select></label>
-          <label>How often asked<select id="pyqBand"></select></label>
-          <label>Paper<select id="pyqSession"></select></label>
-          <label>Question type<select id="pyqKind"></select></label>
-        </div>
-      </details>
-    </div>
-    <div class="pyq-toolbar">
-      <p class="result-count" id="pyqCount" role="status"></p>
-      <button class="btn ghost" id="pyqClear" type="button">Clear PYQ filters</button>
-      <button class="btn danger" id="pyqReset" type="button">Reset PYQ attempts</button>
-      <span class="visually-hidden" id="pyqResetStatus" role="status"></span>
-    </div>
-    <div id="pyqScoreBar"></div>
-    <div id="pyqList"></div>
-    <div id="pyqMore"></div>
-    <div id="pyqTop" class="pyq-top"></div>
-    </div>
   </div></div>
 
   <!-- PROGRESS -->
@@ -1240,22 +1239,22 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <ul>
       <li><strong>10 chapters, 118 topics, 553 micro-topics</strong>, each micro-topic with core notes.</li>
       <li><strong>553 full lessons</strong> — one for every micro-topic — each with practice questions and recall prompts.</li>
-      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, browsable by chapter, topic and year. 2,369 PYQs are scored (597 of them in the verified-answer score, June 2024–June 2026); 114 questions whose question or exam key is flawed are not scored and show why, with the explanation teaching the correct concept.</li>
+      <li><strong>2,483 PYQs</strong> from June 2009 to June 2026, practised through custom sets you build by chapter, paper and year. All PYQ answers have been verified by Ankit. 2,369 PYQs are scored; 114 questions whose question or exam key is flawed are not scored and show why, with the explanation teaching the correct concept.</li>
     </ul>
     <h2>How to use it</h2>
     <ul>
       <li><strong>Today</strong> gives one plan for the day: a lesson, recall, practice and PYQs.</li>
       <li><strong>Learn</strong> is the chapter list. Open a chapter to see its topics, micro-topics and lessons, ordered by how often NET asks them.</li>
-      <li><strong>Practise</strong> starts with the set you need next — wrong questions to fix, or today’s PYQs. Your accumulated practice pool — every topic whose Revision 1 is done — sits at the top; the full PYQ bank, topic sets and statement/match formats sit below it.</li>
+      <li><strong>Practise</strong> has two parts: practice of the topics you have already learnt (your accumulated pool — every topic whose Revision 1 is done), and a custom set builder over all 2,483 PYQs — single or selected chapters, a paper or year range, 10 to 100 questions or a full paper, timed or untimed. Questions appear only inside a set you start; there is no browsable question bank.</li>
       <li><strong>Revise</strong> lists what is due in order, with Active Recall and quick distinctions below.</li>
-      <li><strong>Search</strong> covers lessons, core notes, theorists and question text.</li>
+      <li><strong>Search</strong> covers lessons, core notes and theorists. Previous-year questions are met only inside a practice set you build.</li>
     </ul>
     <h2>How learning works here</h2>
     <p>Every topic runs one cycle, in order: <strong>Learn → Active recall → Revision → Practice</strong>, repeated until the topic is mastered. Nothing is shown all at once. You learn first; in-depth material — key terms, studies, distinctions, exam traps — sits behind an “In depth” opening you use only if you need it. Recall opens after learning. Revision starts only after recall is complete, and practice follows each revision in its own section.</p>
     <ul>
       <li><strong>Today</strong> — the day’s lesson, recall and PYQs in one plan.</li>
       <li><strong>Revise</strong> — revision follows the forgetting curve: Revision 1 the day after recall, Revision 2 three days later, Revision 3 seven days after that. Forgetting is steepest in the first day, so the first return is soon; each successful revision earns a longer gap. A late revision still counts when you do it, and the next gap runs from the day you completed it.</li>
-      <li><strong>Practise</strong> — practice accumulates. A micro-topic joins your practice pool as soon as its Revision 1 is done and never leaves it; accumulated mixed sets draw questions from every topic in the pool, with topics awaiting practice after their latest revision drawn first. Finishing a set records practice for the topics it covered. Today’s PYQs, topic practice and the PYQ bank stay open any time in their own section.</li>
+      <li><strong>Practise</strong> — practice accumulates. A micro-topic joins your practice pool as soon as its Revision 1 is done and never leaves it; accumulated mixed sets draw questions from every topic in the pool, with topics awaiting practice after their latest revision drawn first. Finishing a set records practice for the topics it covered. Below it, the custom set builder draws on the full PYQ bank — by chapter, paper or year, timed or untimed — without touching your revision or mastery stages.</li>
     </ul>
     <h2>Mastery</h2>
     <p>A topic is mastered when its cycle completes: learned, recalled, then revised three times on the spaced schedule with practice after each revision. Reading alone never masters a topic. After mastery, an optional maintenance revision is scheduled a month later; the topic stays mastered whether or not you take it.</p>
@@ -1263,7 +1262,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <ul>
       <li>Every micro-topic now has a full lesson. Lessons for micro-topics NET has not asked yet carry site-written practice only, with no mapped PYQs.</li>
       <li>91 PYQs fit a topic better than any single micro-topic and are labelled topic-level.</li>
-      <li>Answers before June 2024 are not verified, and 114 flawed questions are not scored. Exam keys are kept as printed where known — including where the official key itself was wrong — so always check against the official answer key before relying on one.</li>
+      <li>All PYQ answers have been verified by Ankit, and 114 flawed questions are not scored. Official exam keys are kept as printed where known — including where the official key itself was wrong — and the explanation carries the conceptual correction, so always check against the official answer key before relying on one.</li>
       <li>Progress is saved in this browser; an optional free account syncs it across devices. See <a href="privacy/">Privacy</a>.</li>
     </ul>
     <h2>Contact</h2>
@@ -1317,7 +1316,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
     <h2>Accuracy</h2>
     <ul>
       <li>Content is still under review and may contain errors, including in lessons, core notes and stored answer keys.</li>
-      <li>Only the answers marked verified (June 2024–June 2026, 597 scored) have been checked; every other scored answer keeps its exam key as printed where known, and 114 flawed questions are not scored. Verify answers against the official NTA answer keys before relying on them.</li>
+      <li>All PYQ answers have been verified by Ankit. Scored answers keep the official exam key as printed where known, and 114 flawed questions are not scored; where an official key is flawed, the explanation carries the conceptual correction. Verify answers against the official NTA answer keys before relying on them.</li>
       <li>Nothing here guarantees a result in the exam.</li>
     </ul>
     <h2>Use</h2>
@@ -1418,7 +1417,6 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
 <script src="assets/data/learn-depth-2.js"></script>
 <script src="assets/data/learn-depth-3.js"></script>
 <script src="assets/data/learn-depth-4.js"></script>
-
 <script>
 "use strict";
 /* Content data lives in assets/data/*.js (contract above the data script
@@ -1583,19 +1581,19 @@ function lessonCountIn(unitId,topicId){
    and topic. Older Paper-II papers (June 2009–December 2011) are
    appended after the June 2012–June 2026 records so saved attempt
    indices keep pointing at the same questions; chronological order
-   is derived from the session label. Their answers are not verified
-   (provenanceCode 0). Pre-2012 Paper-III was descriptive and is not
+   is derived from the session label. All PYQ answers have been
+   verified by Ankit. Pre-2012 Paper-III was descriptive and is not
    in this MCQ bank. mapStatus: 0 mapped to the micro-topic; 1 topic-level
    mapping (closest micro-topic held internally); 2 topic-level, no
    existing micro-topic fits (needs-new-micro-topic candidate).
-   9 records are flagged not scored and are never counted.
+   Flawed records are flagged not scored and are never counted.
    Record: [sessionIdx, questionNumber, kindIdx, unit, topic, micro,
             answerIdx, stem, options, explanation, explanationStatus,
             provenanceCode, passageOr0, quarantineReasonOr0, mapStatus]
-   explanationStatus: 0 not recorded, 1 boilerplate, 2 verified.
-   provenanceCode: 0 answer not verified; 1 answer verified
-   against a workbook; 2 answer verified against the official
-   final answer key (June 2025). Session labels are as recorded;
+   explanationStatus: 0 not recorded, 1 boilerplate, 2 checked.
+   provenanceCode is retained from the source data for traceability
+   only; it no longer splits answers or scores, because all PYQ
+   answers have been verified by Ankit. Session labels are as recorded;
    none inferred. Stems, options, passages and explanations are
    shown as stored, including any copying errors. */
 
@@ -1753,11 +1751,10 @@ function yearsAskedText(key){
   years.sort();
   return years.length?"Asked "+years.join(", "):"Not asked yet";
 }
-var pyqHidePath=false;
 function pyqProvText(p){
-  if(p.prov===2)return "Answer verified against the official final key. Counts in the verified-answer score.";
-  if(p.prov===1)return "Answer verified against a workbook. Counts in the verified-answer score.";
-  return "Answer not verified. Counts in the stored-answer score.";
+  return p.quarantine
+    ?"Answer verified by Ankit. Not scored because the question or exam key is flawed."
+    :"Answer verified by Ankit. Counts in your PYQ score.";
 }
 function cleanExplanation(p){
   var s=String(p.explanation||"").trim();
@@ -1779,9 +1776,7 @@ function cleanExplanation(p){
 function pyqFeedbackHTML(p,chosen){
   var right=chosen===p.answer;
   var expl=cleanExplanation(p);
-  var tally=p.prov>0
-    ?"Counted in the verified-answer score."
-    :"Counted in the stored-answer score.";
+  var tally="Counted in your PYQ score.";
   return "<strong>"+(right?"Correct. ":"Not quite — the keyed answer is "+"ABCD"[p.answer]+". ")+"</strong>"
     +esc(p.options[p.answer])
     +(expl?'<span class="expl-lbl">Why'+(p.explStatus===2?" (explanation checked)":p.explStatus===1?" (standard wording)":"")+'</span>'+esc(expl):"")
@@ -1789,7 +1784,7 @@ function pyqFeedbackHTML(p,chosen){
 }
 /* Wrong-question notebook: scored questions whose first attempt was
    wrong. Reattempts are tracked separately (progress.pyqReattempts)
-   and never change the first attempt or either score. A question is
+   and never change the first attempt or the score. A question is
    fixed when its latest reattempt is correct. */
 var pyqReattemptOpen={};
 function pyqFirstWrong(p){
@@ -1817,8 +1812,7 @@ function pyqCardHTML(p){
   var reattempting=!!pyqReattemptOpen[p.idx]&&pyqFirstWrong(p);
   var reattempt=(state.pyqReattempts||{})[p.idx]||null;
   var meta;
-  if(pyqHidePath&&!attempted)meta="Chapter and topic shown after you attempt this question.";
-  else if(p.mapStatus===0)
+  if(p.mapStatus===0)
     meta="Chapter "+p.unit+" · "+esc(p.micro.ut)+" › "+esc(p.micro.tt)+' › <button type="button" data-micro="'+p.key+'">'+esc(p.micro.mt)+"</button>";
   else
     meta="Chapter "+p.unit+" · "+esc(p.micro.ut)+' › <button type="button" data-topic="'+p.unit+"-"+p.topic+'">'+esc(p.micro.tt)+"</button>";
@@ -1863,23 +1857,20 @@ function pyqCardHTML(p){
     +'<div class="feedback'+(showResult?" show "+(chosen===p.answer?"ok":"no"):"")+'" role="status" tabindex="-1">'
     +(showResult?pyqFeedbackHTML(p,chosen):"")+"</div>"
     +notebookHTML
-    +((!pyqHidePath||attempted)
-      ?'<p class="bookmark-row" style="margin-top:16px">'
+    +('<p class="bookmark-row" style="margin-top:16px">'
         +(p.mapStatus===0
           ?'<button class="btn ghost" type="button" data-micro="'+p.key+'">Study: '+esc(p.micro.mt)+(p.micro.lessonId?" (lesson)":" (core note)")+"</button>"
           :'<button class="btn ghost" type="button" data-topic="'+p.unit+"-"+p.topic+'">Study topic: '+esc(p.micro.tt)+"</button>")
-        +'</p>'
-      :"")
+        +"</p>")
     +"</div></article>";
 }
 function pyqScore(){
-  var s={attempted:0,verAtt:0,verCorr:0,bankAtt:0,bankCorr:0,papers:{}};
+  var s={attempted:0,correct:0,papers:{}};
   Object.keys(state.pyqAttempts).forEach(function(k){
     var p=PYQS[Number(k)];if(!p||p.quarantine)return;
     var right=state.pyqAttempts[k]===p.answer;
     s.attempted++;s.papers[p.session]=1;
-    if(p.prov>0){s.verAtt++;if(right)s.verCorr++;}
-    else{s.bankAtt++;if(right)s.bankCorr++;}
+    if(right)s.correct++;
   });
   s.paperCount=Object.keys(s.papers).length;
   return s;
@@ -1887,8 +1878,7 @@ function pyqScore(){
 function pyqScoreBarHTML(){
   var s=pyqScore();
   return '<div class="pyq-scorebar">'
-    +'<span>Verified-answer score <b>'+(s.verAtt?s.verCorr+" / "+s.verAtt+" ("+Math.round(s.verCorr/s.verAtt*100)+"%)":"—")+'</b></span>'
-    +'<span>Stored-answer score <b>'+(s.bankAtt?s.bankCorr+" / "+s.bankAtt+" ("+Math.round(s.bankCorr/s.bankAtt*100)+"%)":"—")+'</b></span>'
+    +'<span>PYQ score <b>'+(s.attempted?s.correct+" / "+s.attempted+" ("+Math.round(s.correct/s.attempted*100)+"%)":"—")+'</b></span>'
     +'<span>Attempted <b>'+s.attempted+" / "+PYQS.length+'</b> (first attempt counts)</span>'
     +"</div>";
 }
@@ -1910,14 +1900,9 @@ function answerPYQ(idx,chosen,cardEl){
     cardEl.replaceWith(freshCard);
     focusElement(freshCard.querySelector(".feedback"));
   }
-  var bar=$("#pyqScoreBar");
-  if(bar&&$("#view-pyqs").classList.contains("on"))bar.innerHTML=pyqScoreBarHTML();
-  var sbar=$("#bankScoreBar");
-  if(sbar)sbar.innerHTML=pyqScoreBarHTML();
   var tbar=$("#todayScoreBar");
   if(tbar)tbar.innerHTML=pyqScoreBarHTML();
   syncTodayPYQs();
-  if(typeof updateFormatScore==="function")updateFormatScore();
 }
 function answerPYQReattempt(idx,chosen,cardEl){
   var p=PYQS[idx];
@@ -1938,389 +1923,980 @@ function answerPYQReattempt(idx,chosen,cardEl){
     ?"Fixed. Your first attempt still counts in the score."
     :"Not yet — the explanation above is the fix to study.",
     {key:"pyq-reattempt"});
-  if(typeof updateFormatScore==="function")updateFormatScore();
 }
-/* PYQ section embedded on lesson and lesson-pending pages */
-function pyqSectionHTML(microKey,limit){
-  pyqHidePath=false;
+/* PYQ section embedded on lesson practice pages: counts and a doorway
+   into the custom builder, prefilled. The questions themselves appear
+   only inside a set the learner starts. */
+function pyqSectionHTML(microKey){
   var m=MICRO_BY_KEY[microKey];
   var list=PYQ_BY_MICRO[microKey]||[];
   var html='<h2 class="deep-h" id="pyq-section">PYQs for this micro-topic</h2>';
   if(!list.length){
-    return html+'<p class="deep-sub">No PYQs are mapped to this micro-topic yet. Its topic set is the closest practice.</p>'
-      +'<p><button class="btn ghost" type="button" data-pyq-topic="'+(m?m.u+"-"+m.t:"")+'">View topic PYQs</button> '
-      +'<button class="btn ghost" type="button" data-pyq-unit="'+(m?m.u:"all")+'">View Chapter '+(m?m.u:"")+' PYQs</button></p>';
+    return html+'<p class="deep-sub">No PYQs are mapped to this micro-topic yet. '
+      +'Its topic set is the closest practice.</p>'
+      +'<p><button class="btn ghost" type="button" data-practise-topic="'
+      +(m?m.u+"-"+m.t:"")+'">Build a topic set</button> '
+      +'<button class="btn ghost" type="button" data-practise-chapter="'
+      +(m?m.u:"")+'">Build a Chapter '+(m?m.u:"")+' set</button></p>';
   }
-  var shown=list.slice(0,limit);
-  html+='<p class="deep-sub"><strong>'+list.length+" mapped PYQ"+(list.length===1?"":"s")+'</strong>'
-    +(list.length>shown.length?" · showing "+shown.length+" most recent.":".")+"</p>"
-    +'<div class="pyq-list">'+shown.map(pyqCardHTML).join("")+"</div>"
-    +'<p><button class="btn ghost" type="button" data-pyq-all="'+microKey+'">All '+list.length+" PYQs</button></p>";
+  var attempted=list.filter(function(q){
+    return state.pyqAttempts[q.idx]!=null;}).length;
+  html+='<p class="deep-sub"><strong>'+list.length+" mapped PYQ"
+    +(list.length===1?"":"s")+"</strong> · "+esc(yearsAskedText(microKey).toLowerCase())
+    +(attempted?" · "+attempted+" attempted":"")
+    +". Build a set from them — timed or untimed, feedback now or at the end.</p>"
+    +'<p><button class="btn" type="button" data-practise-micro="'+microKey
+    +'">Practise these '+list.length+" PYQs</button> "
+    +'<button class="btn ghost" type="button" data-practise-topic="'
+    +(m?m.u+"-"+m.t:"")+'">Topic set instead</button></p>';
   return html;
 }
-/* PYQ bank filtering */
-function pyqFilterDefault(){
-  return {q:"",unit:"all",topic:"all",micro:"all",band:"all",session:"all",kind:"all",sort:"new",limit:10,
-    scope:(typeof settings!=="undefined"&&settings)?settings.pyqBankDefault:"all"};
+/* ================= Custom practice builder =================
+   The complete PYQ bank is never shown as a browsable list. A learner
+   builds a set here — chapters, paper or years, size, timing, feedback
+   and filters — sees how many questions match, and only meets the
+   questions inside the set they start. Custom practice records PYQ
+   attempts and the wrong-question notebook exactly as bank attempts
+   always have (first attempt counts; reattempts never change it), but
+   it is separate from the learning cycle: it never advances revision
+   or mastery stages. Only the accumulated learnt-topics practice and
+   lesson practice do that. */
+function customDefault(){
+  return {chapters:[],scopeChapters:false,topic:null,micro:null,
+    yearMode:"all",session:"",yearFrom:"",yearTo:"",
+    size:"25",timed:false,feedback:"immediate",
+    attempt:"all",kind:"all",band:"all",tagged:false,
+    notScored:false,shuffle:true,q:""};
 }
-function pyqMatches(p,f,terms){
-  if(f.scope==="verified"&&!(p.prov>0))return false;
-  if(f.scope==="tagged"&&p.mapStatus!==0)return false;
-  if(f.scope==="wrong"&&!pyqFirstWrong(p))return false;
-  if(f.unit!=="all"&&p.unit!==Number(f.unit))return false;
-  if(f.topic!=="all"&&p.topic!==Number(f.topic))return false;
-  if(f.micro!=="all"&&(p.key!==f.micro||p.mapStatus!==0))return false;
-  if(f.band!=="all"&&(p.band||"none")!==f.band)return false;
-  if(f.session!=="all"&&p.sessionIdx!==Number(f.session))return false;
-  if(f.kind!=="all"&&p.kind!==f.kind)return false;
-  for(var i=0;i<terms.length;i++)if(p.hay.indexOf(terms[i])<0)return false;
+var customCfg=customDefault();
+var customSet=null;
+function customYears(){
+  var seen={},out=[];
+  PYQ_SESSIONS.forEach(function(s){var y=sessionYear(s);
+    if(!seen[y]){seen[y]=1;out.push(y);}});
+  return out.sort(function(a,b){return Number(b)-Number(a);});
+}
+function customSessionsSorted(){
+  return PYQ_SESSIONS.map(function(s,i){return {label:s,idx:i};})
+    .sort(function(a,b){return sessionChrono(b.label)-sessionChrono(a.label);});
+}
+function customMatches(p,c,ignoreChapters){
+  if(!c.notScored&&p.quarantine)return false;
+  if(c.micro){if(p.key!==c.micro||p.mapStatus!==0)return false;}
+  else if(c.topic){
+    var tp=c.topic.split("-");
+    if(p.unit!==Number(tp[0])||p.topic!==Number(tp[1]))return false;
+  }else if(!ignoreChapters&&c.scopeChapters&&c.chapters.length
+      &&c.chapters.indexOf(p.unit)<0)return false;
+  if(c.yearMode==="paper"&&c.session!==""
+      &&p.sessionIdx!==Number(c.session))return false;
+  if(c.yearMode==="years"){
+    var y=Number(sessionYear(p.session));
+    var from=c.yearFrom?Number(c.yearFrom):null;
+    var to=c.yearTo?Number(c.yearTo):null;
+    if(from!=null&&to!=null&&from>to){var t=from;from=to;to=t;}
+    if(from!=null&&y<from)return false;
+    if(to!=null&&y>to)return false;
+  }
+  if(c.attempt==="unattempted"&&state.pyqAttempts[p.idx]!=null)return false;
+  if(c.attempt==="wrong"&&(!pyqFirstWrong(p)||pyqFixed(p)))return false;
+  if(c.kind==="formats"){
+    if(p.kind!=="statement-set"&&p.kind!=="match")return false;
+  }else if(c.kind!=="all"&&p.kind!==c.kind)return false;
+  if(c.band!=="all"&&(p.band||"none")!==c.band)return false;
+  if(c.tagged&&p.mapStatus!==0)return false;
+  if(c.q){
+    var terms=c.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for(var i=0;i<terms.length;i++)if(p.hay.indexOf(terms[i])<0)return false;
+  }
   return true;
 }
-function pyqFiltered(){
-  var f=state.pyqFilter;
-  var terms=f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  var list=PYQS.filter(function(p){return pyqMatches(p,f,terms);});
-  if(f.scope==="wrong"){
-    var order={};wrongNotebook().forEach(function(p,i){order[p.idx]=i;});
-    list.sort(function(a,b){return order[a.idx]-order[b.idx];});
-  }else{
-    list.sort(function(a,b){
-      return f.sort==="old"?(a.chrono-b.chrono||a.qnum-b.qnum)
-                           :(b.chrono-a.chrono||a.qnum-b.qnum);
+function customPool(c){return PYQS.filter(function(p){return customMatches(p,c,false);});}
+function customSetCount(c,poolLen){
+  return c.size==="full"?poolLen:Math.min(Number(c.size),poolLen);
+}
+function customMinutes(n){return Math.ceil(n*1.8);} /* 100 questions / 180 minutes */
+function fmtDuration(totalSec){
+  totalSec=Math.max(0,Math.round(totalSec));
+  var h=Math.floor(totalSec/3600),m=Math.floor(totalSec%3600/60),s=totalSec%60;
+  if(h)return h+"h "+String(m).padStart(2,"0")+"m";
+  if(m>=10)return m+" min";
+  return m+":"+String(s).padStart(2,"0");
+}
+function fmtClock(totalSec){
+  totalSec=Math.max(0,Math.ceil(totalSec));
+  var h=Math.floor(totalSec/3600),m=Math.floor(totalSec%3600/60),s=totalSec%60;
+  return (h?h+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function customScopeLabel(c){
+  if(c.micro){
+    var m=MICRO_BY_KEY[c.micro];
+    return m?("Chapter "+m.u+" · "+m.tt+" › "+m.mt):"One micro-topic";
+  }
+  if(c.topic){
+    var tp=c.topic.split("-"),t=topicOf(Number(tp[0]),Number(tp[1]));
+    return t?("Chapter "+tp[0]+" · "+t.title):"One topic";
+  }
+  if(c.scopeChapters&&c.chapters.length===1){
+    var u=unitOf(c.chapters[0]);
+    return "Chapter "+c.chapters[0]+(u?" · "+u.s:"");
+  }
+  if(c.scopeChapters&&c.chapters.length>1)
+    return "Chapters "+c.chapters.slice().sort(function(a,b){return a-b;}).join(", ");
+  return "All 10 chapters";
+}
+function customWhenLabel(c){
+  if(c.yearMode==="paper"&&c.session!=="")
+    return PYQ_SESSIONS[Number(c.session)]+" paper";
+  if(c.yearMode==="years"&&(c.yearFrom||c.yearTo)){
+    var from=c.yearFrom||c.yearTo,to=c.yearTo||c.yearFrom;
+    if(Number(from)>Number(to)){var t=from;from=to;to=t;}
+    return from===to?String(from):from+"–"+to;
+  }
+  return "All papers, 2009–2026";
+}
+function customCfgLabel(c){
+  var bits=[customScopeLabel(c),customWhenLabel(c)];
+  if(c.attempt==="unattempted")bits.push("unattempted only");
+  if(c.attempt==="wrong")bits.push("wrong questions only");
+  if(c.kind==="formats")bits.push("statement & match formats");
+  else if(c.kind!=="all")bits.push(PYQ_KIND_LABEL[c.kind]+" questions");
+  if(c.q)bits.push("matching “"+c.q+"”");
+  bits.push(c.timed?"timed":"untimed");
+  bits.push(c.feedback==="end"?"answers at the end":"feedback after each question");
+  return bits.join(" · ");
+}
+function cpSeg(name,options,value,label){
+  return '<fieldset class="cp-field"><legend>'+esc(label)+'</legend>'
+    +'<div class="cp-seg" role="radiogroup" aria-label="'+esc(label)+'">'
+    +options.map(function(o){
+        return '<label><input type="radio" name="'+name+'" value="'+esc(o[0])+'" aria-label="'+esc(label+": "+o[1])+'"'
+          +(String(value)===String(o[0])?" checked":"")
+          +'><span>'+esc(o[1])+"</span></label>";
+      }).join("")+"</div></fieldset>";
+}
+function cpOpt(value,label,selected){
+  return '<option value="'+esc(value)+'"'
+    +(String(selected)===String(value)?" selected":"")+">"+esc(label)+"</option>";
+}
+function customBuilderHTML(){
+  var c=customCfg;
+  var years=customYears();
+  var sessCounts={};
+  PYQS.forEach(function(p){sessCounts[p.sessionIdx]=(sessCounts[p.sessionIdx]||0)+1;});
+  var scopeChip="";
+  if(c.micro||c.topic){
+    scopeChip='<div class="cp-scope-chip"><span><b>Only:</b> '
+      +esc(customScopeLabel(c))+'</span>'
+      +'<button type="button" data-cp-clear-scope="1">Use all chapters instead</button></div>';
+  }
+  var html='<div class="cp-builder" id="cpBuilder">'
+    +'<div class="cp-presets" role="group" aria-label="Quick sets">'
+    +'<button type="button" data-cp-preset="mock">Full-length paper</button>'
+    +'<button type="button" data-cp-preset="sprint">25-question sprint</button>'
+    +'<button type="button" data-cp-preset="chapter">One chapter</button>'
+    +'<button type="button" data-cp-preset="wrong">Fix wrong questions</button>'
+    +"</div>"
+    +scopeChip
+    +'<form id="cpForm">'
+    +(c.micro||c.topic?"":cpSeg("cp-scope",
+        [["all","All chapters"],["chapters","Choose chapters"]],
+        c.scopeChapters?"chapters":"all","Chapters"))
+    +'<div id="cpChaptersWrap"'+((c.micro||c.topic||!c.scopeChapters)?" hidden":"")+">"
+    +'<div class="cp-chapters">'
+    +UNITS.map(function(u){
+        return '<label><input type="checkbox" class="cp-chapter" value="'+u.n+'" aria-label="Chapter '+u.n+": "+esc(u.s)+'"'
+          +(c.chapters.indexOf(u.n)>-1?" checked":"")
+          +'><span><b>Chapter '+u.n+": "+esc(u.s)+"</b>"
+          +'<small data-cp-chcount="'+u.n+'"></small></span></label>';
+      }).join("")
+    +'</div><p class="cp-note" id="cpChaptersNote"></p></div>'
+    +cpSeg("cp-when",
+        [["all","All years"],["paper","One paper"],["years","Year range"]],
+        c.yearMode,"Paper or year")
+    +'<div class="cp-field" id="cpPaperWrap"'+(c.yearMode==="paper"?"":" hidden")+">"
+    +'<label class="cp-label" for="cpSession">Paper</label>'
+    +'<select id="cpSession">'
+    +customSessionsSorted().map(function(s){
+        return cpOpt(s.idx,s.label+" · "+sessCounts[s.idx]+" questions",
+          c.session===""?customSessionsSorted()[0].idx:c.session);
+      }).join("")
+    +"</select></div>"
+    +'<div class="cp-field" id="cpYearsWrap"'+(c.yearMode==="years"?"":" hidden")+">"
+    +'<div class="cp-row"><label>From year<select id="cpYearFrom">'
+    +years.map(function(y){return cpOpt(y,y,c.yearFrom||years[years.length-1]);}).join("")
+    +'</select></label><label>To year<select id="cpYearTo">'
+    +years.map(function(y){return cpOpt(y,y,c.yearTo||years[0]);}).join("")
+    +"</select></div></div>"
+    +cpSeg("cp-size",
+        [["10","10"],["25","25"],["50","50"],["100","100"],["full","Full length"]],
+        c.size,"Questions in the set")
+    +'<div class="cp-row">'
+    +cpSeg("cp-timing",[["untimed","Untimed"],["timed","Timed"]],
+        c.timed?"timed":"untimed","Timing")
+    +cpSeg("cp-feedback",
+        [["immediate","After each question"],["end","At the end (exam mode)"]],
+        c.feedback,"Answers and explanations")
+    +"</div>"
+    +'<details class="cp-more" id="cpMore"><summary>More choices</summary>'
+    +'<div class="cp-row cp-row3" style="margin-top:12px">'
+    +'<label>Which questions<select id="cpAttempt">'
+    +cpOpt("all","All questions",c.attempt)
+    +cpOpt("unattempted","Unattempted only",c.attempt)
+    +cpOpt("wrong","Wrong first attempt, not yet fixed",c.attempt)
+    +"</select></label>"
+    +'<label>Question type<select id="cpKind">'
+    +cpOpt("all","All types",c.kind)
+    +PYQ_KINDS.map(function(k){return cpOpt(k,PYQ_KIND_LABEL[k],c.kind);}).join("")
+    +cpOpt("formats","Statement sets + match",c.kind)
+    +"</select></label>"
+    +'<label>How often the micro-topic is asked<select id="cpBand">'
+    +cpOpt("all","Any frequency",c.band)
+    +cpOpt("A",bandLabel("A"),c.band)
+    +cpOpt("B",bandLabel("B"),c.band)
+    +cpOpt("C",bandLabel("C"),c.band)
+    +cpOpt("D",bandLabel("D"),c.band)
+    +"</select></label></div>"
+    +'<label style="display:grid;gap:6px;margin-top:12px">Keyword in the question'
+    +'<input id="cpKeyword" type="search" placeholder="Try “interposition” or “assertion”" value="'+esc(c.q)+'"></label>'
+    +'<div class="cp-toggles">'
+    +'<label><input type="checkbox" id="cpTagged" aria-label="Mapped to a micro-topic only"'+(c.tagged?" checked":"")
+    +'><span>Mapped to a micro-topic only<small>Excludes topic-level questions</small></span></label>'
+    +'<label><input type="checkbox" id="cpShuffle" aria-label="Shuffle questions"'+(c.shuffle?" checked":"")
+    +'><span>Shuffle questions<small>Off keeps paper order, or newest first</small></span></label>'
+    +'<label><input type="checkbox" id="cpNotScored" aria-label="Include not-scored questions"'+(c.notScored?" checked":"")
+    +'><span>Include not-scored questions<small>'+PYQ_QUARANTINED
+    +' flawed questions, labelled and never counted in your score</small></span></label>'
+    +"</div></details>"
+    +'<div class="cp-count" id="cpCount" role="status"></div>'
+    +'<div class="cp-start"><button class="btn" type="submit" id="cpStart">Start set</button>'
+    +'<button class="btn ghost" type="button" data-cp-reset="1">Reset choices</button></div>'
+    +"</form>"
+    +'<p class="cp-note">Custom practice is separate from your learning cycle: '
+    +"it records attempts and wrong questions, but does not advance revision "
+    +"or mastery. Your first attempt at a question is the one that counts; "
+    +"reattempts never change it. Spotted an error in a question or answer? "
+    +'<a href="https://github.com/ankitvrsharma/NET-Psychology/issues/new" target="_blank" rel="noopener">Report an error</a></p>'
+    +'<details class="labels-details"><summary>What “verified” and “not scored” mean</summary><ul>'
+    +"<li>All PYQ answers have been verified by Ankit. "
+    +(PYQS.length-PYQ_QUARANTINED).toLocaleString("en-IN")
+    +" scored questions count in one PYQ score. Official exam keys are "
+    +"kept as printed where known, even where the official key itself "
+    +"was wrong; the explanation carries the conceptual correction.</li>"
+    +"<li><strong>"+PYQ_QUARANTINED+" questions are not scored</strong> because "
+    +"the question or its exam key is flawed — a wrong key, no correct option, "
+    +"duplicated or missing options, or a missing passage. They are excluded "
+    +"unless you include them above, and each one shows the reason; the key is "
+    +"shown as printed and the explanation teaches the correct concept. Official "
+    +"keys are kept even where the official key itself was wrong.</li>"
+    +"<li>91 questions fit a topic better than any single micro-topic; those "
+    +"are labelled topic-level in review.</li>"
+    +"</ul></details>"
+    +'<p class="cp-note"><button class="link-btn" type="button" id="cpResetAttempts">Reset PYQ attempts</button> '
+    +'<span id="cpResetStatus" role="status"></span></p>'
+    +"</div>";
+  return html;
+}
+function readCustomForm(){
+  var c=customCfg;
+  var scope=$('input[name="cp-scope"]:checked');
+  if(scope)c.scopeChapters=scope.value==="chapters";
+  c.chapters=$$(".cp-chapter").filter(function(el){return el.checked;})
+    .map(function(el){return Number(el.value);});
+  var when=$('input[name="cp-when"]:checked');
+  if(when)c.yearMode=when.value;
+  var sess=$("#cpSession");if(sess)c.session=sess.value;
+  var yf=$("#cpYearFrom"),yt=$("#cpYearTo");
+  if(yf)c.yearFrom=yf.value;
+  if(yt)c.yearTo=yt.value;
+  var size=$('input[name="cp-size"]:checked');if(size)c.size=size.value;
+  var timing=$('input[name="cp-timing"]:checked');
+  if(timing)c.timed=timing.value==="timed";
+  var fb=$('input[name="cp-feedback"]:checked');if(fb)c.feedback=fb.value;
+  var att=$("#cpAttempt");if(att)c.attempt=att.value;
+  var kind=$("#cpKind");if(kind)c.kind=kind.value;
+  var band=$("#cpBand");if(band)c.band=band.value;
+  var kw=$("#cpKeyword");if(kw)c.q=kw.value.trim();
+  var tg=$("#cpTagged");if(tg)c.tagged=tg.checked;
+  var sh=$("#cpShuffle");if(sh)c.shuffle=sh.checked;
+  var ns=$("#cpNotScored");if(ns)c.notScored=ns.checked;
+  return c;
+}
+function updateCustomCount(){
+  var host=$("#cpCount");if(!host)return;
+  var c=customCfg;
+  var pool=customPool(c);
+  var n=customSetCount(c,pool.length);
+  var unattempted=pool.filter(function(p){
+    return state.pyqAttempts[p.idx]==null;}).length;
+  var excluded=0;
+  if(!c.notScored){
+    var withFlawed=Object.assign({},c,{notScored:true});
+    excluded=customPool(withFlawed).length-pool.length;
+  }
+  /* Per-chapter counts follow every other choice, so ticking chapters
+     is an informed decision rather than a guess. */
+  UNITS.forEach(function(u){
+    var el=document.querySelector('[data-cp-chcount="'+u.n+'"]');
+    if(!el)return;
+    var probe=Object.assign({},c,{micro:null,topic:null,
+      scopeChapters:true,chapters:[u.n]});
+    el.textContent=customPool(probe).length.toLocaleString("en-IN")
+      +" matching questions";
+  });
+  var note=$("#cpChaptersNote");
+  if(note)note.textContent=c.scopeChapters&&!c.chapters.length
+    ?"Tick one chapter, or several to mix them. Until you tick one, all chapters are included."
+    :c.chapters.length===1?"One chapter selected."
+    :c.chapters.length>1?c.chapters.length+" chapters selected, mixed together.":"";
+  var start=$("#cpStart");
+  if(start){
+    start.disabled=!pool.length;
+    start.textContent=pool.length
+      ?"Start "+n+"-question set":"No questions match";
+  }
+  if(!pool.length){
+    host.innerHTML="<b>No questions match these choices.</b> "
+      +(c.attempt==="wrong"
+        ?"Your wrong-question notebook has nothing left to fix under the other choices — widen the chapters or years."
+        :c.attempt==="unattempted"
+          ?"You have attempted everything that matches — widen the scope or allow attempted questions."
+          :"Widen the chapters or years, or clear a filter under More choices.");
+    return;
+  }
+  var bits=["<b>"+pool.length.toLocaleString("en-IN")+" questions match</b> — "
+    +esc(customScopeLabel(c))+", "+esc(customWhenLabel(c).toLowerCase())+".",
+    "Your set will have <b>"+n+"</b>"
+    +(c.size!=="full"&&Number(c.size)>pool.length
+      ?' <span class="cp-warn">(only '+pool.length+" match, so the set is capped there)</span>":"")
+    +(c.size==="full"&&c.yearMode==="paper"?" — the full paper":"")
+    +"."];
+  if(c.timed)bits.push("Timed at exam pace (100 questions in 180 minutes): <b>"
+    +fmtDuration(customMinutes(n)*60)+"</b>, then the set submits itself.");
+  else bits.push("At exam pace this is about "+fmtDuration(customMinutes(n)*60)
+    +" of work; untimed, take as long as you need.");
+  bits.push(unattempted.toLocaleString("en-IN")+" of the matching questions are unattempted"
+    +(excluded?"; "+excluded+" not-scored question"+(excluded===1?" is":"s are")
+      +" excluded":"")+".");
+  if(n>200)bits.push('<span class="cp-warn">That is a very long set — '
+    +"consider 100 questions or a single paper instead.</span>");
+  host.innerHTML=bits.join(" ");
+}
+function customHash(){
+  var c=customCfg,parts=[];
+  if(c.micro)parts.push("micro="+encodeURIComponent(c.micro));
+  else if(c.topic)parts.push("topic="+encodeURIComponent(c.topic));
+  else if(c.scopeChapters&&c.chapters.length)
+    parts.push("ch="+c.chapters.join(","));
+  if(c.yearMode==="paper"&&c.session!=="")parts.push("paper="+c.session);
+  if(c.yearMode==="years")parts.push("years="+(c.yearFrom||"")+"-"+(c.yearTo||""));
+  if(c.size!=="25")parts.push("size="+c.size);
+  if(c.timed)parts.push("timed=1");
+  if(c.feedback!=="immediate")parts.push("fb="+c.feedback);
+  if(c.attempt!=="all")parts.push("attempt="+c.attempt);
+  if(c.kind!=="all")parts.push("kind="+c.kind);
+  if(c.band!=="all")parts.push("band="+c.band);
+  if(c.tagged)parts.push("tagged=1");
+  if(c.notScored)parts.push("notscored=1");
+  if(!c.shuffle)parts.push("shuffle=0");
+  if(c.q)parts.push("q="+encodeURIComponent(c.q));
+  return "#practice/custom"+(parts.length?"?"+parts.join("&"):"");
+}
+function applyCustomQuery(query){
+  var c=customDefault();
+  (query||"").split("&").forEach(function(pair){
+    if(!pair)return;
+    var kv=pair.split("="),k=kv[0],v=safeDecode(kv.slice(1).join("=")||"");
+    if(k==="ch"){
+      c.chapters=v.split(",").map(Number).filter(function(n){return unitOf(n);});
+      c.scopeChapters=c.chapters.length>0;
+    }
+    if(k==="topic"&&v.indexOf("-")>0)c.topic=v;
+    if(k==="micro"&&MICRO_BY_KEY[v])c.micro=v;
+    if(k==="paper"&&PYQ_SESSIONS[Number(v)]!=null){
+      c.yearMode="paper";c.session=String(Number(v));}
+    if(k==="years"){
+      var ys=v.split("-");c.yearMode="years";
+      c.yearFrom=ys[0]||"";c.yearTo=ys[1]||"";}
+    if(k==="size"&&["10","25","50","100","full"].indexOf(v)>-1)c.size=v;
+    if(k==="timed")c.timed=v==="1";
+    if(k==="fb"&&["immediate","end"].indexOf(v)>-1)c.feedback=v;
+    if(k==="attempt"&&["all","unattempted","wrong"].indexOf(v)>-1)c.attempt=v;
+    if(k==="kind"&&(v==="all"||v==="formats"||PYQ_KINDS.indexOf(v)>-1))c.kind=v;
+    if(k==="band"&&["all","A","B","C","D"].indexOf(v)>-1)c.band=v;
+    /* Legacy verified= links are ignored: all answers are verified. */
+    if(k==="tagged")c.tagged=v==="1";
+    if(k==="notscored")c.notScored=v==="1";
+    if(k==="shuffle")c.shuffle=v!=="0";
+    if(k==="q")c.q=v;
+  });
+  customCfg=c;
+  return c;
+}
+function bindCustomBuilder(){
+  var form=$("#cpForm");if(!form)return;
+  if(customCfg.yearMode==="paper"&&customCfg.session==="")
+    customCfg.session=String(customSessionsSorted()[0].idx);
+  updateCustomCount();
+  form.addEventListener("change",function(){
+    readCustomForm();
+    var cw=$("#cpChaptersWrap");
+    if(cw)cw.hidden=!(customCfg.scopeChapters&&!customCfg.micro&&!customCfg.topic);
+    var pw=$("#cpPaperWrap");if(pw)pw.hidden=customCfg.yearMode!=="paper";
+    var yw=$("#cpYearsWrap");if(yw)yw.hidden=customCfg.yearMode!=="years";
+    updateCustomCount();
+    setHash(customHash(),true);
+  });
+  var kw=$("#cpKeyword");
+  if(kw)kw.addEventListener("input",function(){
+    customCfg.q=kw.value.trim();updateCustomCount();setHash(customHash(),true);
+  });
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    readCustomForm();
+    startCustomSet(null,null);
+  });
+  var resetBtn=$("#cpResetAttempts");
+  if(resetBtn){
+    var armed=false,timer=null;
+    resetBtn.addEventListener("click",function(){
+      var status=$("#cpResetStatus");
+      if(!armed){
+        armed=true;
+        resetBtn.textContent="Confirm reset of PYQ attempts";
+        if(status)status.textContent="Press again within 6 seconds to clear every PYQ attempt and reattempt.";
+        timer=setTimeout(function(){
+          armed=false;resetBtn.textContent="Reset PYQ attempts";
+          if(status)status.textContent="Reset cancelled.";
+        },6000);
+        return;
+      }
+      clearTimeout(timer);armed=false;
+      state.pyqAttempts={};state.pyqAttemptAt={};state.pyqReattempts={};
+      saveStore();
+      resetBtn.textContent="Reset PYQ attempts";
+      if(status)status.textContent="PYQ attempts reset.";
+      showToast("PYQ attempts reset.",{key:"pyq-reset"});
+      updateCustomCount();
     });
   }
-  return list;
 }
-function pyqOpt(value,label,selected){
-  return '<option value="'+value+'"'+(String(selected)===String(value)?" selected":"")+">"+esc(label)+"</option>";
-}
-function renderPYQFilters(){
-  var f=state.pyqFilter;
-  var unitCounts={};PYQS.forEach(function(p){if(p.unit)unitCounts[p.unit]=(unitCounts[p.unit]||0)+1;});
-  $("#pyqUnit").innerHTML=pyqOpt("all","All chapters ("+PYQS.length+" PYQs)",f.unit)
-    +UNITS.map(function(u){return pyqOpt(u.n,"Chapter "+u.n+" · "+u.s+" ("+(unitCounts[u.n]||0)+" PYQs)",f.unit);}).join("");
-  var topicSel=$("#pyqTopic"),microSel=$("#pyqMicro");
-  if(f.unit!=="all"){
-    var u=unitOf(Number(f.unit));
-    topicSel.disabled=false;
-    topicSel.innerHTML=pyqOpt("all","All topics in Chapter "+u.n,f.topic)
-      +u.topics.map(function(t){
-          var c=topicPYQs(u.n,t[0]).length;
-          return pyqOpt(t[0],t[1]+" ("+c+" PYQs)",f.topic);
-        }).join("");
-  }else{
-    topicSel.disabled=true;topicSel.innerHTML=pyqOpt("all","Choose a chapter first","all");
+function openCustomBuilder(preset){
+  customCfg=Object.assign(customDefault(),preset||{});
+  if(customCfg.chapters&&customCfg.chapters.length)customCfg.scopeChapters=true;
+  goNav("practice");
+  setHash(customHash(),true);
+  var host=$("#customPractice");
+  if(host){
+    host.scrollIntoView({block:"start"});
+    var h=host.querySelector("h2");if(h)focusElement(h);
   }
-  if(f.unit!=="all"&&f.topic!=="all"){
-    var micros=MICRO_INDEX.filter(function(m){return m.u===Number(f.unit)&&m.t===Number(f.topic);});
-    microSel.disabled=false;
-    microSel.innerHTML=pyqOpt("all","All micro-topics in this topic",f.micro)
-      +micros.map(function(m){return pyqOpt(m.key,m.mt+" ("+pyqCountFor(m.key)+" mapped)",f.micro);}).join("");
-  }else{
-    microSel.disabled=true;microSel.innerHTML=pyqOpt("all","Choose a topic first","all");
-  }
-  var bandCounts={A:0,B:0,C:0,D:0,none:0};
-  PYQS.forEach(function(p){if(p.micro)bandCounts[p.band||"none"]++;});
-  $("#pyqBand").innerHTML=pyqOpt("all","All micro-topics",f.band)
-    +pyqOpt("A",bandLabel("A")+" ("+bandCounts.A+" PYQs)",f.band)
-    +pyqOpt("B",bandLabel("B")+" ("+bandCounts.B+" PYQs)",f.band)
-    +pyqOpt("C",bandLabel("C")+" ("+bandCounts.C+" PYQs)",f.band)
-    +pyqOpt("D",bandLabel("D")+" ("+bandCounts.D+" PYQs)",f.band)
-    +pyqOpt("none",bandLabel("none")+" ("+bandCounts.none+" PYQs)",f.band);
-  var sessCounts={};PYQS.forEach(function(p){sessCounts[p.sessionIdx]=(sessCounts[p.sessionIdx]||0)+1;});
-  $("#pyqSession").innerHTML=pyqOpt("all","All papers ("+PYQ_SESSIONS.length+")",f.session)
-    +PYQ_SESSIONS.map(function(s,i){return [s,i];}).sort(function(a,b){return sessionChrono(b[0])-sessionChrono(a[0]);}).map(function(x){
-        return pyqOpt(x[1],x[0]+" ("+sessCounts[x[1]]+" PYQs)",f.session);}).join("");
-  var kindCounts={};PYQS.forEach(function(p){kindCounts[p.kind]=(kindCounts[p.kind]||0)+1;});
-  $("#pyqKind").innerHTML=pyqOpt("all","All question types",f.kind)
-    +PYQ_KINDS.map(function(k){return pyqOpt(k,PYQ_KIND_LABEL[k]+" ("+kindCounts[k]+")",f.kind);}).join("");
-  var secondary=[f.topic,f.micro,f.band,f.session,f.kind]
-    .filter(function(v){return v!=null&&String(v)!=="all";}).length;
-  var moreFilters=$("#pyqMoreFilters"),moreSummary=$("#pyqMoreSummary");
-  if(moreFilters&&secondary&&!moreFilters.dataset.initialized)moreFilters.open=true;
-  if(moreFilters)moreFilters.dataset.initialized="1";
-  if(moreSummary)moreSummary.textContent=secondary
-    ?"More filters ("+secondary+" active)":"More filters";
-  $("#pyqSearch").value=f.q;
-  $("#pyqSort").value=f.sort;
-  var scopeSel=$("#pyqScope");if(scopeSel)scopeSel.value=f.scope||"all";
 }
-function renderPYQList(){
-  pyqHidePath=false;
-  var f=state.pyqFilter;
-  var list=pyqFiltered();
-  var shown=list.slice(0,f.limit);
-  var bits=[];
-  if(f.micro!=="all"&&MICRO_BY_KEY[f.micro])bits.push("micro-topic “"+MICRO_BY_KEY[f.micro].mt+"”");
-  else if(f.topic!=="all"&&f.unit!=="all"){
-    var t=topicOf(Number(f.unit),Number(f.topic));if(t)bits.push("topic “"+t.title+"”");
-  }
-  else if(f.unit!=="all")bits.push("Chapter "+f.unit);
-  if(f.band!=="all")bits.push(f.band==="none"?"micro-topics with no PYQs mapped":"Band "+f.band+" micro-topics");
-  if(f.session!=="all")bits.push(PYQ_SESSIONS[Number(f.session)]);
-  if(f.kind!=="all")bits.push(PYQ_KIND_LABEL[f.kind].toLowerCase()+" questions");
-  if(f.scope==="verified")bits.push("verified answers only");
-  if(f.scope==="tagged")bits.push("mapped to a micro-topic only");
-  if(f.scope==="wrong")bits.push("wrong first attempt — notebook, most recent first, fixed below");
-  if(f.q.trim())bits.push("matching “"+f.q.trim()+"”");
-  $("#pyqCount").textContent=list.length+" PYQ"+(list.length===1?"":"s")
-    +(bits.length?" · "+bits.join(" · "):" in the bank")
-    +" · showing "+shown.length;
-  $("#pyqScoreBar").innerHTML=pyqScoreBarHTML();
-  $("#pyqList").innerHTML=shown.length
-    ?'<div class="pyq-list">'+shown.map(pyqCardHTML).join("")+"</div>"
-    :(f.scope==="wrong"
-      ?'<div class="empty"><h2>Notebook empty</h2><p>No scored question has a wrong first attempt yet. Questions you miss will collect here for reattempts.</p>'
-        +'<button class="btn" type="button" id="pyqEmptyClear">Clear PYQ filters</button></div>'
-      :'<div class="empty"><h2>No PYQs match</h2><p>Clear a filter or broaden the search.</p>'
-      +'<button class="btn" type="button" id="pyqEmptyClear">Clear PYQ filters</button></div>');
-  var emptyClear=$("#pyqEmptyClear");
-  if(emptyClear)emptyClear.addEventListener("click",function(){
-    state.pyqFilter=pyqFilterDefault();renderPYQs();setHash(pyqHash(),true);
-    $("#pyqClear").focus();
-  });
-  $("#pyqMore").innerHTML=list.length>shown.length
-    ?'<div class="pyq-more-row"><button class="btn ghost" type="button" id="pyqLoadMore">Show 10 more PYQs</button>'
-      +'<span class="result-count" style="margin:0">'+(list.length-shown.length)+" remaining</span></div>"
-    :"";
-  var more=$("#pyqLoadMore");
-  if(more)more.addEventListener("click",function(){
-    var firstNew=list[state.pyqFilter.limit];
-    state.pyqFilter.limit+=10;renderPYQList();setHash(pyqHash(),true);
-    if(firstNew)focusElement(document.querySelector('[data-pyq-card="'+firstNew.idx+'"]'));
-  });
-}
-function renderPYQTop(){
-  var top=Object.keys(PYQ_BY_MICRO).map(function(k){return MICRO_BY_KEY[k];})
-    .filter(Boolean)
-    .sort(byPriority)
-    .slice(0,10);
-  $("#pyqTop").innerHTML='<details class="pyq-top-details"><summary>Highest-priority micro-topics</summary>'
-    +'<p class="plain-note">Ordered by all-time mapped PYQs plus twice the count in the last 5 papers ('+esc(RECENT_RANGE)+'), so currently-asked topics come first.</p>'
-    +'<div class="list-rows">'+top.map(function(m){
-        return '<button class="row-item" type="button" data-pyq-all="'+m.key+'">'
-          +'<span class="grow"><b>'+esc(m.mt)+"</b><small>Chapter "+m.u+" · "+esc(m.ut)+" › "+esc(m.tt)+"</small></span>"
-          +'<span class="chips">'+bandChipHTML(m.pyq,m.band,m.recent)
-          +'<span class="row-note pyq-count">'+pyqCountFor(m.key)+" mapped PYQs · "+(m.recent?m.recent+" in last 5 papers":"none in last 5 papers")+"</span>"
-          +lessonStatusHTML(m)
-          +'</span>'+chevHTML()+'</button>';
-      }).join("")+"</div></details>";
-}
-function renderPYQs(){
-  showPYQMode("all");
-  renderPYQFilters();
-  renderPYQList();
-  renderPYQTop();
-}
-function openPYQBank(preset){
-  showPYQMode("all");
-  state.pyqFilter=pyqFilterDefault();
-  if(preset&&!preset.scope)state.pyqFilter.scope="all";
-  if(preset)Object.keys(preset).forEach(function(k){state.pyqFilter[k]=preset[k];});
-  pyqBankOpened=true;
-  renderPYQs();setHash(pyqHash(),true);
-  showView("pyqs");
-}
-function openPYQBankForMicro(key){
-  var m=MICRO_BY_KEY[key];if(!m)return;
-  openPYQBank({unit:String(m.u),topic:String(m.t),micro:key});
+/* Legacy format-practice links land in the builder, prefilled. */
+function openFormatPractice(format,scope,size){
+  var preset={kind:format==="statement-set"?"statement-set"
+    :format==="match"?"match":"formats",
+    size:["10","25","50","100"].indexOf(String(size))>-1?String(size):"25"};
+  if(scope&&scope.indexOf("unit:")===0)preset.chapters=[Number(scope.slice(5))];
+  if(scope&&scope.indexOf("topic:")===0)preset.topic=scope.slice(6);
+  openCustomBuilder(preset);
 }
 
-/* ================= PYQ hub: topic-wise and year-wise banks ================= */
-var pyqMode="hub"; /* hub | topic | year | session | all */
-var bankChapter=null,bankTopic=null,bankSession=null,bankSessionLimit=25,bankSearchQ="";
-function showPYQMode(mode){
-  pyqMode=mode;
-  $("#pyqHub").style.display=mode==="hub"?"":"none";
-  $("#pyqBank").style.display=(mode==="topic"||mode==="year"||mode==="session")?"":"none";
-  $("#pyqAll").style.display=mode==="all"?"":"none";
-}
-function bankCrumbs(parts){
-  return crumbsHTML(['<button type="button" data-bank-mode="hub">PYQs</button>'].concat(parts));
-}
-function renderPYQHub(){
-  showPYQMode("hub");pyqHidePath=false;
-  var years={};PYQS.forEach(function(p){years[sessionYear(p.session)]=1;});
-  var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
-  $("#pyqHub").innerHTML=
-    '<div class="continue-card"><h2>'+(toFix?"Fix your wrong questions":"Start with a topic")+'</h2>'
-    +'<p>'+(toFix
-      ?toFix+" question"+(toFix===1?"":"s")+" to fix. Reattempts do not change your first-attempt score."
-      :"Chapter → topic → micro-topic, with the mapped PYQ count at every step.")
-    +'</p><button class="btn" type="button" '+(toFix?'data-pyq-wrong="1"':'data-bank-mode="topic"')+'>Continue</button></div>'
-    +'<div class="list-rows">'
-    +'<button class="row-item" type="button" data-bank-mode="topic"><span class="grow"><b>Topic-wise bank</b><small>10 chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-bank-mode="year"><span class="grow"><b>Year-wise bank</b><small>'+Object.keys(years).length+' years · '+PYQ_SESSIONS.length+' papers · 2009–2026, in question order</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-bank-mode="all"><span class="grow"><b>All questions</b><small>Search and filter the full bank</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-pyq-verified="1"><span class="grow"><b>Verified-answer papers</b><small>597 scored questions, June 2024–June 2026</small></span>'+chevHTML()+'</button>'
-    +(nb.length?'<button class="row-item" type="button" data-pyq-wrong="1"><span class="grow"><b>Wrong-question notebook</b><small>'+toFix+' to fix'+(nb.length>toFix?", "+(nb.length-toFix)+" fixed":"")+'</small></span>'+chevHTML()+'</button>':"")
-    +'</div>'
-    +'<p class="plain-note">'+PYQ_TAGGED.toLocaleString("en-IN")+' of '+PYQS.length.toLocaleString("en-IN")
-    +' PYQs are mapped to a specific micro-topic; the rest are mapped to their chapter and topic.</p>';
-  $("#pyqBank").innerHTML="";
-}
-function openPYQHub(){renderPYQHub();setHash("#pyqs");showView("pyqs");}
-function topicBankRowMatches(q,u,t,m){
-  if(!q)return true;
-  var hay=((u?"chapter "+u.n+" "+u.t+" ":"")+(t?t[1]+" ":"")+(m?m.mt+" ":"")).toLowerCase();
-  return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
-}
-function renderTopicBank(){
-  showPYQMode("topic");pyqHidePath=false;
-  var q=bankSearchQ.trim().toLowerCase();
-  var html=bankCrumbs(bankChapter==null
-    ?['<span aria-current="page">Topic-wise bank</span>']
-    :['<button type="button" data-bank-mode="topic">Topic-wise bank</button>']
-      .concat(bankTopic==null
-        ?['<span aria-current="page">Chapter '+bankChapter+'</span>']
-        :['<button type="button" data-bank-chapter="'+bankChapter+'">Chapter '+bankChapter+'</button>',
-          '<span aria-current="page">'+esc(topicOf(bankChapter,bankTopic).title)+'</span>']));
-  html+='<div class="bank-search"><label>Search chapters, topics and micro-topics'
-    +'<input id="bankSearch" type="search" placeholder="Try “reliability” or “Piaget”" value="'+esc(bankSearchQ)+'"></label></div>';
-  if(bankChapter==null){
-    html+='<div class="sec-head" style="margin-top:22px"><h2>Chapters</h2></div><div class="list-rows">'
-      +UNITS.filter(function(u){
-          return topicBankRowMatches(q,u,null,null)
-            ||u.topics.some(function(t){return topicBankRowMatches(q,u,t,null)
-              ||MICRO_INDEX.some(function(m){return m.u===u.n&&m.t===t[0]&&topicBankRowMatches(q,u,t,m);});});
-        }).map(function(u){
-          var list=unitPYQs(u.n);
-          return '<button class="row-item" type="button" data-bank-chapter="'+u.n+'">'
-            +'<span class="grow"><b>Chapter '+u.n+': '+esc(u.t)+'</b><small>'+u.topicCount+' topics · '
-            +u.microCount+' micro-topics · '+yearSpanText(list)+'</small></span>'
-            +'<span class="chips"><span class="chip">'+list.length+' PYQs</span></span>'+chevHTML()+'</button>';
-        }).join("")+'</div>';
-  }else if(bankTopic==null){
-    var u=unitOf(bankChapter),list=unitPYQs(u.n);
-    html+='<div class="sec-head" style="margin-top:22px"><h2>Chapter '+u.n+': '+esc(u.t)+'</h2></div>'
-      +'<p class="plain-note">'+list.length+' PYQs · '+yearSpanText(list)+' · '+lessonCountIn(u.n,null)
-      +' lesson'+(lessonCountIn(u.n,null)===1?"":"s")+' written in this chapter.</p>'
-      +'<div class="bank-actions"><button class="btn" type="button" data-bank-chapterset="'+u.n+'">Attempt all '+list.length+' Chapter '+u.n+' PYQs</button>'
-      +'<button class="btn ghost" type="button" data-unit="'+u.n+'">Open chapter in Learn</button></div>'
-      +'<div class="list-rows">'
-      +u.topics.filter(function(t){
-          return topicBankRowMatches(q,u,t,null)
-            ||MICRO_INDEX.some(function(m){return m.u===u.n&&m.t===t[0]&&topicBankRowMatches(q,u,t,m);});
-        }).map(function(t){
-          var tl=topicPYQs(u.n,t[0]);
-          return '<button class="row-item" type="button" data-bank-topic="'+u.n+'-'+t[0]+'">'
-            +'<span class="grow"><b>'+esc(t[1])+'</b><small>'+t[5].length+' micro-topics · '
-            +yearSpanText(tl)+' · '+lessonCountIn(u.n,t[0])+' lesson'+(lessonCountIn(u.n,t[0])===1?"":"s")+'</small></span>'
-            +'<span class="chips"><span class="chip">'+tl.length+' PYQs</span></span>'+chevHTML()+'</button>';
-        }).join("")+'</div>';
+/* ---- Custom set runner: one question at a time ---- */
+function drawCustomIds(c){
+  var pool=customPool(c);
+  var n=customSetCount(c,pool.length);
+  var ordered;
+  if(c.shuffle){
+    ordered=pool.slice();
+    for(var i=ordered.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),t=ordered[i];
+      ordered[i]=ordered[j];ordered[j]=t;
+    }
+    /* Mix chapters evenly when several are in play, so a 25-question
+       set is not 20 questions from one chapter by chance. */
+    var units={};
+    ordered.forEach(function(p){units[p.unit]=1;});
+    if(Object.keys(units).length>1&&c.yearMode!=="paper"){
+      var byUnit={};
+      ordered.forEach(function(p){(byUnit[p.unit]=byUnit[p.unit]||[]).push(p);});
+      var keys=Object.keys(byUnit),mixed=[],guard=0;
+      while(mixed.length<ordered.length&&guard++<10000){
+        for(var k=0;k<keys.length&&mixed.length<ordered.length;k++){
+          var q=byUnit[keys[k]];
+          if(q.length)mixed.push(q.shift());
+        }
+      }
+      ordered=mixed;
+    }
+  }else if(c.attempt==="wrong"){
+    var order={};
+    wrongNotebook().forEach(function(p,i){order[p.idx]=i;});
+    ordered=pool.slice().sort(function(a,b){
+      return (order[a.idx]==null?1e9:order[a.idx])
+        -(order[b.idx]==null?1e9:order[b.idx]);});
+  }else if(c.yearMode==="paper"){
+    ordered=pool.slice().sort(function(a,b){return a.qnum-b.qnum;});
   }else{
-    var t=topicOf(bankChapter,bankTopic),tl=topicPYQs(bankChapter,bankTopic);
-    var topicLevel=tl.filter(function(p){return p.mapStatus!==0;}).length;
-    var micros=MICRO_INDEX.filter(function(m){return m.u===bankChapter&&m.t===bankTopic;});
-    html+='<div class="sec-head" style="margin-top:22px"><h2>'+esc(t.title)+'</h2></div>'
-      +'<p class="plain-note">Chapter '+bankChapter+' · '+tl.length+' PYQs · '+yearSpanText(tl)
-      +(topicLevel?' · '+topicLevel+' mapped at topic level':"")+'.</p>'
-      +'<div class="bank-actions"><button class="btn" type="button" data-bank-topicset="'+bankChapter+'-'+bankTopic+'">Attempt all '+tl.length+' topic PYQs</button>'
-      +'<button class="btn ghost" type="button" data-topic="'+bankChapter+'-'+bankTopic+'">Open topic in Learn</button></div>'
-      +'<div class="list-rows">'
-      +micros.filter(function(m){return topicBankRowMatches(q,unitOf(bankChapter),[bankTopic,t.title],m);})
-        .map(function(m){
-          var n=pyqCountFor(m.key);
-          return '<button class="row-item" type="button" data-bank-micro="'+m.key+'"'+(n?"":" disabled")+'>'
-            +'<span class="grow"><b>'+esc(m.mt)+'</b><small>'+yearsAskedText(m.key)+'</small></span>'
-            +'<span class="chips">'+lessonStatusHTML(m)+bandChipHTML(m.pyq,m.band,m.recent)
-            +'<span class="chip">'+n+' PYQ'+(n===1?"":"s")+'</span></span>'+chevHTML()+'</button>';
-        }).join("")+'</div>';
+    ordered=pool.slice().sort(function(a,b){
+      return b.chrono-a.chrono||a.qnum-b.qnum;});
   }
-  $("#pyqBank").innerHTML=html;
-  var input=$("#bankSearch");
-  if(input)input.addEventListener("input",function(){
-    bankSearchQ=this.value;
-    var pos=this.selectionStart;
-    renderTopicBank();
-    var again=$("#bankSearch");
-    if(again){again.focus();try{again.setSelectionRange(pos,pos);}catch(e){}}
+  return ordered.slice(0,n).map(function(p){return p.idx;});
+}
+function stopCustomTimer(){
+  if(customSet&&customSet.timerId){
+    clearInterval(customSet.timerId);customSet.timerId=null;
+  }
+}
+function startCustomSet(idsOverride,titleOverride,cfgOverride){
+  var c=Object.assign({},cfgOverride||customCfg);
+  var ids=idsOverride&&idsOverride.length?idsOverride.slice():drawCustomIds(c);
+  if(!ids.length)return;
+  stopCustomTimer();
+  customSet={ids:ids,answers:{},flags:{},recorded:{},idx:0,cfg:c,
+    title:titleOverride||"Custom practice",
+    elapsedSec:0,paused:false,submitted:false,autoSubmitted:false,
+    timeLimitSec:c.timed?customMinutes(ids.length)*60:null,
+    reviewFilter:"all",
+    stats:{firstCorrect:0,firstWrong:0,fixed:0,stillWrong:0,already:0,notScored:0},
+    timerId:null,lastTick:Date.now()};
+  setHash("#practice/custom-set",true);
+  document.body.setAttribute("data-cp-set","1");
+  showView("practice");
+  renderCustomQuestion();
+  customSet.timerId=setInterval(customTimerTick,250);
+}
+function customTimerTick(){
+  var set=customSet;
+  if(!set||set.submitted)return;
+  var now=Date.now(),dt=(now-set.lastTick)/1000;
+  set.lastTick=now;
+  if(!set.paused)set.elapsedSec+=dt;
+  var el=$("#cpTimer");
+  if(!el)return;
+  if(set.timeLimitSec!=null){
+    var left=set.timeLimitSec-set.elapsedSec;
+    el.textContent=fmtClock(left)+(set.paused?" · paused":" left");
+    el.classList.toggle("low",left<60&&!set.paused);
+    if(left<=0&&!set.paused)submitCustomSet(true);
+  }else{
+    el.textContent=fmtClock(set.elapsedSec)+(set.paused?" · paused":" elapsed");
+  }
+}
+function recordCustomAnswer(p,chosen){
+  var set=customSet;
+  if(p.quarantine){set.stats.notScored++;return;}
+  if(state.pyqAttempts[p.idx]==null){
+    state.pyqAttempts[p.idx]=chosen;
+    state.pyqAttemptAt=state.pyqAttemptAt||{};
+    state.pyqAttemptAt[p.idx]=new Date().toISOString();
+    if(chosen===p.answer)set.stats.firstCorrect++;else set.stats.firstWrong++;
+  }else if(pyqFirstWrong(p)){
+    state.pyqReattempts=state.pyqReattempts||{};
+    var prev=state.pyqReattempts[p.idx]||{n:0};
+    state.pyqReattempts[p.idx]={n:(prev.n||0)+1,last:chosen,
+      at:new Date().toISOString()};
+    if(chosen===p.answer)set.stats.fixed++;else set.stats.stillWrong++;
+  }else set.stats.already++;
+  saveStore();
+  syncTodayPYQs();
+}
+function customQuestionHTML(){
+  var set=customSet,c=set.cfg;
+  var p=PYQS[set.ids[set.idx]];
+  var chosen=set.answers[set.idx];
+  var answered=chosen!=null;
+  var immediate=c.feedback==="immediate";
+  var showResult=immediate&&answered;
+  var opts=p.options.map(function(o,oi){
+    var cls="opt",stateText="";
+    if(showResult&&oi===p.answer){cls+=" correct";
+      stateText='<span class="visually-hidden"> (correct answer)</span>';}
+    else if(showResult&&oi===chosen){cls+=" wrong";
+      stateText='<span class="visually-hidden"> (your answer, incorrect)</span>';}
+    return '<button type="button" class="'+cls+'" data-cp-opt="'+oi+'"'
+      +' aria-pressed="'+(chosen===oi)+'"'
+      +((showResult||set.paused)?" disabled":"")
+      +'><span class="letter">'+"ABCD"[oi]+'</span><span>'+esc(o)+stateText+"</span></button>";
+  }).join("");
+  var feedback="";
+  if(showResult){
+    if(p.quarantine){
+      feedback='<div class="feedback show '+(chosen===p.answer?"ok":"no")+'" role="status" tabindex="-1">'
+        +"<strong>Not scored.</strong> The keyed answer as stored is "
+        +"ABCD"[p.answer]+". "+esc(p.options[p.answer])+" "+esc(p.quarantine)+"</div>";
+    }else{
+      feedback='<div class="feedback show '+(chosen===p.answer?"ok":"no")+'" role="status" tabindex="-1">'
+        +pyqFeedbackHTML(p,chosen)
+        +'<span class="tally">Chapter '+p.unit+" · "+esc(p.micro.ut)+" › "
+        +esc(p.micro.tt)+(p.mapStatus===0?" › "+esc(p.micro.mt):" (topic-level)")
+        +"</span></div>";
+    }
+  }
+  return '<article class="pyq-card cp-qcard">'
+    +'<div class="pyq-head"><span class="pyq-session">'+esc(p.session)
+    +" · Q"+p.qnum+'</span><span class="row-note">'+esc(PYQ_KIND_LABEL[p.kind])+"</span>"
+    +(p.quarantine?'<span class="chip bandB">Not scored</span>':"")
+    +(set.flags[set.idx]?'<span class="chip bandB">Marked for review</span>':"")
+    +"</div>"
+    +(p.quarantine?'<div class="pyq-warn"><b>Not scored.</b> '+esc(p.quarantine)
+      +" Shown as stored; excluded from your score.</div>":"")
+    +(p.passage?'<div class="pyq-passage"><span class="plabel">Passage</span>'
+      +esc(p.passage)+"</div>":"")
+    +'<p class="pyq-stem">'+esc(p.stem)+"</p>"
+    +'<div class="opts" role="group" aria-label="Answer options, question '
+    +(set.idx+1)+' of '+set.ids.length+'">'+opts+"</div>"
+    +feedback+"</article>";
+}
+function renderCustomQuestion(focusFeedback){
+  var set=customSet;if(!set)return;
+  var answeredN=Object.keys(set.answers).length;
+  var flaggedN=Object.keys(set.flags).filter(function(k){return set.flags[k];}).length;
+  var pct=set.ids.length?answeredN/set.ids.length:0;
+  var palette=set.ids.map(function(id,i){
+    return '<button type="button" data-cp-jump="'+i+'" class="'
+      +(i===set.idx?"current":set.answers[i]!=null?"answered":"")
+      +(set.flags[i]?" flagged":"")+'" aria-label="Question '+(i+1)
+      +(set.answers[i]!=null?", answered":", not answered")
+      +(set.flags[i]?", marked for review":"")+'">'+(i+1)+"</button>";
+  }).join("");
+  $("#practiceBody").innerHTML=
+    '<p><button class="link-btn" type="button" data-cp-action="exit">← Practise</button></p>'
+    +'<div class="page-head"><h1>'+esc(set.title)+"</h1>"
+    +"<p>"+esc(customCfgLabel(set.cfg))+". "
+    +(set.cfg.feedback==="end"
+      ?" Answers and explanations come after you submit."
+      :" Answers lock once chosen.")
+    +"</p></div>"
+    +'<div class="cp-setbar"><span><b>Question '+(set.idx+1)+" of "
+    +set.ids.length+"</b></span><span>"+answeredN+" answered"
+    +(flaggedN?" · "+flaggedN+" marked":"")+'</span>'
+    +'<span class="cp-timer" id="cpTimer" role="timer">'
+    +(set.timeLimitSec!=null
+      ?fmtClock(set.timeLimitSec-set.elapsedSec)+" left"
+      :fmtClock(set.elapsedSec)+" elapsed")+"</span>"
+    +'<button class="btn ghost" type="button" data-cp-action="pause">'
+    +(set.paused?"Resume":"Pause")+"</button></div>"
+    +'<div class="cp-progress" role="progressbar" aria-valuenow="'
+    +Math.round(pct*100)+'" aria-valuemin="0" aria-valuemax="100" '
+    +'aria-label="Questions answered"><i style="transform:scaleX('+pct+')"></i></div>'
+    +(set.paused?'<div class="cp-confirm"><p><b>Paused.</b> The clock is stopped and the question is locked until you resume.</p>'
+      +'<button class="btn" type="button" data-cp-action="pause">Resume</button></div>':"")
+    +customQuestionHTML()
+    +'<div class="cp-nav">'
+    +'<button class="btn ghost" type="button" data-cp-action="prev"'
+    +(set.idx===0||set.paused?" disabled":"")+">← Previous</button>"
+    +'<button class="btn ghost" type="button" data-cp-action="flag"'
+    +(set.paused?" disabled":"")+">"
+    +(set.flags[set.idx]?"Unmark":"Mark for review")+"</button>"
+    +'<span class="spacer"></span>'
+    +(set.idx<set.ids.length-1
+      ?'<button class="btn" type="button" data-cp-action="next"'
+        +(set.paused?" disabled":"")+">Next →</button>"
+      :'<button class="btn" type="button" data-cp-action="submit"'
+        +(set.paused?" disabled":"")+">Submit set</button>")
+    +"</div>"
+    +'<div id="cpConfirm"></div>'
+    +'<details class="cp-more"><summary>All questions ('+answeredN+" of "
+    +set.ids.length+' answered)</summary><div class="cp-palette">'+palette
+    +'</div><p class="cp-note">Tap a number to jump. Amber outline means marked for review.</p></details>'
+    +(set.idx<set.ids.length-1
+      ?'<p><button class="link-btn" type="button" data-cp-action="submit">Submit set now</button></p>'
+      :"");
+  if(focusFeedback){
+    var fb=$("#practiceBody .feedback");
+    if(fb)focusElement(fb);
+  }
+}
+function submitCustomSet(auto){
+  var set=customSet;
+  if(!set||set.submitted)return;
+  set.submitted=true;
+  set.autoSubmitted=!!auto;
+  stopCustomTimer();
+  set.ids.forEach(function(id,i){
+    if(set.answers[i]!=null&&!set.recorded[i]){
+      set.recorded[i]=true;
+      recordCustomAnswer(PYQS[id],set.answers[i]);
+    }
   });
+  renderCustomResults();
+  try{window.scrollTo({top:0,left:0,behavior:"instant"});}
+  catch(e){window.scrollTo(0,0);}
 }
-function openTopicBank(chapter,topic){
-  bankChapter=chapter==null?null:Number(chapter);
-  bankTopic=topic==null?null:Number(topic);
-  renderTopicBank();
-  setHash("#pyqs/topic"+(bankChapter==null?"":"/"+bankChapter+(bankTopic==null?"":"/"+bankTopic)));
-  showView("pyqs");
+function customBreakdownHTML(title,groups){
+  var keys=Object.keys(groups);
+  if(keys.length<2)return "";
+  var rows=keys.map(function(k){return groups[k];})
+    .sort(function(a,b){return b.total-a.total||a.label.localeCompare(b.label);})
+    .map(function(g){
+      return "<tr><td>"+esc(g.label)+'</td><td class="num">'+g.total
+        +'</td><td class="num">'+g.answered+'</td><td class="num">'+g.correct
+        +'</td><td class="num">'
+        +(g.total?Math.round(g.correct/g.total*100)+"%":"—")+"</td></tr>";
+    }).join("");
+  return "<h3>"+esc(title)+'</h3><table class="cp-breakdown"><thead><tr>'
+    +'<th scope="col">'+esc(title.replace("By ",""))+'</th>'
+    +'<th scope="col" class="num">Questions</th>'
+    +'<th scope="col" class="num">Answered</th>'
+    +'<th scope="col" class="num">Correct</th>'
+    +'<th scope="col" class="num">Score</th></tr></thead><tbody>'
+    +rows+"</tbody></table>";
 }
-function yearSummaryHTML(list){
-  var chapters={},topics={};
-  list.forEach(function(p){
-    chapters[p.unit]=1;
-    var k=p.unit+"-"+p.topic;
-    topics[k]=(topics[k]||0)+1;
+function customReviewCardHTML(id,i){
+  var set=customSet,p=PYQS[id],chosen=set.answers[i];
+  var opts=p.options.map(function(o,oi){
+    var cls="opt",stateText="";
+    if(oi===p.answer){cls+=" correct";
+      stateText='<span class="visually-hidden"> (correct answer)</span>';}
+    else if(oi===chosen){cls+=" wrong";
+      stateText='<span class="visually-hidden"> (your answer, incorrect)</span>';}
+    return '<button type="button" class="'+cls+'" disabled><span class="letter">'
+      +"ABCD"[oi]+'</span><span>'+esc(o)+stateText+"</span></button>";
+  }).join("");
+  var verdict=p.quarantine?"Not scored"
+    :chosen==null?"Skipped"
+    :chosen===p.answer?"Correct":"Wrong";
+  var expl=cleanExplanation(p);
+  return '<article class="pyq-card"><div class="pyq-head">'
+    +'<span class="pyq-session">'+(i+1)+". "+esc(p.session)+" · Q"+p.qnum+"</span>"
+    +'<span class="row-note">'+esc(PYQ_KIND_LABEL[p.kind])+"</span>"
+    +'<span class="chip '+(verdict==="Correct"?"done":verdict==="Wrong"?"bandA":"pending")+'">'
+    +verdict+"</span></div>"
+    +'<p class="pyq-meta">Chapter '+p.unit+" · "+esc(p.micro.ut)+" › "
+    +esc(p.micro.tt)+(p.mapStatus===0?" › "+esc(p.micro.mt):" (topic-level)")
+    +" · "+esc(pyqProvText(p))+"</p>"
+    +(p.quarantine?'<div class="pyq-warn"><b>Not scored.</b> '+esc(p.quarantine)+"</div>":"")
+    +(p.passage?'<div class="pyq-passage"><span class="plabel">Passage</span>'
+      +esc(p.passage)+"</div>":"")
+    +'<p class="pyq-stem">'+esc(p.stem)+"</p>"
+    +'<div class="opts">'+opts+"</div>"
+    +'<div class="feedback show '+(chosen===p.answer&&!p.quarantine?"ok":"no")+'">'
+    +"<strong>"+(p.quarantine?"Keyed answer as stored: "
+      :chosen==null?"Skipped — the answer is "
+      :chosen===p.answer?"Correct. ":"Not quite — the answer is ")
+    +"ABCD"[p.answer]+". </strong>"+esc(p.options[p.answer])
+    +(expl?'<span class="expl-lbl">Why</span>'+esc(expl):"")
+    +"</div>"
+    +'<p class="bookmark-row"><button class="btn ghost" type="button" data-micro="'
+    +p.key+'">Study: '+esc(p.micro.mt)+"</button></p></article>";
+}
+function renderCustomResults(){
+  var set=customSet;if(!set)return;
+  var scored=0,correct=0,answered=0,skipped=0,notScored=0;
+  var byChapter={},byWhen={},byKind={};
+  var sessionsSeen={};
+  set.ids.forEach(function(id){sessionsSeen[PYQS[id].session]=1;});
+  var groupBySession=Object.keys(sessionsSeen).length<=6;
+  set.ids.forEach(function(id,i){
+    var p=PYQS[id],chosen=set.answers[i];
+    if(p.quarantine){notScored++;return;}
+    scored++;
+    if(chosen!=null)answered++;else skipped++;
+    var right=chosen===p.answer;
+    if(right)correct++;
+    var u=unitOf(p.unit);
+    var chKey="Chapter "+p.unit+(u?" · "+u.s:"");
+    var whenKey=groupBySession?p.session:sessionYear(p.session);
+    [[byChapter,chKey],[byWhen,whenKey],[byKind,PYQ_KIND_LABEL[p.kind]]]
+      .forEach(function(pair){
+        var g=pair[0][pair[1]]=pair[0][pair[1]]
+          ||{label:pair[1],total:0,answered:0,correct:0};
+        g.total++;if(chosen!=null)g.answered++;if(right)g.correct++;
+      });
   });
-  var top=Object.keys(topics).map(function(k){
-      var parts=k.split("-"),t=topicOf(Number(parts[0]),Number(parts[1]));
-      return {title:t?t.title:k,n:topics[k],unit:Number(parts[0])};
-    }).sort(function(a,b){return b.n-a.n;}).slice(0,3);
-  return '<div class="year-summary"><span><b>'+list.length+'</b> questions</span>'
-    +'<span><b>'+Object.keys(chapters).length+'</b> of 10 chapters covered</span>'
-    +'<span>Top topics: '+top.map(function(x){return esc(x.title)+' ('+x.n+', Ch '+x.unit+')';}).join(" · ")+'</span></div>';
-}
-function renderYearBank(){
-  showPYQMode("year");pyqHidePath=false;
-  var yearMap={};
-  PYQ_SESSIONS.forEach(function(s,i){
-    var y=sessionYear(s);
-    if(!yearMap[y])yearMap[y]={year:y,sessions:[]};
-    yearMap[y].sessions.push(i);
+  var pct=scored?Math.round(correct/scored*100):0;
+  var acc=answered?Math.round(correct/answered*100):0;
+  var wrongIds=set.ids.filter(function(id,i){
+    var p=PYQS[id];
+    return !p.quarantine&&set.answers[i]!==p.answer;
   });
-  var years=Object.keys(yearMap).map(function(y){return yearMap[y];})
-    .sort(function(a,b){return Number(b.year)-Number(a.year);});
-  years.forEach(function(y){
-    y.sessions.sort(function(a,b){
-      return sessionChrono(PYQ_SESSIONS[b])-sessionChrono(PYQ_SESSIONS[a]);});
+  var st=set.stats;
+  var notebookBits=[];
+  if(st.firstWrong)notebookBits.push(st.firstWrong
+    +" new wrong question"+(st.firstWrong===1?"":"s")
+    +" added to your wrong-question notebook");
+  if(st.fixed)notebookBits.push(st.fixed+" notebook question"
+    +(st.fixed===1?"":"s")+" fixed");
+  if(st.stillWrong)notebookBits.push(st.stillWrong+" still to fix");
+  var reviewIdx=set.ids.map(function(id,i){return i;}).filter(function(i){
+    if(set.reviewFilter!=="wrong")return true;
+    var p=PYQS[set.ids[i]];
+    return p.quarantine||set.answers[i]!==p.answer;
   });
-  var html=bankCrumbs(['<span aria-current="page">Year-wise bank</span>'])
-    +'<div class="sec-head" style="margin-top:22px"><h2>Years and papers</h2></div>';
-  years.forEach(function(y){
-    var list=PYQS.filter(function(p){return sessionYear(p.session)===y.year;});
-    html+='<h3>'+y.year+' · '+list.length+' questions</h3>'+yearSummaryHTML(list)
-      +'<div class="list-rows">'
-      +y.sessions.map(function(i){
-          var sl=PYQS.filter(function(p){return p.sessionIdx===i;});
-          var attempted=sl.filter(function(p){return state.pyqAttempts[p.idx]!=null;}).length;
-          return '<button class="row-item" type="button" data-bank-session="'+i+'">'
-            +'<span class="grow"><b>'+esc(PYQ_SESSIONS[i])+'</b><small>'+sl.length+' questions'
-            +(attempted?' · '+attempted+' attempted':"")+'</small></span>'
-            +'<span class="chips"><span class="chip">'+sl.length+' PYQs</span></span>'+chevHTML()+'</button>';
-        }).join("")+'</div>';
-  });
-  $("#pyqBank").innerHTML=html;
+  $("#practiceBody").innerHTML=
+    '<p><button class="link-btn" type="button" data-cp-action="exit">← Practise</button></p>'
+    +'<div class="cp-results"><div class="page-head"><h1>Set complete</h1>'
+    +"<p>"+esc(set.title)+" · "+esc(customCfgLabel(set.cfg))+"</p></div>"
+    +(set.autoSubmitted
+      ?'<p class="plain-note">Time ran out, so the set submitted itself. Unanswered questions count as skipped.</p>':"")
+    +'<p class="cp-score">'+correct+" / "+scored+" · "+pct+"%</p>"
+    +'<p class="result-count">'+answered+" answered · "+skipped+" skipped"
+    +(notScored?" · "+notScored+" not scored, excluded":"")
+    +" · accuracy on answered questions "+acc+"%"
+    +" · time "+fmtDuration(set.elapsedSec)
+    +(answered?" · about "+fmtDuration(set.elapsedSec/answered)+" per answered question":"")
+    +(set.timeLimitSec!=null?" of "+fmtDuration(set.timeLimitSec)+" allowed":"")
+    +".</p>"
+    +(notebookBits.length
+      ?'<p class="plain-note">'+esc(notebookBits.join(" · "))
+        +". First attempts count in your scores; reattempts never change them.</p>"
+      :"")
+    +'<div class="cp-nav">'
+    +(wrongIds.length
+      ?'<button class="btn" type="button" data-cp-action="reattempt-wrong">Reattempt '
+        +wrongIds.length+" wrong &amp; skipped</button>":"")
+    +'<button class="btn ghost" type="button" data-cp-action="new-set">New set, same choices</button>'
+    +'<button class="btn ghost" type="button" data-cp-action="reattempt-same">Reattempt this set</button>'
+    +'<button class="btn ghost" type="button" data-cp-action="builder">Change choices</button>'
+    +"</div>"
+    +customBreakdownHTML("By chapter",byChapter)
+    +customBreakdownHTML(groupBySession?"By paper":"By year",byWhen)
+    +customBreakdownHTML("By question type",byKind)
+    +'<div class="sec-head"><h2>Review</h2></div>'
+    +'<div class="band-filter" role="group" aria-label="Review filter">'
+    +'<button type="button" data-cp-action="review-all" aria-pressed="'
+    +(set.reviewFilter==="all")+'">All '+set.ids.length+"</button>"
+    +'<button type="button" data-cp-action="review-wrong" aria-pressed="'
+    +(set.reviewFilter==="wrong")+'">Wrong, skipped &amp; not scored ('
+    +(wrongIds.length+notScored)+")</button></div>"
+    +'<div class="cp-review">'
+    +(reviewIdx.length
+      ?reviewIdx.map(function(i){return customReviewCardHTML(set.ids[i],i);}).join("")
+      :'<div class="empty"><h2>Nothing to review here</h2><p>Every scored question in this set was answered correctly.</p></div>')
+    +"</div></div>";
 }
-function openYearBank(){renderYearBank();setHash("#pyqs/year");showView("pyqs");}
-function renderSessionBank(){
-  showPYQMode("session");pyqHidePath=true;
-  var list=PYQS.filter(function(p){return p.sessionIdx===bankSession;})
-    .sort(function(a,b){return a.qnum-b.qnum;});
-  var shown=list.slice(0,bankSessionLimit);
-  var html=bankCrumbs(['<button type="button" data-bank-mode="year">Year-wise bank</button>',
-      '<span aria-current="page">'+esc(PYQ_SESSIONS[bankSession])+'</span>'])
-    +'<div class="sec-head" style="margin-top:22px"><h2>'+esc(PYQ_SESSIONS[bankSession])+' paper</h2></div>'
-    +yearSummaryHTML(list)
-    +'<p class="plain-note">Full paper in question-number order. Chapter and topic appear after you attempt each question.</p>'
-    +'<div id="bankScoreBar">'+pyqScoreBarHTML()+'</div>'
-    +'<div class="pyq-list">'+shown.map(pyqCardHTML).join("")+'</div>';
-  if(list.length>shown.length)
-    html+='<div class="pyq-more-row"><button class="btn ghost" type="button" data-session-more="1">Show 25 more questions</button>'
-      +'<span class="result-count" style="margin:0">'+(list.length-shown.length)+' remaining</span></div>';
-  $("#pyqBank").innerHTML=html;
-}
-function openSessionBank(idx){
-  bankSession=Number(idx);bankSessionLimit=25;
-  renderSessionBank();
-  setHash("#pyqs/year/"+bankSession);
-  showView("pyqs");
-}
+/* Delegated actions for the builder and runner. */
+document.addEventListener("click",function(e){
+  var preset=e.target.closest("[data-cp-preset]");
+  if(preset){
+    var kind=preset.getAttribute("data-cp-preset");
+    if(kind==="mock")openCustomBuilder({yearMode:"paper",
+      session:String(customSessionsSorted()[0].idx),size:"full",
+      timed:true,feedback:"end",shuffle:false});
+    else if(kind==="sprint")openCustomBuilder({size:"25",timed:true,
+      feedback:"immediate"});
+    else if(kind==="chapter")openCustomBuilder({scopeChapters:true,
+      chapters:[],size:"25"});
+    else if(kind==="wrong")openCustomBuilder({attempt:"wrong",size:"25",
+      shuffle:false});
+    return;
+  }
+  if(e.target.closest("[data-cp-clear-scope]")){
+    openCustomBuilder({});return;
+  }
+  if(e.target.closest("[data-cp-reset]")){
+    openCustomBuilder({});return;
+  }
+  var opt=e.target.closest("[data-cp-opt]");
+  if(opt&&customSet&&!customSet.submitted&&!customSet.paused){
+    var set=customSet,oi=Number(opt.getAttribute("data-cp-opt"));
+    if(set.cfg.feedback==="immediate"){
+      if(set.answers[set.idx]!=null)return;
+      set.answers[set.idx]=oi;
+      set.recorded[set.idx]=true;
+      recordCustomAnswer(PYQS[set.ids[set.idx]],oi);
+      renderCustomQuestion(true);
+    }else{
+      set.answers[set.idx]=oi;
+      renderCustomQuestion(false);
+      var again=document.querySelector('[data-cp-opt="'+oi+'"]');
+      if(again)again.focus();
+    }
+    return;
+  }
+  var jump=e.target.closest("[data-cp-jump]");
+  if(jump&&customSet&&!customSet.submitted){
+    customSet.idx=Number(jump.getAttribute("data-cp-jump"));
+    renderCustomQuestion(false);
+    return;
+  }
+  var act=e.target.closest("[data-cp-action]");
+  if(!act)return;
+  var action=act.getAttribute("data-cp-action");
+  if(action==="exit"||action==="builder"){
+    stopCustomTimer();customSet=null;
+    goNav("practice");
+    if(action==="builder"){
+      setHash(customHash(),true);
+      var host=$("#customPractice");
+      if(host)host.scrollIntoView({block:"start"});
+    }
+    return;
+  }
+  if(!customSet)return;
+  var s=customSet;
+  if(action==="pause"){
+    s.paused=!s.paused;s.lastTick=Date.now();
+    if(!s.submitted)renderCustomQuestion(false);
+    return;
+  }
+  if(action==="prev"&&s.idx>0){s.idx--;renderCustomQuestion(false);return;}
+  if(action==="next"&&s.idx<s.ids.length-1){
+    s.idx++;renderCustomQuestion(false);return;}
+  if(action==="flag"){
+    s.flags[s.idx]=!s.flags[s.idx];renderCustomQuestion(false);return;}
+  if(action==="submit"){
+    var unanswered=s.ids.length-Object.keys(s.answers).length;
+    if(unanswered>0){
+      var box=$("#cpConfirm");
+      if(box){
+        box.innerHTML='<div class="cp-confirm"><p><b>'+unanswered
+          +" question"+(unanswered===1?" is":"s are")+" still unanswered.</b> "
+          +"Submitting counts them as skipped.</p>"
+          +'<button class="btn" type="button" data-cp-action="submit-anyway">Submit anyway</button> '
+          +'<button class="btn ghost" type="button" data-cp-action="keep-answering">Keep answering</button></div>';
+        box.scrollIntoView({block:"nearest"});
+        var first=box.querySelector("button");if(first)first.focus();
+      }
+      return;
+    }
+    submitCustomSet(false);return;
+  }
+  if(action==="submit-anyway"){submitCustomSet(false);return;}
+  if(action==="keep-answering"){
+    var cbox=$("#cpConfirm");if(cbox)cbox.innerHTML="";
+    return;
+  }
+  if(action==="review-all"){s.reviewFilter="all";renderCustomResults();return;}
+  if(action==="review-wrong"){s.reviewFilter="wrong";renderCustomResults();return;}
+  if(action==="reattempt-wrong"){
+    var wrong=s.ids.filter(function(id,i){
+      var p=PYQS[id];
+      return !p.quarantine&&s.answers[i]!==p.answer;
+    });
+    startCustomSet(wrong,"Reattempt — wrong and skipped",
+      Object.assign({},s.cfg,{timed:false,feedback:"immediate"}));
+    return;
+  }
+  if(action==="reattempt-same"){
+    startCustomSet(s.ids.slice(),"Reattempt — same set",s.cfg);
+    return;
+  }
+  if(action==="new-set"){
+    customCfg=Object.assign(customDefault(),s.cfg);
+    startCustomSet(null,"Custom practice",s.cfg);
+    return;
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(!customSet||customSet.submitted||customSet.paused)return;
+  if(!$("#view-practice").classList.contains("on"))return;
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  var map={"1":0,"2":1,"3":2,"4":3,a:0,b:1,c:2,d:3};
+  var oi=map[String(e.key).toLowerCase()];
+  if(oi==null)return;
+  var btn=document.querySelector('[data-cp-opt="'+oi+'"]');
+  if(btn&&!btn.disabled){e.preventDefault();btn.click();}
+});
 
 /* ================= Device-local store (settings, progress, daily plans) =================
    Saved in this browser's localStorage under one namespaced key, with an
    in-memory fallback if storage is unavailable. */
 var STORE_KEY="ugcnetpsychology.v1";
 var DEFAULT_SETTINGS={lessonsPerDay:1,pyqsPerDay:10,recall:true,practice:true,
-  minutesTarget:45,focusUnit:"all",priority:"bandA",verifiedOnly:true,
+  minutesTarget:45,focusUnit:"all",priority:"bandA",
   showBands:true,showPending:true,showPyqCounts:true,pyqBankDefault:"all",
   examDate:"",confidenceLevel:"",onboarded:false,lastExport:"",conceptsPerDay:3};
 var storageOK=true;
@@ -2332,14 +2908,15 @@ function sanitizeSettings(raw){
   if([1,2,3].indexOf(raw.lessonsPerDay)>-1)out.lessonsPerDay=raw.lessonsPerDay;
   if([5,10,15,20].indexOf(raw.pyqsPerDay)>-1)out.pyqsPerDay=raw.pyqsPerDay;
   if([3,5,8].indexOf(raw.conceptsPerDay)>-1)out.conceptsPerDay=raw.conceptsPerDay;
-  ["recall","practice","verifiedOnly","showBands","showPending","showPyqCounts"].forEach(function(k){
+  ["recall","practice","showBands","showPending","showPyqCounts"].forEach(function(k){
     if(typeof raw[k]==="boolean")out[k]=raw[k];
   });
   if(typeof raw.minutesTarget==="number"&&isFinite(raw.minutesTarget))
     out.minutesTarget=Math.min(180,Math.max(10,Math.round(raw.minutesTarget)));
   if(raw.focusUnit==="all"||/^(10|[1-9])$/.test(String(raw.focusUnit)))out.focusUnit=String(raw.focusUnit);
   if(["bandA","syllabus","weakest"].indexOf(raw.priority)>-1)out.priority=raw.priority;
-  if(["all","verified","tagged","wrong"].indexOf(raw.pyqBankDefault)>-1)out.pyqBankDefault=raw.pyqBankDefault;
+  if(["all","tagged","wrong"].indexOf(raw.pyqBankDefault)>-1)out.pyqBankDefault=raw.pyqBankDefault;
+  else if(raw.pyqBankDefault==="verified")out.pyqBankDefault="all"; /* legacy: all answers verified */
   if(typeof raw.examDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.examDate))out.examDate=raw.examDate;
   if(["starting","some","final"].indexOf(raw.confidenceLevel)>-1)out.confidenceLevel=raw.confidenceLevel;
   if(typeof raw.onboarded==="boolean")out.onboarded=raw.onboarded;
@@ -2542,8 +3119,7 @@ var state={completed:store.progress.completed,scores:store.progress.scores,
   pyqAttemptAt:store.progress.pyqAttemptAt||{},
   pyqReattempts:store.progress.pyqReattempts||{},
   coreDone:store.progress.coreDone||{},
-  cycle:store.progress.cycle||{},
-  pyqFilter:pyqFilterDefault()};
+  cycle:store.progress.cycle||{}};
 function byId(id){for(var i=0;i<LESSONS.length;i++)if(LESSONS[i].id===id)return LESSONS[i];return null;}
 /* Short, crisp display titles. A lesson's stored title keeps its
    subtitle ("Item Analysis: Difficulty, Discrimination, Distractors");
@@ -2940,9 +3516,10 @@ function fillPsyDeco(){
 }
 
 /* ================= Views ================= */
-var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",pyqs:"practice",progress:"progress",settings:"",about:"",privacy:"",terms:""};
-var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",pyqs:"PYQ bank — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
+var NAV_FOR={home:"home",chapters:"chapters",results:"chapters",lesson:"chapters",today:"home",dailypractice:"practice",recall:"revision",quicklearn:"revision",practice:"practice",revision:"revision",progress:"progress",settings:"",about:"",privacy:"",terms:""};
+var VIEW_TITLES={home:"UGC NET Psychology — Home",chapters:"Learn — UGC NET Psychology",today:"Today — UGC NET Psychology",dailypractice:"Practise today — UGC NET Psychology",recall:"Active Recall — UGC NET Psychology",quicklearn:"Quick distinctions — UGC NET Psychology",practice:"Practise — UGC NET Psychology",revision:"Revise — UGC NET Psychology",progress:"Progress — UGC NET Psychology",settings:"Study settings — UGC NET Psychology",about:"About — UGC NET Psychology",privacy:"Privacy — UGC NET Psychology",terms:"Terms — UGC NET Psychology",results:"Results — UGC NET Psychology",lesson:"Lesson — UGC NET Psychology"};
 function showView(name){
+  if(name!=="practice"&&typeof stopCustomTimer==="function")stopCustomTimer();
   if(!$("#view-"+name))name="home";
   clearToasts();
   if(VIEW_TITLES[name])document.title=VIEW_TITLES[name];
@@ -3278,7 +3855,7 @@ function renderBrowse(){
     if(b.kind==="topic"){
       var tl2=topicPYQs(b.unitId,b.topicId);
       var topicLevel=tl2.filter(function(p){return p.mapStatus!==0;}).length;
-      html+='<div class="bank-actions"><button class="btn ghost" type="button" data-bank-topicset="'+b.unitId+'-'+b.topicId+'">Topic PYQs ('+tl2.length+')</button>'
+      html+='<div class="bank-actions"><button class="btn ghost" type="button" data-practise-topic="'+b.unitId+'-'+b.topicId+'">Practise topic PYQs ('+tl2.length+' in this topic)</button>'
         +(topicLevel?'<span class="row-note">'+topicLevel+' mapped at topic level</span>':"")+'</div>';
     }
     html+='<div class="sec-head"><h2>Micro-topics</h2></div>'
@@ -3292,15 +3869,6 @@ function renderBrowse(){
     html+=emptyHTML("Nothing matches",hiddenPending
       ?"Some micro-topics are hidden by a Study settings display option."
       :"Try another how-often-asked group or a broader search.","View all chapters","home");
-  }
-  if(b.kind==="search"&&b.pyqMatches&&b.pyqMatches.length){
-    html+='<section class="search-pyqs"><div class="sec-head"><h2>PYQs mentioning this</h2>'
-      +'<span class="sub">'+b.pyqMatches.length+' questions</span></div>'
-      +'<div class="pyq-list">'+b.pyqMatches.slice(0,5).map(pyqCardHTML).join("")+"</div>"
-      +(b.pyqMatches.length>5
-        ?'<p style="margin-top:16px"><button class="btn ghost" type="button" data-pyq-search="'+esc(b.searchQ)+'">All '+b.pyqMatches.length+" matching PYQs</button></p>"
-        :"")
-      +"</section>";
   }
   $("#resultsBody").innerHTML=html;
 }
@@ -3351,15 +3919,11 @@ function doSearch(q,opts,sourceInput){
     var sb=b2.mt.toLowerCase().indexOf(qa)===0?0:(b2.mt.toLowerCase().indexOf(qa)>-1?1:2);
     return sa-sb||priorityScore(b2)-priorityScore(a)||a.mt.localeCompare(b2.mt);
   });
-  var pyqMatches=PYQS.filter(function(p){
-    return terms.every(function(t){return p.hay.indexOf(t)>-1;});
-  }).sort(function(a,b2){return b2.chrono-a.chrono||a.qnum-b2.qnum;});
   closeHeaderPanels();
   showBrowse({kind:"search",title:"Results for “"+q+"”",
-    sub:lessons.length+" lessons · "+micros.length+" micro-topics (core notes and theorists included) · "
-      +pyqMatches.length+" PYQs mention this.",
+    sub:lessons.length+" lessons · "+micros.length+" micro-topics (core notes and theorists included).",
     hashBase:"#search/"+encodeURIComponent(q),
-    band:opts&&opts.band,limit:opts&&opts.limit,searchQ:q,pyqMatches:pyqMatches,
+    band:opts&&opts.band,limit:opts&&opts.limit,searchQ:q,
     micros:micros,lessons:lessons});
 }
 function showUnit(n,opts){
@@ -3544,7 +4108,7 @@ function connectHTML(l){
     +'<div class="next-links">'
     +(next?'<button class="btn" type="button" data-lesson="'+next.id+'">Continue: '+esc(lessonShortTitle(next))+'</button>'
           :'<button class="btn" type="button" data-nav="today">Continue to today’s plan</button>')
-    +(m?'<button class="btn ghost" type="button" data-bank-topicset="'+m.u+"-"+m.t+'">Topic PYQs ('+topicCount+')</button>':"")
+    +(m?'<button class="btn ghost" type="button" data-practise-topic="'+m.u+"-"+m.t+'">Practise topic PYQs ('+topicCount+' in this topic)</button>':"")
     +'</div>'
     +conceptLinksHTML(l)
     +'<div class="related" id="related"><h3>Related lessons</h3>'
@@ -3571,7 +4135,7 @@ function chapterOpenerHTML(u){
     +(cont?'<button class="btn" type="button" data-continue="1">Continue: '+esc(lessonShortTitle(cont))+"</button>"
           :(first?'<button class="btn" type="button" data-lesson="'+first.id+'">'
             +(done?"Continue: ":"Start: ")+esc(lessonShortTitle(first))+"</button>":""))
-    +'<button class="btn ghost" type="button" data-bank-chapterset="'+u.n+'">Chapter PYQs ('+u.pyq+')</button>'
+    +'<button class="btn ghost" type="button" data-practise-chapter="'+u.n+'">Practise chapter PYQs ('+u.pyq+')</button>'
     +"</div></section>";
 }
 function continueHTML(){
@@ -3958,6 +4522,7 @@ function bindLesson(l){
    gate here instead of on the learn page. */
 function openLessonPractice(id){
   var l=byId(id);if(!l)return;
+  document.body.removeAttribute("data-cp-set");
   var cyc=cycleOf(l),info=cycleStageInfo(l,cyc);
   var unlocked=practiceUnlocked(l,cyc);
   setHash("#practice/"+id);
@@ -3979,7 +4544,7 @@ function openLessonPractice(id){
       +'<div class="cycle-action">'
       +'<button class="btn" type="button" data-lesson="'+l.id+'" data-scrollto="'+info.section+'">'
       +esc(info.key==="recall"?"Recall what you have learned":info.label)+"</button>"
-      +'<button class="btn ghost" type="button" data-nav="practice">PYQ bank and sets — open any time</button>'
+      +'<button class="btn ghost" type="button" data-nav="practice">Custom PYQ sets — open any time</button>'
       +"</div></div>";
     showView("practice");
     document.title="Practice — "+lessonShortTitle(l)+" — UGC NET Psychology";
@@ -4012,7 +4577,7 @@ function openLessonPractice(id){
     +'<button class="btn ghost" type="button" data-lesson="'+l.id+'">Open lesson</button></div>'
     +(x&&x.n?'<p class="row-note">'+x.n+" mapped PYQs all-time · "+(x.recent?x.recent+" in the last 5 papers":"none in the last 5 papers")
       +(x.last>=0?" · last asked "+esc(PYQ_SESSIONS[x.last]):"")+".</p>":"")
-    +pyqSectionHTML(l.microKey,5);
+    +pyqSectionHTML(l.microKey);
   showView("practice");
   document.title="Practice — "+lessonShortTitle(l)+" — UGC NET Psychology";
   bindLessonPractice(l);
@@ -4081,30 +4646,24 @@ function rowHTML(l,right,action,scroll){
    +'<span class="row-note">'+esc(right)+'</span>'+chevHTML()+'</button>';
 }
 var practiceLimit=10;
-function renderPractice(){
+function lessonPracticeSetsHTML(){
   var pool=accumulatedPracticePool();
   var inPool={};pool.forEach(function(x){inPool[x.l.id]=1;});
   var ordered=pool.map(function(x){return x.l;})
     .concat(LESSONS.filter(function(l){return !inPool[l.id];}));
   var shown=ordered.slice(0,practiceLimit);
-  $("#practiceBody").innerHTML='<p class="result-count">'+pool.length+' of '+LESSONS.length
+  return '<p class="result-count">'+pool.length+' of '+LESSONS.length
     +' micro-topics in your accumulated practice pool (Revision 1 done) · showing '
-    +shown.length+' lesson sets, pool topics first.</p>'
+    +shown.length+' lesson sets, pool topics first. Sets for topics that have '
+    +'not finished Revision 1 explain the gate instead of opening.</p>'
     +'<div class="list-rows">'+shown.map(function(l){
-    var s=state.scores[l.id],cyc=cycleOf(l),info=cycleStageInfo(l,cyc);
+    var sc=state.scores[l.id],cyc=cycleOf(l),info=cycleStageInfo(l,cyc);
     return rowHTML(l,info.label+" · "+l.quiz.length+" questions"
-      +(s!=null?" · best "+s+"/"+l.quiz.length:""),"Practise",
+      +(sc!=null?" · best "+sc+"/"+l.quiz.length:""),"Practise",
       practiceUnlocked(l,cyc)?"apply-step":info.section);
   }).join("")+'</div>'
     +(LESSONS.length>shown.length
       ?'<button class="btn ghost show-more" type="button" id="practiceMore">Show all '+LESSONS.length+' practice sets</button>':"");
-  var more=$("#practiceMore");
-  if(more)more.addEventListener("click",function(){
-    var firstNew=practiceLimit;
-    practiceLimit=LESSONS.length;renderPractice();setHash("#practice?all=1",true);
-    var rows=$$("#practiceBody .row-item");
-    if(rows[firstNew])rows[firstNew].focus();
-  });
 }
 function revisionList(){
   var items=Object.keys(state.revision).map(function(id){
@@ -4165,8 +4724,7 @@ function renderProgress(){
     +line("Topics learned",done.length+" of "+total)
     +line("Micro-topics started",startedMicroCount()+" of "+TOTAL_MICROS)
     +line("Average best practice score",pct==null?"—":pct+"%")
-    +line("Verified-answer score",ps.verAtt?ps.verCorr+" / "+ps.verAtt+" ("+Math.round(ps.verCorr/ps.verAtt*100)+"%)":"—")
-    +line("Stored-answer score",ps.bankAtt?ps.bankCorr+" / "+ps.bankAtt+" ("+Math.round(ps.bankCorr/ps.bankAtt*100)+"%)":"—")
+    +line("PYQ score",ps.attempted?ps.correct+" / "+ps.attempted+" ("+Math.round(ps.correct/ps.attempted*100)+"%)":"—")
     +line("PYQs attempted",ps.attempted+" of "+PYQS.length)
     +line("Revision queue",rev.length+" item"+(rev.length===1?"":"s"))
     +line("Wrong-question notebook",nb.length?toFix+" to fix · "+(nb.length-toFix)+" fixed":"empty")
@@ -4322,14 +4880,14 @@ function whyChosen(l,kind){
 }
 function selectDailyPYQs(lesson,nOverride){
   var n=nOverride||settings.pyqsPerDay;
-  var seedBase=todayKey()+"|"+(lesson?lesson.id:"core-notes")+"|"+n+"|"+(settings.verifiedOnly?"verified":"all")+"|"+settings.focusUnit+"|"+settings.priority;
-  function eligible(p){return !p.quarantine&&(!settings.verifiedOnly||p.prov>0);}
+  var seedBase=todayKey()+"|"+(lesson?lesson.id:"core-notes")+"|"+n+"|all|"+settings.focusUnit+"|"+settings.priority;
+  function eligible(p){return !p.quarantine;}
   var tiers=lesson?[
     {name:"micro",list:PYQS.filter(function(p){return eligible(p)&&p.key===lesson.microKey;})},
     {name:"unit",list:PYQS.filter(function(p){return eligible(p)&&p.unit===lesson.unit&&p.key!==lesson.microKey;})},
     {name:"bank",list:PYQS.filter(function(p){return eligible(p)&&p.unit!==lesson.unit;})}
   ]:[{name:"bank",list:PYQS.filter(eligible)}];
-  var picked=[],comp={micro:0,unit:0,bank:0,verified:0,alreadyAttempted:0};
+  var picked=[],comp={micro:0,unit:0,bank:0,alreadyAttempted:0};
   tiers.forEach(function(tier){
     if(picked.length>=n)return;
     var fresh=tier.list.filter(function(p){return state.pyqAttempts[p.idx]==null;});
@@ -4338,23 +4896,15 @@ function selectDailyPYQs(lesson,nOverride){
       .concat(seededShuffle(seen,seedBase+"|"+tier.name+"|seen"));
     ordered.slice(0,n-picked.length).forEach(function(p){
       picked.push(p.idx);comp[tier.name]++;
-      if(p.prov>0)comp.verified++;
       if(state.pyqAttempts[p.idx]!=null)comp.alreadyAttempted++;
     });
   });
-  var note;
-  if(settings.verifiedOnly){
-    note="Verified answers only: drawn from the 597 checked scored questions (June 2024–June 2026), mapped like the rest of the bank — "
-      +(lesson&&comp.micro?comp.micro+" from “"+lesson.micro+"”, ":"")
-      +(lesson&&comp.unit?comp.unit+" from Chapter "+lesson.unit+", ":"")
-      +(comp.bank?comp.bank+" from the wider bank":"").replace(/, $/,"")+".";
-  }else{
-    var parts=[];
-    if(lesson&&comp.micro)parts.push(comp.micro+" mapped to “"+lesson.micro+"”");
-    if(lesson&&comp.unit)parts.push(comp.unit+" topped up from Chapter "+lesson.unit);
-    if(comp.bank)parts.push(comp.bank+" from the wider bank");
-    note=picked.length+" PYQs: "+parts.join(", ")+". These count in the stored-answer score; questions with errors are excluded.";
-  }
+  var parts=[];
+  if(lesson&&comp.micro)parts.push(comp.micro+" mapped to “"+lesson.micro+"”");
+  if(lesson&&comp.unit)parts.push(comp.unit+" topped up from Chapter "+lesson.unit);
+  if(comp.bank)parts.push(comp.bank+" from the wider bank");
+  var note=picked.length+" PYQs: "+parts.join(", ")
+    +". All answers verified by Ankit; flawed questions are excluded and not scored.";
   if(comp.alreadyAttempted)
     note+=" "+comp.alreadyAttempted+" already attempted.";
   return {ids:picked,note:note,comp:comp};
@@ -4948,7 +5498,6 @@ function renderAdmin(){
   var bandALessons=LESSONS.filter(function(l){return l.band==="A";}).length;
   var bandAMicros=MICRO_INDEX.filter(function(m){return m.band==="A";}).length;
   var linkedMicros=Object.keys(PYQ_BY_MICRO).length;
-  var verified=PYQS.filter(function(p){return p.prov>0;}).length;
   var proseBad=validateProseCounts();
   var html='<p class="plain-note">The default plan needs no setup. Change only your minutes or exam date here; '
     +'everything else is under “More settings”. '
@@ -4977,18 +5526,14 @@ function renderAdmin(){
       selectControl("priority",[["bandA","Most-asked first (recent papers weighted)"],["syllabus","Chapter order"],["weakest","Weakest first"]],"Priority mode"))
     +settingRow("recall","Recall step","3 prompts per lesson in Today.",toggleControl("recall","Recall step"))
     +settingRow("practice","Practice step","Lesson practice in Today once a revision unlocks it.",toggleControl("practice","Practice step"))
-    +settingRow("verifiedOnly","Verified answers only","On: Today’s PYQs come from the 597 checked scored answers (June 2024–June 2026). Off: the full mapped bank.",
-      toggleControl("verifiedOnly","Verified answers only"))
     +settingRow("showBands","How-often-asked labels","“Asked 8+ times” labels on lists.",toggleControl("showBands","How-often-asked labels"))
     +settingRow("showPyqCounts","PYQ counts","PYQ counts on how-often-asked labels.",toggleControl("showPyqCounts","PYQ counts"))
-    +settingRow("pyqBankDefault","PYQ bank default","When the bank opens or filters clear.",
-      selectControl("pyqBankDefault",[["all","All PYQs"],["verified","Verified answers only"],["tagged","Mapped to a micro-topic only"],["wrong","Wrong first attempt — notebook"]],"Default PYQ filter"))
     +'</details></section>'
     +'<details class="more-settings"><summary>Content counts</summary>'
     +'<div class="summary-list">'
     +'<div class="sum-line"><span>Structure</span><b>'+UNITS.length+' chapters · '+TOTAL_TOPICS+' topics · '+TOTAL_MICROS+' micro-topics</b></div>'
     +'<div class="sum-line"><span>Lessons</span><b>'+LESSONS.length+' written · asked 8+ times '+bandALessons+' of '+bandAMicros+'</b></div>'
-    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · '+verified+' with checked answers · '+PYQ_QUARANTINED+' not scored</b></div>'
+    +'<div class="sum-line"><span>PYQs</span><b>'+PYQS.length.toLocaleString("en-IN")+' loaded · '+PYQ_TAGGED.toLocaleString("en-IN")+' mapped to '+linkedMicros+' micro-topics · '+PYQ_PROVISIONAL+' topic-level · all answers verified by Ankit · '+(PYQS.length-PYQ_QUARANTINED).toLocaleString("en-IN")+' scored · '+PYQ_QUARANTINED+' not scored</b></div>'
     +'<div class="sum-line"><span>Count check</span><b>'+(proseBad.length
       ?proseBad.length+' prose count mismatch(es): '+esc(proseBad.join("; "))
       :'All lesson prose counts match computed PYQ counts ('+LESSONS.length+' lessons)')+'</b></div>'
@@ -5000,7 +5545,7 @@ function renderAdmin(){
     +'</div>'
     +'<p class="row-note">553 lessons — one for every micro-topic — 118 topic introductions, core notes for all 553 micro-topics. '
     +'91 PYQs are mapped at topic level. '
-    +'Answers before June 2024 are not verified and count only in the stored-answer score. '
+    +'All PYQ answers have been verified by Ankit; official keys are kept and flawed questions are not scored, with explanations carrying the correction. '
     +'Content is under review — please report errors you spot.</p>'
     +'</details>'
     +'<section class="admin-card" style="margin-top:20px" aria-labelledby="adminDataH"><h2 id="adminDataH">Backup and reset</h2>'
@@ -5034,17 +5579,12 @@ function onSettingChange(key,value){
   settings[key]=value;
   saveStore();
   applyDisplaySettings();
-  var dailyKeys=["lessonsPerDay","conceptsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","verifiedOnly","examDate","confidenceLevel","minutesTarget"];
+  var dailyKeys=["lessonsPerDay","conceptsPerDay","pyqsPerDay","recall","practice","focusUnit","priority","examDate","confidenceLevel","minutesTarget"];
   if(key==="confidenceLevel"&&value==="final")settings.priority="weakest";
   if(dailyKeys.indexOf(key)>-1){
     regenerateToday();
     
     adminFeedback("Saved · "+savedStamp()+" · today’s plan updated.");
-  }else if(key==="pyqBankDefault"){
-    state.pyqFilter.scope=value;
-    state.pyqFilter.limit=10;
-    if($("#view-pyqs").classList.contains("on"))renderPYQs();
-    adminFeedback("Saved · "+savedStamp());
   }else{
     renderHome();
     if(currentBrowse)renderBrowse();
@@ -5081,7 +5621,7 @@ function validateImport(parsed){
   if(st.pyqBankDefault!=null&&["all","verified","tagged","wrong"].indexOf(st.pyqBankDefault)<0)return "the PYQ filter setting is not recognised";
   if(st.focusUnit!=null&&st.focusUnit!=="all"&&!/^(10|[1-9])$/.test(String(st.focusUnit)))return "the focus unit is not recognised";
   if(st.minutesTarget!=null&&(typeof st.minutesTarget!=="number"||st.minutesTarget<10||st.minutesTarget>180))return "the minutes target must be between 10 and 180";
-  var boolKeys=["recall","practice","verifiedOnly","showBands","showPending","showPyqCounts"];
+  var boolKeys=["recall","practice","showBands","showPending","showPyqCounts"];
   for(var i=0;i<boolKeys.length;i++)
     if(st[boolKeys[i]]!=null&&typeof st[boolKeys[i]]!=="boolean")return "one on/off setting is not recognised";
   if(parsed.progress!=null&&!isPlainObj(parsed.progress))return "progress is missing or damaged";
@@ -5127,7 +5667,6 @@ function importAdminJSON(file){
     state.revisionDone=progress.revisionDone;state.recallSession=progress.recallSession;
     state.cycle=progress.cycle||{};
     store.days=sanitizeDays(parsed.days);
-    state.pyqFilter=pyqFilterDefault();
     saveStore();
     applyDisplaySettings();
     if(store.days[todayKey()])regenerateToday();else ensureTodayPlan();
@@ -5153,7 +5692,7 @@ function adminConfirm(kind,trigger){
   if(!box)return;
   var text=kind==="reset-progress"
     ?"Reset all progress on this device? Completed lessons and core notes, quiz scores, confidence, revision queue, PYQ attempts and reattempts, daily plans and streak will be cleared. Your settings stay."
-    :"Restore default settings? Daily-task, display and PYQ-bank settings return to their defaults and today's plan regenerates. Your progress stays.";
+    :"Restore default settings? Daily-task, display and practice settings return to their defaults and today's plan regenerates. Your progress stays.";
   box.innerHTML='<div class="confirm-box" role="alertdialog" aria-label="Confirm" aria-describedby="adminConfirmText">'
     +'<p id="adminConfirmText">'+esc(text)+'</p>'
     +'<div class="data-tools" style="margin:0">'
@@ -5180,7 +5719,6 @@ function doAdminConfirm(kind){
     state.bookmarks={};state.reading=null;state.recallLog={};
     state.revisionDone={};state.recallSession=null;state.cycle={};
     store.days={};
-    state.pyqFilter=pyqFilterDefault();
     saveStore();
     ensureTodayPlan();
     
@@ -5192,7 +5730,6 @@ function doAdminConfirm(kind){
     settings=cloneJSON(DEFAULT_SETTINGS);
     saveStore();
     applyDisplaySettings();
-    state.pyqFilter.scope=settings.pyqBankDefault;
     regenerateToday();
     renderHome();
     renderAdmin();
@@ -5225,14 +5762,6 @@ function setHash(h,replace){
   try{ if(replace)history.replaceState(null,"",h); else history.pushState(null,"",h); }
   catch(e){ try{location.hash=h;}catch(e2){} }
 }
-function pyqHash(){
-  var f=state.pyqFilter,parts=[];
-  ["q","unit","topic","micro","band","session","kind","scope","sort","limit"].forEach(function(k){
-    var v=f[k],d=pyqFilterDefault()[k];
-    if(v!=null&&String(v)!==""&&String(v)!==String(d))parts.push(k+"="+encodeURIComponent(v));
-  });
-  return "#pyqs/all"+(parts.length?"?"+parts.join("&"):"");
-}
 function routeFromHash(){
   var h=location.hash.replace(/^#/,"");
   if(!h)return false;
@@ -5252,9 +5781,7 @@ function routeFromHash(){
         if(!pair)return;var kv=pair.split("=");
         fq[kv[0]]=safeDecode(kv.slice(1).join("=")||"");
       });
-      var fids=fq.ids?fq.ids.split(",").map(Number).filter(function(i){
-        return PYQS[i];}):null;
-      openFormatPractice(fq.format,fq.scope,Number(fq.size),fids);
+      openFormatPractice(fq.format,fq.scope,Number(fq.size));
       return true;
     }
     if(head==="active-recall"||head==="recall"){
@@ -5264,6 +5791,23 @@ function routeFromHash(){
     if(head==="paper-1"||head==="paper1"){goNav("home");try{history.replaceState(null,"","#learn");}catch(e){}return true;}
     if(head==="paper-2"||head==="paper2"){goNav("chapters");return true;}
     if(head==="coverage"){goNav("settings");return true;}
+    if(head==="practice"&&parts[1]==="custom"){
+      applyCustomQuery(query);
+      goNav("practice");
+      setHash(customHash(),true);
+      var chost=$("#customPractice");
+      if(chost)chost.scrollIntoView({block:"start"});
+      return true;
+    }
+    if(head==="practice"&&parts[1]==="custom-set"){
+      /* A started set lives only in this session; a refresh or shared
+         link lands back on the builder rather than a question list. */
+      goNav("practice");
+      setHash(customHash(),true);
+      var bhost=$("#customPractice");
+      if(bhost)bhost.scrollIntoView({block:"start"});
+      return true;
+    }
     if(head==="practice"&&parts[1]&&byId(parts[1])){openLessonPractice(parts[1]);return true;}
     if(head==="practice"||head==="revision"){
       var showAll=/(?:^|&)all=1(?:&|$)/.test(query);
@@ -5278,31 +5822,46 @@ function routeFromHash(){
     if(head==="sources"){goNav("home");try{history.replaceState(null,"","#learn");}catch(e){}return true;}
     if(head==="learn"||head==="home"){goNav("home");return true;}
     if(head==="pyqs"){
+      /* The question bank is not browsable. Every old bank link lands
+         in the custom practice builder, prefilled with what it asked
+         for, and questions appear only inside a started set. */
+      var preset={};
       if(parts[1]==="topic"){
         var ch=parts[2]!=null?Number(parts[2]):null;
         var tp=parts[3]!=null?Number(parts[3]):null;
-        if(ch!=null&&!unitOf(ch))ch=null;
-        if(ch==null||tp==null||!topicOf(ch,tp))tp=null;
-        bankChapter=ch;bankTopic=tp;renderTopicBank();showView("pyqs");return true;
-      }
-      if(parts[1]==="year"){
+        if(ch!=null&&unitOf(ch)&&tp!=null&&topicOf(ch,tp))preset.topic=ch+"-"+tp;
+        else if(ch!=null&&unitOf(ch))preset.chapters=[ch];
+        else preset.scopeChapters=true;
+      }else if(parts[1]==="year"){
         if(parts[2]!=null&&PYQ_SESSIONS[Number(parts[2])]!=null){
-          bankSession=Number(parts[2]);bankSessionLimit=25;
-          renderSessionBank();showView("pyqs");return true;
+          preset={yearMode:"paper",session:String(Number(parts[2])),
+            size:"full",timed:true,feedback:"end",shuffle:false};
+        }else preset={yearMode:"years"};
+      }else{
+        var pf={};
+        query.split("&").forEach(function(pair){
+          if(!pair)return;var kv=pair.split("=");
+          pf[kv[0]]=safeDecode(kv.slice(1).join("=")||"");
+        });
+        if(pf.micro&&MICRO_BY_KEY[pf.micro])preset.micro=pf.micro;
+        else if(pf.unit&&pf.unit!=="all"&&pf.topic&&pf.topic!=="all"
+            &&topicOf(Number(pf.unit),Number(pf.topic)))
+          preset.topic=pf.unit+"-"+pf.topic;
+        else if(pf.unit&&pf.unit!=="all"&&unitOf(Number(pf.unit)))
+          preset.chapters=[Number(pf.unit)];
+        if(pf.session&&pf.session!=="all"&&PYQ_SESSIONS[Number(pf.session)]!=null){
+          preset.yearMode="paper";preset.session=String(Number(pf.session));
         }
-        renderYearBank();showView("pyqs");return true;
+        if(pf.kind&&pf.kind!=="all"&&PYQ_KINDS.indexOf(pf.kind)>-1)
+          preset.kind=pf.kind;
+        if(pf.band&&["A","B","C","D"].indexOf(pf.band)>-1)preset.band=pf.band;
+        /* Legacy scope=verified links open the builder unfiltered: all answers are verified. */
+        if(pf.scope==="tagged")preset.tagged=true;
+        if(pf.scope==="wrong"){preset.attempt="wrong";preset.shuffle=false;}
+        if(pf.q)preset.q=pf.q;
       }
-      if(parts[1]!=="all"&&!query){renderPYQHub();showView("pyqs");return true;}
-      state.pyqFilter=pyqFilterDefault();
-      query.split("&").forEach(function(pair){
-        if(!pair)return;var kv=pair.split("="),k=kv[0],v=safeDecode(kv.slice(1).join("=")||"");
-        if(["q","unit","topic","micro","band","session","kind","scope","sort"].indexOf(k)>-1)state.pyqFilter[k]=v;
-        if(k==="limit"){
-          var lim=Number(v);
-          if(lim>=10&&lim<=500)state.pyqFilter.limit=Math.floor(lim/10)*10;
-        }
-      });
-      pyqBankOpened=true;renderPYQs();showView("pyqs");return true;
+      openCustomBuilder(preset);
+      return true;
     }
     var browseOpts={};
     query.split("&").forEach(function(pair){
@@ -5340,15 +5899,15 @@ function routeFromHash(){
 window.addEventListener("hashchange",function(){routeFromHash();});
 window.addEventListener("popstate",function(){routeFromHash();});
 
-var pyqBankOpened=false;
 function openPracticeTab(tab){
   goNav("practice");
   practiceModeAction(tab);
 }
 function goNav(name){
   if(name==="paper2")name="chapters";
+  if(name==="pyqs"){openCustomBuilder({});return;}
   if(!$("#view-"+name))name="home";
-  var navHash=name==="home"?"#learn":name==="pyqs"?"#pyqs"
+  var navHash=name==="home"?"#learn"
     :name==="dailypractice"?"#daily-practice":name==="recall"?"#active-recall"
     :name==="quicklearn"?"#quick-learn"
     :name==="today"?"#daily-learning":name==="chapters"?"#chapters"
@@ -5362,7 +5921,6 @@ function goNav(name){
   if(name==="settings")renderAdmin();
   if(name==="practice")renderPractice();
   if(name==="revision")renderRevision();
-  if(name==="pyqs"){renderPYQHub();}
   if(name==="progress")renderProgress();
   if(name==="home")renderHome();
   if(name==="chapters")renderChapters();
@@ -5527,7 +6085,7 @@ function pyqMappingHTML(x){
  var d=masteryData();
  if(!x||x.n===0){
     return "<p>No PYQs are mapped to this micro-topic yet (importance 1/5 by mapped evidence). "
-    +"Its topic set in the topic-wise bank is the closest practice.</p>";
+    +"Its topic set is the closest practice.</p>";
  }
  var sessions=Object.keys(x.years).sort(function(a,b){
    return sessionChrono(a)-sessionChrono(b);});
@@ -5587,44 +6145,23 @@ document.addEventListener("click",function(e){
   var pyqOpt=e.target.closest("[data-pyq-opt]");
   if(pyqOpt&&!pyqOpt.disabled){var pp=pyqOpt.getAttribute("data-pyq-opt").split(":");
     answerPYQ(Number(pp[0]),Number(pp[1]),pyqOpt.closest("[data-pyq-card]"));return;}
-  var pyqAll=e.target.closest("[data-pyq-all]");
-  if(pyqAll){openPYQBankForMicro(pyqAll.getAttribute("data-pyq-all"));return;}
-  var pyqUnitBtn=e.target.closest("[data-pyq-unit]");
-  if(pyqUnitBtn){openPYQBank({unit:pyqUnitBtn.getAttribute("data-pyq-unit")});return;}
-  var pyqTopicBtn=e.target.closest("[data-pyq-topic]");
-  if(pyqTopicBtn&&pyqTopicBtn.getAttribute("data-pyq-topic")){
-    var ptp=pyqTopicBtn.getAttribute("data-pyq-topic").split("-");
-    openPYQBank({unit:ptp[0],topic:ptp[1]});return;
-  }
-  var bankMode=e.target.closest("[data-bank-mode]");
-  if(bankMode){
-    var bm=bankMode.getAttribute("data-bank-mode");
-    if(bm==="topic")openTopicBank(null,null);
-    else if(bm==="year")openYearBank();
-    else if(bm==="all")openPYQBank(null);
-    else openPYQHub();
+  var practiseMicro=e.target.closest("[data-practise-micro]");
+  if(practiseMicro){
+    var pmKey=practiseMicro.getAttribute("data-practise-micro");
+    var pmN=pyqCountFor(pmKey);
+    openCustomBuilder({micro:pmKey,size:pmN<=100?"full":"50"});
     return;
   }
-  var bankChapterBtn=e.target.closest("[data-bank-chapter]");
-  if(bankChapterBtn){openTopicBank(Number(bankChapterBtn.getAttribute("data-bank-chapter")),null);return;}
-  var bankTopicBtn=e.target.closest("[data-bank-topic]");
-  if(bankTopicBtn){
-    var btp=bankTopicBtn.getAttribute("data-bank-topic").split("-");
-    openTopicBank(Number(btp[0]),Number(btp[1]));return;
+  var practiseTopic=e.target.closest("[data-practise-topic]");
+  if(practiseTopic&&practiseTopic.getAttribute("data-practise-topic")){
+    openCustomBuilder({topic:practiseTopic.getAttribute("data-practise-topic")});
+    return;
   }
-  var bankMicroBtn=e.target.closest("[data-bank-micro]");
-  if(bankMicroBtn&&!bankMicroBtn.disabled){openPYQBankForMicro(bankMicroBtn.getAttribute("data-bank-micro"));return;}
-  var bankTopicSet=e.target.closest("[data-bank-topicset]");
-  if(bankTopicSet){
-    var bts=bankTopicSet.getAttribute("data-bank-topicset").split("-");
-    openPYQBank({unit:bts[0],topic:bts[1]});return;
+  var practiseChapter=e.target.closest("[data-practise-chapter]");
+  if(practiseChapter&&practiseChapter.getAttribute("data-practise-chapter")){
+    openCustomBuilder({chapters:[Number(practiseChapter.getAttribute("data-practise-chapter"))]});
+    return;
   }
-  var bankChapterSet=e.target.closest("[data-bank-chapterset]");
-  if(bankChapterSet){openPYQBank({unit:bankChapterSet.getAttribute("data-bank-chapterset")});return;}
-  var bankSessionBtn=e.target.closest("[data-bank-session]");
-  if(bankSessionBtn){openSessionBank(Number(bankSessionBtn.getAttribute("data-bank-session")));return;}
-  var sessionMore=e.target.closest("[data-session-more]");
-  if(sessionMore){bankSessionLimit+=25;renderSessionBank();return;}
   var micro=e.target.closest("[data-micro]");
   if(micro){e.preventDefault();openMicro(micro.getAttribute("data-micro"));return;}
   var topic=e.target.closest("[data-topic]");
@@ -5719,8 +6256,6 @@ document.addEventListener("click",function(e){
   }
   var adminConfirmBtn=e.target.closest("[data-admin-confirm]");
   if(adminConfirmBtn){doAdminConfirm(adminConfirmBtn.getAttribute("data-admin-confirm"));return;}
-  var pyqVerified=e.target.closest("[data-pyq-verified]");
-  if(pyqVerified){openPYQBank({scope:"verified"});return;}
   var coreStudiedBtn=e.target.closest("[data-core-studied]");
   if(coreStudiedBtn){
     markCoreStudied(coreStudiedBtn.getAttribute("data-core-studied"),true);
@@ -5738,11 +6273,11 @@ document.addEventListener("click",function(e){
   }
   var formatScopeBtn=e.target.closest("[data-format-scope]");
   if(formatScopeBtn){
-    openFormatPractice("mixed",formatScopeBtn.getAttribute("data-format-scope"),10,null);
+    openFormatPractice("mixed",formatScopeBtn.getAttribute("data-format-scope"),25);
     return;
   }
   var pyqWrong=e.target.closest("[data-pyq-wrong]");
-  if(pyqWrong){openPYQBank({scope:"wrong"});return;}
+  if(pyqWrong){openCustomBuilder({attempt:"wrong",shuffle:false});return;}
   var pyqRe=e.target.closest("[data-pyq-reattempt]");
   if(pyqRe){
     var reIdx=Number(pyqRe.getAttribute("data-pyq-reattempt"));
@@ -5771,8 +6306,6 @@ document.addEventListener("click",function(e){
   }
   var cont=e.target.closest("[data-continue]");
   if(cont&&state.reading){e.preventDefault();openLesson(state.reading.lessonId,state.reading.section);return;}
-  var pyqSearch=e.target.closest("[data-pyq-search]");
-  if(pyqSearch){openPYQBank({q:pyqSearch.getAttribute("data-pyq-search")});return;}
   var tr=e.target.closest("[data-try]");
   if(tr){doSearch(tr.getAttribute("data-try"));return;}
 });
@@ -5836,65 +6369,6 @@ document.addEventListener("change",function(e){
     onSettingChange(key,value);
   }
 });
-/* PYQ bank filter controls (static elements, bound once) */
-function pyqFilterChanged(cascade){
-  state.pyqFilter.limit=10;
-  if(cascade)renderPYQFilters();
-  renderPYQList();
-  setHash(pyqHash(),true);
-}
-$("#pyqSearch").addEventListener("input",function(){
-  state.pyqFilter.q=this.value;pyqFilterChanged(false);
-});
-$("#pyqUnit").addEventListener("change",function(){
-  state.pyqFilter.unit=this.value;state.pyqFilter.topic="all";state.pyqFilter.micro="all";
-  pyqFilterChanged(true);
-});
-$("#pyqTopic").addEventListener("change",function(){
-  state.pyqFilter.topic=this.value;state.pyqFilter.micro="all";pyqFilterChanged(true);
-});
-$("#pyqMicro").addEventListener("change",function(){
-  state.pyqFilter.micro=this.value;pyqFilterChanged(false);
-});
-$("#pyqBand").addEventListener("change",function(){
-  state.pyqFilter.band=this.value;pyqFilterChanged(false);
-});
-$("#pyqSession").addEventListener("change",function(){
-  state.pyqFilter.session=this.value;pyqFilterChanged(false);
-});
-$("#pyqKind").addEventListener("change",function(){
-  state.pyqFilter.kind=this.value;pyqFilterChanged(false);
-});
-$("#pyqSort").addEventListener("change",function(){
-  state.pyqFilter.sort=this.value;pyqFilterChanged(false);
-});
-$("#pyqScope").addEventListener("change",function(){
-  state.pyqFilter.scope=this.value;pyqFilterChanged(false);
-});
-$("#pyqClear").addEventListener("click",function(){
-  state.pyqFilter=pyqFilterDefault();renderPYQs();setHash(pyqHash(),true);
-});
-var pyqResetArmed=false,pyqResetTimer=null;
-$("#pyqReset").addEventListener("click",function(){
-  var btn=this;
-  if(!pyqResetArmed){
-    pyqResetArmed=true;
-    btn.textContent="Confirm reset of PYQ attempts";
-    $("#pyqResetStatus").textContent="Press Confirm reset of PYQ attempts again within 6 seconds.";
-    pyqResetTimer=setTimeout(function(){
-      pyqResetArmed=false;btn.textContent="Reset PYQ attempts";
-      $("#pyqResetStatus").textContent="Reset cancelled.";
-    },6000);
-    return;
-  }
-  clearTimeout(pyqResetTimer);
-  pyqResetArmed=false;btn.disabled=true;
-  state.pyqAttempts={};state.pyqAttemptAt={};state.pyqReattempts={};saveStore();renderPYQList();
-  btn.textContent="Reset PYQ attempts";btn.disabled=false;
-  $("#pyqResetStatus").textContent="PYQ attempts reset.";
-  showToast("PYQ attempts reset.",{key:"pyq-reset"});
-});
-
 /* ================= Master-plan architecture layer =================
    Philosophy: Understand -> Retrieve -> Apply -> Interleave -> Space -> Master.
    Journeys: Daily Learning (Today), Daily Practice, Quick Learn, Active Recall,
@@ -6182,163 +6656,37 @@ function rateRecall(result){
     {key:"recall-rated"});
   renderActiveRecall();
 }
-/* ---- Format practice: statement sets and match-the-following ----
-   Real bank questions only, never generated ones. Selection prefers
-   unattempted questions, then wrong-first questions still to fix,
-   then wrong-first questions already fixed; within a tier, recent
-   papers (last 5) come before older ones, newest first. Questions
-   already correct on first attempt are not re-served. Unattempted
-   questions count in the scores exactly as bank attempts; wrong-first
-   questions render as notebook reattempts, so the first attempt and
-   the scores never change. No new saved state. */
-var FORMAT_KINDS={"statement-set":["statement-set"],"match":["match"],
-  "mixed":["statement-set","match"]};
-var FORMAT_LABELS={"statement-set":"Statement sets","match":"Match the following",
-  "mixed":"Mixed formats"};
-var formatState={format:"mixed",scope:"all",size:10,ids:[]};
-function drawFormatIds(format,scope,size){
-  var kinds=FORMAT_KINDS[format]||FORMAT_KINDS.mixed;
-  var pool=PYQS.filter(function(p){
-    if(p.quarantine||kinds.indexOf(p.kind)<0)return false;
-    if(scope&&scope.indexOf("unit:")===0&&p.unit!==Number(scope.slice(5)))return false;
-    if(scope&&scope.indexOf("topic:")===0){
-      var tp=scope.slice(6).split("-");
-      if(p.unit!==Number(tp[0])||p.topic!==Number(tp[1]))return false;
-    }
-    if(state.pyqAttempts[p.idx]!=null&&state.pyqAttempts[p.idx]===p.answer)
-      return false;
-    return true;
-  });
-  function tier(p){
-    if(state.pyqAttempts[p.idx]==null)return 0;
-    return pyqFixed(p)?2:1;
-  }
-  pool.sort(function(a,b){
-    return tier(a)-tier(b)||b.chrono-a.chrono||a.qnum-b.qnum||a.idx-b.idx;
-  });
-  return pool.slice(0,size||10).map(function(p){return p.idx;});
-}
-function formatScopeLabel(scope){
-  if(scope&&scope.indexOf("unit:")===0)return "Chapter "+scope.slice(5);
-  if(scope&&scope.indexOf("topic:")===0){
-    var tp=scope.slice(6).split("-"),t=topicOf(Number(tp[0]),Number(tp[1]));
-    return t?("Chapter "+tp[0]+" · "+t.title):"this topic";
-  }
-  return "all chapters";
-}
-function formatHash(){
-  return "#formats?format="+encodeURIComponent(formatState.format)
-    +"&scope="+encodeURIComponent(formatState.scope)
-    +"&size="+formatState.size
-    +(formatState.ids.length?"&ids="+formatState.ids.join(","):"");
-}
-function formatScoreText(){
-  var ids=formatState.ids,att=0,corr=0,fixed=0,toFix=0;
-  ids.forEach(function(i){
-    var p=PYQS[i];if(!p)return;
-    if(state.pyqAttempts[i]!=null){
-      att++;if(state.pyqAttempts[i]===p.answer)corr++;
-      else if(pyqFixed(p))fixed++;else toFix++;
-    }
-  });
-  return ids.length+" questions · "+att+" attempted · "+corr
-    +" correct first time"+(fixed?" · "+fixed+" fixed on reattempt":"")
-    +(toFix?" · "+toFix+" in your wrong-question notebook":"")+".";
-}
-function updateFormatScore(){
-  var el=$("#formatScore");
-  if(el)el.textContent=formatScoreText();
-}
-function renderFormatPractice(){
-  var host=$("#practiceModeBody");if(!host)return;
-  var counts={};
-  Object.keys(FORMAT_KINDS).forEach(function(f){
-    counts[f]=drawFormatIds(f,formatState.scope,10000).length;
-  });
-  function opt(v,label,sel){
-    return '<option value="'+v+'"'+(String(sel)===String(v)?" selected":"")+">"+esc(label)+"</option>";
-  }
-  var scopeOpts=opt("all","All chapters",formatState.scope)
-    +UNITS.map(function(u){
-        return opt("unit:"+u.n,"Chapter "+u.n+" · "+u.s,formatState.scope);}).join("");
-  if(formatState.scope.indexOf("topic:")===0)
-    scopeOpts+=opt(formatState.scope,formatScopeLabel(formatState.scope),formatState.scope);
-  host.innerHTML='<h2>Statement &amp; match formats</h2>'
-    +'<p>'+esc(FORMAT_LABELS[formatState.format])+' · '+esc(formatScopeLabel(formatState.scope))
-    +' · unattempted first, recent papers first. First attempts count in the scores.</p>'
-    +'<details class="format-change"><summary>Change set</summary>'
-    +'<form class="format-controls" id="formatForm">'
-    +'<label>Format<select id="formatKind">'
-    +Object.keys(FORMAT_KINDS).map(function(f){
-        return opt(f,FORMAT_LABELS[f]+" ("+counts[f]+" available)",formatState.format);
-      }).join("")+'</select></label>'
-    +'<label>Scope<select id="formatScope">'+scopeOpts+'</select></label>'
-    +'<label>Set size<select id="formatSize">'
-    +[5,10,15].map(function(n){return opt(n,n+" questions",formatState.size);}).join("")
-    +'</select></label>'
-    +'<button class="btn" type="submit">Draw new set</button></form></details>'
-    +'<p class="result-count" id="formatScore" role="status">'+esc(formatScoreText())+'</p>'
-    +(formatState.ids.length
-      ?'<div class="pyq-list">'+formatState.ids.map(function(i){
-          return pyqCardHTML(PYQS[i]);}).join("")+'</div>'
-      :'<div class="empty"><h2>No questions left in this format</h2>'
-        +'<p>Every scored '+(FORMAT_LABELS[formatState.format]||"format").toLowerCase()
-        +' question in '+esc(formatScopeLabel(formatState.scope))
-        +' has been answered correctly first time. Widen the scope or pick another format.</p></div>');
-  var form=$("#formatForm");
-  if(form)form.addEventListener("submit",function(e){
-    e.preventDefault();
-    formatState.format=$("#formatKind").value;
-    formatState.scope=$("#formatScope").value;
-    formatState.size=Number($("#formatSize").value);
-    formatState.ids=drawFormatIds(formatState.format,formatState.scope,formatState.size);
-    setHash(formatHash(),true);
-    renderFormatPractice();
-    var score=$("#formatScore");if(score)focusElement(score);
-  });
-  host.scrollIntoView({block:"start"});
-}
-function openFormatPractice(format,scope,size,ids){
-  if(FORMAT_KINDS[format])formatState.format=format;
-  if(scope)formatState.scope=scope;
-  if([5,10,15].indexOf(size)>-1)formatState.size=size;
-  if(ids&&ids.length){
-    formatState.ids=ids.filter(function(i){
-      var p=PYQS[i];
-      return p&&!p.quarantine
-        &&FORMAT_KINDS[formatState.format].indexOf(p.kind)>-1;
-    }).slice(0,15);
-  }else{
-    formatState.ids=drawFormatIds(formatState.format,formatState.scope,formatState.size);
-  }
-  goNav("practice");
-  practiceModeAction("formats");
-  setHash(formatHash(),true);
-}
-/* ---- Practice modes + Revision + Progress + Settings + Home wrappers ---- */
-var _renderPractice=renderPractice;
-renderPractice=function(){
-  _renderPractice();
+/* ---- Practice page: two elements ----
+   1. Learnt-topics practice: the accumulated pool (every micro-topic
+      whose Revision 1 is done, topics awaiting practice drawn first,
+      interleaved across chapters) as the primary Continue, plus
+      today's PYQs, the wrong-question notebook and single-topic
+      lesson sets. This is the practice that advances the cycle.
+   2. Custom practice: a builder over the complete PYQ bank. The bank
+      itself is never listed; questions appear only inside a started
+      set, and custom sets never advance revision or mastery. */
+function renderPractice(){
+  stopCustomTimer();customSet=null;
+  document.body.removeAttribute("data-cp-set");
   var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
   var plan=ensureTodayPlan(),todayN=(plan.pyqIds||[]).length;
-  var attempted=(plan.pyqIds||[]).filter(function(i){return state.pyqAttempts[i]!=null;}).length;
-  var cont=toFix
-    ?'<div class="continue-card"><h2>Fix your wrong questions</h2><p>'+toFix+" to fix. Reattempts do not change your first-attempt score."
-      +'</p><button class="btn" type="button" data-pyq-wrong="1">Continue</button></div>'
-    :'<div class="continue-card"><h2>Today’s PYQs</h2><p>'+attempted+" of "+todayN+" attempted in today’s set."
-      +'</p><button class="btn" type="button" data-nav="dailypractice">Continue</button></div>';
+  var attempted=(plan.pyqIds||[]).filter(function(i){
+    return state.pyqAttempts[i]!=null;}).length;
   var pool=accumulatedPracticePool();
   var pendingPool=pool.filter(function(x){return x.c.practiceRev<x.c.rev;});
   var poolQuestions=pool.reduce(function(a,x){return a+x.l.quiz.length;},0);
-  var accumulatedCard=pool.length
+  var learntCard=pool.length
     ?'<div class="continue-card"><h2>Accumulated practice — '+pool.length+' of '
       +LESSONS.length+' topics in your pool</h2><p>Every micro-topic whose Revision 1 '
       +'is done is in the pool and stays in it. '
       +(pendingPool.length?pendingPool.length+' topic'+(pendingPool.length===1?" is":"s are")
-        +' awaiting practice after their latest revision and '+(pendingPool.length===1?"is":"are")+' drawn first. ':"")
-      +'Mixed sets draw from all '+pool.length+' topics ('+poolQuestions+' lesson questions), '
-      +'interleaved across chapters, and the pool keeps growing as more topics finish Revision 1.</p>'
-      +'<button class="btn" type="button" data-practice-tab="mixed">Start accumulated set</button>'
+        +' awaiting practice after their latest revision and '
+        +(pendingPool.length===1?"is":"are")+' drawn first. ':"")
+      +'Mixed sets draw from all '+pool.length+' topics ('+poolQuestions
+      +' lesson questions), interleaved across chapters, and the pool keeps '
+      +'growing as more topics finish Revision 1. Finishing a set records '
+      +'practice for the topics it covers.</p>'
+      +'<button class="btn" type="button" data-practice-tab="mixed">Continue — start accumulated set</button>'
       +'<details class="sibling-details"><summary>Topics in your pool ('+pool.length+')</summary>'
       +'<div class="list-rows">'+pool.map(function(x){
           return rowHTML(x.l,(x.c.mastered?"Mastered":"Revision "+x.c.rev+" of 3 done")
@@ -6346,37 +6694,70 @@ renderPractice=function(){
         }).join("")+'</div></details></div>'
     :'<div class="continue-card"><h2>Accumulated practice — pool empty</h2>'
       +'<p>Practice accumulates: finish Revision 1 of a micro-topic and it joins your '
-      +'practice pool for good. As more topics complete Revision 1, mixed practice grows '
-      +'with them, toward all '+LESSONS.length+'.</p>'
-      +'<button class="btn" type="button" data-nav="revision">Go to Revise</button></div>';
-  $("#practiceBody").insertAdjacentHTML("afterbegin",
-    accumulatedCard+cont
+      +'practice pool for good, mixed with every topic that follows. As more topics '
+      +'complete Revision 1, mixed practice grows with them, toward all '
+      +LESSONS.length+'.</p>'
+      +'<button class="btn" type="button" data-nav="revision">Go to Revise</button> '
+      +'<button class="link-btn" type="button" data-nav="chapters">Learn a topic</button></div>';
+  $("#practiceBody").innerHTML=
+    '<section class="practice-sec" aria-labelledby="learntPracticeH">'
+    +'<div class="sec-head"><h2 id="learntPracticeH">1 · Learnt topics practice</h2></div>'
+    +'<p class="sec-sub">The topics you have already learnt, mixed together. '
+    +'This is the practice that completes each revision and masters topics.</p>'
+    +learntCard
+    +'<div id="practiceModeBody"></div>'
     +'<div class="list-rows">'
-    +'<button class="row-item" type="button" data-nav="pyqs"><span class="grow"><b>PYQ bank</b><small>Topic-wise, year-wise, or search all 2,483</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-practice-tab="topic"><span class="grow"><b>By topic</b><small>Chapter → topic → micro-topic sets</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-practice-tab="mixed"><span class="grow"><b>Accumulated mixed set</b><small>'
-      +(pool.length?'Mixed across all '+pool.length+' topics in your pool (Revision 1 done)'
-                   :'Opens when your first topic finishes Revision 1')
-      +'</small></span>'+chevHTML()+'</button>'
-    +'<button class="row-item" type="button" data-practice-tab="formats"><span class="grow"><b>Statement &amp; match formats</b><small>The two formats NET repeats most</small></span>'+chevHTML()+'</button>'
-    +'</div><div id="practiceModeBody"></div><h2>Lesson practice sets</h2>');
-};
+    +'<button class="row-item" type="button" data-nav="dailypractice"><span class="grow"><b>Today’s PYQs</b><small>'
+      +attempted+" of "+todayN+" attempted in today’s set</small></span>"+chevHTML()+"</button>"
+    +(nb.length
+      ?'<button class="row-item" type="button" data-pyq-wrong="1"><span class="grow"><b>Wrong-question notebook</b><small>'
+        +toFix+" to fix"+(nb.length>toFix?", "+(nb.length-toFix)+" fixed":"")
+        +" · build a set from them</small></span>"+chevHTML()+"</button>"
+      :"")
+    +"</div>"
+    +'<details class="sibling-details" id="lessonSetsDetails"><summary>Lesson practice sets — one topic at a time ('
+    +LESSONS.length+')</summary>'
+    +lessonPracticeSetsHTML()
+    +"</details></section>"
+    +'<section class="practice-sec" id="customPractice" aria-labelledby="customPracticeH">'
+    +'<div class="sec-head"><h2 id="customPracticeH" tabindex="-1">2 · Custom practice</h2></div>'
+    +'<p class="sec-sub">Build your own set from all '+PYQS.length.toLocaleString("en-IN")
+    +' previous-year questions (June 2009–June 2026): a single chapter or '
+    +'selected chapters, one paper or a year range, 10, 25, 50 or 100 '
+    +'questions or a full paper, timed at exam pace or untimed. Questions '
+    +'appear only inside the set you start.</p>'
+    +customBuilderHTML()
+    +"</section>";
+  bindCustomBuilder();
+  var more=$("#practiceMore");
+  if(more)more.addEventListener("click",function(){
+    var firstNew=practiceLimit;
+    practiceLimit=LESSONS.length;
+    renderPractice();
+    setHash("#practice?all=1",true);
+    var details=$("#lessonSetsDetails");
+    if(details)details.open=true;
+    var rows=$$("#lessonSetsDetails .row-item");
+    if(rows[firstNew])rows[firstNew].focus();
+  });
+}
 function practiceModeAction(m){
-  var host=$("#practiceModeBody");
-  if(m==="exam"){openYearBank();showView("pyqs");return;}
-  if(m==="topic"){openTopicBank();showView("pyqs");return;}
-  if(!host)return;
   if(m==="mixed"){
-    host.innerHTML='<h2>Accumulated mixed set</h2>'+mixedPracticeHTML("practice");
-    host.scrollIntoView({block:"start"});
+    var host=$("#practiceModeBody");
+    if(!host){goNav("practice");host=$("#practiceModeBody");}
+    if(host){
+      host.innerHTML='<h2>Accumulated mixed set</h2>'+mixedPracticeHTML("practice");
+      host.scrollIntoView({block:"start"});
+    }
+    return;
   }
-  if(m==="formats"){
-    if(!formatState.ids.length)
-      formatState.ids=drawFormatIds(formatState.format,formatState.scope,formatState.size);
-    renderFormatPractice();
-    setHash(formatHash(),true);
-  }
-  /* No tabs: the landing list above is the only entry point. */
+  /* Legacy entry points land in the builder, prefilled. */
+  if(m==="exam"){openCustomBuilder({yearMode:"paper",
+    session:String(customSessionsSorted()[0].idx),size:"full",
+    timed:true,feedback:"end",shuffle:false});return;}
+  if(m==="topic"){openCustomBuilder({scopeChapters:true,chapters:[]});return;}
+  if(m==="formats"){openFormatPractice("mixed","all",25);return;}
+  if(m==="custom"){openCustomBuilder({});return;}
 }
 function renderRevision(){
   applyMissedRevisionRules();
