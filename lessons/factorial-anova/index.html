@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="Factorial ANOVA — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 14 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Factorial ANOVA — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 14 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Factorial ANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Factorial ANOVA","description":"Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 14 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","keywords":"factorial ANOVA interaction main effect cells degrees of freedom mean square F ratio two way balanced","about":{"@type":"Thing","name":"Factorial ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Factorial ANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Factorial ANOVA","description":"Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything. 14 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/factorial-anova/","keywords":"factorial ANOVA interaction main effect cells degrees of freedom mean square F ratio two way balanced","about":{"@type":"Thing","name":"Factorial ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"A 2×3 factorial design has 8 participants per cell. Give N and the error df.","acceptedAnswer":{"@type":"Answer","text":"Cells = 6, N = 48, error df = 48 − 6 = 42. Factor dfs are 1 and 2; interaction df = 2."}},{"@type":"Question","name":"A 2×2 design with 15 per cell: error df?","acceptedAnswer":{"@type":"Answer","text":"N = 60, cells = 4, error df = 56."}},{"@type":"Question","name":"Why can both main effects be non-significant while the interaction is significant?","acceptedAnswer":{"@type":"Answer","text":"Opposite simple effects cancel when averaged over the other factor, leaving no overall difference but a real dependence."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 2 &middot; ANOVA &middot; Factorial ANOVA &middot; 11 min lesson &middot; 14 PYQs mapped (asked 8+ times)</p>
 <p>Two or more factors crossed in one design: cells, degrees of freedom, mean squares, F ratios — and the interaction that qualifies everything.</p>
 <p><a class="cta" href="../../#lesson/factorial-anova">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/16">Practise its 14 PYQs in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>Read main effects and interaction from cell means and line graphs.</li>
-<li>State degrees of freedom for a factorial design.</li>
-<li>Explain why interaction qualifies main-effect interpretation.</li>
-</ul>
 <h2>Summary</h2>
 <p>Factorial ANOVA crosses two or more independent variables so every level of one combines with every level of the others. It tests each factor&#39;s main effect and, crucially, their interaction — whether one factor&#39;s effect depends on the other&#39;s level. Fourteen mapped PYQs, many with printed tables, make the df and mean-square arithmetic worth drilling.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>df for a factor = levels − 1; interaction df = product of the factor dfs; error df = N − cells.</li>
 <li>MS = SS/df for every source; each F = MS_effect/MS_error.</li>
 <li>A significant interaction qualifies the main effects — interpret simple effects, not just averages.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>Read main effects and interaction from cell means and line graphs.</li>
+<li>State degrees of freedom for a factorial design.</li>
+<li>Explain why interaction qualifies main-effect interpretation.</li>
 </ul>
 <h2>Learn</h2>
 <p>Does revision spacing help? It depends — for easy material hardly at all, for hard material a lot. That &#39;it depends&#39; has a name and a test.</p>
@@ -164,10 +171,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> Cells multiply, interaction dfs multiply, every F shares one error term.</p>
 <h2>Go further</h2>
 <p>Effect size in ANOVA is eta-squared, SS_effect/SS_total, or partial eta-squared against effect-plus-error. A significant F with tiny eta-squared is the significance-versus-importance trap in factorial dress.</p>
-<h2>Active recall</h2>
-<details><summary>A 2×3 factorial design has 8 participants per cell. Give N and the error df.</summary><p>Cells = 6, N = 48, error df = 48 − 6 = 42. Factor dfs are 1 and 2; interaction df = 2.</p></details>
-<details><summary>A 2×2 design with 15 per cell: error df?</summary><p>N = 60, cells = 4, error df = 56.</p></details>
-<details><summary>Why can both main effects be non-significant while the interaction is significant?</summary><p>Opposite simple effects cancel when averaged over the other factor, leaving no overall difference but a real dependence.</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>A 2×3 factorial design has 8 participants per cell. Give N and the error df.</h3>
+<p>Cells = 6, N = 48, error df = 48 − 6 = 42. Factor dfs are 1 and 2; interaction df = 2.</p>
+<h3>A 2×2 design with 15 per cell: error df?</h3>
+<p>N = 60, cells = 4, error df = 56.</p>
+<h3>Why can both main effects be non-significant while the interaction is significant?</h3>
+<p>Opposite simple effects cancel when averaged over the other factor, leaving no overall difference but a real dependence.</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>
