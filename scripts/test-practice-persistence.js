@@ -71,6 +71,12 @@ function createHarness(inlineScript) {
   let refreshTodayCalls = 0;
   let renderCustomResultsCalls = 0;
   let stopTimerCalls = 0;
+  let hashCalls = 0;
+  let scheduledTimers = 0;
+  let nextTimerId = 1;
+  const timers = new Map();
+  const docListeners = new Map();
+  const winListeners = new Map();
 
   const storageMap = new Map();
   const localStorage = {
@@ -154,10 +160,32 @@ function createHarness(inlineScript) {
     store.progress.pyqAttemptAt[i] = '2026-12-15T10:00:00.000Z';
   }
 
+  const documentObj = {
+    hidden: false,
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(fn);
+    },
+  };
+
   const sandbox = {
+    document: documentObj,
     window: {
       localStorage,
       scrollTo() {},
+      addEventListener(type, fn) {
+        if (!winListeners.has(type)) winListeners.set(type, []);
+        winListeners.get(type).push(fn);
+      },
+    },
+    setTimeout(fn, ms) {
+      scheduledTimers++;
+      const id = nextTimerId++;
+      timers.set(id, { fn, ms });
+      return id;
+    },
+    clearTimeout(id) {
+      timers.delete(id);
     },
     STORE_KEY: 'ugcnetpsychology.v1',
     CYCLE_INTERVALS: [1, 3, 7],
@@ -175,6 +203,7 @@ function createHarness(inlineScript) {
       return m || { updatedAt: null, settingsUpdatedAt: null };
     },
     accountHash(str) {
+      hashCalls++;
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
@@ -258,7 +287,7 @@ function createHarness(inlineScript) {
   const syncStoreFn = extractFunctionSource(inlineScript, 'syncStoreFromState');
   const batchBlock = extractBlock(
     inlineScript,
-    'var storeBatchDepth=0,storeBatchDirty=false;',
+    'var _saveTimer=null,_saveDirty=false;',
     '/* ================= State (restored from the device-local store) ================= */'
   );
   const recordCustomFn = extractFunctionSource(inlineScript, 'recordCustomAnswer');
@@ -287,6 +316,20 @@ function createHarness(inlineScript) {
 
   return {
     sandbox,
+    flushTimers() {
+      const pending = Array.from(timers.entries());
+      timers.clear();
+      for (const [, entry] of pending) {
+        entry.fn();
+      }
+    },
+    triggerVisibilityHidden() {
+      documentObj.hidden = true;
+      for (const fn of docListeners.get('visibilitychange') || []) fn();
+    },
+    triggerPageHide() {
+      for (const fn of winListeners.get('pagehide') || []) fn();
+    },
     getCounts() {
       return {
         storeWrites: storeWrites.length,
@@ -295,6 +338,8 @@ function createHarness(inlineScript) {
         refreshTodayCalls,
         renderCustomResultsCalls,
         stopTimerCalls,
+        hashCalls,
+        scheduledTimers,
       };
     },
     resetCounts() {
@@ -304,6 +349,8 @@ function createHarness(inlineScript) {
       refreshTodayCalls = 0;
       renderCustomResultsCalls = 0;
       stopTimerCalls = 0;
+      hashCalls = 0;
+      scheduledTimers = 0;
     },
     getLastStored() {
       return storeWrites.length ? JSON.parse(storeWrites[storeWrites.length - 1]) : null;
@@ -318,20 +365,22 @@ function main() {
   // 1. Verify full inline script parses with zero JS syntax errors.
   new vm.Script(inlineScript, { filename: 'index.html' });
 
-  // 2. Standalone saveStore writes localStorage ONCE (no double-write) and schedules sync ONCE.
+  // 2. Standalone saveStore debounces localStorage write to 1 flush and schedules sync ONCE.
   {
     const h = createHarness(inlineScript);
     h.sandbox.state.completed['standalone-test'] = '2026-12-31';
     h.sandbox.saveStore();
-    const counts = h.getCounts();
-    assert.equal(counts.storeWrites, 1, 'Standalone saveStore must write localStorage exactly once');
-    assert.equal(counts.syncSchedules, 1, 'Standalone saveStore must schedule account sync once');
+    assert.equal(h.getCounts().storeWrites, 0, 'Standalone saveStore should debounce localStorage write');
+    assert.equal(h.getCounts().syncSchedules, 1, 'Standalone saveStore must schedule account sync once');
+    assert.equal(h.getCounts().scheduledTimers, 1, 'Standalone saveStore must schedule one debounce timer');
+    h.flushTimers();
+    assert.equal(h.getCounts().storeWrites, 1, 'Flushing debounced saveStore must write localStorage exactly once');
     const saved = h.getLastStored();
     assert.equal(saved.progress.completed['standalone-test'], '2026-12-31');
     assert.ok(saved.meta && saved.meta.updatedAt, 'Standalone saveStore must persist meta.updatedAt in the single write');
   }
 
-  // 3. 100-question custom practice submit batches all attempts + syncTodayPYQs into 1 write & 1 sync.
+  // 3. 100-question custom practice submit batches all attempts + syncTodayPYQs into 1 hash, 1 sync, 1 timer, 1 write.
   {
     const h = createHarness(inlineScript);
     const ids = Array.from({ length: 100 }, (_, i) => i);
@@ -353,12 +402,15 @@ function main() {
 
     const t0 = performance.now();
     h.sandbox.submitCustomSet(false);
+    h.flushTimers();
     const batchedMs = performance.now() - t0;
     const counts = h.getCounts();
 
     assert.equal(counts.storeWrites, 1, '100-question submitCustomSet must write localStorage exactly once');
     assert.equal(counts.syncSchedules, 1, '100-question submitCustomSet must schedule account sync once');
     assert.equal(counts.todaySyncCalls, 1, '100-question submitCustomSet must call syncTodayPYQs once');
+    assert.equal(counts.scheduledTimers, 1, '100-question submitCustomSet must schedule debounce timer once');
+    assert.ok(counts.hashCalls <= 2, `100-question submitCustomSet must hash snapshot once (got ${counts.hashCalls})`);
     assert.equal(counts.stopTimerCalls, 1, 'submitCustomSet must stop the custom timer');
     assert.equal(counts.renderCustomResultsCalls, 1, 'submitCustomSet must render results');
     assert.equal(h.sandbox.customSet.stats.firstWrong, 100);
@@ -370,20 +422,20 @@ function main() {
     }
     assert.equal(saved.days['2026-12-31'].doneArchive.pyqs, true, 'Today PYQ task should be marked done');
 
-    // Measure unbatched baseline (200 serializations for 100 questions before fix)
+    // Measure unbatched baseline (100+ synchronous snapshot serializations during loop)
     const payloadBytes = Buffer.byteLength(JSON.stringify(saved), 'utf8');
     const u0 = performance.now();
-    for (let i = 0; i < 200; i++) {
-      JSON.stringify(saved);
+    for (let i = 0; i < 100; i++) {
+      JSON.stringify({ s: saved.settings, p: saved.progress, d: saved.days });
     }
     const unbatchedMs = performance.now() - u0;
     console.log(
       `[benchmark] 100-question submitCustomSet (~${(payloadBytes / 1024).toFixed(1)} KiB): ` +
-        `1 write (${batchedMs.toFixed(2)} ms) vs 200 unbatched serializations (${unbatchedMs.toFixed(2)} ms)`
+        `1 batched flush (${batchedMs.toFixed(2)} ms) vs 100 unbatched snapshot serializations (${unbatchedMs.toFixed(2)} ms)`
     );
   }
 
-  // 4. Single immediate-feedback answer completing today's PYQs writes localStorage ONCE.
+  // 4. Single immediate-feedback answer completing today's PYQs batches into 1 timer, 1 sync, 1 write.
   {
     const h = createHarness(inlineScript);
     h.sandbox.state.pyqAttempts[0] = 0;
@@ -392,51 +444,63 @@ function main() {
       stats: { firstCorrect: 0, firstWrong: 0, fixed: 0, stillWrong: 0, already: 0, notScored: 0 },
     };
     h.sandbox.recordCustomAnswer(h.sandbox.PYQS[2], 2);
+    h.flushTimers();
     const counts = h.getCounts();
     assert.equal(counts.storeWrites, 1, 'Immediate-feedback answer completing today PYQs must write once');
     assert.equal(counts.syncSchedules, 1, 'Immediate-feedback answer must schedule sync once');
+    assert.equal(counts.scheduledTimers, 1, 'Immediate-feedback answer must schedule debounce timer once');
     assert.equal(h.getLastStored().days['2026-12-31'].doneArchive.pyqs, true);
   }
 
-  // 5. markLearnDone, completeCycleRecall, completeCycleRevision each write ONCE even when auto-ticking Today tasks.
+  // 5. markLearnDone, completeCycleRecall, completeCycleRevision each batch into 1 timer & 1 write.
   {
     const h = createHarness(inlineScript);
     const lesson = { id: 'l1' };
 
     h.sandbox.markLearnDone(lesson);
+    h.flushTimers();
     assert.equal(h.getCounts().storeWrites, 1, 'markLearnDone must write localStorage once');
+    assert.equal(h.getCounts().scheduledTimers, 1, 'markLearnDone must schedule timer once');
     assert.equal(h.getLastStored().days['2026-12-31'].doneArchive['learn-l1'], true);
 
     h.resetCounts();
     h.sandbox.completeCycleRecall(lesson, 'good');
+    h.flushTimers();
     assert.equal(h.getCounts().storeWrites, 1, 'completeCycleRecall must write localStorage once');
+    assert.equal(h.getCounts().scheduledTimers, 1, 'completeCycleRecall must schedule timer once');
     assert.equal(h.getLastStored().days['2026-12-31'].doneArchive['recall-l1'], true);
 
     h.resetCounts();
     h.sandbox.completeCycleRevision(lesson);
+    h.flushTimers();
     assert.equal(h.getCounts().storeWrites, 1, 'completeCycleRevision must write localStorage once');
+    assert.equal(h.getCounts().scheduledTimers, 1, 'completeCycleRevision must schedule timer once');
     assert.equal(h.getLastStored().days['2026-12-31'].doneArchive.revision, true);
   }
 
-  // 6. Nested batchStore flushes dirty state and resets depth even when an error is thrown.
+  // 6. Nested batchStore flushes dirty state on error, and visibilitychange/pagehide flush immediately.
   {
     const h = createHarness(inlineScript);
     assert.throws(() => {
       h.sandbox.batchStore(() => {
         h.sandbox.state.completed['partial-save'] = '2026-12-31';
         h.sandbox.saveStore();
-        assert.equal(h.getCounts().storeWrites, 0, 'Must not flush while inside batch');
+        assert.equal(h.getCounts().scheduledTimers, 0, 'Must not schedule save while inside batch');
         throw new Error('boom');
       });
     }, /boom/);
-    assert.equal(h.getCounts().storeWrites, 1, 'Must flush dirty state in finally when outermost batch exits');
+    assert.equal(h.getCounts().scheduledTimers, 1, 'Must schedule flush in finally when outermost batch exits');
+    h.triggerVisibilityHidden();
+    assert.equal(h.getCounts().storeWrites, 1, 'Hidden visibilitychange must immediately flush pending dirty store');
     assert.equal(h.getLastStored().progress.completed['partial-save'], '2026-12-31');
 
-    // Subsequent standalone save still works immediately.
+    // Subsequent standalone save flushes immediately on pagehide.
     h.resetCounts();
     h.sandbox.state.completed['after-error'] = '2026-12-31';
     h.sandbox.saveStore();
-    assert.equal(h.getCounts().storeWrites, 1, 'Standalone save after failed batch must persist immediately');
+    h.triggerPageHide();
+    assert.equal(h.getCounts().storeWrites, 1, 'pagehide must immediately flush pending dirty store');
+    assert.equal(h.getLastStored().progress.completed['after-error'], '2026-12-31');
   }
 
   console.log('PASS: All practice persistence and batching checks succeeded.');
