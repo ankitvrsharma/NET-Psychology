@@ -14,8 +14,13 @@ if (outDir === '/' || outDir === process.env.HOME) throw new Error('refusing uns
 
 const src = fs.readFileSync(appIndex, 'utf8');
 const appDir = path.dirname(path.resolve(appIndex));
-const dataFiles = [...src.matchAll(/src="assets\/data\/([^"]+)"/g)].map(m => m[1]);
-if (!dataFiles.length) throw new Error('no assets/data/*.js references in index.html');
+/* Full data list is explicit: index.html now lazy-loads, so its
+   script tags only name the boot payload (syllabus + meta). */
+const dataFiles = ['syllabus.js',
+  ...Array.from({length: 10}, (_, i) => `lessons-ch${i + 1}.js`),
+  'pyqs-1.js', 'pyqs-2.js', 'pyqs-3.js', 'core-notes.js', 'visuals.js',
+  'lesson-scripts.js', 'learn-depth.js', 'learn-depth-2.js',
+  'learn-depth-3.js', 'learn-depth-4.js'];
 const appEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const ctx = {console, esc: appEsc};
 vm.createContext(ctx);
@@ -51,6 +56,10 @@ for (const u of SYLLABUS) {
   }
 }
 const pyqTotal = PYQ_RAW.length;
+const quarantineAddMatch = src.match(/var PYQ_QUARANTINE_ADD=(\{[\s\S]*?\});/);
+const quarantineAdd = quarantineAddMatch ? vm.runInContext('(' + quarantineAddMatch[1] + ')', ctx) : {};
+const pyqNotScored = PYQ_RAW.filter((r, i) => r[13] || quarantineAdd[i]).length;
+const pyqScored = pyqTotal - pyqNotScored;
 for (const [k,v] of Object.entries({SYLLABUS,LESSONS,DEEP,BOOK,LESSON_MAP,CONCEPT_LINKS,SHORT_TITLES,CORE_NOTES,VISUALS,LEARN_DEPTH}))
   if (!v) throw new Error(k + ' missing after loading assets/data');
 // visualsHTML lives in the app shell; evaluate it against data globals.
@@ -171,7 +180,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 
 function page({title, desc, canonical, body, jsonld, base='../../', ogType='website'}) {
   return `<!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -183,7 +192,14 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="${SITE}/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/assets/og-image.svg">
+<link rel="icon" href="${base}assets/icons/icon.svg" type="image/svg+xml">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>
@@ -248,12 +264,19 @@ ${topicHtml}`;
     title: `${title} — UGC NET Psychology Notes & PYQs`,
     desc: `${firstSentence(desc)} ${topics.length} topics, ${micros} micro-topics, ${lessons.length} lessons and ${pyq} mapped PYQs for UGC NET Psychology Chapter ${n}.`,
     canonical, body,
-    jsonld: {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    jsonld: [{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
       {'@type':'ListItem',position:1,name:'UGC NET Psychology',item:`${SITE}/`},
-      {'@type':'ListItem',position:2,name:title,item:canonical}]}
+      {'@type':'ListItem',position:2,name:title,item:canonical}]},
+      {'@context':'https://schema.org','@type':'ItemList',name:`${title} lessons`,itemListElement:lessons.map((l,i)=>({'@type':'ListItem',position:i+1,name:conceptOf(l),url:`${SITE}/${lessonHref(l)}`}))}]
   }));
 }
 
+const conceptCounts = new Map();
+for (const x of LESSONS) {
+  const k = conceptOf(x).toLowerCase();
+  conceptCounts.set(k, (conceptCounts.get(k) || 0) + 1);
+}
+const conceptSet = new Set(conceptCounts.keys());
 // --- Lesson pages (Batch 1) ---
 let lessonBytes = 0;
 for (const l of ordered) {
@@ -261,7 +284,7 @@ for (const l of ordered) {
   const concept = conceptOf(l), subtitle = subtitleOf(l);
   const canonical = `${SITE}/${lessonHref(l)}`;
   urls.push(canonical);
-  const conceptClash = LESSONS.some(x => x.id !== l.id && conceptOf(x).toLowerCase() === concept.toLowerCase());
+  const conceptClash = (conceptCounts.get(concept.toLowerCase()) || 0) > 1;
   const title = `${concept}${conceptClash && subtitle ? ': ' + subtitle : ''} — UGC NET Psychology | Notes & PYQs`;
   const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped ${ctx.pyq === 1 ? 'PYQ' : 'PYQs'}. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
   const siblings = byChapter.get(ctx.chapter);
@@ -270,8 +293,8 @@ for (const l of ordered) {
   const related = (CONCEPT_LINKS[l.id] || []).map(id => lessonById.get(id)).filter(Boolean);
 
   const sections = [];
-  sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
   sections.push(`<h2>Summary</h2>\n<p>${esc(l.sum)}</p>\n<h3>Key takeaways</h3>\n${ul(l.take)}`);
+  sections.push(`<h2>Learning objectives</h2>\n${ul(book.obj)}`);
   const ld = LEARN_DEPTH[l.id];
   if (ld) {
     if (ld.hook) sections.push(`<h2>Learn</h2>\n<p>${esc(ld.hook)}</p>`);
@@ -308,8 +331,8 @@ for (const l of ordered) {
   const recall = [];
   if (Array.isArray(l.recall) && l.recall.length === 2) recall.push(l.recall);
   for (const pair of deep.recall2 || []) recall.push(pair);
-  if (recall.length) sections.push(`<h2>Active recall</h2>\n` + recall.map(([q, a]) =>
-    `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n'));
+  if (recall.length) sections.push(`<h2>Active recall: questions and answers</h2>\n` + recall.map(([q, a]) =>
+    `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n'));
   const practice = [...(l.quiz || []), ...(deep.quiz2 || [])];
   if (practice.length) sections.push(`<h2>Practice questions</h2>\n<p class="meta">Practice questions written for this site — not previous-year questions.</p>\n<ol>\n` +
     practice.map(([q, opts, ans, why]) =>
@@ -338,7 +361,8 @@ ${related.length ? `<h2>Related lessons</h2>\n<ul>\n${related.map(r => `<li><a h
         mainEntityOfPage:canonical,url:canonical,keywords:l.kw,
         about:{'@type':'Thing',name:ctx.microTitle},
         author:{'@type':'Organization',name:'UGC NET Psychology'},
-        publisher:{'@type':'Organization',name:'UGC NET Psychology'}}
+        publisher:{'@type':'Organization',name:'UGC NET Psychology'}},
+      ...(recall.length ? [{'@context':'https://schema.org','@type':'FAQPage',mainEntity:recall.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}] : [])
     ]
   });
   const dir = path.join(outDir, 'lessons', lessonSlug(l));
@@ -360,7 +384,7 @@ for (const m of microPages) {
   const note = CORE_NOTES[m.key];
   const canonical = `${SITE}/micro-topics/${m.slug}/`;
   urls.push(canonical);
-  const lessonTitleClash = LESSONS.some(l => conceptOf(l).toLowerCase() === m.microTitle.toLowerCase());
+  const lessonTitleClash = conceptSet.has(m.microTitle.toLowerCase());
   const displayTitle = (m.titleCollision || lessonTitleClash) ? `${m.microTitle} (${m.topicTitle})` : m.microTitle;
   const title = `${displayTitle} — UGC NET Psychology | Notes & PYQs`;
   const desc = trunc(`${note[0]} ${m.pyq ? `${m.pyq} mapped PYQs. ` : 'No mapped PYQs yet. '}Chapter ${m.chapter}: ${m.chapterTitle} — ${m.topicTitle}.`, 300);
@@ -436,14 +460,23 @@ for (const [slugName, title, descText] of [
     .replace(/href="(about|privacy|terms)\/"/g, 'href="../$1/"')
     .replace(/<div class="info-actions">[\s\S]*?<\/div>/, '<p><a class="cta" href="../">Open the app</a><a class="cta" href="../sitemap/">Browse all topics</a></p>')
     .replace(/<button class="link-btn" type="button" data-nav="settings">Study settings<\/button>/g, 'Study settings in the app');
+
+  const aboutFaq = [
+    ['What is UGC NET Psychology?', `A free study resource for the NTA UGC NET Psychology paper: ${ordered.length} lessons, one for every micro-topic, and ${pyqTotal.toLocaleString('en-IN')} previous-year questions mapped to the syllabus.`],
+    ['Who is it for?', 'Aspirants preparing for UGC NET Psychology who want to learn, recall, revise and practise in one cycle.'],
+    ['How does learning work here?', 'Each topic runs Learn, then active recall, then revision at +1, +3 and +7 days, with practice after each revision. A topic is mastered after Revision 3 and its practice.'],
+    ['Are the previous-year questions verified?', `All PYQ answers have been verified by Ankit. ${pyqScored.toLocaleString('en-IN')} questions are scored; ${pyqNotScored} flawed questions are not scored and show why.`],
+    ['Does it cover Paper 1?', 'No. This site covers the Psychology paper only.'],
+    ['Who maintains it?', 'Ankit Sharma maintains the site. Contact is through the GitHub issues link in the footer.'],
+  ];
   const canonical = `${SITE}/${slugName}/`;
   urls.push(canonical);
   const dir = path.join(outDir, slugName);
   fs.mkdirSync(dir, {recursive: true});
   fs.writeFileSync(path.join(dir, 'index.html'), page({
     title, desc: descText, canonical, base: '../',
-    body: `<p class="crumb"><a href="../">Home</a> &rsaquo; ${esc(title.split(' — ')[0])}</p>\n${body}`,
-    jsonld: {'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical}
+    body: `<p class="crumb"><a href="../">Home</a> &rsaquo; ${esc(title.split(' — ')[0])}</p>\n${body}` + (slugName==='about' ? `\n<h2>Frequently asked questions</h2>\n` + aboutFaq.map(([q,a])=>`<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n') : ''),
+    jsonld: slugName==='about' ? [{'@context':'https://schema.org','@type':'AboutPage',name:title,url:canonical},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:aboutFaq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}] : {'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical}
   }));
 }
 

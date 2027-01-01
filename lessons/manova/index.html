@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="MANOVA — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="7 mapped PYQs. Group differences on several dependent variables tested together — Wilks&#39; lambda, Pillai&#39;s trace, and the mirror-image swap with multiple regression. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MANOVA — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="7 mapped PYQs. Group differences on several dependent variables tested together — Wilks&#39; lambda, Pillai&#39;s trace, and the mirror-image swap with multiple regression. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"MANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"MANOVA","description":"7 mapped PYQs. Group differences on several dependent variables tested together — Wilks' lambda, Pillai's trace, and the mirror-image swap with multiple regression. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/","keywords":"manova multivariate analysis of variance multiple dependent variables wilks lambda pillai trace hotelling roy type i error follow up univariate","about":{"@type":"Thing","name":"MANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"MANOVA","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"MANOVA","description":"7 mapped PYQs. Group differences on several dependent variables tested together — Wilks' lambda, Pillai's trace, and the mirror-image swap with multiple regression. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/manova/","keywords":"manova multivariate analysis of variance multiple dependent variables wilks lambda pillai trace hotelling roy type i error follow up univariate","about":{"@type":"Thing","name":"MANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does MANOVA differ from multiple regression?","acceptedAnswer":{"@type":"Answer","text":"MANOVA has several dependent variables and categorical predictors; multiple regression has one dependent variable and several predictors. Count the DVs."}},{"@type":"Question","name":"Why does a significant MANOVA not finish the analysis?","acceptedAnswer":{"@type":"Answer","text":"It says mean vectors differ somewhere in the DV set, not which variables or combinations drive the difference; follow-up analysis locates it."}},{"@type":"Question","name":"When is Pillai's trace preferred?","acceptedAnswer":{"@type":"Answer","text":"When assumptions are strained — unequal covariances, non-normality, modest samples — because it is the most robust of the four statistics."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 2 &middot; Experimental Designs &middot; MANOVA &middot; 10 min lesson &middot; 7 PYQs mapped (asked 4–7 times)</p>
 <p>7 mapped PYQs. Group differences on several dependent variables tested together — Wilks&#39; lambda, Pillai&#39;s trace, and the mirror-image swap with multiple regression.</p>
 <p><a class="cta" href="../../#lesson/manova">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/15">Practise its 7 PYQs in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>Identify MANOVA by its shape: several DVs, categorical groups.</li>
-<li>Interpret Wilks&#39; lambda direction and Pillai&#39;s trace robustness.</li>
-<li>State the omnibus-then-follow-up discipline and key assumptions.</li>
-</ul>
 <h2>Summary</h2>
 <p>MANOVA — multivariate analysis of variance — tests whether groups differ on two or more dependent variables considered simultaneously. By testing the set of outcomes together it controls the inflated Type I error that separate ANOVAs would produce, and it uses the correlations among dependent variables instead of ignoring them.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>One multivariate test protects against Type I error inflation from repeated ANOVAs.</li>
 <li>Test statistics: Wilks&#39; lambda, Pillai&#39;s trace, Hotelling&#39;s trace, Roy&#39;s largest root.</li>
 <li>Significant MANOVA is followed by univariate tests or discriminant analysis, interpreted cautiously.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>Identify MANOVA by its shape: several DVs, categorical groups.</li>
+<li>Interpret Wilks&#39; lambda direction and Pillai&#39;s trace robustness.</li>
+<li>State the omnibus-then-follow-up discipline and key assumptions.</li>
 </ul>
 <h2>Learn</h2>
 <p>Three outcome measures, two groups. Run three ANOVAs and your error rate quietly triples. MANOVA exists to stop that leak.</p>
@@ -164,10 +171,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> MANOVA: Many Answers, One Verdict first.</p>
 <h2>Go further</h2>
 <p>MANCOVA adds covariates to the multivariate test, and repeated-measures MANOVA handles within-subject outcome sets. The logic never changes: one protected test of mean vectors first, location of differences second. That ordering — omnibus before follow-up — is the examinable discipline.</p>
-<h2>Active recall</h2>
-<details><summary>How does MANOVA differ from multiple regression?</summary><p>MANOVA has several dependent variables and categorical predictors; multiple regression has one dependent variable and several predictors. Count the DVs.</p></details>
-<details><summary>Why does a significant MANOVA not finish the analysis?</summary><p>It says mean vectors differ somewhere in the DV set, not which variables or combinations drive the difference; follow-up analysis locates it.</p></details>
-<details><summary>When is Pillai&#39;s trace preferred?</summary><p>When assumptions are strained — unequal covariances, non-normality, modest samples — because it is the most robust of the four statistics.</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>How does MANOVA differ from multiple regression?</h3>
+<p>MANOVA has several dependent variables and categorical predictors; multiple regression has one dependent variable and several predictors. Count the DVs.</p>
+<h3>Why does a significant MANOVA not finish the analysis?</h3>
+<p>It says mean vectors differ somewhere in the DV set, not which variables or combinations drive the difference; follow-up analysis locates it.</p>
+<h3>When is Pillai&#39;s trace preferred?</h3>
+<p>When assumptions are strained — unequal covariances, non-normality, modest samples — because it is the most robust of the four statistics.</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>

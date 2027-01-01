@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="Reliability — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="X = T + E, standard error of measurement, and why reliability caps validity — 21 PYQs on the logic beneath the coefficients. 21 mapped PYQs. Chapter 3: Psychological Testing.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reliability — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="X = T + E, standard error of measurement, and why reliability caps validity — 21 PYQs on the logic beneath the coefficients. 21 mapped PYQs. Chapter 3: Psychological Testing.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 3: Psychological Testing","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/"},{"@type":"ListItem","position":3,"name":"Reliability","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Reliability","description":"X = T + E, standard error of measurement, and why reliability caps validity — 21 PYQs on the logic beneath the coefficients. 21 mapped PYQs. Chapter 3: Psychological Testing.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","keywords":"reliability classical test theory true score error variance standard error of measurement sem confidence interval attenuation heterogeneity","about":{"@type":"Thing","name":"Reliability"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 3: Psychological Testing","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/"},{"@type":"ListItem","position":3,"name":"Reliability","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Reliability","description":"X = T + E, standard error of measurement, and why reliability caps validity — 21 PYQs on the logic beneath the coefficients. 21 mapped PYQs. Chapter 3: Psychological Testing.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/reliability/","keywords":"reliability classical test theory true score error variance standard error of measurement sem confidence interval attenuation heterogeneity","about":{"@type":"Thing","name":"Reliability"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"SD = 15, reliability = .91. Find SEM and the approximate 95% band for a score of 100.","acceptedAnswer":{"@type":"Answer","text":"SEM = 15 × √(1 − .91) = 15 × .30 = 4.5. The 95% band is about 100 ± 9, i.e. 91 to 109."}},{"@type":"Question","name":"Why does restriction of range lower reliability?","acceptedAnswer":{"@type":"Answer","text":"True-score variance shrinks in a homogeneous group while error variance stays, so the true share of observed variance falls."}},{"@type":"Question","name":"Can a test be reliable but invalid? Give the shape of an example.","acceptedAnswer":{"@type":"Answer","text":"Yes — a perfectly consistent measure of the wrong construct, such as a reliable vocabulary test used to certify mechanical aptitude."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 3 &middot; Test Standardisation: Reliability, Validity and Norms &middot; Reliability &middot; 10 min lesson &middot; 21 PYQs mapped (asked 8+ times)</p>
 <p>X = T + E, standard error of measurement, and why reliability caps validity — 21 PYQs on the logic beneath the coefficients.</p>
 <p><a class="cta" href="../../#lesson/reliability">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/3/3">Practise its 21 PYQs in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>Define reliability through true-score theory: observed = true + error.</li>
-<li>Compute and interpret the standard error of measurement.</li>
-<li>Distinguish random from systematic error and their effects.</li>
-</ul>
 <h2>Summary</h2>
 <p>Reliability is consistency of measurement, formalised by classical test theory: observed score X = true score T + error E, and the reliability coefficient is the proportion of observed variance that is true. With 21 mapped PYQs, NET tests this logic, the standard error of measurement, and factors that raise or lower reliability.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>SEM = SD × √(1 − rxx) converts reliability into a confidence band around an obtained score.</li>
 <li>Longer tests, homogeneous items and wider score spread raise reliability; guessing, ambiguity and restriction of range lower it.</li>
 <li>Reliability caps validity: validity coefficient cannot exceed √rxx. Consistent measurement of the wrong thing is still possible.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>Define reliability through true-score theory: observed = true + error.</li>
+<li>Compute and interpret the standard error of measurement.</li>
+<li>Distinguish random from systematic error and their effects.</li>
 </ul>
 <h2>Learn</h2>
 <p>A bathroom scale reads 62, 71 and 58 kilograms within a minute. Another scale always reads exactly 5 kilograms too heavy. Which scale is reliable, and which would you trust?</p>
@@ -171,10 +178,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> Signal over total: true variance divided by observed variance — that fraction is reliability.</p>
 <h2>Go further</h2>
 <p>Generalizability theory extends classical theory by splitting error into facets — items, occasions, raters — and estimating each. Item response theory goes further, making precision conditional on ability level rather than one coefficient for all.</p>
-<h2>Active recall</h2>
-<details><summary>SD = 15, reliability = .91. Find SEM and the approximate 95% band for a score of 100.</summary><p>SEM = 15 × √(1 − .91) = 15 × .30 = 4.5. The 95% band is about 100 ± 9, i.e. 91 to 109.</p></details>
-<details><summary>Why does restriction of range lower reliability?</summary><p>True-score variance shrinks in a homogeneous group while error variance stays, so the true share of observed variance falls.</p></details>
-<details><summary>Can a test be reliable but invalid? Give the shape of an example.</summary><p>Yes — a perfectly consistent measure of the wrong construct, such as a reliable vocabulary test used to certify mechanical aptitude.</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>SD = 15, reliability = .91. Find SEM and the approximate 95% band for a score of 100.</h3>
+<p>SEM = 15 × √(1 − .91) = 15 × .30 = 4.5. The 95% band is about 100 ± 9, i.e. 91 to 109.</p>
+<h3>Why does restriction of range lower reliability?</h3>
+<p>True-score variance shrinks in a homogeneous group while error variance stays, so the true share of observed variance falls.</p>
+<h3>Can a test be reliable but invalid? Give the shape of an example.</h3>
+<p>Yes — a perfectly consistent measure of the wrong construct, such as a reliable vocabulary test used to certify mechanical aptitude.</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>

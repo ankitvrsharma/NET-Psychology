@@ -1,13 +1,1 @@
-{
-  "name": "UGC NET Psychology",
-  "short_name": "NET Psychology",
-  "description": "A learner-first UGC NET Psychology system for understanding, retrieval, practice and spaced revision.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f7f8ff",
-  "theme_color": "#12284f",
-  "icons": [
-    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ]
-}
+{"name":"UGC NET Psychology","short_name":"NET Psychology","start_url":".","scope":".","display":"standalone","background_color":"#f7f8ff","theme_color":"#12284f","icons":[{"src":"assets/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}

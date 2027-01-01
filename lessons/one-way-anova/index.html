@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="One Factor — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor. Chapter 2: Research Methodology and Statistics.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One Factor — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor. Chapter 2: Research Methodology and Statistics.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"One Factor","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"One Factor","description":"No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/","keywords":"one way anova single factor df between within f ratio ms groups t squared","about":{"@type":"Thing","name":"One-way ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"One Factor","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"One Factor","description":"No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/one-way-anova/","keywords":"one way anova single factor df between within f ratio ms groups t squared","about":{"@type":"Thing","name":"One-way ANOVA"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"One-way ANOVA df?","acceptedAnswer":{"@type":"Answer","text":"Between k−1, within N−k."}},{"@type":"Question","name":"df formulas?","acceptedAnswer":{"@type":"Answer","text":"Between k−1, within N−k."}},{"@type":"Question","name":"Two-group relation?","acceptedAnswer":{"@type":"Answer","text":"F = t²."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 2 &middot; ANOVA &middot; One-way ANOVA &middot; 10 min lesson &middot; 0 PYQs mapped (not asked yet)</p>
 <p>No mapped PYQs yet by name. One-way ANOVA compares means across levels of a single factor.</p>
 <p><a class="cta" href="../../#lesson/one-way-anova">Open this lesson in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>df formulas both.</li>
-<li>F ratio definition.</li>
-<li>Trap: significant F naming differing pair.</li>
-</ul>
 <h2>Summary</h2>
 <p>One-way ANOVA compares means across levels of a single factor: df_between = k − 1, df_within = N − k. F = MS_between/MS_within; with two groups, F equals independent t squared.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>F = MS_between / MS_within.</li>
 <li>Two groups: F = t².</li>
 <li>Omnibus test; post-hoc locates differences.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>df formulas both.</li>
+<li>F ratio definition.</li>
+<li>Trap: significant F naming differing pair.</li>
 </ul>
 <h2>Learn</h2>
 <p>One factor, degrees of freedom k minus 1 and N minus k: one-way ANOVA compares means across levels of a single factor.</p>
@@ -161,10 +168,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> One factor: df (k−1, N−k); F is treatment over error.</p>
 <h2>Go further</h2>
 <p>Continue with Factorial ANOVA: Main Effects and Interaction and Main Effects and Interaction: Averages and Qualifications.</p>
-<h2>Active recall</h2>
-<details><summary>One-way ANOVA df?</summary><p>Between k−1, within N−k.</p></details>
-<details><summary>df formulas?</summary><p>Between k−1, within N−k.</p></details>
-<details><summary>Two-group relation?</summary><p>F = t².</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>One-way ANOVA df?</h3>
+<p>Between k−1, within N−k.</p>
+<h3>df formulas?</h3>
+<p>Between k−1, within N−k.</p>
+<h3>Two-group relation?</h3>
+<p>F = t².</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>
