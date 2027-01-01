@@ -1200,7 +1200,7 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
   <!-- PRACTICE -->
   <div class="view" id="view-practice"><div class="wrap">
     <div class="page-head has-psy" id="practiceHead"><h1>Practise</h1><span class="psy-deco psy-head" data-psy="bell" aria-hidden="true"></span>
-    <p>Two ways to practise. First, the topics you have already learnt — your accumulated pool, mixed together. Second, a custom set you build yourself from all 2,483 previous-year questions: one chapter or several, a paper or a year range, 25 or 50 questions, timed or untimed.</p></div>
+    <p>Two ways to practise. First, the topics you have already learnt — your accumulated pool, mixed together. Second, a custom set you build yourself from all 2,483 previous-year questions: one chapter or several, a paper or a year range, 10 to 100 questions or a full paper, timed or untimed.</p></div>
     <div id="practiceBody"></div>
   </div></div>
 
@@ -1395,29 +1395,18 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
      extract data from index.html. One canonical static page per concept:
      lesson pages from LESSONS+DEEP+BOOK+VISUALS, micro-topic pages from
      CORE_NOTES, counts computed from the data, never hand-written.
-     If sw.js is updated, cache assets/data/*.js along with the shell. -->
-<script src="assets/data/syllabus.js"></script>
-<script src="assets/data/lessons-ch1.js"></script>
-<script src="assets/data/lessons-ch2.js"></script>
-<script src="assets/data/lessons-ch3.js"></script>
-<script src="assets/data/lessons-ch4.js"></script>
-<script src="assets/data/lessons-ch5.js"></script>
-<script src="assets/data/lessons-ch6.js"></script>
-<script src="assets/data/lessons-ch7.js"></script>
-<script src="assets/data/lessons-ch8.js"></script>
-<script src="assets/data/lessons-ch9.js"></script>
-<script src="assets/data/lessons-ch10.js"></script>
-<script src="assets/data/pyqs-1.js"></script>
-<script src="assets/data/pyqs-2.js"></script>
-<script src="assets/data/pyqs-3.js"></script>
-<script src="assets/data/core-notes.js"></script>
-<script src="assets/data/visuals.js"></script>
-<script src="assets/data/lesson-scripts.js"></script>
-<script src="assets/data/learn-depth.js"></script>
-<script src="assets/data/learn-depth-2.js"></script>
-<script src="assets/data/learn-depth-3.js"></script>
-<script src="assets/data/learn-depth-4.js"></script>
+     Lazy loading (Stage B): only syllabus.js + meta.js (generated
+     lesson stubs + light PYQ index, scripts/generate-meta.mjs) load
+     at boot. Chapter lessons, full PYQs, core notes, visuals,
+     scripts and the lesson's learn-depth part load on demand per
+     route via the loader in the app script. The static generator
+     reads the full file list explicitly, not these tags. -->
+<script defer src="assets/data/syllabus.js"></script>
+<script defer src="assets/data/meta.js"></script>
 <script>
+"use strict";
+/* Perf: data scripts are deferred; run app after they execute (before DOMContentLoaded completes) so shell paints first. */
+document.addEventListener("DOMContentLoaded",function(){
 "use strict";
 /* Content data lives in assets/data/*.js (contract above the data script
    tags). If any file is missing — for example index.html opened without
@@ -1425,15 +1414,8 @@ body[data-page="home"] .psy-quick{width:44px;height:44px}
    page. */
 if(typeof SYLLABUS==="undefined"||typeof UNIT_SHORT==="undefined"
    ||typeof LESSON_MAP==="undefined"||typeof SHORT_TITLES==="undefined"
-   ||typeof LESSONS==="undefined"||typeof LESSON_ORDER==="undefined"
-   ||typeof DEEP==="undefined"||typeof BOOK==="undefined"
-   ||typeof PYQ_RAW==="undefined"||typeof PYQ_SESSIONS==="undefined"
-   ||typeof PYQ_KINDS==="undefined"||typeof PYQ_KIND_LABEL==="undefined"
-   ||typeof TOPIC_INTRO==="undefined"||typeof CORE_NOTES==="undefined"
-   ||typeof VISUALS==="undefined"||typeof FIG==="undefined"
-   ||typeof LESSON_SCRIPTS==="undefined"||typeof LEARN_DEPTH==="undefined"
-   ||!Array.isArray(LESSONS)||!Array.isArray(LESSON_ORDER)
-   ||LESSONS.length!==LESSON_ORDER.length){
+   ||typeof LESSON_ORDER==="undefined"||typeof META==="undefined"
+   ||!Array.isArray(META.lessons)||META.lessons.length!==LESSON_ORDER.length){
   var loadWarn=document.createElement("div");
   loadWarn.setAttribute("role","alert");
   loadWarn.style.cssText="margin:16px;padding:16px;border:2px solid #bd3c45;border-radius:12px;font:16px/1.5 system-ui,sans-serif;background:#fff5f5;color:#5b1420";
@@ -1441,13 +1423,72 @@ if(typeof SYLLABUS==="undefined"||typeof UNIT_SHORT==="undefined"
   document.body.insertBefore(loadWarn,document.body.firstChild);
   throw new Error("Content data files failed to load (assets/data/*.js)");
 }
+/* Lazy data loader. Boot uses META stubs; full files load per route
+   and hydrate the same objects in place, so indexes built at boot
+   (LESSON_BY_ID, PYQ_BY_*) stay valid. */
+window.DEEP=window.DEEP||{};window.BOOK=window.BOOK||{};
+var TOPIC_INTRO=META.topicIntro;
+var PYQ_SESSIONS=META.pyqSessions,PYQ_KINDS=META.pyqKinds,PYQ_KIND_LABEL=META.pyqKindLabel;
+var LESSONS=META.lessons.map(function(r){
+  return {id:r[0],t:r[1],cat:r[2],mins:r[3],level:r[4],desc:r[5],kw:r[6],
+    glyph:r[7],hue:r[8],recallCount:r[9],quiz:new Array(r[10]),
+    recallAll:new Array(r[9]),depthPart:r[11],hasCompare:!!r[12],_stub:true};
+});
+window.LESSONS=LESSONS;
+var _loaded={},_loading={};
+function loadDataFile(name){
+  if(_loading[name])return _loading[name];
+  _loading[name]=new Promise(function(resolve,reject){
+    var sc=document.createElement("script");
+    sc.src="assets/data/"+name;
+    sc.onload=function(){resolve();};
+    sc.onerror=function(){delete _loading[name];reject(new Error(name));};
+    document.head.appendChild(sc);
+  });
+  return _loading[name];
+}
+function loadBundle(key,files,after){
+  if(_loaded[key])return Promise.resolve();
+  if(_loading[key])return _loading[key];
+  _loading[key]=files.reduce(function(p,f){
+      return p.then(function(){return loadDataFile(f);});
+    },Promise.resolve())
+    .then(function(){if(after)after();_loaded[key]=true;delete _loading[key];})
+    .catch(function(e){delete _loading[key];throw e;});
+  return _loading[key];
+}
+/* Route guard: if bundles are missing, load them then re-run retry
+   (only if the learner is still on the same hash). Returns true
+   when the caller should stop and wait. */
+function needData(keys,retry){
+  var missing=keys.filter(function(k){return !_loaded[k];});
+  if(!missing.length)return false;
+  var hashAtStart=location.hash;
+  var main=document.getElementById("main");
+  if(main)main.setAttribute("aria-busy","true");
+  Promise.all(missing.map(function(k){return BUNDLES[k]();}))
+    .then(function(){
+      if(main)main.removeAttribute("aria-busy");
+      if(location.hash===hashAtStart)retry();
+    })
+    .catch(function(){
+      if(main)main.removeAttribute("aria-busy");
+      if(typeof showToast==="function")
+        showToast("Content could not load. Check your connection and try again.",{key:"load-error"});
+    });
+  return true;
+}
+function chapterKeysForLessons(list){
+  var seen={},keys=[];
+  (list||[]).forEach(function(l){
+    if(l&&l.unit&&!seen[l.unit]){seen[l.unit]=1;keys.push("ch"+l.unit);}
+  });
+  return keys;
+}
 /* Chapter data files group lessons by chapter; restore canonical order. */
 var LESSON_ORDER_INDEX={};
 LESSON_ORDER.forEach(function(id,i){LESSON_ORDER_INDEX[id]=i;});
-LESSONS.sort(function(a,b){
-  var x=LESSON_ORDER_INDEX[a.id],y=LESSON_ORDER_INDEX[b.id];
-  return (x==null?1e9:x)-(y==null?1e9:y);
-});
+/* META lessons are already in canonical LESSON_ORDER. */
 
 var UNITS=SYLLABUS.map(function(u){
   var micros=0;u[5].forEach(function(t){micros+=t[5].length;});
@@ -1465,8 +1506,10 @@ function topicOf(unitId,topicId){
 }
 
 /* Merge the deep layer into each lesson */
-LESSONS.forEach(function(l){
-  var d=DEEP[l.id];if(!d)return;
+function hydrateLesson(l){
+  if(!l._stub)return;
+  var d=DEEP[l.id];
+  if(d){
   /* Normalise compact deep entries (Chapter 1 shape) to the renderer's
      schema: studies as [title,aim,method,finding,conclusion], compare as
      {t,h,r}, recall2 as pairs, why as a list. Content is unchanged. */
@@ -1485,14 +1528,13 @@ LESSONS.forEach(function(l){
   l.quiz=l.quiz.map(function(q,i){
     return [q[0],q[1],q[2],q[3]+(d.why&&d.why[i]?" Why the others tempt: "+d.why[i]:""),"Direct recall"];
   }).concat(d.quiz2||[]);
-});
+  }
 
 /* Practice roles: 3 PYQ-like, 1 conceptual, 1 tricky, 1 assertion-reason.
    Existing questions are relabelled/reordered by format; the two lessons
    without an assertion-reason question get one written here, replacing a
    direct-recall item so every set stays at six. */
-(function(){
- var arNew={
+var arNew={
   "intelligence":["Assertion (A): Modern IQ tests use deviation IQ rather than ratio IQ. Reason (R): Mental age plateaus in adulthood while chronological age keeps rising, so the ratio becomes misleading.",
    ["Both A and R are true and R explains A","Both true but R does not explain A","A true, R false","A false, R true"],0,
    "Deviation IQ (mean 100, SD 15, within age group) replaced Stern's ratio precisely because the ratio sinks as adults age.","Assertion–Reason"],
@@ -1500,8 +1542,7 @@ LESSONS.forEach(function(l){
    ["Both A and R are true and R explains A","Both true but R does not explain A","A true, R false","A false, R true"],0,
    "Relief rewards escape today; because the feared outcome is never tested, the fear survives tomorrow.","Assertion–Reason"]
  };
- LESSONS.forEach(function(l){
-   if(arNew[l.id])l.quiz[2]=arNew[l.id];
+ if(arNew[l.id])l.quiz[2]=arNew[l.id];
    var used={},pick=function(test){
      for(var i=0;i<l.quiz.length;i++)if(!used[i]&&test(l.quiz[i])){used[i]=1;return l.quiz[i];}
      return null;
@@ -1521,8 +1562,8 @@ LESSONS.forEach(function(l){
    var roles=["PYQ-like","PYQ-like","PYQ-like","Conceptual","Tricky","Assertion–reason"];
    ordered.forEach(function(q,i){q[5]=roles[i];});
    l.quiz=ordered;
- });
-})();
+   delete l._stub;
+}
 
 /* Phase 3 book layer: learning objectives, in-depth narrative,
    misconception and worked example. First pass: top 30 existing lessons
@@ -1633,26 +1674,28 @@ var PYQ_QUARANTINE_ADD={
 808:"Official key answer is B. Explicit memory. Conceptually correct answer is A. Implicit memory, because skills operated automatically and without thinking are procedural, implicit memory. Exam scoring followed the official key.",
 727:"Official key answer is B. Decay theory is a two-factor theory. Conceptually correct answer is D. Decay theory assumes autonomous processes, because the two-factor theory belongs to retroactive interference and decay assumes autonomous fading over time. Exam scoring followed the official key.",
 837:"Official key answer is C. (a)-(iii); (b)-(iv); (c)-(i); (d)-(ii). Conceptually correct answer is A. (a)-(i); (b)-(ii); (c)-(iii); (d)-(iv), because Big-C is eminence, little-c everyday creativity recognised by others, mini-c subjective and personal, and pro-C professional creativity. Exam scoring followed the official key."};
+/* Light rows from META: [session,qnum,kind,unit,topic,micro,answer,
+   mapStatus,quarantineFlag]. Remap/quarantine applied here so counts
+   are exact before the full bank loads. */
+var PYQ_ROWS=META.pyqs.map(function(r){return r.slice();});
 Object.keys(PYQ_REMAP).forEach(function(k){
-  var r=PYQ_RAW[Number(k)];if(!r)return;
-  var m=PYQ_REMAP[k];r[3]=m[0];r[4]=m[1];r[5]=m[2];r[14]=0;
+  var r=PYQ_ROWS[Number(k)];if(!r)return;
+  var m=PYQ_REMAP[k];r[3]=m[0];r[4]=m[1];r[5]=m[2];r[7]=0;
 });
 Object.keys(PYQ_QUARANTINE_ADD).forEach(function(k){
-  var r=PYQ_RAW[Number(k)];if(r&&!r[13])r[13]=PYQ_QUARANTINE_ADD[k];
+  var r=PYQ_ROWS[Number(k)];if(r)r[8]=1;
 });
 
-var PYQS=PYQ_RAW.map(function(r,i){
+var PYQS=PYQ_ROWS.map(function(r,i){
   var key=r[3]?r[3]+"-"+r[4]+"-"+r[5]:null;
   var micro=key?MICRO_BY_KEY[key]:null;
-  var p={idx:i,session:PYQ_SESSIONS[r[0]],sessionIdx:r[0],chrono:sessionChrono(PYQ_SESSIONS[r[0]]),qnum:r[1],kind:PYQ_KINDS[r[2]],
+  return {idx:i,session:PYQ_SESSIONS[r[0]],sessionIdx:r[0],
+    chrono:sessionChrono(PYQ_SESSIONS[r[0]]),qnum:r[1],kind:PYQ_KINDS[r[2]],
     unit:r[3],topic:r[4],microId:r[5],key:key,micro:micro,band:micro?micro.band:null,
-    answer:r[6],stem:r[7],options:r[8],explanation:r[9],explStatus:r[10],prov:r[11],
-    passage:r[12]||null,quarantine:r[13]||null,mapStatus:r[14]||0};
-  p.hay=(p.stem+" "+p.options.join(" ")+" "+(p.passage||"")+" "+p.session+" Q"+p.qnum+" "
-    +PYQ_KIND_LABEL[p.kind]+" "+(micro?micro.mt+" "+micro.tt+" "+micro.ut+" chapter "+micro.u+" unit "+micro.u:"")).toLowerCase();
-  return p;
+    answer:r[6],stem:"",options:[],explanation:"",explStatus:0,prov:0,
+    passage:null,quarantine:r[8]?"flawed":null,mapStatus:r[7]||0,hay:""};
 });
-PYQ_RAW=null;
+PYQ_ROWS=null;
 var PYQ_BY_MICRO={},PYQ_BY_TOPIC={},PYQ_TAGGED=0,PYQ_PROVISIONAL=0,PYQ_NEEDS_NEW=0,PYQ_QUARANTINED=0;
 PYQS.forEach(function(p){
   if(p.mapStatus===0){PYQ_TAGGED++;(PYQ_BY_MICRO[p.key]=PYQ_BY_MICRO[p.key]||[]).push(p);}
@@ -1675,7 +1718,7 @@ MICRO_INDEX.forEach(function(m){
 SYLLABUS.forEach(function(u){
   var unitTotal=0;
   u[5].forEach(function(t){
-    var topicTotal=PYQS.filter(function(p){return p.unit===u[0]&&p.topic===t[0];}).length;
+    var topicTotal=(PYQ_BY_TOPIC[u[0]+"-"+t[0]]||[]).length;
     t[3]=topicTotal;t[4]=bandForCount(topicTotal);unitTotal+=topicTotal;
     t[5].forEach(function(m){
       var n=(PYQ_BY_MICRO[u[0]+"-"+t[0]+"-"+m[0]]||[]).length;
@@ -1715,8 +1758,86 @@ LESSONS.forEach(function(l){
   var micro=l.microKey?MICRO_BY_KEY[l.microKey]:null;
   l.recent=micro?micro.recent:0;
 });
+var PYQ_BY_UNIT={};PYQS.forEach(function(p){(PYQ_BY_UNIT[p.unit]=PYQ_BY_UNIT[p.unit]||[]).push(p);});
+/* Lazy bundles: each hydrates boot objects in place. */
+var BUNDLES={};
+var _chapterChain=Promise.resolve();
+for(var _ch=1;_ch<=10;_ch++)(function(n){
+  BUNDLES["ch"+n]=function(){
+    if(_loaded["ch"+n])return Promise.resolve();
+    if(_loading["ch"+n])return _loading["ch"+n];
+    /* Chapter files append to global LESSONS: serialise loads so
+       parallel chapter requests cannot interleave on that global. */
+    _loading["ch"+n]=_chapterChain.then(function(){
+      window.LESSONS=[];
+      return loadDataFile("lessons-ch"+n+".js");
+    }).then(function(){
+      var full=window.LESSONS;window.LESSONS=LESSONS;
+      full.forEach(function(f){
+        var stub=LESSON_BY_ID[f.id];if(!stub)return;
+        var keep={unit:stub.unit,topic:stub.topic,micro:stub.micro,
+          microKey:stub.microKey,topicId:stub.topicId,pyq:stub.pyq,
+          band:stub.band,recent:stub.recent,depthPart:stub.depthPart,
+          hasCompare:stub.hasCompare,recallCount:stub.recallCount};
+        Object.assign(stub,f);Object.assign(stub,keep);
+        hydrateLesson(stub);
+      });
+      _loaded["ch"+n]=true;delete _loading["ch"+n];
+    }).catch(function(e){window.LESSONS=LESSONS;delete _loading["ch"+n];throw e;});
+    _chapterChain=_loading["ch"+n].catch(function(){});
+    return _loading["ch"+n];
+  };
+})(_ch);
+BUNDLES.pyqs=function(){
+  if(_loaded.pyqs)return Promise.resolve();
+  if(_loading.pyqs)return _loading.pyqs;
+  window.PYQ_RAW=[];
+  _loading.pyqs=loadDataFile("pyqs-1.js")
+    .then(function(){return loadDataFile("pyqs-2.js");})
+    .then(function(){return loadDataFile("pyqs-3.js");})
+    .then(function(){
+      var raw=window.PYQ_RAW;
+      Object.keys(PYQ_REMAP).forEach(function(k){
+        var r=raw[Number(k)];if(!r)return;
+        var m=PYQ_REMAP[k];r[3]=m[0];r[4]=m[1];r[5]=m[2];r[14]=0;
+      });
+      Object.keys(PYQ_QUARANTINE_ADD).forEach(function(k){
+        var r=raw[Number(k)];if(r&&!r[13])r[13]=PYQ_QUARANTINE_ADD[k];
+      });
+      raw.forEach(function(r,i){
+        var p=PYQS[i];if(!p)return;
+        p.stem=r[7];p.options=r[8];p.explanation=r[9];
+        p.explStatus=r[10];p.prov=r[11];p.passage=r[12]||null;
+        p.quarantine=r[13]||null;
+        p.hay=(p.stem+" "+p.options.join(" ")+" "+(p.passage||"")+" "
+          +p.session+" Q"+p.qnum+" "+PYQ_KIND_LABEL[p.kind]+" "
+          +(p.micro?p.micro.mt+" "+p.micro.tt+" "+p.micro.ut
+            +" chapter "+p.micro.u+" unit "+p.micro.u:"")).toLowerCase();
+      });
+      window.PYQ_RAW=null;
+      _loaded.pyqs=true;delete _loading.pyqs;
+    }).catch(function(e){delete _loading.pyqs;throw e;});
+  return _loading.pyqs;
+};
+BUNDLES.core=function(){return loadBundle("core",["core-notes.js"]);};
+BUNDLES.visuals=function(){return loadBundle("visuals",["visuals.js"]);};
+BUNDLES.scripts=function(){return loadBundle("scripts",["lesson-scripts.js"],function(){if(typeof syncProseCounts==="function")syncProseCounts();});};
+[1,2,3,4].forEach(function(part){
+  BUNDLES["depth"+part]=function(){
+    if(_loaded["depth"+part])return Promise.resolve();
+    if(_loading["depth"+part])return _loading["depth"+part];
+    var prev=(typeof LEARN_DEPTH!=="undefined")?LEARN_DEPTH:null;
+    var file=part===1?"learn-depth.js":"learn-depth-"+part+".js";
+    _loading["depth"+part]=loadDataFile(file).then(function(){
+      if(prev&&typeof LEARN_DEPTH!=="undefined"&&LEARN_DEPTH!==prev)
+        Object.assign(LEARN_DEPTH,prev);
+      _loaded["depth"+part]=true;delete _loading["depth"+part];
+    }).catch(function(e){delete _loading["depth"+part];throw e;});
+    return _loading["depth"+part];
+  };
+});
 UNITS.forEach(function(u){
-  u.recent=unitPYQs(u.n).filter(function(p){return p.recent;}).length;
+  u.recent=(PYQ_BY_UNIT[u.n]||[]).reduce(function(a,p){return a+(p.recent?1:0);},0);
 });
 function priorityScore(x){
   if(!x)return 0;
@@ -1734,7 +1855,7 @@ function recentText(x){
 }
 function pyqCountFor(key){return (PYQ_BY_MICRO[key]||[]).length;}
 function topicPYQs(unitId,topicId){return PYQ_BY_TOPIC[unitId+"-"+topicId]||[];}
-function unitPYQs(unitId){return PYQS.filter(function(p){return p.unit===unitId;});}
+function unitPYQs(unitId){return PYQ_BY_UNIT[unitId]||[];}
 function sessionYear(session){return session.split(" ").pop();}
 function yearSpanText(list){
   if(!list.length)return "no PYQs yet";
@@ -2347,9 +2468,12 @@ function bindCustomBuilder(){
     updateCustomCount();
     setHash(customHash(),true);
   });
-  var kw=$("#cpKeyword");
+  var kw=$("#cpKeyword"),kwTimer=null;
   if(kw)kw.addEventListener("input",function(){
-    customCfg.q=kw.value.trim();updateCustomCount();setHash(customHash(),true);
+    clearTimeout(kwTimer);
+    kwTimer=setTimeout(function(){
+      customCfg.q=kw.value.trim();updateCustomCount();setHash(customHash(),true);
+    },180);
   });
   form.addEventListener("submit",function(e){
     e.preventDefault();
@@ -3096,7 +3220,9 @@ function syncStoreFromState(){
       recallSession:state.recallSession||null,cycle:state.cycle||{}};
   }
 }
-function saveStore(){
+var _saveTimer=null,_saveDirty=false;
+function flushSaveStore(){
+  if(!_saveDirty)return;_saveDirty=false;clearTimeout(_saveTimer);
   syncStoreFromState();
   try{window.localStorage.setItem(STORE_KEY,JSON.stringify(store));}
   catch(e){
@@ -3107,6 +3233,12 @@ function saveStore(){
     }
   }
 }
+function saveStore(){
+  _saveDirty=true;clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(flushSaveStore,250);
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushSaveStore();});
+window.addEventListener("pagehide",flushSaveStore);
 
 /* ================= State (restored from the device-local store) ================= */
 var state={completed:store.progress.completed,scores:store.progress.scores,
@@ -3120,7 +3252,8 @@ var state={completed:store.progress.completed,scores:store.progress.scores,
   pyqReattempts:store.progress.pyqReattempts||{},
   coreDone:store.progress.coreDone||{},
   cycle:store.progress.cycle||{}};
-function byId(id){for(var i=0;i<LESSONS.length;i++)if(LESSONS[i].id===id)return LESSONS[i];return null;}
+var LESSON_BY_ID={};LESSONS.forEach(function(l){LESSON_BY_ID[l.id]=l;});
+function byId(id){return LESSON_BY_ID[id]||null;}
 /* Short, crisp display titles. A lesson's stored title keeps its
    subtitle ("Item Analysis: Difficulty, Discrimination, Distractors");
    screens show the short name only, the subtitle sits under the lesson
@@ -3703,15 +3836,13 @@ function renderDailyLearning(){
    by day; wording is the note's own. */
 function renderHomeQuickLearn(){
   var wrap=$("#quickLearn");if(!wrap)return;
-  var pool=MICRO_INDEX.filter(function(m){
-    return (m.band==="A"||m.band==="B")&&typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key];
-  });
+  var pool=MICRO_INDEX.filter(function(m){return META.quick[m.key];});
   if(!pool.length){wrap.innerHTML="";return;}
   var dayNum=Math.floor(Date.UTC(
     Number(todayKey().slice(0,4)),Number(todayKey().slice(5,7))-1,
     Number(todayKey().slice(8,10)))/86400000);
   var m=pool[((dayNum%pool.length)+pool.length)%pool.length];
-  var note=CORE_NOTES[m.key];
+  var note=META.quick[m.key];
   var title=shortTaxonomyTitle(m.mt);
   var copy=String(note[0]||"");
   [title,m.mt].forEach(function(prefix){
@@ -3764,14 +3895,21 @@ function renderChapters(){
 }
 
 /* ================= Browse: search / unit / topic / A-Z / PYQ band ================= */
-function lessonHaystack(l){
-  return (lessonShortTitle(l)+" "+l.t+" "+l.topic+" "+l.micro+" "+l.cat+" "+unitOf(l.unit).t+" chapter "+l.unit+" unit "+l.unit+" "+l.kw+" "+l.desc+" "+(l.deep?JSON.stringify(l.deep):"")+" "+((typeof LEARN_DEPTH!=="undefined"&&LEARN_DEPTH[l.id])?JSON.stringify(LEARN_DEPTH[l.id]):"")).toLowerCase();
+var _lessonHay=null,_microHay=null;
+function buildSearchIndex(){
+  if(_lessonHay)return;
+  _lessonHay={};_microHay={};
+  LESSONS.forEach(function(l){
+    _lessonHay[l.id]=(lessonShortTitle(l)+" "+l.t+" "+l.topic+" "+l.micro+" "+l.cat+" "+unitOf(l.unit).t+" chapter "+l.unit+" unit "+l.unit+" "+l.kw+" "+l.desc).toLowerCase();
+  });
+  MICRO_INDEX.forEach(function(m){
+    var extra=(typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key])?JSON.stringify(CORE_NOTES[m.key]):"";
+    var intro=(typeof TOPIC_INTRO!=="undefined"&&TOPIC_INTRO[m.u+"-"+m.t])?TOPIC_INTRO[m.u+"-"+m.t].join(" "):"";
+    _microHay[m.key]=(m.mt+" "+m.tt+" "+m.ut+" chapter "+m.u+" unit "+m.u+" band "+(m.band||"none")+" "+extra+" "+intro).toLowerCase();
+  });
 }
-function microHaystack(m){
-  var extra=(typeof CORE_NOTES!=="undefined"&&CORE_NOTES[m.key])?JSON.stringify(CORE_NOTES[m.key]):"";
-  var intro=(typeof TOPIC_INTRO!=="undefined"&&TOPIC_INTRO[m.u+"-"+m.t])?TOPIC_INTRO[m.u+"-"+m.t].join(" "):"";
-  return (m.mt+" "+m.tt+" "+m.ut+" chapter "+m.u+" unit "+m.u+" band "+(m.band||"none")+" "+extra+" "+intro).toLowerCase();
-}
+function lessonHaystack(l){buildSearchIndex();return _lessonHay[l.id]||"";}
+function microHaystack(m){buildSearchIndex();return _microHay[m.key]||"";}
 function microRowHTML(m,rightText,hidePath){
   var l=m.lessonId?byId(m.lessonId):null;
   var queued=state.interest[m.key]||(l&&state.revision[l.id]);
@@ -3905,6 +4043,7 @@ function doSearch(q,opts,sourceInput){
   ["#drawerSearchInput"].forEach(function(sel){
     var input=$(sel);if(input)input.removeAttribute("aria-invalid");
   });
+  if(needData(["core"],function(){doSearch(q,opts,sourceInput);}))return;
   var terms=q.toLowerCase().split(/\s+/);
   var lessons=LESSONS.filter(function(l){
     var h=lessonHaystack(l);
@@ -3996,6 +4135,7 @@ function openMicro(key){
 }
 function openPending(m){
   setHash("#micro/"+encodeURIComponent(m.key));
+  if(needData(["core"],function(){openPending(m);}))return;
   var u=unitOf(m.u);
   var siblings=MICRO_INDEX.filter(function(x){return x.u===m.u&&x.t===m.t&&x.key!==m.key;});
   var note=(typeof CORE_NOTES!=="undefined")?CORE_NOTES[m.key]:null;
@@ -4182,7 +4322,7 @@ function dataTableHTML(tb){
     +"</tbody></table></div>";
 }
 function visualsHTML(l){
-  var v=VISUALS[l.id];if(!v)return "";
+  var v=(typeof VISUALS!=="undefined")?VISUALS[l.id]:null;if(!v)return "";
   var out="";
   (v.figs||[]).forEach(function(f){
     var builder=FIG[f.k];if(!builder)return;
@@ -4368,6 +4508,8 @@ function openLesson(id,scrollTo){
   if(scrollTo==="revision-step"){goNav("revision");return;}
   if(scrollTo==="apply-step"){openLessonPractice(id);return;}
   setHash("#lesson/"+id+(scrollTo?"/"+scrollTo:""));
+  if(needData(["ch"+l.unit,"visuals","depth"+l.depthPart,"scripts"],
+      function(){openLesson(id,scrollTo);}))return;
   state.current=id;
   var u=unitOf(l.unit);
   var d=l.deep||{};
@@ -4550,6 +4692,7 @@ function openLessonPractice(id){
     document.title="Practice — "+lessonShortTitle(l)+" — UGC NET Psychology";
     return;
   }
+  if(needData(["ch"+l.unit,"pyqs"],function(){openLessonPractice(id);}))return;
   var quiz=l.quiz.map(function(q,qi){
     return '<div class="quiz-q" data-q="'+qi+'"><p class="q">'+(qi+1)+'. '+esc(q[0])
       +'<span class="row-note"> Practice'+(q[5]?' · '+esc(q[5]):'')+(q[4]?' · '+esc(q[4]):'')+'</span></p>'
@@ -5403,7 +5546,11 @@ function completeBannerHTML(plan){
     +'<p>Streak: '+streak+' day'+(streak===1?"":"s")+'. New plan after midnight.</p></div>';
 }
 function renderToday(){
-  var plan=ensureTodayPlan(),tp=todayProgress(plan),streak=currentStreak();
+  var plan=ensureTodayPlan();
+  var planLessons=plan.lessonIds.map(byId).filter(Boolean);
+  if(needData(["pyqs"].concat(chapterKeysForLessons(planLessons)),
+      function(){renderToday();}))return;
+  var tp=todayProgress(plan),streak=currentStreak();
   var lessons=plan.lessonIds.map(byId).filter(Boolean);
   var coreMicros=(plan.coreIds||[]).map(function(k){return MICRO_BY_KEY[k];}).filter(Boolean);
   var modeInfo=examMode();
@@ -5949,7 +6096,7 @@ function syncProseCounts(){
               .replace(/^(?:[A-Z][a-z]+(?:-[a-z]+)?|\d+) PYQs\b/,n+" PYQs");
     }
     l.desc=fix(l.desc);l.sum=fix(l.sum);
-    var script=LESSON_SCRIPTS[l.id];
+    var script=(typeof LESSON_SCRIPTS!=="undefined")?LESSON_SCRIPTS[l.id]:null;
     if(script&&script[0]){
       script[0]=fix(script[0]).replace(/^(?:[A-Z][a-z]+(?:-[a-z]+)?|\d+) questions\b/,n+" questions");
     }
@@ -5958,8 +6105,9 @@ function syncProseCounts(){
 function validateProseCounts(){
   var bad=[];
   LESSONS.forEach(function(l){
+    if(l._stub)return;
     [["description",l.desc],["summary",l.sum],
-     ["script",(LESSON_SCRIPTS[l.id]||[])[0]]].forEach(function(pair){
+     ["script",((typeof LESSON_SCRIPTS!=="undefined"&&LESSON_SCRIPTS[l.id])||[])[0]]].forEach(function(pair){
       var t=pair[1];if(!t)return;
       var m,re=/(\d+) mapped PYQs/g;
       while((m=re.exec(t))){if(Number(m[1])!==l.pyq)bad.push(l.id+" "+pair[0]+": "+m[1]+" vs "+l.pyq);}
@@ -6032,9 +6180,9 @@ function masteryData(){
    bandA:micros.filter(function(x){return x.m.band==="A";}),
    zero:micros.filter(function(x){return x.n===0;}),
    withPyq:micros.filter(function(x){return x.n>0;}).length,
-   passage:PYQS.filter(function(p){return p.passage;}).length,
-   notStems:PYQS.filter(function(p){return /\bNOT\b|INCORRECT/i.test(p.stem);}).length,
-   nonDirect:PYQS.filter(function(p){return p.kind!=="direct";}).length
+   passage:META.pyqStats.passage,
+   notStems:META.pyqStats.notStems,
+   nonDirect:META.pyqStats.nonDirect
  };
  MASTERY.bandASum=MASTERY.bandA.reduce(function(s,x){return s+x.n;},0);
  return MASTERY;
@@ -6553,6 +6701,9 @@ function mixedPracticeHTML(idPrefix){
 }
 /* ---- Daily Practice ---- */
 function renderDailyPractice(){
+  var poolLessons=accumulatedPracticePool().map(function(x){return x.l;});
+  if(needData(["pyqs"].concat(chapterKeysForLessons(poolLessons)),
+      function(){renderDailyPractice();}))return;
   var plan=ensureTodayPlan();
   var ids=(plan&&plan.pyqIds)||[];
   $("#dailyPracticeBody").innerHTML=
@@ -6566,9 +6717,14 @@ function renderDailyPractice(){
 function renderQuickLearn(){
   var studied=LESSONS.filter(function(l){return state.completed[l.id];});
   var highYield=LESSONS.slice().sort(byPriority);
+  var candidates=studied.concat(
+      highYield.filter(function(l){return l.hasCompare;}))
+    .slice(0,Math.max(10,studied.length+5));
+  if(needData(chapterKeysForLessons(candidates),
+      function(){renderQuickLearn();}))return;
   var pool=[],seen={};
-  studied.concat(highYield).forEach(function(l){
-    if(!seen[l.id]&&l.deep&&l.deep.compare){seen[l.id]=1;pool.push(l);}});
+  candidates.forEach(function(l){
+    if(!seen[l.id]&&l.hasCompare&&l.deep&&l.deep.compare){seen[l.id]=1;pool.push(l);}});
   var picks=seededShuffle(pool.slice(0,Math.max(10,studied.length+5)),"quicklearn-"+todayKey()).slice(0,5);
   $("#quickLearnBody").innerHTML='<p class="row-note">'+(studied.length
       ?"Drawn first from the "+studied.length+" lesson"+(studied.length===1?"":"s")+" you have studied, then the highest-yield micro-topics."
@@ -6625,6 +6781,7 @@ function renderActiveRecall(){
   }
   var l=byId(sess.queue[sess.index]);
   if(!l){sess.index++;saveStore();renderActiveRecall();return;}
+  if(needData(["ch"+l.unit],function(){renderActiveRecall();}))return;
   var prompts=l.recallAll||[l.recall];
   body.innerHTML='<p class="result-count">Micro-topic '+(sess.index+1)+' of '+sess.queue.length
    +' · '+esc(l.micro)+' · Unit '+l.unit+' — session resumes where you left it.</p>'
@@ -6666,6 +6823,7 @@ function rateRecall(result){
       itself is never listed; questions appear only inside a started
       set, and custom sets never advance revision or mastery. */
 function renderPractice(){
+  if(needData(["pyqs"],function(){renderPractice();}))return;
   stopCustomTimer();customSet=null;
   document.body.removeAttribute("data-cp-set");
   var nb=wrongNotebook(),toFix=nb.filter(function(p){return !pyqFixed(p);}).length;
@@ -6743,6 +6901,9 @@ function renderPractice(){
 }
 function practiceModeAction(m){
   if(m==="mixed"){
+    var poolLessons=accumulatedPracticePool().map(function(x){return x.l;});
+    if(needData(chapterKeysForLessons(poolLessons),
+        function(){practiceModeAction(m);}))return;
     var host=$("#practiceModeBody");
     if(!host){goNav("practice");host=$("#practiceModeBody");}
     if(host){
@@ -6762,6 +6923,10 @@ function practiceModeAction(m){
 function renderRevision(){
   applyMissedRevisionRules();
   var list=revisionList(),today=todayKey();
+  var revLessons=list.filter(function(x){return x.kind==="lesson";})
+    .map(function(x){return x.l;});
+  if(revLessons.length&&needData(["scripts"].concat(chapterKeysForLessons(revLessons)),
+      function(){renderRevision();}))return;
   var due=list.filter(function(x){return !x.due||x.due<=today;});
   var upcoming=list.filter(function(x){return x.due&&x.due>today;});
   function itemHTML(x,isDue){
@@ -7404,8 +7569,18 @@ function accountSyncNow(reason){
       applyAccountStore(merged);
     }
     var payload=accountClone(root);
+    var snap=accountSnapshot();
+    var snapHash2=accountHash(JSON.stringify(
+      {s:snap.settings,p:snap.progress,d:snap.days}));
+    var remoteHash=remoteStore?accountHash(JSON.stringify(
+      {s:remoteStore.settings,p:remoteStore.progress,d:remoteStore.days})):null;
+    if(reason!=="manual"&&remoteHash&&snapHash2===remoteHash){
+      accountSyncing=false;accountLastSyncedAt=new Date();
+      accountLastPullAt=Date.now();accountMarkPending(false);
+      accountSetStatus("synced","");return true;
+    }
     payload._beta={version:3,updatedAt:new Date().toISOString(),
-      store:accountSnapshot()};
+      store:snap};
     return accountRequest("/rest/v1/learning_state?on_conflict=user_id",{
       method:"POST",
       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
@@ -7447,22 +7622,22 @@ function scheduleAccountSync(){
 var _saveStoreOriginal=saveStore;
 var accountLastSnapshotHash=null,accountLastSettingsHash=null;
 saveStore=function(){
-  _saveStoreOriginal();
-  if(accountApplyingRemote)return;
+  syncStoreFromState();
+  if(accountApplyingRemote){_saveStoreOriginal();return;}
   store.meta=store.meta||sanitizeMeta(null);
   var snapHash=accountHash(JSON.stringify(
     {s:store.settings,p:store.progress,d:store.days}));
-  var settingsHash=accountHash(JSON.stringify(store.settings));
   if(snapHash!==accountLastSnapshotHash){
     accountLastSnapshotHash=snapHash;
     store.meta.updatedAt=new Date().toISOString();
+    var settingsHash=accountHash(JSON.stringify(store.settings));
     if(settingsHash!==accountLastSettingsHash){
       accountLastSettingsHash=settingsHash;
       store.meta.settingsUpdatedAt=store.meta.updatedAt;
     }
-    try{window.localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}
     scheduleAccountSync();
   }
+  _saveStoreOriginal(); /* debounced, single stringify in flushSaveStore */
 };
 function accountRedirectTo(){
   return location.origin+location.pathname+"?confirmed=1#progress";
@@ -7474,10 +7649,9 @@ function accountSignIn(email,password){
   }).then(function(data){
     accountSaveSession(data);
     accountNeedsConfirmation=false;
-    return accountLoadProfile().then(function(){
-      accountSetStatus("syncing","");
-      return accountSyncNow("signin");
-    }).then(function(){return accountUser;});
+    accountSetStatus("syncing","");
+    return Promise.all([accountLoadProfile().catch(function(){}),
+      accountSyncNow("signin")]).then(function(){return accountUser;});
   });
 }
 function accountSignUp(email,password,name){
@@ -7783,11 +7957,12 @@ function accountInit(){
   accountRequest("/auth/v1/user").then(function(user){
     accountUser=user;accountSession.user=user;
     accountSaveSession(accountSession);
-    return accountLoadProfile();
-  }).then(function(){
-    if(accountMode!=="reset")return accountSyncNow("load");
-    accountSetStatus("synced","");
-    renderAccountCards();
+    if(accountMode==="reset"){
+      return accountLoadProfile().then(function(){
+        accountSetStatus("synced","");renderAccountCards();});
+    }
+    return Promise.all([accountLoadProfile().catch(function(){}),
+      accountSyncNow("load")]);
   }).catch(function(err){
     if(err&&err.status===401){
       accountSaveSession(null);accountProfile=null;
@@ -7819,7 +7994,7 @@ try{
   }
 }catch(err){}
 [applyMissedRevisionRules,initMobileNavigation,applyDisplaySettings,
- ensureTodayPlan,fillPsyDeco,renderHome,loadNtaExamDate,routeFromHash]
+ fillPsyDeco,renderHome,loadNtaExamDate,routeFromHash]
  .forEach(function(step){
    try{step();}catch(e){if(window.console)console.error(e);}
  });
@@ -7837,6 +8012,7 @@ function checkDateRollover(){
 setInterval(checkDateRollover,30000);
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)checkDateRollover();
+});
 });
 </script>
 </body>

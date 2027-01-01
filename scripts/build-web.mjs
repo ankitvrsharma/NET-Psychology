@@ -1,19 +1,17 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import contentQuality from '../app/content-quality.js';
-import { buildContentShards } from './build-content-shards.mjs';
 
 const { assessLearningContent } = contentQuality;
 
 const root = process.cwd();
 const out = join(root, 'www');
-await buildContentShards(root);
+/* Legacy content shards removed: nothing fetches them (only exam-date.json). Backend data/content stay in repo, unpublished. */
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const allowed = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt', '.xml', '.woff', '.woff2']);
 const skipDirs = new Set(['.git', '.github', 'node_modules', 'android', 'www', '.cache', 'docs']);
-const rootDirs = new Set(['assets', 'data', 'content', 'lessons', 'chapters', 'sitemap', 'about', 'privacy', 'terms']);
-
+const rootDirs = new Set(['assets', 'lessons', 'chapters', 'sitemap', 'about', 'privacy', 'terms']);
 async function copyTree(from, to, isRoot = true) {
   await mkdir(to, { recursive: true });
   for (const item of await readdir(from, { withFileTypes: true })) {
@@ -33,22 +31,9 @@ async function copyTree(from, to, isRoot = true) {
   }
 }
 
-async function readJson(relativePath) {
-  const raw = await readFile(join(root, relativePath), 'utf8');
-  return JSON.parse(raw);
-}
-
-async function writeMinifiedJson(relativeOutPath, data) {
-  const dest = join(out, relativeOutPath);
-  await mkdir(join(dest, '..'), { recursive: true });
-  await writeFile(dest, JSON.stringify(data), 'utf8');
-}
-
-async function buildUnitShards(syllabus, microTopics) {
-  const unitIds = (syllabus.units || []).map(u => String(u.id));
-  const validUnits = new Set(unitIds);
-
-  // Enrich syllabus-index.json with has_learning_content flags and audit synthetic stubs.
+async function auditLearningContent() {
+  const syllabus = JSON.parse(await readFile(join(root, 'data/syllabus-index.json'), 'utf8'));
+  const microTopics = JSON.parse(await readFile(join(root, 'content/microtopics/micro_topics.json'), 'utf8'));
   let syntheticStubCount = 0;
   let lowercaseStubCount = 0;
   for (const unit of syllabus.units || []) {
@@ -56,69 +41,20 @@ async function buildUnitShards(syllabus, microTopics) {
       for (const micro of topic.microtopics || []) {
         const key = `${unit.id}-${topic.id}-${micro.id}`;
         const assessment = assessLearningContent(microTopics[key]);
-        micro.has_learning_content = assessment.hasLearningContent;
         if (assessment.isSyntheticStub) syntheticStubCount += 1;
         if (assessment.flags.includes('lowercase_stub')) lowercaseStubCount += 1;
       }
     }
   }
-  await writeMinifiedJson('data/syllabus-index.json', syllabus);
-
-  // Shard key-mapped content pools (microtopics, deep-dive, active-recall) by unit.
-  const keyedPools = [
-    { dir: 'content/microtopics', data: microTopics },
-    { dir: 'content/deep-dive', data: await readJson('content/deep-dive/deep_dive.json') },
-    { dir: 'content/active-recall', data: await readJson('content/active-recall/active_recall.json') }
-  ];
-
-  for (const pool of keyedPools) {
-    const buckets = Object.fromEntries(unitIds.map(id => [id, {}]));
-    for (const [key, value] of Object.entries(pool.data || {})) {
-      const unitId = String(key).split('-')[0];
-      if (validUnits.has(unitId)) {
-        buckets[unitId][key] = value;
-      }
-    }
-    for (const unitId of unitIds) {
-      await writeMinifiedJson(`${pool.dir}/units/unit-${unitId}.json`, buckets[unitId]);
-    }
-  }
-
-  // Shard questions pool by unit, plus unit-unmapped.json and compact questions-index.json.
-  const questionsPool = await readJson('content/questions/questions.json');
-  const schemaVersion = questionsPool.schema_version ?? 1;
-  const questionBuckets = Object.fromEntries(
-    [...unitIds, 'unmapped'].map(id => [id, { schema_version: schemaVersion, pyq: [], practice: [] }])
-  );
-  const indexItems = [];
-
-  for (const [field, category] of [['pyq', 'pyq'], ['practice', 'mcq']]) {
-    const list = Array.isArray(questionsPool[field]) ? questionsPool[field] : [];
-    for (const q of list) {
-      const rawUnit = q?.unit == null ? '' : String(q.unit).trim();
-      const bucketId = validUnits.has(rawUnit) ? rawUnit : 'unmapped';
-      questionBuckets[bucketId][field].push(q);
-      if (q && q.id != null) {
-        indexItems.push({ id: q.id, unit: bucketId, category });
-      }
-    }
-  }
-
-  for (const [bucketId, payload] of Object.entries(questionBuckets)) {
-    await writeMinifiedJson(`content/questions/units/unit-${bucketId}.json`, payload);
-  }
-  await writeMinifiedJson('content/questions/questions-index.json', { items: indexItems });
   return { syntheticStubCount, lowercaseStubCount };
 }
 
 await rm(out, { recursive: true, force: true });
 await copyTree(root, out, true);
-const syllabus = await readJson('data/syllabus-index.json');
-const microTopics = await readJson('content/microtopics/micro_topics.json');
-const auditSummary = await buildUnitShards(syllabus, microTopics);
+const auditSummary = await auditLearningContent();
 console.log(
-  `Prepared minified static web assets and unit shards in www/ ` +
-  `(build audit: ${auditSummary.syntheticStubCount} synthetic stubs flagged, ${auditSummary.lowercaseStubCount} lowercase stubs)`
+  `Prepared static web assets in www/ (no legacy shards; ` +
+  `build audit: ${auditSummary.syntheticStubCount} synthetic stubs flagged, ${auditSummary.lowercaseStubCount} lowercase stubs)`
 );
 
 const summary = { totalStaticPages: 0, unitCount: 0, topicCount: 0, microCount: 0, sitemapCount: 0 }; // committed static tree copied above; legacy generator disabled
