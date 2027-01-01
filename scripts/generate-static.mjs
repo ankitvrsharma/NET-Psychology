@@ -14,8 +14,13 @@ if (outDir === '/' || outDir === process.env.HOME) throw new Error('refusing uns
 
 const src = fs.readFileSync(appIndex, 'utf8');
 const appDir = path.dirname(path.resolve(appIndex));
-const dataFiles = [...src.matchAll(/src="assets\/data\/([^"]+)"/g)].map(m => m[1]);
-if (!dataFiles.length) throw new Error('no assets/data/*.js references in index.html');
+/* Full data list is explicit: index.html now lazy-loads, so its
+   script tags only name the boot payload (syllabus + meta). */
+const dataFiles = ['syllabus.js',
+  ...Array.from({length: 10}, (_, i) => `lessons-ch${i + 1}.js`),
+  'pyqs-1.js', 'pyqs-2.js', 'pyqs-3.js', 'core-notes.js', 'visuals.js',
+  'lesson-scripts.js', 'learn-depth.js', 'learn-depth-2.js',
+  'learn-depth-3.js', 'learn-depth-4.js'];
 const appEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const ctx = {console, esc: appEsc};
 vm.createContext(ctx);
@@ -254,6 +259,12 @@ ${topicHtml}`;
   }));
 }
 
+const conceptCounts = new Map();
+for (const x of LESSONS) {
+  const k = conceptOf(x).toLowerCase();
+  conceptCounts.set(k, (conceptCounts.get(k) || 0) + 1);
+}
+const conceptSet = new Set(conceptCounts.keys());
 // --- Lesson pages (Batch 1) ---
 let lessonBytes = 0;
 for (const l of ordered) {
@@ -261,7 +272,7 @@ for (const l of ordered) {
   const concept = conceptOf(l), subtitle = subtitleOf(l);
   const canonical = `${SITE}/${lessonHref(l)}`;
   urls.push(canonical);
-  const conceptClash = LESSONS.some(x => x.id !== l.id && conceptOf(x).toLowerCase() === concept.toLowerCase());
+  const conceptClash = (conceptCounts.get(concept.toLowerCase()) || 0) > 1;
   const title = `${concept}${conceptClash && subtitle ? ': ' + subtitle : ''} — UGC NET Psychology | Notes & PYQs`;
   const desc = trunc(`${l.desc} ${ctx.pyq ? `${ctx.pyq} mapped ${ctx.pyq === 1 ? 'PYQ' : 'PYQs'}. ` : ''}Chapter ${ctx.chapter}: ${ctx.chapterTitle}.`, 300);
   const siblings = byChapter.get(ctx.chapter);
@@ -360,7 +371,7 @@ for (const m of microPages) {
   const note = CORE_NOTES[m.key];
   const canonical = `${SITE}/micro-topics/${m.slug}/`;
   urls.push(canonical);
-  const lessonTitleClash = LESSONS.some(l => conceptOf(l).toLowerCase() === m.microTitle.toLowerCase());
+  const lessonTitleClash = conceptSet.has(m.microTitle.toLowerCase());
   const displayTitle = (m.titleCollision || lessonTitleClash) ? `${m.microTitle} (${m.topicTitle})` : m.microTitle;
   const title = `${displayTitle} — UGC NET Psychology | Notes & PYQs`;
   const desc = trunc(`${note[0]} ${m.pyq ? `${m.pyq} mapped PYQs. ` : 'No mapped PYQs yet. '}Chapter ${m.chapter}: ${m.chapterTitle} — ${m.topicTitle}.`, 300);

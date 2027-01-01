@@ -1144,7 +1144,7 @@ depth:[
 "school-guidance-setup":{
 hook:"Team, records, referral pathway: guidance is a school-wide programme, not one office with a counsellor inside.",
 learn:[
-["Organisation","Organizational setup comprises guidance committee, counsellor, teachers, records and referral links. Counsellor coordinates the programme; teachers identify and refer; records track progress across years."],
+["Organisation","Organisational setup comprises guidance committee, counsellor, teachers, records and referral links. Counsellor coordinates the programme; teachers identify and refer; records track progress across years."],
 ["Programme, not office","Guidance is school-wide programme, not one office: classroom guidance, information services and follow-up involve the whole staff."],
 ["Referral pathway","Clear referral links route serious problems to clinical and community services beyond school competence."]],
 depth:[

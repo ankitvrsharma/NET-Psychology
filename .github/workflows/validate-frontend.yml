@@ -54,9 +54,6 @@ jobs:
           python -m unittest scripts.test_source_extraction_cache -v
       - name: Build static syllabus pages
         run: node scripts/build-web.mjs
-
-      - name: Build content shards
-        run: node scripts/build-content-shards.mjs
       - name: Validate published content
         run: python scripts/validate_content.py
 
