@@ -43,6 +43,7 @@ export async function buildContentShards(root = process.cwd()) {
   const microtopics = await readJson(path.join(root, 'content/microtopics/micro_topics.json'));
   const deepDive = await readJson(path.join(root, 'content/deep-dive/deep_dive.json'));
   const activeRecall = await readJson(path.join(root, 'content/active-recall/active_recall.json'));
+  const quickCards = await readJson(path.join(root, 'content/quick-learn/quick_cards.json'));
 
   if (!syllabus || !Array.isArray(syllabus.units)) {
     throw new Error('data/syllabus-index.json has an invalid units structure');
@@ -50,6 +51,8 @@ export async function buildContentShards(root = process.cwd()) {
 
   const canonicalKeys = [];
   const canonicalKeySet = new Set();
+  const unitIds = syllabus.units.map(u => String(u.id));
+  const validUnitIds = new Set(unitIds);
   const topicGroups = [];
 
   for (const unit of syllabus.units) {
@@ -83,12 +86,14 @@ export async function buildContentShards(root = process.cwd()) {
   const microTopicsDir = path.join(root, 'content/microtopics/topics');
   const deepDiveItemsDir = path.join(root, 'content/deep-dive/items');
   const activeRecallItemsDir = path.join(root, 'content/active-recall/items');
+  const quickLearnUnitsDir = path.join(root, 'content/quick-learn/units');
 
   await Promise.all([
     resetDir(microItemsDir),
     resetDir(microTopicsDir),
     resetDir(deepDiveItemsDir),
-    resetDir(activeRecallItemsDir)
+    resetDir(activeRecallItemsDir),
+    resetDir(quickLearnUnitsDir)
   ]);
 
   const available = [];
@@ -121,6 +126,29 @@ export async function buildContentShards(root = process.cwd()) {
     );
   }
 
+  const quickLearnBuckets = Object.fromEntries(unitIds.map(id => [id, {}]));
+  let quickLearnTotal = 0;
+  for (const [cardKey, card] of Object.entries(quickCards || {})) {
+    if (!card || !card.id || card.unit == null || card.topic == null || card.micro == null) continue;
+    const unitId = String(card.unit);
+    const microKey = `${card.unit}-${card.topic}-${card.micro}`;
+    if (!validUnitIds.has(unitId) || !canonicalKeySet.has(microKey)) continue;
+    quickLearnBuckets[unitId][cardKey] = card;
+    quickLearnTotal += 1;
+  }
+  const quickLearnManifest = {
+    total: quickLearnTotal,
+    units: unitIds.map(id => ({ id, count: Object.keys(quickLearnBuckets[id]).length }))
+  };
+  for (const unitId of unitIds) {
+    writes.push(
+      writeFile(path.join(quickLearnUnitsDir, `unit-${unitId}.json`), JSON.stringify(quickLearnBuckets[unitId]), 'utf8')
+    );
+  }
+  writes.push(
+    writeFile(path.join(quickLearnUnitsDir, 'manifest.json'), JSON.stringify(quickLearnManifest), 'utf8')
+  );
+
   const availabilityPath = path.join(root, 'content/availability.json');
   writes.push(
     writeFile(availabilityPath, JSON.stringify({ available }), 'utf8')
@@ -131,7 +159,9 @@ export async function buildContentShards(root = process.cwd()) {
   return {
     totalMicrotopics: canonicalKeys.length,
     availableCount: available.length,
-    topicCount: topicGroups.length
+    topicCount: topicGroups.length,
+    quickLearnUnitCount: unitIds.length,
+    quickLearnCardCount: quickLearnTotal
   };
 }
 
@@ -142,6 +172,7 @@ if (isMain) {
   console.log(
     `Built content shards: ${summary.availableCount}/${summary.totalMicrotopics} available; ` +
     `${summary.totalMicrotopics} micro-topic, deep-dive, and active-recall item shards; ` +
-    `${summary.topicCount} topic summary shards.`
+    `${summary.topicCount} topic summary shards; ` +
+    `${summary.quickLearnUnitCount} quick-learn unit shards (${summary.quickLearnCardCount} cards).`
   );
 }

@@ -8,6 +8,7 @@ content/microtopics/items/
 content/microtopics/topics/
 content/deep-dive/items/
 content/active-recall/items/
+content/quick-learn/units/
 
 __pycache__/
 *.pyc
