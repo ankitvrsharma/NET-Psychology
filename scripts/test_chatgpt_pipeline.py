@@ -699,6 +699,135 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertIn("'content/microtopics/micro_topics.json'", edge)
         self.assertIn("'content/questions/questions.json'", edge)
 
+    def test_compute_question_counts_combines_questions_and_practice_mcqs(self):
+        qstore = {
+            "pyq": [{"id": "PYQ-1", "unit": 9, "topic": 1, "micro": 2}],
+            "practice": [],
+        }
+        pstore = {
+            "9-1-2": {
+                "id": "9-1-2P",
+                "microtopic_id": "9-1-2",
+                "title": "Principles of development",
+                "questions": [{"id": "9-1-2-MCQ-1", "question": "Q1?"}],
+            },
+            "9-2-1": {
+                "id": "9-2-1P",
+                "microtopic_id": "9-2-1",
+                "title": "Successful aging",
+                "questions": [{"id": "9-2-1-MCQ-1", "question": "Q2?"}],
+            },
+        }
+        counts = validator.compute_question_counts(qstore, pstore)
+        self.assertEqual(counts["9-1-2"], {"pyq": 1, "mcq": 1, "total": 2})
+        self.assertEqual(counts["9-2-1"], {"pyq": 0, "mcq": 1, "total": 1})
+
+    def test_practice_answer_balance_enforced_in_validator_and_importer(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        unit1_mids = [mid for mid, ref in refs.items() if str(ref["unit"]) == "1"][:10]
+        unbalanced_pkgs = [
+            {
+                "microtopic_id": mid,
+                "practice_mcqs": [
+                    {
+                        "id": f"{mid}-MCQ-1",
+                        "question": f"Application question for {mid}?",
+                        "options": ["Correct A", "Distractor B", "Distractor C", "Distractor D"],
+                        "correct_answer": "Correct A",
+                        "explanation": "Grounded explanation for option A.",
+                    }
+                ],
+            }
+            for mid in unit1_mids
+        ]
+        _, errors = importer.validate_practice_mcq_response(
+            {"target_microtopics": unit1_mids, "practice_packages": unbalanced_pkgs},
+            {"target_microtopics": unit1_mids, "target_unit_id": "1"},
+            refs,
+            {"items": {}},
+        )
+        self.assertTrue(any("practice answer balance failed for unit 1" in e for e in errors), errors)
+
+        balanced_pkgs = []
+        for idx, mid in enumerate(unit1_mids):
+            target = idx % 4
+            opts = ["Distractor 1", "Distractor 2", "Distractor 3", "Distractor 4"]
+            opts[target] = f"Correct {mid}"
+            balanced_pkgs.append(
+                {
+                    "microtopic_id": mid,
+                    "practice_mcqs": [
+                        {
+                            "id": f"{mid}-MCQ-1",
+                            "question": f"Application question for {mid}?",
+                            "options": opts,
+                            "correct_answer": f"Correct {mid}",
+                            "explanation": "Grounded explanation.",
+                        }
+                    ],
+                }
+            )
+        cleaned, bal_errors = importer.validate_practice_mcq_response(
+            {"target_microtopics": unit1_mids, "practice_packages": balanced_pkgs},
+            {"target_microtopics": unit1_mids, "target_unit_id": "1"},
+            refs,
+            {"items": {}},
+        )
+        self.assertFalse(bal_errors)
+        self.assertEqual(len(cleaned), 10)
+
+        # Verify committed practice_mcqs.json passes validate_practice_pool including balance check.
+        canonical = {mid: ref["title"] for mid, ref in refs.items()}
+        committed_practice = validator.load("content/practice/practice_mcqs.json")
+        pkg_count, mcq_count, _ = validator.validate_practice_pool(committed_practice, canonical)
+        self.assertGreaterEqual(pkg_count, 15)
+        self.assertGreaterEqual(mcq_count, 15)
+
+    def test_practice_gap_targeting_covers_all_532_uncovered_microtopics_across_units(self):
+        import tempfile
+
+        syllabus = packet.stc.load(packet.stc.SYLLABUS)
+        refs = packet.stc.canonical(syllabus)
+        qstore = packet.stc.load(packet.stc.QUESTIONS)
+        pstore = packet.stc.load(ROOT / "content/practice/practice_mcqs.json")
+
+        practice_gaps = packet.uncovered_microtopic_ids(refs, qstore, pstore, mode="practice_only")
+        self.assertEqual(len(practice_gaps), 532)
+        for mid in pstore:
+            self.assertNotIn(mid, practice_gaps)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            req_path = tmp / "request.json"
+            out_json = tmp / "packet.json"
+            out_md = tmp / "packet.md"
+            emitted_mids = []
+            for unit_id in range(1, 11):
+                req_path.write_text(
+                    json.dumps(
+                        {
+                            "request_id": f"test-practice-u{unit_id}",
+                            "operation": "practice_mcq_generation",
+                            "target_unit_id": str(unit_id),
+                            "target_microtopics": [],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                with patch.object(packet, "REQUEST", req_path), \
+                     patch.object(packet, "OUT_JSON", out_json), \
+                     patch.object(packet, "OUT_MD", out_md), \
+                     patch.object(packet.stc, "load_source_library", return_value=([], [], {"files": 0})), \
+                     patch("sys.argv", ["prepare_chatgpt_packet.py"]):
+                    packet.main()
+                generated = json.loads(out_json.read_text(encoding="utf-8"))
+                self.assertEqual(generated["operation"], "practice_mcq_generation")
+                self.assertTrue(generated["topics"])
+                for topic in generated["topics"]:
+                    emitted_mids.append(topic["canonical"]["id"])
+            self.assertEqual(len(emitted_mids), 532)
+            self.assertEqual(set(emitted_mids), set(practice_gaps))
+
 
 if __name__ == "__main__":
     unittest.main()

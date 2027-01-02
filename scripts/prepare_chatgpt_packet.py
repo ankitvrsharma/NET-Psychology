@@ -54,12 +54,13 @@ VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 PRACTICE_GEN_OP="practice_mcq_generation"
 
-def uncovered_microtopic_ids(refs,qstore,practice_store):
+def uncovered_microtopic_ids(refs,qstore,practice_store,mode="any"):
     covered=set()
-    for item in records_for(qstore):
-        if isinstance(item,dict):
-            mid=canonical_id(item)
-            if mid in refs: covered.add(mid)
+    if mode!="practice_only":
+        for item in records_for(qstore):
+            if isinstance(item,dict):
+                mid=canonical_id(item)
+                if mid in refs: covered.add(mid)
     if isinstance(practice_store,dict):
         for mid,pkg in practice_store.items():
             if mid in refs and isinstance(pkg,dict) and isinstance(pkg.get("questions"),list) and pkg["questions"]:
@@ -238,6 +239,7 @@ def main():
     source_chunks,source_meta,stats=stc.load_source_library()
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
+    statuses=verification.get("items") or {}
     requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
     unit_id=str(request.get("target_unit_id") or "").strip()
     if operation=="unit_rewrite":
@@ -252,7 +254,8 @@ def main():
         qstore_all=stc.load(stc.QUESTIONS) if stc.QUESTIONS.exists() else {}
         practice_path=ROOT/"content/practice/practice_mcqs.json"
         practice_store=stc.load(practice_path) if practice_path.exists() else {}
-        uncovered=uncovered_microtopic_ids(refs,qstore_all,practice_store)
+        coverage_mode=str(request.get("coverage_mode") or "practice_only").strip().lower()
+        uncovered=uncovered_microtopic_ids(refs,qstore_all,practice_store,mode=coverage_mode)
         if unit_id:
             unit_mids=[mid for mid,ref in refs.items() if str(ref["unit"])==unit_id]
             if not unit_mids: raise SystemExit("No canonical micro-topics found for unit "+unit_id)
@@ -365,6 +368,10 @@ def main():
       "unit_rewrite":{
         "target_microtopics":"every included micro-topic ID in selected unit",
         "packages":"one complete connected package for every topic; do not skip any; every package MUST include sources (array of registered paper2_psychology source_id strings from source_manifest) and citations (array of {source_id, pages, scope} objects citing page numbers from source_excerpts)"
+      },
+      PRACTICE_GEN_OP:{
+        "target_microtopics":"exact list of included uncovered micro-topic IDs",
+        "practice_packages":"array of {microtopic_id, practice_mcqs}; every MCQ needs unique id, question, four non-empty options, exact correct_answer, and concise source-grounded explanation; distribute correct_answer positions across option indexes 0-3 (<=40% per option index in any unit batch of 10+)"
       },
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},
