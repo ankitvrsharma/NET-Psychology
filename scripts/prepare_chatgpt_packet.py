@@ -51,8 +51,9 @@ ACRONYM_EXPANSIONS={
     "fmri":("functional","magnetic","resonance"),
 }
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
-PACKAGE_OPS={"package_rewrite","unit_rewrite"}
+PACKAGE_OPS={"package_rewrite","unit_rewrite","quarantine_remediation","unit_wave"}
 PRACTICE_GEN_OP="practice_mcq_generation"
+UNIT_TAG_BOOST=1.35
 
 def uncovered_microtopic_ids(refs,qstore,practice_store):
     covered=set()
@@ -125,7 +126,78 @@ def _corpus_idf(chunks):
     _IDF_CACHE[sig]=idf
     return idf
 
-def select_evidence(ref,chunks):
+def build_unit_tags_map(source_meta=None, registry_path=None):
+    """Map source_id -> set of integer unit tags from source_meta or source-registry.json."""
+    mapping={}
+    if isinstance(source_meta,list):
+        for entry in source_meta:
+            if not isinstance(entry,dict): continue
+            sid=str(entry.get("source_id") or "").strip()
+            tags=entry.get("unit_tags")
+            if sid and isinstance(tags,list):
+                mapping[sid]={int(t) for t in tags if isinstance(t,int) or str(t).isdigit()}
+    if not mapping:
+        reg_path=Path(registry_path) if registry_path else stc.REGISTRY
+        if reg_path.exists():
+            reg=stc.load_source_registry(reg_path)
+            for entry in reg.get("sources",[]):
+                if not isinstance(entry,dict) or entry.get("subject_scope")!=stc.ALLOWED_SCOPE:
+                    continue
+                sid=str(entry.get("source_id") or "").strip()
+                tags=entry.get("unit_tags")
+                if sid and isinstance(tags,list):
+                    mapping[sid]={int(t) for t in tags if isinstance(t,int) or str(t).isdigit()}
+    return mapping
+
+
+def select_quarantine_and_wave_targets(refs, micro_pool, mode="quarantine_remediation", unit_id="", requested_ids=None, limit=MAX_TOPICS):
+    """Prioritize prohibited_source_flagged records first, then legacy_unverified/uncited records."""
+    requested=[str(x).strip() for x in (requested_ids or []) if str(x).strip()]
+    if requested and "__ALL__" not in requested:
+        unknown=sorted(set(requested)-set(refs))
+        if unknown:
+            raise SystemExit("Unknown target micro-topic IDs: "+", ".join(unknown))
+        candidate_ids=requested
+    else:
+        candidate_ids=list(refs.keys())
+
+    if unit_id:
+        candidate_ids=[mid for mid in candidate_ids if str(refs[mid]["unit"])==str(unit_id)]
+        if not candidate_ids:
+            raise SystemExit("No canonical micro-topics found for unit "+str(unit_id))
+
+    def sort_key(mid):
+        rec=micro_pool.get(mid) if isinstance(micro_pool,dict) else {}
+        rec=rec if isinstance(rec,dict) else {}
+        status=str(rec.get("provenance_status") or "").strip()
+        quarantined=bool(rec.get("quarantined_sources"))
+        has_citations=isinstance(rec.get("citations"),list) and len(rec["citations"])>0
+        if status=="prohibited_source_flagged" or quarantined:
+            priority=0
+        elif status=="legacy_unverified" or not has_citations:
+            priority=1
+        elif status!="source_grounded":
+            priority=2
+        else:
+            priority=3
+        parts=tuple(int(p) if p.isdigit() else p for p in mid.split("-"))
+        return (priority, parts)
+
+    if mode=="quarantine_remediation":
+        flagged=[mid for mid in candidate_ids if sort_key(mid)[0]==0]
+        if flagged:
+            return sorted(flagged, key=sort_key)[:limit]
+        # Fall back to ungrounded records if quarantine is already cleared.
+        ungrounded=[mid for mid in candidate_ids if sort_key(mid)[0]<3]
+        return sorted(ungrounded, key=sort_key)[:limit]
+
+    # unit_wave: prioritize any flagged records first, then legacy_unverified/uncited records in the unit.
+    ungrounded=[mid for mid in candidate_ids if sort_key(mid)[0]<3]
+    ordered=sorted(ungrounded or candidate_ids, key=sort_key)
+    return ordered[:limit]
+
+
+def select_evidence(ref,chunks,unit_tags_by_source=None):
     if not chunks:
         return []
     query_weights={}
@@ -145,6 +217,9 @@ def select_evidence(ref,chunks):
     if not query_weights:
         return []
     title_tokens=set(_tokenize(ref.get("title","")))
+    ref_unit=None
+    if ref.get("unit") is not None and str(ref.get("unit")).isdigit():
+        ref_unit=int(ref.get("unit"))
     idf=_corpus_idf(chunks)
     default_idf=math.log((len(chunks)+1))+1.0
     ranked=[]; per_source={}
@@ -164,6 +239,12 @@ def select_evidence(ref,chunks):
             continue
         if title_tokens and matched_title==len(title_tokens):
             score*=1.25
+        unit_matched=False
+        if ref_unit is not None and isinstance(unit_tags_by_source,dict):
+            tags=unit_tags_by_source.get(source_id)
+            if tags and ref_unit in tags:
+                score*=UNIT_TAG_BOOST
+                unit_matched=True
         row={
             "source":source,
             "source_id":source_id,
@@ -171,6 +252,7 @@ def select_evidence(ref,chunks):
             "page_start":page_start,
             "page_end":page_end,
             "page_range":_format_page_range(page_start,page_end),
+            "unit_tag_matched":unit_matched,
             "relevance_score":round(score,4),
             "text":text[:MAX_CHARS_PER_EXCERPT]
         }
@@ -227,20 +309,38 @@ def make_markdown(packet):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source-triggered",action="store_true")
+    parser.add_argument("--mode",choices=["quarantine_remediation","unit_wave"],default=None,help="Prepare a quarantine-remediation or unit-wave grounding packet.")
+    parser.add_argument("--unit",default="",help="Target unit ID when running in unit_wave mode.")
+    parser.add_argument("--max-topics",type=int,default=MAX_TOPICS,help="Maximum micro-topics to include in a wave packet.")
     args=parser.parse_args()
     request=stc.load(REQUEST) if REQUEST.exists() else {}
-    operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
+    if args.mode:
+        operation=args.mode
+        request={**request,"operation":operation,"target_unit_id":args.unit or request.get("target_unit_id",""),"request_id":request.get("request_id") or f"{operation}-wave"}
+    else:
+        operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
     if operation not in PACKAGE_OPS|{PRACTICE_GEN_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
     source_chunks,source_meta,stats=stc.load_source_library()
+    unit_tags_by_source=build_unit_tags_map(source_meta)
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
+    statuses=verification.get("items") or {}
     requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
-    unit_id=str(request.get("target_unit_id") or "").strip()
-    if operation=="unit_rewrite":
+    unit_id=str(args.unit or request.get("target_unit_id") or "").strip()
+    if operation in {"quarantine_remediation","unit_wave"}:
+        micro_pool=stc.load(stc.MICRO) if stc.MICRO.exists() else {}
+        if operation=="unit_wave" and not unit_id:
+            raise SystemExit("unit_wave mode requires --unit or target_unit_id.")
+        target_ids=select_quarantine_and_wave_targets(
+            refs, micro_pool, mode=operation, unit_id=unit_id, requested_ids=requested_ids, limit=args.max_topics
+        )
+        if not target_ids:
+            raise SystemExit("No eligible micro-topics found for "+operation+(" in unit "+unit_id if unit_id else "")+".")
+    elif operation=="unit_rewrite":
         if not unit_id: raise SystemExit("Whole-unit enrichment requires target_unit_id.")
         target_ids=[mid for mid,ref in refs.items() if str(ref["unit"])==unit_id]
         if requested_ids:
@@ -287,7 +387,7 @@ def main():
         raise SystemExit(f"Unit {unit_id} has {len(target_ids)} micro-topics, exceeding safe packet limit {MAX_TOPICS}. Split this unit into smaller topic-scoped requests.")
     topics=[]
     for mid in target_ids:
-        ref=refs[mid]; excerpts=select_evidence(ref,source_chunks)
+        ref=refs[mid]; excerpts=select_evidence(ref,source_chunks,unit_tags_by_source=unit_tags_by_source)
         current_pkg=published(ref)
         if not excerpts:
             if operation==PRACTICE_GEN_OP and str(current_pkg["microtopic"].get("core_explanation","")).strip():
@@ -365,6 +465,14 @@ def main():
       "unit_rewrite":{
         "target_microtopics":"every included micro-topic ID in selected unit",
         "packages":"one complete connected package for every topic; do not skip any; every package MUST include sources (array of registered paper2_psychology source_id strings from source_manifest) and citations (array of {source_id, pages, scope} objects citing page numbers from source_excerpts)"
+      },
+      "quarantine_remediation":{
+        "target_microtopics":"exact list of quarantined/ungrounded micro-topic IDs prioritized for remediation",
+        "packages":"complete connected package objects removing all prohibited external-source prose and grounding every claim in registered paper2_psychology textbooks with page-level citations"
+      },
+      "unit_wave":{
+        "target_microtopics":"exact list of ungrounded micro-topic IDs in the selected unit wave",
+        "packages":"complete connected package objects grounded in unit-tagged registered paper2_psychology textbooks with page-level citations"
       },
       "quick_cards_rewrite":{"quick_cards":"array of {id, updates}; updates may change only existing learner-facing text fields"},
       "mcq_improvement":{"question_updates":"array of {id, updates}; improve formatting and explanation while preserving correct answer and meaning"},

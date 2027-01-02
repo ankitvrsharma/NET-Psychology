@@ -30,5 +30,16 @@
       "scaffold_labels": 0,
       "raw_source_id_footers": 0
     }
+  },
+  "provenance": {
+    "prohibited_source_flagged": 0,
+    "prohibited_source_strings": 0,
+    "quarantined_sources_records": 0,
+    "prohibited_source_tags": 0,
+    "unclassified_provenance": 0,
+    "legacy_unverified": 525,
+    "records_with_unregistered_sources": 497,
+    "unregistered_source_refs": 1321,
+    "records_lacking_page_citations": 525
   }
 }
