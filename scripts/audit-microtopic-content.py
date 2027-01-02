@@ -6,6 +6,8 @@ for placeholder, boilerplate, scaffold-label, raw source-ID, and schema checks
 across all four canonical syllabus pools.
 """
 from pathlib import Path
+import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,6 +153,8 @@ def main():
     registry_path = Path(sys.argv[2]) if len(sys.argv) > 2 else REGISTRY
     records = json.loads(path.read_text(encoding="utf-8"))
     counts, generic_ids = audit_records(records, registry_path=registry_path)
+    print(json.dumps({"counts": counts, "generic_ids": generic_ids[:20]}, ensure_ascii=False, indent=2))
+    return 0
 
 
 if __name__ == "__main__":

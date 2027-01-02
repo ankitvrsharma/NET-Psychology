@@ -21,7 +21,7 @@ MICRO=ROOT/"content/microtopics/micro_topics.json"
 STAGING=ROOT/"content-staging"
 VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
-VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
+VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice","quickCards":"quickCards","questions":"questions"}
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p,o):
@@ -325,7 +325,7 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"skipped_locked":0,"pyq_key_corrections":[]}
     def is_locked(component,mid):
         return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
     if practice_packages:

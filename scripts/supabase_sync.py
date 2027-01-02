@@ -11,11 +11,15 @@ import http.client
 import json
 import os
 import re
+import sys
 import threading
 import time
 import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.validators.quality import is_record_quarantined
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
 BATCH_SIZE = 500
@@ -102,7 +106,7 @@ def row(content_type, item):
         "question_number": item.get("question_number"),
         "source_tags": item.get("source_tags") or [],
         "content": item,
-        "published": True,
+        "published": not is_record_quarantined(content_type, item),
     }
 
 

@@ -11,8 +11,14 @@ import hashlib, json, re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
-import requests
-from bs4 import BeautifulSoup
+try:
+    import requests
+except ImportError:
+    requests = None
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    BeautifulSoup = None
 
 BASE="https://ugcnet.nta.ac.in/"
 PAGES=[

@@ -55,7 +55,7 @@ ABOVE_PASSAGE_REF_RE = re.compile(
     r"\b(?:"
     r"above\s+(?:study|passage|paragraph|experiment|data|case|research|text|table|context|test|work|results)"
     r"|in\s+the\s+(?:given\s+)?passage"
-    r"|the\s+passage"
+    r"|the\s+passage(?!\s+of\s+time\b)"
     r"|this\s+passage"
     r")\b",
     re.IGNORECASE,
