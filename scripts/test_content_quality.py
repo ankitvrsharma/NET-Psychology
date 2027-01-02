@@ -126,5 +126,163 @@ class ContentQualityGateTests(unittest.TestCase):
             self.assertIn("recall_first", after["2-2-6"])
 
 
+class ProseQualityAndQuickLearnTests(unittest.TestCase):
+    def _copy_repo_subset(self, tmp: Path):
+        for rel in (
+            "data/syllabus-index.json",
+            "data/content-quality-baseline.json",
+            "data/verification-state.json",
+            "content/microtopics/micro_topics.json",
+            "content/deep-dive/deep_dive.json",
+            "content/active-recall/active_recall.json",
+            "content/revision/revision_guidance.json",
+            "content/practice/practice_mcqs.json",
+            "content/quick-learn/quick_cards.json",
+            "content/questions/questions.json",
+        ):
+            dst = tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dst)
+
+    def test_current_repo_passes_prose_and_quick_learn_gates(self):
+        ok, errors, metrics = vc.validate_repository(ROOT, quiet=True)
+        self.assertTrue(ok, f"Expected repository to pass, got errors: {errors}")
+        self.assertEqual(metrics["quickLearn"]["null_quick_card_fields"], 0)
+        self.assertEqual(metrics["quickLearn"]["unallowlisted_cross_topic_duplicates"], 0)
+
+    def test_ratchet_fails_on_new_lowercase_stub_in_microtopics(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._copy_repo_subset(tmp)
+            p = tmp / "content/microtopics/micro_topics.json"
+            data = json.loads(p.read_text(encoding="utf-8"))
+            data["2-2-6"]["expert_explanation"] = (
+                "types of variables independent; dependent; extraneous; confounding."
+            )
+            p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            ok, errors, _ = vc.validate_repository(tmp, quiet=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("microtopics.lowercase_stub_openings" in e for e in errors), errors)
+
+    def test_ratchet_fails_on_new_source_packet_meta_reference(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._copy_repo_subset(tmp)
+            p = tmp / "content/microtopics/micro_topics.json"
+            data = json.loads(p.read_text(encoding="utf-8"))
+            data["2-2-6"]["expert_explanation"] = (
+                "Types of variables are described in the uploaded packet for UGC NET Psychology."
+            )
+            p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            ok, errors, _ = vc.validate_repository(tmp, quiet=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("microtopics.source_packet_meta_references" in e for e in errors), errors)
+
+    def test_validator_fails_on_unallowlisted_copied_quick_learn_card(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._copy_repo_subset(tmp)
+            p = tmp / "content/quick-learn/quick_cards.json"
+            quick = json.loads(p.read_text(encoding="utf-8"))
+            quick["10-3-7|CORE IDEA"]["explanation"] = quick["10-3-6|CORE IDEA"]["explanation"]
+            p.write_text(json.dumps(quick, ensure_ascii=False, indent=2), encoding="utf-8")
+            ok, errors, _ = vc.validate_repository(tmp, quiet=True)
+            self.assertFalse(ok)
+            self.assertTrue(
+                any(
+                    "duplicate_quick_card_explanation" in e
+                    or "quickLearn.unallowlisted_cross_topic_duplicates" in e
+                    for e in errors
+                ),
+                errors,
+            )
+
+    def test_validator_allows_explicitly_allowlisted_quick_learn_pairs(self):
+        quick = {}
+        for idx, pair in enumerate(sorted(vc.ALLOWED_DUPLICATE_QUICK_CARD_PAIRS, key=lambda s: sorted(s))):
+            a, b = sorted(pair)
+            ua, ta, ma = map(int, a.split("-"))
+            ub, tb, mb = map(int, b.split("-"))
+            shared = f"Shared canonical cross-listed explanation number {idx} for syllabus pair."
+            quick[f"{a}|CORE IDEA"] = {
+                "id": f"{a}|CORE IDEA",
+                "unit": ua,
+                "topic": ta,
+                "micro": ma,
+                "angle": "CORE IDEA",
+                "title": "Shared title",
+                "explanation": shared,
+            }
+            quick[f"{b}|CORE IDEA"] = {
+                "id": f"{b}|CORE IDEA",
+                "unit": ub,
+                "topic": tb,
+                "micro": mb,
+                "angle": "CORE IDEA",
+                "title": "Shared title",
+                "explanation": shared,
+            }
+        self.assertEqual(vc.check_duplicate_quick_cards(quick), [])
+
+    def test_validator_fails_on_null_quick_card_field(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._copy_repo_subset(tmp)
+            p = tmp / "content/quick-learn/quick_cards.json"
+            quick = json.loads(p.read_text(encoding="utf-8"))
+            quick["10-3-7|CORE IDEA"]["quick_card"] = None
+            p.write_text(json.dumps(quick, ensure_ascii=False, indent=2), encoding="utf-8")
+            ok, errors, _ = vc.validate_repository(tmp, quiet=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("quickLearn.null_quick_card_fields" in e for e in errors), errors)
+
+    def test_regenerate_quick_cards_repairs_10_3_7_and_preserves_expert_verified(self):
+        import regenerate_quick_cards as rqc
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._copy_repo_subset(tmp)
+
+            qpath = tmp / "content/quick-learn/quick_cards.json"
+            quick = json.loads(qpath.read_text(encoding="utf-8"))
+            quick["10-3-7|CORE IDEA"]["explanation"] = quick["10-3-6|CORE IDEA"]["explanation"]
+            quick["10-3-7|CORE IDEA"]["quick_card"] = None
+            quick["10-3-7|RECALL CUE"]["explanation"] = "Locked expert cue."
+            qpath.write_text(json.dumps(quick, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            vpath = tmp / "data/verification-state.json"
+            vstate = json.loads(vpath.read_text(encoding="utf-8"))
+            vstate["items"]["quickCards"]["10-3-7|RECALL CUE"] = "EXPERT VERIFIED"
+            vpath.write_text(json.dumps(vstate, indent=2), encoding="utf-8")
+
+            stats = rqc.regenerate_quick_cards(tmp, microtopic_ids=["10-3-7"], write=True)
+            self.assertEqual(stats["updated_cards"], 6)
+            self.assertEqual(stats["skipped_expert_verified"], 1)
+
+            after = json.loads(qpath.read_text(encoding="utf-8"))
+            self.assertNotEqual(after["10-3-7|CORE IDEA"]["explanation"], after["10-3-6|CORE IDEA"]["explanation"])
+            self.assertIn("media", after["10-3-7|CORE IDEA"]["explanation"].lower())
+            self.assertNotIn("quick_card", after["10-3-7|CORE IDEA"])
+            self.assertEqual(after["10-3-7|RECALL CUE"]["explanation"], "Locked expert cue.")
+
+    def test_stub_priority_filter_orders_unit2_and_exam_weight_first(self):
+        import prepare_chatgpt_packet as pkt
+        import source_to_content as stc
+
+        refs = stc.canonical(stc.load(ROOT / "data/syllabus-index.json"))
+        micro = stc.load(ROOT / "content/microtopics/micro_topics.json")
+        qcounts = stc.load(ROOT / "data/question-counts.json")
+
+        ordered = pkt.select_stub_priority_ids(refs, micro, qcounts)
+        self.assertEqual(len(ordered), 118)
+        unit2_prefix = ordered[:42]
+        self.assertTrue(all(mid.startswith("2-") for mid in unit2_prefix))
+        unit2_weights = [
+            (int((qcounts.get(mid) or {}).get("pyq") or 0), int((qcounts.get(mid) or {}).get("total") or 0))
+            for mid in unit2_prefix
+        ]
+        self.assertEqual(unit2_weights, sorted(unit2_weights, reverse=True))
+
+
 if __name__ == "__main__":
     unittest.main()

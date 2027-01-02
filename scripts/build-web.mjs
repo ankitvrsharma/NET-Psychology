@@ -1,5 +1,8 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import contentQuality from '../app/content-quality.js';
+
+const { assessLearningContent } = contentQuality;
 
 const root = process.cwd();
 const out = join(root, 'www');
@@ -28,6 +31,24 @@ async function copyTree(from, to, isRoot = true) {
   }
 }
 
+async function auditLearningContent() {
+  const syllabus = JSON.parse(await readFile(join(root, 'data/syllabus-index.json'), 'utf8'));
+  const microTopics = JSON.parse(await readFile(join(root, 'content/microtopics/micro_topics.json'), 'utf8'));
+  let syntheticStubCount = 0;
+  let lowercaseStubCount = 0;
+  for (const unit of syllabus.units || []) {
+    for (const topic of unit.topics || []) {
+      for (const micro of topic.microtopics || []) {
+        const key = `${unit.id}-${topic.id}-${micro.id}`;
+        const assessment = assessLearningContent(microTopics[key]);
+        if (assessment.isSyntheticStub) syntheticStubCount += 1;
+        if (assessment.flags.includes('lowercase_stub')) lowercaseStubCount += 1;
+      }
+    }
+  }
+  return { syntheticStubCount, lowercaseStubCount };
+}
+
 await rm(out, { recursive: true, force: true });
 await copyTree(root, out, true);
 /* Social-preview PNG is committed as base64 text (binary cannot go through
@@ -35,7 +56,11 @@ await copyTree(root, out, true);
 await mkdir(join(out, 'assets'), { recursive: true });
 await writeFile(join(out, 'assets', 'og-image.png'),
   Buffer.from(await readFile(join(root, 'assets', 'og-image.png.b64'), 'utf8'), 'base64'));
-console.log('Prepared static web assets in www/ (no legacy shards)');
+const auditSummary = await auditLearningContent();
+console.log(
+  `Prepared static web assets in www/ (no legacy shards; ` +
+  `build audit: ${auditSummary.syntheticStubCount} synthetic stubs flagged, ${auditSummary.lowercaseStubCount} lowercase stubs)`
+);
 
 const summary = { totalStaticPages: 0, unitCount: 0, topicCount: 0, microCount: 0, sitemapCount: 0 }; // committed static tree copied above; legacy generator disabled
 console.log(

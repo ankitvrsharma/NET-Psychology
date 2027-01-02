@@ -6,6 +6,8 @@ for placeholder, boilerplate, scaffold-label, raw source-ID, and schema checks
 across all four canonical syllabus pools.
 """
 from pathlib import Path
+import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]

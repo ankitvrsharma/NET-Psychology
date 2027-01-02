@@ -13,6 +13,7 @@ INSTRUCTIONS=ROOT/"data/content-enrichment-instructions.json"
 POLICY=ROOT/"sources/source-policy.json"
 VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
+QUESTION_COUNTS=ROOT/"data/question-counts.json"
 OUT_JSON=ROOT/"content-staging/chatgpt-packet.json"
 OUT_MD=ROOT/"content-staging/chatgpt-packet.md"
 MAX_TOPICS=80
@@ -53,6 +54,40 @@ ACRONYM_EXPANSIONS={
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 PRACTICE_GEN_OP="practice_mcq_generation"
+LOWERCASE_STUB_RE=re.compile(r"^[a-z]")
+
+def is_lowercase_stub_record(record):
+    if not isinstance(record,dict):
+        return False
+    text=str(record.get("expert_explanation") or record.get("explanation") or "").strip()
+    return bool(text) and bool(LOWERCASE_STUB_RE.match(text))
+
+def select_stub_priority_ids(refs,micro_store,question_counts=None,limit=None,unit_id=""):
+    counts=question_counts if isinstance(question_counts,dict) else {}
+    candidates=[]
+    for mid,ref in refs.items():
+        if unit_id and str(ref.get("unit"))!=str(unit_id):
+            continue
+        if not is_lowercase_stub_record(micro_store.get(mid)):
+            continue
+        qinfo=counts.get(mid) if isinstance(counts.get(mid),dict) else {}
+        pyq_weight=int(qinfo.get("pyq") or 0)
+        total_weight=int(qinfo.get("total") or 0)
+        unit_priority=0 if str(ref.get("unit"))=="2" else 1
+        sort_key=(
+            unit_priority,
+            -pyq_weight,
+            -total_weight,
+            int(ref.get("unit") or 0),
+            int(ref.get("topic") or 0),
+            int(ref.get("micro") or 0),
+        )
+        candidates.append((sort_key,mid))
+    candidates.sort(key=lambda item: item[0])
+    ordered=[mid for _,mid in candidates]
+    if limit is not None and limit>0:
+        return ordered[:limit]
+    return ordered
 
 def uncovered_microtopic_ids(refs,qstore,practice_store):
     covered=set()
@@ -227,17 +262,24 @@ def make_markdown(packet):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source-triggered",action="store_true")
+    parser.add_argument("--stub-priority","--stubs-only",dest="stub_priority",action="store_true",help="Prioritize lowercase-stub micro-topics (Unit 2 first, then exam weight descending).")
+    parser.add_argument("--max-topics",type=int,default=MAX_TOPICS,help="Maximum number of micro-topic packages to include in the packet.")
     args=parser.parse_args()
+    max_topics=max(1,min(int(args.max_topics or MAX_TOPICS),MAX_TOPICS))
     request=stc.load(REQUEST) if REQUEST.exists() else {}
-    operation="package_rewrite" if args.source_triggered else str(request.get("operation") or "package_rewrite")
+    stub_priority=bool(args.stub_priority or request.get("stub_priority") or str(request.get("filter") or "").strip().lower()=="stubs")
+    operation="package_rewrite" if (args.source_triggered or stub_priority) else str(request.get("operation") or "package_rewrite")
     if args.source_triggered:
         request={**request,"operation":"package_rewrite","target_microtopics":[],"target_record_ids":[],"request_id":"source-triggered"}
+    elif stub_priority:
+        request={**request,"operation":"package_rewrite","stub_priority":True,"request_id":str(request.get("request_id") or "stub-priority-rewrite")}
     if operation not in PACKAGE_OPS|{PRACTICE_GEN_OP,"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
         raise SystemExit("Unsupported content operation: "+operation)
     syllabus=stc.load(stc.SYLLABUS); refs=stc.canonical(syllabus)
     source_chunks,source_meta,stats=stc.load_source_library()
     instructions=stc.load(INSTRUCTIONS); policy=stc.load(POLICY)
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
+    statuses=verification.get("items") if isinstance(verification,dict) and isinstance(verification.get("items"),dict) else {}
     requested_ids=[str(x).strip() for x in (request.get("target_record_ids") if operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"} else request.get("target_microtopics",[])) if str(x).strip()]
     unit_id=str(request.get("target_unit_id") or "").strip()
     if operation=="unit_rewrite":
@@ -271,29 +313,37 @@ def main():
         if not target_ids:
             raise SystemExit("No uncovered canonical micro-topics found for "+PRACTICE_GEN_OP+(" in unit "+unit_id if unit_id else "")+".")
     elif operation in PACKAGE_OPS:
-        if args.source_triggered or not requested_ids or "__ALL__" in requested_ids:
+        if stub_priority:
+            micro_store=stc.load(stc.MICRO) if stc.MICRO.exists() else {}
+            qcounts=stc.load(QUESTION_COUNTS) if QUESTION_COUNTS.exists() else {}
+            target_ids=select_stub_priority_ids(refs,micro_store,qcounts,limit=None,unit_id=unit_id)
+            if not target_ids:
+                raise SystemExit("No lowercase-stub micro-topics found for stub-priority rewrite.")
+        elif args.source_triggered or not requested_ids or "__ALL__" in requested_ids:
             ranked=[]
             for mid,ref in refs.items():
                 score=sum(x["relevance_score"] for x in select_evidence(ref,source_chunks)[:2])
                 if score: ranked.append((score,mid))
-            target_ids=[mid for _,mid in sorted(ranked,reverse=True)[:MAX_TOPICS]]
+            target_ids=[mid for _,mid in sorted(ranked,reverse=True)[:max_topics]]
         else:
             unknown=sorted(set(requested_ids)-set(refs))
             if unknown: raise SystemExit("Unknown target micro-topic IDs: "+", ".join(unknown))
-            target_ids=requested_ids[:MAX_TOPICS]
+            target_ids=requested_ids[:max_topics]
     else:
         target_ids=[]
     if operation=="unit_rewrite" and len(target_ids)>MAX_TOPICS:
         raise SystemExit(f"Unit {unit_id} has {len(target_ids)} micro-topics, exceeding safe packet limit {MAX_TOPICS}. Split this unit into smaller topic-scoped requests.")
     topics=[]
     for mid in target_ids:
+        if stub_priority and len(topics)>=max_topics:
+            break
         ref=refs[mid]; excerpts=select_evidence(ref,source_chunks)
         current_pkg=published(ref)
         if not excerpts:
             if operation==PRACTICE_GEN_OP and str(current_pkg["microtopic"].get("core_explanation","")).strip():
                 excerpts=[{"source":"content/microtopics/micro_topics.json","chunk":0,"relevance_score":1,"text":str(current_pkg["microtopic"]["core_explanation"])[:MAX_CHARS_PER_EXCERPT]}]
             elif operation in PACKAGE_OPS:
-                if requested_ids or operation=="unit_rewrite":
+                if (requested_ids and not stub_priority) or operation=="unit_rewrite":
                     raise SystemExit("No matching repository source evidence for requested micro-topic "+mid+"; add a source file to sources/inbox or choose a supported target.")
                 print("Skipping "+mid+": no matching repository source evidence.")
                 continue
