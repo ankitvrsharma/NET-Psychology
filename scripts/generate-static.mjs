@@ -466,7 +466,6 @@ for (const [slugName, title, descText] of [
     ['Who is it for?', 'Aspirants preparing for UGC NET Psychology who want to learn, recall, revise and practise in one cycle.'],
     ['How does learning work here?', 'Each topic runs Learn, then active recall, then revision at +1, +3 and +7 days, with practice after each revision. A topic is mastered after Revision 3 and its practice.'],
     ['Are the previous-year questions verified?', `All PYQ answers have been verified by Ankit. ${pyqScored.toLocaleString('en-IN')} questions are scored; ${pyqNotScored} flawed questions are not scored and show why.`],
-    ['Does it cover Paper 1?', 'No. This site covers the Psychology paper only.'],
     ['Who maintains it?', 'Ankit Sharma maintains the site. Contact is through the GitHub issues link in the footer.'],
   ];
   const canonical = `${SITE}/${slugName}/`;

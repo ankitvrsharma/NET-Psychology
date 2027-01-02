@@ -1,6 +1,6 @@
 # UGC NET Psychology
 
-> Free study resource for the NTA UGC NET Psychology paper: 553 lessons (one for every micro-topic), core notes, and 2,483 previous-year questions (2009-2026) mapped to the syllabus. All PYQ answers verified by Ankit; 2,369 scored, 114 flawed questions not scored. Paper 1 is not covered.
+> Free study resource for the NTA UGC NET Psychology paper: 553 lessons (one for every micro-topic), core notes, and 2,483 previous-year questions (2009-2026) mapped to the syllabus. All PYQ answers verified by Ankit; 2,369 scored, 114 flawed questions not scored.
 
 ## Key pages
 - [Home](https://ankitvrsharma.github.io/NET-Psychology/)
