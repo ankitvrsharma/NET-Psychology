@@ -17,7 +17,29 @@ const SITE_EDIT_BRANCH_PREFIX = 'admin-site/'
 const CONTENT_EDIT_BRANCH_PREFIX = 'admin-content/'
 const CONTENT_EDIT_FILES = new Set([
   'content/microtopics/micro_topics.json',
-  'content/questions/questions.json'
+  'content/deep-dive/deep_dive.json',
+  'content/active-recall/active_recall.json',
+  'content/revision/revision_guidance.json',
+  'content/practice/practice_mcqs.json',
+  'content/questions/questions.json',
+  'content/quick-learn/quick_cards.json'
+])
+const VERIFICATION_FILE = 'data/verification-state.json'
+const VERIFICATION_BUCKETS = new Set([
+  'microtopics',
+  'deepDive',
+  'activeRecall',
+  'revision',
+  'practice',
+  'questions',
+  'quickCards'
+])
+const ALLOWED_VERIFICATION_STATUSES = new Set([
+  '',
+  'EXPERT VERIFIED',
+  'VERIFIED',
+  'NEEDS_REVISION',
+  'AI REVIEWED'
 ])
 const SITE_CONFIG_FILE = 'data/site-studio.json'
 const ALLOWED_WORKFLOW = 'publish-approved-content.yml'
@@ -99,6 +121,77 @@ function encodeBase64(value: string) {
     binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + chunk, bytes.length)))
   }
   return btoa(binary)
+}
+
+function decodeBase64(value: string) {
+  const clean = String(value || '').replace(/\s+/g, '')
+  const binary = atob(clean)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new TextDecoder().decode(bytes)
+}
+
+function isReadablePath(path: string) {
+  return ALLOWED_FILES.has(path) || CONTENT_EDIT_FILES.has(path) || path === 'data/syllabus-index.json' || path === SITE_CONFIG_FILE
+}
+
+async function readFile(path: string, branch = 'main') {
+  if (!isReadablePath(path)) throw new Error('This admin bridge cannot read that repository path.')
+  const validBranch = branch === 'main' || /^(admin-structure|admin-site|admin-content)\/[a-z0-9-]+$/.test(branch)
+  if (!validBranch) throw new Error('This admin bridge cannot read from that branch.')
+  const file = await github('/repos/' + REPO + '/contents/' + path + '?ref=' + encodeURIComponent(branch))
+  return {
+    path,
+    branch,
+    sha: String(file?.sha || ''),
+    content: decodeBase64(String(file?.content || ''))
+  }
+}
+
+function normalizeVerificationState(raw: any) {
+  const items: Record<string, Record<string, string>> = {}
+  for (const bucket of VERIFICATION_BUCKETS) {
+    items[bucket] = raw?.items && typeof raw.items[bucket] === 'object' && raw.items[bucket] ? { ...raw.items[bucket] } : {}
+  }
+  return { schema_version: 3, items, updated_at: String(raw?.updated_at || '') }
+}
+
+async function updateVerification(bucket: string, id: string, status: string, message?: string) {
+  if (!VERIFICATION_BUCKETS.has(bucket)) throw new Error('Invalid verification bucket: ' + bucket)
+  const cleanId = String(id || '').trim()
+  if (!cleanId) throw new Error('Missing verification target ID.')
+  const normalizedStatus = status === 'SATISFACTORY' ? 'EXPERT VERIFIED' : status === 'NOT_SATISFACTORY' ? 'NEEDS_REVISION' : String(status || '').trim()
+  if (!ALLOWED_VERIFICATION_STATUSES.has(normalizedStatus)) throw new Error('Invalid verification status: ' + normalizedStatus)
+
+  const commitMessage = String(message || ('Admin: ' + (normalizedStatus ? 'set ' + normalizedStatus.toLowerCase().replace(/_/g, ' ') : 'clear verification') + ' ' + bucket + ' ' + cleanId))
+  let lastError: unknown = null
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const file = await github('/repos/' + REPO + '/contents/' + VERIFICATION_FILE + '?ref=main')
+    let parsed: any = null
+    try { parsed = JSON.parse(decodeBase64(String(file?.content || '{}'))) } catch { parsed = {} }
+    const nextState = normalizeVerificationState(parsed)
+    if (normalizedStatus) nextState.items[bucket][cleanId] = normalizedStatus
+    else delete nextState.items[bucket][cleanId]
+    nextState.updated_at = new Date().toISOString()
+    try {
+      const result = await github('/repos/' + REPO + '/contents/' + VERIFICATION_FILE, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: encodeBase64(JSON.stringify(nextState, null, 2) + '\n'),
+          sha: file.sha,
+          branch: 'main'
+        })
+      })
+      return { state: nextState, sha: result?.content?.sha || null }
+    } catch (err) {
+      lastError = err
+      const msg = err instanceof Error ? err.message : String(err || '')
+      if (!/409|conflict|does not match/i.test(msg) || attempt === 2) throw err
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Failed to update verification state.')
 }
 
 async function writeFile(path: string, content: string, message: string, branch = 'main') {
@@ -224,6 +317,21 @@ const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
         })
       })
       return json({ ok: true, number: result.number, url: result.html_url }, 200, req)
+    }
+
+    if (action === 'read_file') {
+      const file = await readFile(String(body.path || ''), String(body.branch || 'main'))
+      return json({ ok: true, ...file, bridge_version: BRIDGE_VERSION, stage: 'read_file' }, 200, req)
+    }
+
+    if (action === 'update_verification') {
+      const result = await updateVerification(
+        String(body.bucket || ''),
+        String(body.id || ''),
+        String(body.status ?? ''),
+        body.message ? String(body.message) : undefined
+      )
+      return json({ ok: true, ...result, bridge_version: BRIDGE_VERSION, stage: 'update_verification' }, 200, req)
     }
 
     if (action === 'write_file') {

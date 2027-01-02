@@ -20,8 +20,24 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.endsWith('exam-date.json')) { /* always fresh */
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  if (
+    url.searchParams.has('preview')
+    || url.searchParams.has('previewQuestion')
+    || url.searchParams.has('previewData')
+    || url.searchParams.has('adminRead')
+    || e.request.cache === 'no-store'
+  ) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }));
+    return;
+  }
+  if (url.pathname.endsWith('exam-date.json') || url.pathname.endsWith('verification-state.json')) { /* always fresh */
+    e.respondWith(fetch(e.request).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(VERSION).then(c => c.put(e.request, copy)));
+      }
+      return res;
+    }).catch(() => caches.match(e.request)));
     return;
   }
   if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
