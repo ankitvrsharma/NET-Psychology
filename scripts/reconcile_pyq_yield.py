@@ -76,11 +76,12 @@ def iter_pyq_questions(questions_payload) -> list[dict]:
     if isinstance(questions_payload, dict):
         pyqs = questions_payload.get("pyq", [])
         if isinstance(pyqs, list):
-            return pyqs
+            return [q for q in pyqs if not q.get("quarantined")]
     return [
         q
         for q in iter_questions(questions_payload)
-        if str(q.get("type", "")).strip().lower() in ("pyq", "previous year", "previous-year")
+        if not q.get("quarantined")
+        and str(q.get("type", "")).strip().lower() in ("pyq", "previous year", "previous-year")
     ]
 
 

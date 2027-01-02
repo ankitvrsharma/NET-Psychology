@@ -267,7 +267,7 @@ def load_ledger_entries():
     entries=data.get("entries") if isinstance(data,dict) else {}
     return entries if isinstance(entries,dict) else {}
 
-def validate_record_updates(raw,operation,request):
+def validate_record_updates(raw,operation,request,verification=None):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")

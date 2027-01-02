@@ -265,15 +265,56 @@ class TestPostedIdsNormalization(unittest.TestCase):
 
 
 class TestRepairedWorkbookAndValidator(unittest.TestCase):
+    def test_skips_quarantined_ids_from_overrides_and_reports_skip_count(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            book = _write_fixture_workbook(
+                Path(tmp) / "quarantine.xlsx",
+                [
+                    _make_row(session="June 2021", qno=26, correct="A"),
+                    _make_row(session="June 2021", qno=27, correct="B"),
+                    _make_row(session="June 2025", qno=91, correct="1"),
+                ],
+            )
+            overrides = Path(tmp) / "pyq_overrides.json"
+            overrides.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "overrides": {
+                        "June-2021-26": {"quarantined": True, "quarantine_reason": "Duplicate options."},
+                        "June-2025-91": {"quarantined": True, "quarantine_reason": "Missing passage."},
+                    },
+                }),
+                encoding="utf-8",
+            )
+            stdout_buf = io.StringIO()
+            with redirect_stdout(stdout_buf):
+                records, stats = question_loader.load_questions_with_stats(
+                    book,
+                    min_exam_year=2019,
+                    allowed_papers=("Paper II",),
+                    overrides_path=overrides,
+                    log_summary=True,
+                )
+            self.assertEqual([r["id"] for r in records], ["June 2021|Paper II|27"])
+            self.assertEqual(stats["skipped_reasons"]["quarantined"], 2)
+            self.assertIn("quarantined=2", stdout_buf.getvalue())
+
     def test_repaired_workbook_default_pool_meets_acceptance_criteria(self) -> None:
         records, stats = question_loader.load_questions_with_stats(
             question_loader.DEFAULT_BOOK,
             strict_passage=True,
             log_summary=False,
         )
-        self.assertGreaterEqual(len(records), 1380)
-        self.assertEqual(len(records), 1387)
+        self.assertEqual(stats["skipped_reasons"].get("quarantined"), 20)
+        self.assertGreaterEqual(len(records), 1360)
+        self.assertEqual(len(records), 1367)
         self.assertEqual(len(stats["sessions"]), 14)
+
+        loaded_canonical_ids = {
+            question_loader.canonical_pyq_id(r["session"], r["qno"]) for r in records
+        }
+        quarantined_ids = question_loader.load_quarantined_pyq_ids()
+        self.assertEqual(loaded_canonical_ids & quarantined_ids, set())
 
         # Zero Paper III and zero pre-2019 questions in default pool
         self.assertTrue(all(r["paper"] == "Paper II" for r in records))
@@ -281,7 +322,7 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
 
         # Zero 2024-2026 stems start with numeric PDF page numbers
         rows_2024_plus = [r for r in records if (r["year"] or 0) >= 2024]
-        self.assertEqual(len(rows_2024_plus), 600)
+        self.assertEqual(len(rows_2024_plus), 584)
         for r in rows_2024_plus:
             self.assertIsNone(
                 re.match(r"^\d+\s*(?:\n|$)", r["question"].strip()),
@@ -290,7 +331,7 @@ class TestRepairedWorkbookAndValidator(unittest.TestCase):
 
     def test_schedule_quiz_and_quiz_poster_share_loader_and_refresh_lookup(self) -> None:
         sched_records = schedule_quiz.load_questions(log_summary=False)
-        self.assertEqual(len(sched_records), 1387)
+        self.assertEqual(len(sched_records), 1367)
         self.assertTrue(all(r["paper"] == "Paper II" and (r["year"] or 0) >= 2019 for r in sched_records))
 
         # Unfiltered lookup used by refresh_legacy_queue recognizes pre-2019 & Paper III polls

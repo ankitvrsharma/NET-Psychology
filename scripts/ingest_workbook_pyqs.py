@@ -11,15 +11,22 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.clean_pyq_bank import clean_pyq_bank
+
 DEFAULT_WORKBOOK = ROOT / "telegram-quiz" / "data" / "question_bank.xlsx"
 DEFAULT_QUESTIONS = ROOT / "content" / "questions" / "questions.json"
 DEFAULT_REGISTRY = ROOT / "data" / "nta_pyq_registry.json"
+DEFAULT_OVERRIDES = ROOT / "data" / "pyq_overrides.json"
 
 NUM_TO_LETTER = {"1": "A", "2": "B", "3": "C", "4": "D"}
 LETTERS = "ABCD"
@@ -213,6 +220,7 @@ def ingest_missing_paper2_pyqs(
     questions_path: Path = DEFAULT_QUESTIONS,
     registry_path: Path = DEFAULT_REGISTRY,
     *,
+    overrides_path: Path = DEFAULT_OVERRIDES,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Ingest missing Paper II sessions from the workbook into questions.json.
@@ -367,11 +375,18 @@ def ingest_missing_paper2_pyqs(
     before_count = len(existing_pyq)
     after_count = before_count + len(new_records)
     wrote = False
+    clean_stats: dict[str, Any] | None = None
     if new_records and not dry_run:
         pool["pyq"] = [*existing_pyq, *new_records]
         questions_path.write_text(
             json.dumps(pool, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
+        )
+        clean_stats = clean_pyq_bank(
+            questions_path=questions_path,
+            overrides_path=overrides_path,
+            workbook_path=workbook_path,
+            write=True,
         )
         wrote = True
 
@@ -382,6 +397,7 @@ def ingest_missing_paper2_pyqs(
         "added_sessions": added_sessions,
         "skipped_paper3_rows": skipped_paper3,
         "wrote": wrote,
+        "clean_stats": clean_stats,
     }
 
 
