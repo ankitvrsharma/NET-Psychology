@@ -61,5 +61,7 @@ jobs:
           python -m unittest scripts.test_chatgpt_pipeline -v
           python -m unittest scripts.test_source_extraction_cache -v
           python -m unittest scripts.test_pyq_remediation -v
+      - name: Check practice persistence batching
+        run: node scripts/test-practice-persistence.js
       - name: Check architecture documentation
         run: python scripts/sync_documentation.py

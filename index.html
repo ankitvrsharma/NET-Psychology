@@ -2608,23 +2608,25 @@ function customTimerTick(){
     el.textContent=fmtClock(set.elapsedSec)+(set.paused?" · paused":" elapsed");
   }
 }
-function recordCustomAnswer(p,chosen){
+function recordCustomAnswer(p,chosen,deferTodaySync){
   var set=customSet;
   if(p.quarantine){set.stats.notScored++;return;}
-  if(state.pyqAttempts[p.idx]==null){
-    state.pyqAttempts[p.idx]=chosen;
-    state.pyqAttemptAt=state.pyqAttemptAt||{};
-    state.pyqAttemptAt[p.idx]=new Date().toISOString();
-    if(chosen===p.answer)set.stats.firstCorrect++;else set.stats.firstWrong++;
-  }else if(pyqFirstWrong(p)){
-    state.pyqReattempts=state.pyqReattempts||{};
-    var prev=state.pyqReattempts[p.idx]||{n:0};
-    state.pyqReattempts[p.idx]={n:(prev.n||0)+1,last:chosen,
-      at:new Date().toISOString()};
-    if(chosen===p.answer)set.stats.fixed++;else set.stats.stillWrong++;
-  }else set.stats.already++;
-  saveStore();
-  syncTodayPYQs();
+  batchStore(function(){
+    if(state.pyqAttempts[p.idx]==null){
+      state.pyqAttempts[p.idx]=chosen;
+      state.pyqAttemptAt=state.pyqAttemptAt||{};
+      state.pyqAttemptAt[p.idx]=new Date().toISOString();
+      if(chosen===p.answer)set.stats.firstCorrect++;else set.stats.firstWrong++;
+    }else if(pyqFirstWrong(p)){
+      state.pyqReattempts=state.pyqReattempts||{};
+      var prev=state.pyqReattempts[p.idx]||{n:0};
+      state.pyqReattempts[p.idx]={n:(prev.n||0)+1,last:chosen,
+        at:new Date().toISOString()};
+      if(chosen===p.answer)set.stats.fixed++;else set.stats.stillWrong++;
+    }else set.stats.already++;
+    saveStore();
+    if(!deferTodaySync)syncTodayPYQs();
+  });
 }
 function customQuestionHTML(){
   var set=customSet,c=set.cfg;
@@ -2739,11 +2741,14 @@ function submitCustomSet(auto){
   set.submitted=true;
   set.autoSubmitted=!!auto;
   stopCustomTimer();
-  set.ids.forEach(function(id,i){
-    if(set.answers[i]!=null&&!set.recorded[i]){
-      set.recorded[i]=true;
-      recordCustomAnswer(PYQS[id],set.answers[i]);
-    }
+  batchStore(function(){
+    set.ids.forEach(function(id,i){
+      if(set.answers[i]!=null&&!set.recorded[i]){
+        set.recorded[i]=true;
+        recordCustomAnswer(PYQS[id],set.answers[i],true);
+      }
+    });
+    syncTodayPYQs();
   });
   renderCustomResults();
   try{window.scrollTo({top:0,left:0,behavior:"instant"});}
@@ -3222,6 +3227,7 @@ function syncStoreFromState(){
   }
 }
 var _saveTimer=null,_saveDirty=false;
+var storeBatchDepth=0,storeBatchDirty=false;
 function flushSaveStore(){
   if(!_saveDirty)return;_saveDirty=false;clearTimeout(_saveTimer);
   syncStoreFromState();
@@ -3235,8 +3241,24 @@ function flushSaveStore(){
   }
 }
 function saveStore(){
+  if(storeBatchDepth>0){
+    syncStoreFromState();
+    storeBatchDirty=true;
+    return;
+  }
   _saveDirty=true;clearTimeout(_saveTimer);
   _saveTimer=setTimeout(flushSaveStore,250);
+}
+function batchStore(fn){
+  storeBatchDepth++;
+  try{return fn();}
+  finally{
+    storeBatchDepth--;
+    if(storeBatchDepth===0&&storeBatchDirty){
+      storeBatchDirty=false;
+      saveStore();
+    }
+  }
 }
 document.addEventListener("visibilitychange",function(){if(document.hidden)flushSaveStore();});
 window.addEventListener("pagehide",flushSaveStore);
@@ -4411,51 +4433,57 @@ function practiceUnlocked(l,c){
     ||state.scores[l.id]!=null);
 }
 function markLearnDone(l){
-  var c=ensureCycle(l);
-  if(!c.learn)c.learn=todayKey();
-  if(!state.completed[l.id])state.completed[l.id]=todayKey();
-  saveStore();tickTodayTask("learn",l.id);
+  batchStore(function(){
+    var c=ensureCycle(l);
+    if(!c.learn)c.learn=todayKey();
+    if(!state.completed[l.id])state.completed[l.id]=todayKey();
+    saveStore();tickTodayTask("learn",l.id);
+  });
 }
 function completeCycleRecall(l,result){
-  var c=ensureCycle(l),first=!c.recall;
-  if(!c.learn)c.learn=todayKey();
-  if(!state.completed[l.id])state.completed[l.id]=todayKey();
-  if(first){
-    c.recall=todayKey();
-    var prevRev=state.revision[l.id]||{};
-    state.revision[l.id]={days:1,stage:0,label:"tomorrow",
-      due:addDaysKey(todayKey(),1),completedCount:c.rev||0,
-      lastCompleted:prevRev.lastCompleted||null};
-  }
-  var prev=state.recallLog[l.id]||{count:0};
-  state.recallLog[l.id]={result:result,at:todayKey(),count:(prev.count||0)+1};
-  saveStore();tickTodayTask("recall",l.id);
-  return first;
+  return batchStore(function(){
+    var c=ensureCycle(l),first=!c.recall;
+    if(!c.learn)c.learn=todayKey();
+    if(!state.completed[l.id])state.completed[l.id]=todayKey();
+    if(first){
+      c.recall=todayKey();
+      var prevRev=state.revision[l.id]||{};
+      state.revision[l.id]={days:1,stage:0,label:"tomorrow",
+        due:addDaysKey(todayKey(),1),completedCount:c.rev||0,
+        lastCompleted:prevRev.lastCompleted||null};
+    }
+    var prev=state.recallLog[l.id]||{count:0};
+    state.recallLog[l.id]={result:result,at:todayKey(),count:(prev.count||0)+1};
+    saveStore();tickTodayTask("recall",l.id);
+    return first;
+  });
 }
 function completeCycleRevision(l){
-  var c=ensureCycle(l);
-  var done=state.revisionDone[l.id]||{count:0};
-  if(c.rev>=3){
-    state.revisionDone[l.id]={at:todayKey(),count:(done.count||0)+1};
-    state.revision[l.id]={days:30,stage:4,label:"maintenance in 30 days",
-      due:addDaysKey(todayKey(),30),completedCount:c.rev,lastCompleted:todayKey()};
+  return batchStore(function(){
+    var c=ensureCycle(l);
+    var done=state.revisionDone[l.id]||{count:0};
+    if(c.rev>=3){
+      state.revisionDone[l.id]={at:todayKey(),count:(done.count||0)+1};
+      state.revision[l.id]={days:30,stage:4,label:"maintenance in 30 days",
+        due:addDaysKey(todayKey(),30),completedCount:c.rev,lastCompleted:todayKey()};
+      saveStore();
+      return {rev:3,maintenance:true,due:state.revision[l.id].due};
+    }
+    c.rev+=1;
+    state.revisionDone[l.id]={at:todayKey(),
+      count:Math.max((done.count||0)+1,c.rev)};
+    var interval=c.rev<3?CYCLE_INTERVALS[c.rev]:30;
+    state.revision[l.id]={days:interval,stage:c.rev<3?c.rev:4,
+      label:c.rev<3?(interval===3?"in 3 days":"in 1 week"):"maintenance in 30 days",
+      due:addDaysKey(todayKey(),interval),completedCount:c.rev,
+      lastCompleted:todayKey()};
     saveStore();
-    return {rev:3,maintenance:true,due:state.revision[l.id].due};
-  }
-  c.rev+=1;
-  state.revisionDone[l.id]={at:todayKey(),
-    count:Math.max((done.count||0)+1,c.rev)};
-  var interval=c.rev<3?CYCLE_INTERVALS[c.rev]:30;
-  state.revision[l.id]={days:interval,stage:c.rev<3?c.rev:4,
-    label:c.rev<3?(interval===3?"in 3 days":"in 1 week"):"maintenance in 30 days",
-    due:addDaysKey(todayKey(),interval),completedCount:c.rev,
-    lastCompleted:todayKey()};
-  saveStore();
-  if(!dueItemsToday().length){
-    var plan=ensureTodayPlan();
-    if(setTaskDone(plan,"revision",true,"auto"))refreshTodayUI();
-  }
-  return {rev:c.rev,maintenance:false,due:state.revision[l.id].due};
+    if(!dueItemsToday().length){
+      var plan=ensureTodayPlan();
+      if(setTaskDone(plan,"revision",true,"auto"))refreshTodayUI();
+    }
+    return {rev:c.rev,maintenance:false,due:state.revision[l.id].due};
+  });
 }
 function completeCyclePractice(l){
   var c=ensureCycle(l);
@@ -7623,6 +7651,11 @@ function scheduleAccountSync(){
 var _saveStoreOriginal=saveStore;
 var accountLastSnapshotHash=null,accountLastSettingsHash=null;
 saveStore=function(){
+  if(storeBatchDepth>0){
+    syncStoreFromState();
+    storeBatchDirty=true;
+    return;
+  }
   syncStoreFromState();
   if(accountApplyingRemote){_saveStoreOriginal();return;}
   store.meta=store.meta||sanitizeMeta(null);
