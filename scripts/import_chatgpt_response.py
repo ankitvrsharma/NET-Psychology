@@ -112,6 +112,7 @@ def validate_package_response(raw,request,refs,verification,registry=None,packet
             pkt=None
     excerpt_bounds=_packet_excerpt_bounds(pkt)
     required={"microtopic_id","core_explanation","detailed_explanation","recall_prompts","cross_references","revision_guidance","practice_mcqs","sources","citations"}
+    optional_structured={"summary_paragraphs","bullet_points","takeaway_cues","key_terms","exam_distinction","exam_caution","deep_sections"}
     if not isinstance(packages,list) or not packages: fail("response must contain a non-empty packages array")
     seen=set(); errors=[]; cleaned=[]
     if request_targets and response_targets!=request_targets:
@@ -128,6 +129,56 @@ def validate_package_response(raw,request,refs,verification,registry=None,packet
         seen.add(mid)
         if not isinstance(g.get("core_explanation"),str) or len(g["core_explanation"].strip())<120: errors.append(mid+": core_explanation must be at least 120 characters")
         if not isinstance(g.get("detailed_explanation"),str) or len(g["detailed_explanation"].strip())<120: errors.append(mid+": detailed_explanation must be at least 120 characters")
+        # Validate structured lesson fields when present
+        if "summary_paragraphs" in g:
+            sp=g.get("summary_paragraphs")
+            if not isinstance(sp,list) or not sp or not all(isinstance(p,str) and p.strip() for p in sp):
+                errors.append(mid+": summary_paragraphs must be a non-empty list of non-empty strings")
+        if "key_terms" in g:
+            kt=g.get("key_terms")
+            if not isinstance(kt,list) or not all(isinstance(t,str) and t.strip() for t in kt):
+                errors.append(mid+": key_terms must be a list of non-empty strings")
+        for sf in ("exam_distinction","exam_caution"):
+            if sf in g and not isinstance(g.get(sf),str):
+                errors.append(f"{mid}: {sf} must be a string")
+        for cf in ("takeaway_cues","bullet_points"):
+            if cf in g:
+                cues=g.get(cf)
+                if not isinstance(cues,list) or not cues or not all(isinstance(c,str) and c.strip() for c in cues):
+                    errors.append(f"{mid}: {cf} must be a non-empty list of non-empty strings")
+        if "deep_sections" in g:
+            ds=g.get("deep_sections")
+            if not isinstance(ds,list) or not ds:
+                errors.append(mid+": deep_sections must be a non-empty list of section objects")
+            else:
+                for idx_s,sec in enumerate(ds):
+                    if not isinstance(sec,dict) or not isinstance(sec.get("heading"),str) or not sec["heading"].strip():
+                        errors.append(f"{mid}: deep_sections[{idx_s}] must be an object with a non-empty heading")
+                    else:
+                        sp_s=sec.get("paragraphs",[]); sb_s=sec.get("bullets",[])
+                        if not isinstance(sp_s,list) or not all(isinstance(p,str) and p.strip() for p in sp_s):
+                            errors.append(f"{mid}: deep_sections[{idx_s}].paragraphs must be a list of non-empty strings")
+                        if not isinstance(sb_s,list) or not all(isinstance(b,str) and b.strip() for b in sb_s):
+                            errors.append(f"{mid}: deep_sections[{idx_s}].bullets must be a list of non-empty strings")
+                        if isinstance(sp_s,list) and isinstance(sb_s,list) and not sp_s and not sb_s:
+                            errors.append(f"{mid}: deep_sections[{idx_s}] must contain at least one paragraph or bullet")
+        # Reject leaked authoring instructions / meta-source prefixes
+        lesson_blob=json.dumps({k:g.get(k) for k in ("core_explanation","detailed_explanation","summary_paragraphs","bullet_points","takeaway_cues","key_terms","exam_distinction","exam_caution","deep_sections") if k in g},ensure_ascii=False).lower()
+        for phrase in vc.FORBIDDEN_LESSON_PHRASES:
+            if phrase in lesson_blob:
+                errors.append(f"{mid}: contains forbidden authoring/meta-source phrase {phrase!r}")
+        # Reject verbatim duplicate takeaways against core prose
+        prose_src=" ".join(g["summary_paragraphs"]) if isinstance(g.get("summary_paragraphs"),list) and all(isinstance(p,str) for p in g["summary_paragraphs"]) else str(g.get("core_explanation",""))
+        prose_norm=vc._cmp_norm(prose_src)
+        for cf in ("takeaway_cues","bullet_points"):
+            cues=g.get(cf)
+            if isinstance(cues,list):
+                for cue in cues:
+                    if isinstance(cue,str):
+                        c_norm=vc._cmp_norm(cue)
+                        if len(c_norm)>=18 and c_norm in prose_norm:
+                            errors.append(f"{mid}: {cf} repeats core explanation verbatim: {cue[:60]!r}")
+                            break
         if not isinstance(g.get("recall_prompts"),list) or not g["recall_prompts"]: errors.append(mid+": recall_prompts must be non-empty")
         else:
             for j,p in enumerate(g["recall_prompts"]):
@@ -216,7 +267,7 @@ def validate_package_response(raw,request,refs,verification,registry=None,packet
               "deep_dive":{"detailed_explanation":g.get("detailed_explanation")},"active_recall":{"recall_prompts":g.get("recall_prompts")},
               "revision":{"revision_guidance":g.get("revision_guidance")},"practice":{"practice_mcqs":g.get("practice_mcqs")}}[component]
             if proposed!=current[component]: errors.append(f"{mid}: {component} is EXPERT VERIFIED and must be preserved exactly")
-        extra=set(g)-required
+        extra=set(g)-(required|optional_structured)
         if extra: errors.append(label+" has unsupported keys: "+", ".join(sorted(extra)))
         cleaned.append(g)
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested packages: "+", ".join(sorted(requested-seen)))
@@ -267,7 +318,7 @@ def load_ledger_entries():
     entries=data.get("entries") if isinstance(data,dict) else {}
     return entries if isinstance(entries,dict) else {}
 
-def validate_record_updates(raw,operation,request):
+def validate_record_updates(raw,operation,request,verification=None):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")
@@ -447,7 +498,7 @@ def main():
     elif operation==PRACTICE_GEN_OP:
         approved["practice_packages"],errors=validate_practice_mcq_response(raw,request,refs,verification)
     elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
-        result,errors=validate_record_updates(raw,operation,request)
+        result,errors=validate_record_updates(raw,operation,request,verification)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
         else: approved["question_updates"]=result
     else: fail("unsupported operation "+operation)
