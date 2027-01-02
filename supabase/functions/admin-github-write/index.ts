@@ -3,9 +3,17 @@ import { withSupabase } from 'npm:@supabase/server@^1'
 const OWNER = 'ankitvrsharma'
 const REPO = 'ankitvrsharma/NET-Psychology'
 const GITHUB_API = 'https://api.github.com'
-const BRIDGE_VERSION = 'admin-profile-v2-timeout-diagnostics'
+const BRIDGE_VERSION = 'admin-profile-v3-targeted-patch'
 const PROFILE_TIMEOUT_MS = 4000
 const GITHUB_TIMEOUT_MS = 5000
+const GITHUB_WRITE_TIMEOUT_MS = 20000
+const MICROTOPIC_EDITABLE_FIELDS = new Set([
+  'expert_explanation',
+  'content_notes',
+  'detailed_explanation',
+  'deep_learning',
+  'deep'
+])
 const ALLOWED_FILES = new Set([
   'data/verification-state.json',
   'data/content-enrichment-instructions.json',
@@ -53,12 +61,12 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, message: string):
   }
 }
 
-async function github(path: string, options: RequestInit = {}) {
+async function github(path: string, options: RequestInit = {}, timeoutMs = GITHUB_TIMEOUT_MS) {
   const token = Deno.env.get('GITHUB_ADMIN_TOKEN')
   if (!token) throw new Error('GITHUB_ADMIN_TOKEN is not configured in Supabase Edge Function secrets.')
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), GITHUB_TIMEOUT_MS)
+  const timeout = setTimeout(() => controller.abort(), timeoutMs)
 
   let response: Response
   try {
@@ -82,11 +90,22 @@ async function github(path: string, options: RequestInit = {}) {
   }
 
   const text = await response.text()
+  const acceptHeader = String((options.headers as Record<string, string> | undefined)?.Accept || '')
   let data: any = null
-  try { data = text ? JSON.parse(text) : null } catch { data = text }
+  if (acceptHeader.includes('application/vnd.github.raw+json')) {
+    if (!response.ok) {
+      try { data = text ? JSON.parse(text) : null } catch { data = text }
+    } else {
+      data = text
+    }
+  } else {
+    try { data = text ? JSON.parse(text) : null } catch { data = text }
+  }
   if (!response.ok) {
-    const message = data?.message || ('GitHub API ' + response.status)
-    throw new Error(message)
+    const message = (data && typeof data === 'object' ? data.message : null) || ('GitHub API ' + response.status)
+    const err = new Error(message) as Error & { status?: number }
+    err.status = response.status
+    throw err
   }
   return data
 }
@@ -111,7 +130,137 @@ async function writeFile(path: string, content: string, message: string, branch 
   return github('/repos/' + REPO + '/contents/' + path, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message, content: encodeBase64(content), sha: file.sha, branch })
-  })
+  }, GITHUB_WRITE_TIMEOUT_MS)
+}
+
+async function readLargeFileWithSha(path: string, branch: string): Promise<{ sha: string; text: string }> {
+  const slashIdx = path.lastIndexOf('/')
+  const parentDir = slashIdx >= 0 ? path.slice(0, slashIdx) : ''
+  const fileName = slashIdx >= 0 ? path.slice(slashIdx + 1) : path
+  const dirEntries = await github('/repos/' + REPO + '/contents/' + parentDir + '?ref=' + encodeURIComponent(branch))
+  if (!Array.isArray(dirEntries)) throw new Error('Could not resolve directory listing for ' + path)
+  const entry = dirEntries.find((item: any) => item && (item.path === path || item.name === fileName))
+  if (!entry?.sha) throw new Error('Target file not found on branch: ' + path)
+
+  let text: string
+  try {
+    text = await github('/repos/' + REPO + '/contents/' + path + '?ref=' + encodeURIComponent(branch), {
+      headers: { Accept: 'application/vnd.github.raw+json' }
+    }, GITHUB_WRITE_TIMEOUT_MS)
+  } catch {
+    text = await github('/repos/' + REPO + '/git/blobs/' + encodeURIComponent(entry.sha), {
+      headers: { Accept: 'application/vnd.github.raw+json' }
+    }, GITHUB_WRITE_TIMEOUT_MS)
+  }
+  return { sha: String(entry.sha), text: String(text) }
+}
+
+function applyContentPatch(path: string, parsed: any, itemId: string, fields: Record<string, unknown>) {
+  if (path === 'content/microtopics/micro_topics.json') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid micro-topic pool format.')
+    }
+    const item = parsed[itemId]
+    if (!item || typeof item !== 'object') {
+      throw new Error('Micro-topic not found: ' + itemId)
+    }
+    let updatedCount = 0
+    for (const [key, value] of Object.entries(fields)) {
+      if (!MICROTOPIC_EDITABLE_FIELDS.has(key)) continue
+      item[key] = String(value ?? '').trim()
+      updatedCount++
+    }
+    if (!updatedCount) throw new Error('No valid editable micro-topic fields provided.')
+    if (!String(item.expert_explanation || item.content_notes || '').trim()) {
+      throw new Error('Core explanation cannot be empty.')
+    }
+    return parsed
+  }
+
+  if (path === 'content/questions/questions.json') {
+    let target: any = null
+    if (Array.isArray(parsed)) {
+      target = parsed.find((q: any) => String(q?.id) === itemId) || null
+    } else if (parsed && typeof parsed === 'object') {
+      for (const value of Object.values(parsed)) {
+        if (!Array.isArray(value)) continue
+        const found = value.find((q: any) => String(q?.id) === itemId)
+        if (found) { target = found; break }
+      }
+    }
+    if (!target) throw new Error('Question not found: ' + itemId)
+
+    if (Object.prototype.hasOwnProperty.call(fields, 'question')) {
+      const stem = String(fields.question ?? '').trim()
+      if (!stem) throw new Error('Question cannot be empty.')
+      if (Object.prototype.hasOwnProperty.call(target, 'question') || !Object.prototype.hasOwnProperty.call(target, 'q')) {
+        target.question = stem
+      } else {
+        target.q = stem
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(fields, 'options')) {
+      if (!Array.isArray(fields.options) || fields.options.length < 2) {
+        throw new Error('Question options must be a non-empty array.')
+      }
+      const cleaned = fields.options.map((v: unknown) => String(v ?? '').trim())
+      if (Array.isArray(target.options) || !Array.isArray(target.o)) {
+        target.options = cleaned
+      } else {
+        target.o = cleaned
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(fields, 'answer')) {
+      const answerNum = Number(fields.answer)
+      const opts = Array.isArray(target.options) ? target.options : (Array.isArray(target.o) ? target.o : [])
+      if (!Number.isInteger(answerNum) || answerNum < 0 || (opts.length && answerNum >= opts.length)) {
+        throw new Error('Invalid question answer index.')
+      }
+      target.answer = answerNum
+    }
+    if (Object.prototype.hasOwnProperty.call(fields, 'explanation')) {
+      const explanation = String(fields.explanation ?? '').trim()
+      if (!explanation) throw new Error('Explanation cannot be empty.')
+      target.explanation = explanation
+    }
+    if (!String(target.question || target.q || '').trim()) throw new Error('Question cannot be empty.')
+    if (!String(target.explanation || '').trim()) throw new Error('Explanation cannot be empty.')
+    return parsed
+  }
+
+  throw new Error('Unsupported patch target path: ' + path)
+}
+
+async function patchContentItem(
+  path: string,
+  branch: string,
+  itemId: string,
+  fields: Record<string, unknown>,
+  message: string
+) {
+  if (!branch.startsWith(CONTENT_EDIT_BRANCH_PREFIX) || !CONTENT_EDIT_FILES.has(path)) {
+    throw new Error('This admin bridge cannot patch that repository path or branch.')
+  }
+  if (!itemId.trim()) throw new Error('Missing item_id for patch_content_item.')
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+    throw new Error('Missing fields object for patch_content_item.')
+  }
+
+  const { sha, text } = await readLargeFileWithSha(path, branch)
+  const parsed = JSON.parse(text)
+  applyContentPatch(path, parsed, itemId, fields)
+  const updatedContent = JSON.stringify(parsed, null, 2) + '\n'
+
+  return github('/repos/' + REPO + '/contents/' + path, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: message || ('Admin: patch ' + itemId),
+      content: encodeBase64(updatedContent),
+      sha,
+      branch
+    })
+  }, GITHUB_WRITE_TIMEOUT_MS)
 }
 
 const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -231,6 +380,17 @@ const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
       return json({ ok: true, bridge_version: BRIDGE_VERSION, stage: 'write_file' }, 200, req)
     }
 
+    if (action === 'patch_content_item') {
+      const path = String(body.path || '')
+      const branch = String(body.branch || '')
+      const itemId = String(body.item_id || '')
+      const fields = body.fields && typeof body.fields === 'object' && !Array.isArray(body.fields) ? body.fields : null
+      const message = String(body.message || 'Admin content patch')
+      if (!fields) throw new Error('Missing fields object for patch_content_item.')
+      await patchContentItem(path, branch, itemId, fields, message)
+      return json({ ok: true, bridge_version: BRIDGE_VERSION, stage: 'patch_content_item', path, branch, item_id: itemId }, 200, req)
+    }
+
     if (action === 'dispatch_workflow') {
       const workflow = String(body.workflow || '')
       if (workflow !== ALLOWED_WORKFLOW) throw new Error('This admin bridge cannot dispatch that workflow.')
@@ -246,6 +406,14 @@ const authenticatedFetch = withSupabase({ auth: 'user' }, async (req, ctx) => {
 
     return json({ error: 'Unknown admin action.', bridge_version: BRIDGE_VERSION }, 400, req)
   } catch (error) {
+    const status = (error as { status?: number })?.status
+    if (status === 409) {
+      return json({
+        error: 'Conflict (409): the target file changed on the branch before your edit could be saved. Please reload and retry.',
+        bridge_version: BRIDGE_VERSION,
+        stage: 'github_conflict'
+      }, 409, req)
+    }
     return json({
       error: error instanceof Error ? error.message : 'Admin GitHub operation failed.',
       bridge_version: BRIDGE_VERSION,
