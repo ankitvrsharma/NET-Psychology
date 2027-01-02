@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WORKBOOK = ROOT / "telegram-quiz" / "data" / "question_bank.xlsx"
 DEFAULT_QUESTIONS = ROOT / "content" / "questions" / "questions.json"
 DEFAULT_REGISTRY = ROOT / "data" / "nta_pyq_registry.json"
+DEFAULT_LEDGER = ROOT / "data" / "pyq-answer-key-ledger.json"
 
 NUM_TO_LETTER = {"1": "A", "2": "B", "3": "C", "4": "D"}
 LETTERS = "ABCD"
@@ -208,14 +209,34 @@ def make_question_id(session: str, question_number: int) -> str:
     return f"{slug}-{question_number}"
 
 
+def _load_or_init_ledger(ledger_path: Path) -> dict[str, Any]:
+    """Load an existing canonical answer-key ledger or initialize an empty one."""
+    if ledger_path.exists():
+        data = json.loads(ledger_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("entries"), dict):
+            raise ValueError(
+                f"{ledger_path} must be a JSON object with an 'entries' map"
+            )
+        return data
+    return {
+        "schema_version": 1,
+        "description": "Canonical audited answer-key ledger for all UGC NET Psychology PYQs.",
+        "total_pyqs": 0,
+        "reconciled_count": 0,
+        "workbook_imported_count": 0,
+        "entries": {},
+    }
+
+
 def ingest_missing_paper2_pyqs(
     workbook_path: Path = DEFAULT_WORKBOOK,
     questions_path: Path = DEFAULT_QUESTIONS,
     registry_path: Path = DEFAULT_REGISTRY,
+    ledger_path: Path = DEFAULT_LEDGER,
     *,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Ingest missing Paper II sessions from the workbook into questions.json.
+    """Ingest missing Paper II sessions from the workbook into questions.json and the ledger.
 
     Returns a summary dictionary with counts and added sessions.
     """
@@ -323,8 +344,8 @@ def ingest_missing_paper2_pyqs(
             explanation = build_keyed_explanation(kind, answer_letter, options[answer_index])
 
             nta_match = registry_index.get(session.lower())
-            has_official_final_key = bool(
-                nta_match and str(nta_match.get("answer_key_status", "")).lower() == "final"
+            has_unparsed_nta_pdf = bool(
+                nta_match and str(nta_match.get("answer_key_url") or "").strip()
             )
             provenance: dict[str, Any] = {
                 "source": "telegram-quiz/data/question_bank.xlsx",
@@ -332,8 +353,8 @@ def ingest_missing_paper2_pyqs(
                 "session_status": "confirmed",
                 "source_pdf_page": resolved["source_pdf_page"],
                 "answer_status": (
-                    "official_final_key_linked"
-                    if has_official_final_key
+                    "nta_pdf_linked_unparsed"
+                    if has_unparsed_nta_pdf
                     else "workbook_key_verified"
                 ),
             }
@@ -366,7 +387,32 @@ def ingest_missing_paper2_pyqs(
 
     before_count = len(existing_pyq)
     after_count = before_count + len(new_records)
+    ledger = _load_or_init_ledger(ledger_path)
+    ledger_entries = ledger["entries"]
+    ledger_added_count = 0
+    for rec in new_records:
+        qid = str(rec["id"])
+        ans = int(rec["answer"])
+        letter = LETTERS[ans]
+        if qid in ledger_entries:
+            existing_ans = ledger_entries[qid].get("answer")
+            if existing_ans != ans:
+                raise ValueError(
+                    f"Ledger conflict for {qid}: existing answer {existing_ans!r} != workbook answer {ans!r}"
+                )
+            continue
+        ledger_entries[qid] = {
+            "answer": ans,
+            "answer_letter": letter,
+            "session": rec["session"],
+            "question_number": int(rec["question_number"]),
+            "provenance": "workbook_import:question_bank.xlsx",
+            "verification_status": "workbook_imported",
+        }
+        ledger_added_count += 1
+
     wrote = False
+    ledger_wrote = False
     if new_records and not dry_run:
         pool["pyq"] = [*existing_pyq, *new_records]
         questions_path.write_text(
@@ -374,6 +420,20 @@ def ingest_missing_paper2_pyqs(
             encoding="utf-8",
         )
         wrote = True
+    if ledger_added_count and not dry_run:
+        ledger["total_pyqs"] = len(ledger_entries)
+        ledger["reconciled_count"] = sum(
+            1 for item in ledger_entries.values() if item.get("verification_status") == "reconciled"
+        )
+        ledger["workbook_imported_count"] = sum(
+            1 for item in ledger_entries.values() if item.get("verification_status") == "workbook_imported"
+        )
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        ledger_path.write_text(
+            json.dumps(ledger, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        ledger_wrote = True
 
     return {
         "before_pyq_count": before_count,
@@ -382,16 +442,19 @@ def ingest_missing_paper2_pyqs(
         "added_sessions": added_sessions,
         "skipped_paper3_rows": skipped_paper3,
         "wrote": wrote,
+        "ledger_added_count": ledger_added_count,
+        "ledger_wrote": ledger_wrote,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Ingest missing Paper II PYQ sessions from question_bank.xlsx into questions.json."
+        description="Ingest missing Paper II PYQ sessions from question_bank.xlsx into questions.json and the canonical answer-key ledger."
     )
     parser.add_argument("--workbook", type=Path, default=DEFAULT_WORKBOOK)
     parser.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS)
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -399,6 +462,7 @@ def main() -> int:
         workbook_path=args.workbook,
         questions_path=args.questions,
         registry_path=args.registry,
+        ledger_path=args.ledger,
         dry_run=args.dry_run,
     )
     print(json.dumps(summary, indent=2))

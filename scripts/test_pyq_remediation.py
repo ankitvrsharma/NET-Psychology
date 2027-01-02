@@ -47,10 +47,10 @@ class PyqRemediationTests(unittest.TestCase):
         questions = store["pyq"] + store.get("practice", [])
         errors, stats = validator.validate_questions(questions, self.canonical)
         self.assertEqual(errors, [])
-        self.assertEqual(len(questions), 1583)
+        self.assertEqual(len(questions), 2183)
         self.assertEqual(stats["quarantined"], 4)
-        self.assertEqual(stats["boilerplate"], 1568)
-        self.assertEqual(stats["verified"], 15)
+        self.assertEqual(stats["boilerplate"], 1581)
+        self.assertEqual(stats["verified"], 602)
 
     def test_validator_rejects_pdf_cta_and_headers(self):
         q = _base_question(question="Which method is used? 333 UGC NET JRF July 2016 Paper II 333 Tap to check answer key")

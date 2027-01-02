@@ -110,6 +110,7 @@ class TestWorkbookIngestion(unittest.TestCase):
             wb_path = tmp_path / "question_bank.xlsx"
             q_path = tmp_path / "questions.json"
             reg_path = tmp_path / "nta_pyq_registry.json"
+            ledger_path = tmp_path / "pyq-answer-key-ledger.json"
 
             wb = Workbook()
             ws = wb.active
@@ -130,7 +131,7 @@ class TestWorkbookIngestion(unittest.TestCase):
                 "June 2025", "Paper III", 1, "Paper III Q?", None, None,
                 "Opt 1", "Opt 2", "Opt 3", "Opt 4", "1", "10", "A",
             ])
-            # Shifted Paper II row with List I & List II (June 2025 -> linked to NTA registry)
+            # Shifted Paper II row with List I & List II (June 2025 -> linked to unparsed NTA PDF)
             ws.append([
                 "June 2025", "Paper II", 1, "Match", "a. Freud\nb. Skinner", "i) Operant\nii) Psychoanalysis",
                 "a-ii, b-i", "a-i, b-ii", "a-i, b-i", "a-ii, b-ii",
@@ -165,13 +166,46 @@ class TestWorkbookIngestion(unittest.TestCase):
                 }],
             }), encoding="utf-8")
 
-            first = self.ingest.ingest_missing_paper2_pyqs(wb_path, q_path, reg_path)
+            ledger_path.write_text(json.dumps({
+                "schema_version": 1,
+                "description": "Test ledger",
+                "total_pyqs": 1,
+                "reconciled_count": 0,
+                "entries": {
+                    "December-2023-1": {
+                        "answer": 0,
+                        "answer_letter": "A",
+                        "session": "December 2023",
+                        "question_number": 1,
+                        "provenance": "cross-store-parity:questions.json+question_bank.xlsx",
+                        "verification_status": "verified",
+                    }
+                },
+            }), encoding="utf-8")
+
+            # Dry-run must report both question and ledger additions without writing files
+            q_before = q_path.read_text(encoding="utf-8")
+            ledger_before = ledger_path.read_text(encoding="utf-8")
+            dry = self.ingest.ingest_missing_paper2_pyqs(
+                wb_path, q_path, reg_path, ledger_path, dry_run=True
+            )
+            self.assertEqual(dry["added_count"], 1)
+            self.assertEqual(dry["ledger_added_count"], 1)
+            self.assertFalse(dry["wrote"])
+            self.assertFalse(dry["ledger_wrote"])
+            self.assertEqual(q_path.read_text(encoding="utf-8"), q_before)
+            self.assertEqual(ledger_path.read_text(encoding="utf-8"), ledger_before)
+
+            first = self.ingest.ingest_missing_paper2_pyqs(wb_path, q_path, reg_path, ledger_path)
             self.assertEqual(first["added_count"], 1)
             self.assertEqual(first["after_pyq_count"], 2)
             self.assertEqual(first["skipped_paper3_rows"], 1)
             self.assertTrue(first["wrote"])
+            self.assertEqual(first["ledger_added_count"], 1)
+            self.assertTrue(first["ledger_wrote"])
 
             saved_before_rerun = q_path.read_text(encoding="utf-8")
+            ledger_saved_before_rerun = ledger_path.read_text(encoding="utf-8")
             parsed = json.loads(saved_before_rerun)
             added = parsed["pyq"][1]
             self.assertEqual(added["id"], "June-2025-1")
@@ -182,26 +216,45 @@ class TestWorkbookIngestion(unittest.TestCase):
             self.assertIsNone(added["topic"])
             self.assertIsNone(added["micro"])
             self.assertEqual(added["provenance"]["source_pdf_page"], 12)
-            self.assertEqual(added["provenance"]["answer_status"], "official_final_key_linked")
+            self.assertEqual(added["provenance"]["answer_status"], "nta_pdf_linked_unparsed")
             self.assertEqual(
                 added["provenance"]["official_answer_key_url"],
                 "https://ugcnet.nta.ac.in/images/UGC_JUNE_2025_FINALKEY/004.pdf",
             )
 
+            parsed_ledger = json.loads(ledger_saved_before_rerun)
+            self.assertEqual(parsed_ledger["total_pyqs"], 2)
+            self.assertEqual(parsed_ledger["workbook_imported_count"], 1)
+            self.assertEqual(
+                parsed_ledger["entries"]["June-2025-1"],
+                {
+                    "answer": 0,
+                    "answer_letter": "A",
+                    "session": "June 2025",
+                    "question_number": 1,
+                    "provenance": "workbook_import:question_bank.xlsx",
+                    "verification_status": "workbook_imported",
+                },
+            )
+
             # Second run must be a no-op with zero diff
-            second = self.ingest.ingest_missing_paper2_pyqs(wb_path, q_path, reg_path)
+            second = self.ingest.ingest_missing_paper2_pyqs(wb_path, q_path, reg_path, ledger_path)
             self.assertEqual(second["added_count"], 0)
+            self.assertEqual(second["ledger_added_count"], 0)
             self.assertFalse(second["wrote"])
+            self.assertFalse(second["ledger_wrote"])
             self.assertEqual(q_path.read_text(encoding="utf-8"), saved_before_rerun)
+            self.assertEqual(ledger_path.read_text(encoding="utf-8"), ledger_saved_before_rerun)
 
 
 class TestTelegramQuizBackwardCompatibility(unittest.TestCase):
     def test_quiz_poster_reads_shifted_2024_2026_rows_cleanly(self):
         with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "dummy", "TELEGRAM_CHAT_ID": "dummy"}):
             import sys
-        tq = str(Path("telegram-quiz").resolve())
-        if tq not in sys.path: sys.path.insert(0, tq)
-        poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
+            tq = str(Path("telegram-quiz").resolve())
+            if tq not in sys.path:
+                sys.path.insert(0, tq)
+            poster = load_module("quiz_poster", "telegram-quiz/quiz_poster.py")
             records = poster.load_questions()
         recent = [r for r in records if any(y in r["session"] for y in ("2024", "2025", "2026"))]
         self.assertGreater(len(recent), 0, "Expected eligible 2024-2026 rows to be loaded by quiz_poster.py")

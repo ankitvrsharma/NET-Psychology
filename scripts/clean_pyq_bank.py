@@ -61,8 +61,9 @@ ABOVE_PASSAGE_REF_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Self-contained stems whose wording uses "above example" to refer to an inline sentence in the same stem.
-SELF_CONTAINED_ABOVE_IDS = {"June-2019-71"}
+# Self-contained stems whose wording matches ABOVE_PASSAGE_REF_RE without referencing an external passage
+# (e.g. June-2019-71 "above example", June-2024-67 "after the passage of time").
+SELF_CONTAINED_ABOVE_IDS = {"June-2019-71", "June-2024-67"}
 
 # True compound words where "<left>- <right>" should preserve the hyphen ("<left>-<right>").
 COMPOUND_HYPHEN_ALLOWLIST = {

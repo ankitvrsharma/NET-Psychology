@@ -14,8 +14,11 @@ from typing import Any
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 DEFAULT_BOOK = ROOT / "data" / "question_bank.xlsx"
 DEFAULT_STATE = ROOT / "posted_ids.json"
+DEFAULT_LEDGER = REPO_ROOT / "data" / "pyq-answer-key-ledger.json"
+DEFAULT_QUESTIONS_JSON = REPO_ROOT / "content" / "questions" / "questions.json"
 
 DEFAULT_MIN_EXAM_YEAR = 2019
 DEFAULT_ALLOWED_PAPERS = ("Paper II",)
@@ -67,6 +70,90 @@ def extract_exam_year(session: str) -> int | None:
 def normalize_paper(paper: str) -> str:
     """Normalize paper names for case- and whitespace-insensitive comparisons."""
     return " ".join((paper or "").strip().split()).casefold()
+
+
+def normalize_session_key(session: str) -> str:
+    """Normalize an exam session label for cross-store lookups."""
+    return " ".join(str(session or "").strip().split()).casefold()
+
+
+def parse_question_number(value: Any) -> int | None:
+    """Parse an integer question number from workbook or JSON cells."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        return int(float(text))
+    except ValueError:
+        match = re.search(r"\d+", text)
+        return int(match.group(0)) if match else None
+
+
+def load_ledger_index(
+    ledger_path: Path | str | None = DEFAULT_LEDGER,
+) -> dict[tuple[str, int], dict[str, Any]]:
+    """Load canonical answer-key ledger entries indexed by (normalized_session, question_number)."""
+    if ledger_path is None:
+        return {}
+    path = Path(ledger_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Canonical answer-key ledger not found: {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), dict):
+        raise ValueError(
+            f"{path}: invalid ledger structure (expected object with 'entries' map)"
+        )
+    index: dict[tuple[str, int], dict[str, Any]] = {}
+    for qid, entry in data["entries"].items():
+        if not isinstance(entry, dict):
+            continue
+        sess = normalize_session_key(entry.get("session", ""))
+        qno = parse_question_number(entry.get("question_number"))
+        ans = entry.get("answer")
+        if sess and qno is not None and isinstance(ans, int) and 0 <= ans < 4:
+            index[(sess, qno)] = {
+                "id": str(qid),
+                "answer": ans,
+                "answer_letter": str(entry.get("answer_letter") or "ABCD"[ans]),
+                "session": str(entry.get("session") or ""),
+                "question_number": qno,
+                "provenance": str(entry.get("provenance") or ""),
+                "verification_status": str(entry.get("verification_status") or ""),
+            }
+    return index
+
+
+def load_quarantined_pyqs(
+    questions_path: Path | str | None = DEFAULT_QUESTIONS_JSON,
+) -> dict[tuple[str, int], dict[str, Any]]:
+    """Load quarantined PYQ metadata from questions.json indexed by (normalized_session, question_number)."""
+    if questions_path is None:
+        return {}
+    path = Path(questions_path)
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    pyqs = payload.get("pyq", []) if isinstance(payload, dict) else []
+    if not isinstance(pyqs, list):
+        return {}
+    quarantined: dict[tuple[str, int], dict[str, Any]] = {}
+    for rec in pyqs:
+        if not isinstance(rec, dict) or not rec.get("quarantined"):
+            continue
+        sess = normalize_session_key(rec.get("session", ""))
+        qno = parse_question_number(rec.get("question_number"))
+        if sess and qno is not None:
+            quarantined[(sess, qno)] = {
+                "id": str(rec.get("id") or ""),
+                "session": str(rec.get("session") or ""),
+                "question_number": qno,
+                "year": extract_exam_year(str(rec.get("session") or "")),
+                "quarantine_reason": str(rec.get("quarantine_reason") or ""),
+            }
+    return quarantined
 
 
 def is_digits_only_passage(value: str) -> bool:
@@ -159,6 +246,8 @@ def load_questions_with_stats(
     max_poll_question_len: int | None = None,
     max_poll_option_len: int | None = None,
     poll_question_overhead: int = 12,
+    ledger_path: Path | str | None | object = _UNSET,
+    questions_path: Path | str | None | object = _UNSET,
     log_summary: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Load eligible questions from the Excel workbook and return (records, stats)."""
@@ -177,6 +266,28 @@ def load_questions_with_stats(
         else None
     )
 
+    is_default_book = path.resolve() == DEFAULT_BOOK.resolve()
+    effective_ledger_path = (
+        (DEFAULT_LEDGER if is_default_book else None)
+        if ledger_path is _UNSET
+        else ledger_path
+    )
+    effective_questions_path = (
+        (DEFAULT_QUESTIONS_JSON if is_default_book else None)
+        if questions_path is _UNSET
+        else questions_path
+    )
+    ledger_index = (
+        load_ledger_index(effective_ledger_path)
+        if effective_ledger_path is not None
+        else {}
+    )
+    quarantined_index = (
+        load_quarantined_pyqs(effective_questions_path)
+        if effective_questions_path is not None
+        else {}
+    )
+
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
         ws = wb["Question Bank"] if "Question Bank" in wb.sheetnames else wb.active
@@ -192,6 +303,7 @@ def load_questions_with_stats(
         skipped_reasons: Counter[str] = Counter()
         invalid_answer_values: Counter[str] = Counter()
         numeric_passage_rows: list[int] = []
+        quarantined_excluded: list[str] = []
         sessions_loaded: Counter[str] = Counter()
         total_rows = 0
 
@@ -251,6 +363,23 @@ def load_questions_with_stats(
                 invalid_answer_values[raw_answer or "<empty>"] += 1
                 continue
 
+            if normalize_paper(paper) == "paper ii":
+                qno_int = parse_question_number(qno)
+                sq_key = (normalize_session_key(session), qno_int)
+                if sq_key[0] and qno_int is not None:
+                    ledger_entry = ledger_index.get(sq_key)
+                    if ledger_entry is not None and ledger_entry["answer"] != answer_index:
+                        raise ValueError(
+                            f"Row {row_num} ({rid}): workbook answer {raw_answer!r} ({answer_index}) "
+                            f"disagrees with canonical ledger {ledger_entry['answer_letter']!r} "
+                            f"({ledger_entry['answer']}) for {ledger_entry['id']}."
+                        )
+                    quarantined_entry = quarantined_index.get(sq_key)
+                    if quarantined_entry is not None:
+                        skipped_reasons["quarantined"] += 1
+                        quarantined_excluded.append(quarantined_entry["id"] or rid)
+                        continue
+
             if max_poll_option_len is not None and any(
                 len(opt) > max_poll_option_len for opt in options
             ):
@@ -292,6 +421,7 @@ def load_questions_with_stats(
         "skipped_reasons": dict(skipped_reasons),
         "invalid_answer_values": dict(invalid_answer_values),
         "numeric_passage_rows": numeric_passage_rows,
+        "quarantined_excluded": quarantined_excluded,
         "min_exam_year": effective_min_year,
         "allowed_papers": list(effective_papers) if effective_papers is not None else None,
     }
@@ -330,6 +460,8 @@ def load_questions(
     max_poll_question_len: int | None = None,
     max_poll_option_len: int | None = None,
     poll_question_overhead: int = 12,
+    ledger_path: Path | str | None | object = _UNSET,
+    questions_path: Path | str | None | object = _UNSET,
     log_summary: bool = True,
 ) -> list[dict[str, Any]]:
     """Load eligible questions from the Excel workbook using shared parsing and filtering."""
@@ -341,6 +473,8 @@ def load_questions(
         max_poll_question_len=max_poll_question_len,
         max_poll_option_len=max_poll_option_len,
         poll_question_overhead=poll_question_overhead,
+        ledger_path=ledger_path,
+        questions_path=questions_path,
         log_summary=log_summary,
     )
     return records

@@ -325,9 +325,10 @@ def main():
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[],"skipped_locked":0}
     def is_locked(component,mid):
-        return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
+        bucket=VERIFICATION_KEYS.get(component,component)
+        return str(verification.setdefault("items",{}).setdefault(bucket,{}).get(str(mid),""))=="EXPERT VERIFIED"
     if practice_packages:
         for item in practice_packages:
             mid=str(item.get("microtopic_id",""))
