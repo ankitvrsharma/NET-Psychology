@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.11.21",
+  "version": "1.11.22",
   "pools": {
     "microtopics": {
       "path": "content/microtopics/micro_topics.json",
