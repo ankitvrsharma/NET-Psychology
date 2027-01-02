@@ -7530,10 +7530,38 @@ function accountLoadProfile(){
     .then(function(rows){accountProfile=(rows&&rows[0])||null;return accountProfile;})
     .catch(function(){return null;});
 }
-function accountFetchRemote(){
+var ACCOUNT_MAX_SYNC_RETRIES=3;
+function accountCanonicalString(v){
+  if(v===null||typeof v!=="object")return JSON.stringify(v);
+  if(Array.isArray(v))return "["+v.map(function(x){
+    return x===undefined?"null":accountCanonicalString(x);
+  }).join(",")+"]";
+  return "{"+Object.keys(v).sort().filter(function(k){
+    return v[k]!==undefined;
+  }).map(function(k){
+    return JSON.stringify(k)+":"+accountCanonicalString(v[k]);
+  }).join(",")+"}";
+}
+function accountNextUpdatedAt(prevIso){
+  var now=new Date().toISOString();
+  if(prevIso&&now===prevIso){
+    var parsed=Date.parse(now);
+    return new Date((isFinite(parsed)?parsed:Date.now())+1).toISOString();
+  }
+  return now;
+}
+function accountFetchRemoteRow(uid){
+  var targetUid=uid||(accountUser&&accountUser.id);
   return accountRequest("/rest/v1/learning_state?select=state,updated_at&user_id=eq."+
-    encodeURIComponent(accountUser.id)+"&limit=1")
-    .then(function(rows){return (rows&&rows[0]&&rows[0].state)||null;});
+    encodeURIComponent(targetUid)+"&limit=1")
+    .then(function(rows){
+      var row=Array.isArray(rows)&&rows[0]?rows[0]:null;
+      return {exists:!!row,state:(row&&row.state)||null,
+        updated_at:(row&&typeof row.updated_at==="string")?row.updated_at:null};
+    });
+}
+function accountFetchRemote(){
+  return accountFetchRemoteRow().then(function(row){return row.state;});
 }
 function accountSetStatus(status,message){
   accountStatus=status;
@@ -7551,50 +7579,78 @@ function accountHasPending(){
   catch(e){return false;}
 }
 /* Pull remote, merge legacy root + synced namespace into local, then push
-   the merged result back preserving every root key. */
+   the merged result back using optimistic concurrency on updated_at so
+   concurrent cross-device writes never clobber each other. */
 function accountSyncNow(reason){
   if(!accountUser)return Promise.resolve(false);
   if(accountSyncing)return Promise.resolve(false);
   accountSyncing=true;
   accountSetStatus("syncing","");
   var uid=accountUser.id;
-  return accountFetchRemote().then(function(remote){
-    if(!accountUser||accountUser.id!==uid)throw new Error("signed-out");
-    var root=isPlainObj(remote)?accountClone(remote):{};
-    var pathway=isPlainObj(root._pathway)?root._pathway:{};
-    migrateLegacy(root,pathway);
-    var remoteStore=isPlainObj(root._beta)&&isPlainObj(root._beta.store)
-      ?root._beta.store:null;
-    if(remoteStore){
-      var merged=mergeAccountStores(accountSnapshot(),remoteStore);
-      applyAccountStore(merged);
-    }
-    var payload=accountClone(root);
-    var snap=accountSnapshot();
-    var snapHash2=accountHash(JSON.stringify(
-      {s:snap.settings,p:snap.progress,d:snap.days}));
-    var remoteHash=remoteStore?accountHash(JSON.stringify(
-      {s:remoteStore.settings,p:remoteStore.progress,d:remoteStore.days})):null;
-    if(reason!=="manual"&&remoteHash&&snapHash2===remoteHash){
-      accountSyncing=false;accountLastSyncedAt=new Date();
-      accountLastPullAt=Date.now();accountMarkPending(false);
-      accountSetStatus("synced","");return true;
-    }
-    payload._beta={version:3,updatedAt:new Date().toISOString(),
-      store:snap};
-    return accountRequest("/rest/v1/learning_state?on_conflict=user_id",{
-      method:"POST",
-      headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify({user_id:uid,state:payload,
-        updated_at:new Date().toISOString()})
-    }).then(function(){
-      accountSyncing=false;accountRetryDelay=5000;
-      accountLastSyncedAt=new Date();accountLastPullAt=Date.now();
-      accountMarkPending(false);
-      accountSetStatus("synced","");
-      accountRerender();
-      return true;
+  function runAttempt(attempt){
+    return accountFetchRemoteRow(uid).then(function(row){
+      if(!accountUser||accountUser.id!==uid)throw new Error("signed-out");
+      var root=isPlainObj(row.state)?accountClone(row.state):{};
+      var pathway=isPlainObj(root._pathway)?root._pathway:{};
+      migrateLegacy(root,pathway);
+      var remoteStore=isPlainObj(root._beta)&&isPlainObj(root._beta.store)
+        ?root._beta.store:null;
+      if(remoteStore){
+        var merged=mergeAccountStores(accountSnapshot(),remoteStore);
+        applyAccountStore(merged);
+      }
+      var snap=accountSnapshot();
+      if(row.exists&&isPlainObj(row.state)&&isPlainObj(row.state._beta)&&
+         row.state._beta.version===3&&isPlainObj(row.state._beta.store)&&
+         accountCanonicalString({s:row.state._beta.store.settings,
+           p:row.state._beta.store.progress,d:row.state._beta.store.days})===
+         accountCanonicalString({s:snap.settings,p:snap.progress,d:snap.days})){
+        return true;
+      }
+      var nextUpdatedAt=accountNextUpdatedAt(row.updated_at);
+      var payload=accountClone(root);
+      payload._beta={version:3,updatedAt:nextUpdatedAt,store:snap};
+      if(row.exists){
+        var patchPath="/rest/v1/learning_state?user_id=eq."+encodeURIComponent(uid)+
+          (row.updated_at?"&updated_at=eq."+encodeURIComponent(row.updated_at):"");
+        return accountRequest(patchPath,{
+          method:"PATCH",
+          headers:{Prefer:"return=representation"},
+          body:JSON.stringify({state:payload,updated_at:nextUpdatedAt})
+        }).then(function(updatedRows){
+          if(Array.isArray(updatedRows)&&updatedRows.length>0)return true;
+          return attempt<ACCOUNT_MAX_SYNC_RETRIES?runAttempt(attempt+1):false;
+        });
+      }
+      return accountRequest("/rest/v1/learning_state",{
+        method:"POST",
+        headers:{Prefer:"return=representation"},
+        body:JSON.stringify({user_id:uid,state:payload,updated_at:nextUpdatedAt})
+      }).then(function(){
+        return true;
+      },function(err){
+        if(err&&err.status===409&&attempt<ACCOUNT_MAX_SYNC_RETRIES){
+          return runAttempt(attempt+1);
+        }
+        throw err;
+      });
     });
+  }
+  return runAttempt(0).then(function(ok){
+    accountSyncing=false;
+    if(!ok){
+      accountMarkPending(true);
+      accountSetStatus("error",
+        "Sync did not finish. Progress is saved on this device; retry when ready.");
+      accountScheduleRetry();
+      return false;
+    }
+    accountRetryDelay=5000;
+    accountLastSyncedAt=new Date();accountLastPullAt=Date.now();
+    accountMarkPending(false);
+    accountSetStatus("synced","");
+    accountRerender();
+    return true;
   }).catch(function(err){
     accountSyncing=false;
     if(err&&err.message==="signed-out")return false;
