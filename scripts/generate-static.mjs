@@ -193,12 +193,15 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-<meta property="og:image" content="${SITE}/assets/og-image.svg">
+<meta property="og:image" content="${SITE}/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${SITE}/assets/og-image.svg">
+<meta name="twitter:image" content="${SITE}/assets/og-image.png">
 <link rel="icon" href="${base}assets/icons/icon.svg" type="image/svg+xml">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
@@ -466,7 +469,6 @@ for (const [slugName, title, descText] of [
     ['Who is it for?', 'Aspirants preparing for UGC NET Psychology who want to learn, recall, revise and practise in one cycle.'],
     ['How does learning work here?', 'Each topic runs Learn, then active recall, then revision at +1, +3 and +7 days, with practice after each revision. A topic is mastered after Revision 3 and its practice.'],
     ['Are the previous-year questions verified?', `All PYQ answers have been verified by Ankit. ${pyqScored.toLocaleString('en-IN')} questions are scored; ${pyqNotScored} flawed questions are not scored and show why.`],
-    ['Does it cover Paper 1?', 'No. This site covers the Psychology paper only.'],
     ['Who maintains it?', 'Ankit Sharma maintains the site. Contact is through the GitHub issues link in the footer.'],
   ];
   const canonical = `${SITE}/${slugName}/`;
