@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="Multiple Regression — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="Predicting one criterion from several predictors: R², beta weights, partial coefficients, residuals — and reading the ANOVA table NET prints. 15 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multiple Regression — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="Predicting one criterion from several predictors: R², beta weights, partial coefficients, residuals — and reading the ANOVA table NET prints. 15 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Multiple Regression","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Multiple Regression","description":"Predicting one criterion from several predictors: R², beta weights, partial coefficients, residuals — and reading the ANOVA table NET prints. 15 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/","keywords":"multiple regression criterion predictor R squared beta partial coefficient residual adjusted multicollinearity stepwise hierarchical","about":{"@type":"Thing","name":"Multiple regression"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Multiple Regression","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Multiple Regression","description":"Predicting one criterion from several predictors: R², beta weights, partial coefficients, residuals — and reading the ANOVA table NET prints. 15 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/multiple-regression/","keywords":"multiple regression criterion predictor R squared beta partial coefficient residual adjusted multicollinearity stepwise hierarchical","about":{"@type":"Thing","name":"Multiple regression"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"SS_regression = 90, SS_total = 300, k = 2, n = 53. Find R² and the F ratio.","acceptedAnswer":{"@type":"Answer","text":"R² = 90/300 = .30. MS_regression = 45; SS_residual = 210, df = 50, MS_residual = 4.2; F = 45/4.2 ≈ 10.7 on (2, 50) df."}},{"@type":"Question","name":"Why can a predictor correlate .50 with the criterion yet have a near-zero beta?","acceptedAnswer":{"@type":"Answer","text":"Its variance overlaps other predictors; once they are held constant, its unique contribution can vanish — partialling plus multicollinearity."}},{"@type":"Question","name":"What does residual variance represent in the ANOVA table?","acceptedAnswer":{"@type":"Answer","text":"Criterion variance the predictors do not explain: SS_residual, whose mean square is the error term for F."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 2 &middot; Regression &middot; Multiple regression &middot; 11 min lesson &middot; 15 PYQs mapped (asked 8+ times)</p>
 <p>Predicting one criterion from several predictors: R², beta weights, partial coefficients, residuals — and reading the ANOVA table NET prints.</p>
 <p><a class="cta" href="../../#lesson/multiple-regression">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/13">Practise its 15 PYQs in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>Interpret R², beta weights and partial correlations in multiple regression.</li>
-<li>Distinguish simultaneous, hierarchical and stepwise entry and their criticisms.</li>
-<li>Explain multicollinearity and suppression in plain terms.</li>
-</ul>
 <h2>Summary</h2>
 <p>Multiple regression predicts one criterion variable from two or more predictors at once: Ŷ = a + b₁X₁ + b₂X₂ + … Each coefficient is partial — the predictor&#39;s contribution holding the others constant. Fifteen mapped PYQs make this one of the chapter&#39;s heaviest micro-topics, and NET loves its ANOVA table: R², residual variance and the F ratio read straight off the printout.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>b is the partial slope in raw units; beta (β) is standardised, so betas compare predictor importance.</li>
 <li>R² is the proportion of criterion variance the predictors jointly account for; adjusted R² penalises predictor count.</li>
 <li>Overall F tests R²; a t-test tests each coefficient. Residual = observed − predicted.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>Interpret R², beta weights and partial correlations in multiple regression.</li>
+<li>Distinguish simultaneous, hierarchical and stepwise entry and their criticisms.</li>
+<li>Explain multicollinearity and suppression in plain terms.</li>
 </ul>
 <h2>Learn</h2>
 <p>Exam score depends on study hours, prior knowledge, sleep and anxiety — all tangled together. How do you ask what each contributes when the others are held still?</p>
@@ -164,10 +171,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> One Y, many X, each b holds the rest still.</p>
 <h2>Go further</h2>
 <p>Adjusted R² = 1 − (1−R²)(n−1)/(n−k−1). Adding a useless predictor raises R² slightly but can lower adjusted R² — the correction NET uses to test whether you know R² never decreases in-sample.</p>
-<h2>Active recall</h2>
-<details><summary>SS_regression = 90, SS_total = 300, k = 2, n = 53. Find R² and the F ratio.</summary><p>R² = 90/300 = .30. MS_regression = 45; SS_residual = 210, df = 50, MS_residual = 4.2; F = 45/4.2 ≈ 10.7 on (2, 50) df.</p></details>
-<details><summary>Why can a predictor correlate .50 with the criterion yet have a near-zero beta?</summary><p>Its variance overlaps other predictors; once they are held constant, its unique contribution can vanish — partialling plus multicollinearity.</p></details>
-<details><summary>What does residual variance represent in the ANOVA table?</summary><p>Criterion variance the predictors do not explain: SS_residual, whose mean square is the error term for F.</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>SS_regression = 90, SS_total = 300, k = 2, n = 53. Find R² and the F ratio.</h3>
+<p>R² = 90/300 = .30. MS_regression = 45; SS_residual = 210, df = 50, MS_residual = 4.2; F = 45/4.2 ≈ 10.7 on (2, 50) df.</p>
+<h3>Why can a predictor correlate .50 with the criterion yet have a near-zero beta?</h3>
+<p>Its variance overlaps other predictors; once they are held constant, its unique contribution can vanish — partialling plus multicollinearity.</p>
+<h3>What does residual variance represent in the ANOVA table?</h3>
+<p>Criterion variance the predictors do not explain: SS_residual, whose mean square is the error term for F.</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,14 @@
 <meta property="og:title" content="Correlation — UGC NET Psychology | Notes &amp; PYQs">
 <meta property="og:description" content="What r = −.75 actually means, why r = .80 is 64% shared variance rather than 80%, and what correlation can never prove. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
 <meta property="og:url" content="https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Correlation — UGC NET Psychology | Notes &amp; PYQs">
+<meta name="twitter:description" content="What r = −.75 actually means, why r = .80 is 64% shared variance rather than 80%, and what correlation can never prove. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.">
+<meta name="twitter:image" content="https://ankitvrsharma.github.io/NET-Psychology/assets/og-image.svg">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2733;line-height:1.55;background:#fbfcfe}
 header,footer{background:#12284f;color:#fff;padding:14px 20px}header a,footer a{color:#fff;text-decoration:none}
 footer{font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}main{max-width:860px;margin:0 auto;padding:24px 20px 40px}
@@ -40,7 +47,7 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 .fig-num{font-size:14px;font-weight:700;fill:#fff}
 .fig-axis{stroke:#9aa7bd;stroke-width:1.5}
 @media (max-width:600px){.lesson-fig{padding:12px 8px 8px}.data-table{font-size:13.5px;min-width:500px}.table-scroll table{min-width:500px}.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.fig-scroll svg{min-width:560px}}</style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Correlation","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Correlation","description":"What r = −.75 actually means, why r = .80 is 64% shared variance rather than 80%, and what correlation can never prove. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/","keywords":"correlation pearson r p value significance effect size type 1 error type 2 error null hypothesis statistics","about":{"@type":"Thing","name":"Correlation"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UGC NET Psychology","item":"https://ankitvrsharma.github.io/NET-Psychology/"},{"@type":"ListItem","position":2,"name":"Chapter 2: Research Methodology and Statistics","item":"https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/"},{"@type":"ListItem","position":3,"name":"Correlation","item":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/"}]},{"@context":"https://schema.org","@type":"Article","headline":"Correlation","description":"What r = −.75 actually means, why r = .80 is 64% shared variance rather than 80%, and what correlation can never prove. 7 mapped PYQs. Chapter 2: Research Methodology and Statistics.","mainEntityOfPage":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/","url":"https://ankitvrsharma.github.io/NET-Psychology/lessons/correlation-stats/","keywords":"correlation pearson r p value significance effect size type 1 error type 2 error null hypothesis statistics","about":{"@type":"Thing","name":"Correlation"},"author":{"@type":"Organization","name":"UGC NET Psychology"},"publisher":{"@type":"Organization","name":"UGC NET Psychology"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"If r = .60 between revision hours and marks, how much variance is shared — and what can you not conclude?","acceptedAnswer":{"@type":"Answer","text":"r² = .36, so 36% of variance is shared. You cannot conclude revision caused the marks; motivation or prior ability could drive both."}},{"@type":"Question","name":"A study with N = 4,000 finds r = .04, p < .01 between two variables. Interpret in one line.","acceptedAnswer":{"@type":"Answer","text":"Statistically significant but practically negligible: r² = .0016, about 0.16% shared variance — significance here is bought by sample size."}},{"@type":"Question","name":"When would you use Spearman's rho instead of Pearson's r?","acceptedAnswer":{"@type":"Answer","text":"When data are ordinal/ranked, or the relationship is monotonic but not linear, or outliers would distort Pearson's r."}}]}]</script>
 </head>
 <body>
 <header><a href="../../"><span aria-hidden="true">Ψ</span> <strong>UGC NET Psychology</strong></a></header>
@@ -51,12 +58,6 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p class="meta">Chapter 2 &middot; Correlational Analysis &middot; Correlation &middot; 15 min lesson &middot; 7 PYQs mapped (asked 4–7 times)</p>
 <p>What r = −.75 actually means, why r = .80 is 64% shared variance rather than 80%, and what correlation can never prove.</p>
 <p><a class="cta" href="../../#lesson/correlation-stats">Open this lesson in the app</a><a class="cta" href="../../#pyqs/topic/2/11">Practise its 7 PYQs in the app</a></p>
-<h2>Learning objectives</h2>
-<ul>
-<li>Read Pearson&#39;s r for strength, direction and shared variance (r-squared).</li>
-<li>State what a p-value is conditional on, and separate Type I from Type II error.</li>
-<li>Explain why significance and effect size answer different questions.</li>
-</ul>
 <h2>Summary</h2>
 <p>A correlation coefficient describes the direction and strength of association between two variables; squaring it gives shared variance. Six mapped PYQs ask you to order coefficients by strength, convert r to common variation, and state what cannot be inferred — causation above all. Significance and effect size complete the picture.</p>
 <h3>Key takeaways</h3>
@@ -65,6 +66,12 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <li>r² tells you the proportion of shared variance — r = .50 means 25%, not 50%.</li>
 <li>p  .05 means such data would be uncommon if the null hypothesis were true — it is not the probability the hypothesis is true.</li>
 <li>A significant result can still be trivially small; always ask about effect size.</li>
+</ul>
+<h2>Learning objectives</h2>
+<ul>
+<li>Read Pearson&#39;s r for strength, direction and shared variance (r-squared).</li>
+<li>State what a p-value is conditional on, and separate Type I from Type II error.</li>
+<li>Explain why significance and effect size answer different questions.</li>
 </ul>
 <h2>Learn</h2>
 <p>A correlation of .50 sounds like half the story. It is a quarter. Reading r correctly is mostly unlearning what the number seems to say.</p>
@@ -164,10 +171,13 @@ dt{font-weight:600;margin-top:.6em}dd{margin:.1em 0 .4em 0}details{margin:.4em 0
 <p><strong>Mnemonic:</strong> 1 = alarm, 2 = miss: Type I cries wolf, Type II sleeps through the wolf. And &#39;r squared, variance shared&#39; — always square before quoting a percentage.</p>
 <h2>Go further</h2>
 <p>Spearman&#39;s rho is Pearson&#39;s rank-based cousin for ordinal data; point-biserial correlation handles one dichotomous variable. NET often tests which coefficient fits which data type — build a small table and revise it.</p>
-<h2>Active recall</h2>
-<details><summary>If r = .60 between revision hours and marks, how much variance is shared — and what can you not conclude?</summary><p>r² = .36, so 36% of variance is shared. You cannot conclude revision caused the marks; motivation or prior ability could drive both.</p></details>
-<details><summary>A study with N = 4,000 finds r = .04, p  .01 between two variables. Interpret in one line.</summary><p>Statistically significant but practically negligible: r² = .0016, about 0.16% shared variance — significance here is bought by sample size.</p></details>
-<details><summary>When would you use Spearman&#39;s rho instead of Pearson&#39;s r?</summary><p>When data are ordinal/ranked, or the relationship is monotonic but not linear, or outliers would distort Pearson&#39;s r.</p></details>
+<h2>Active recall: questions and answers</h2>
+<h3>If r = .60 between revision hours and marks, how much variance is shared — and what can you not conclude?</h3>
+<p>r² = .36, so 36% of variance is shared. You cannot conclude revision caused the marks; motivation or prior ability could drive both.</p>
+<h3>A study with N = 4,000 finds r = .04, p  .01 between two variables. Interpret in one line.</h3>
+<p>Statistically significant but practically negligible: r² = .0016, about 0.16% shared variance — significance here is bought by sample size.</p>
+<h3>When would you use Spearman&#39;s rho instead of Pearson&#39;s r?</h3>
+<p>When data are ordinal/ranked, or the relationship is monotonic but not linear, or outliers would distort Pearson&#39;s r.</p>
 <h2>Practice questions</h2>
 <p class="meta">Practice questions written for this site — not previous-year questions.</p>
 <ol>

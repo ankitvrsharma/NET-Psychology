@@ -1,0 +1,23 @@
+# UGC NET Psychology
+
+> Free study resource for the NTA UGC NET Psychology paper: 553 lessons (one for every micro-topic), core notes, and 2,483 previous-year questions (2009-2026) mapped to the syllabus. All PYQ answers verified by Ankit; 2,369 scored, 114 flawed questions not scored.
+
+## Key pages
+- [Home](https://ankitvrsharma.github.io/NET-Psychology/)
+- [About and FAQ](https://ankitvrsharma.github.io/NET-Psychology/about/)
+- [Sitemap](https://ankitvrsharma.github.io/NET-Psychology/sitemap/)
+- [XML sitemap](https://ankitvrsharma.github.io/NET-Psychology/sitemap.xml)
+
+## Chapters
+- [Chapter 1: Emergence of Psychology](https://ankitvrsharma.github.io/NET-Psychology/chapters/1-emergence-of-psychology/)
+- [Chapter 2: Research Methodology and Statistics](https://ankitvrsharma.github.io/NET-Psychology/chapters/2-research-methodology-and-statistics/)
+- [Chapter 3: Psychological Testing](https://ankitvrsharma.github.io/NET-Psychology/chapters/3-psychological-testing/)
+- [Chapter 4: Biological Basis of Behavior](https://ankitvrsharma.github.io/NET-Psychology/chapters/4-biological-basis-of-behavior/)
+- [Chapter 5: Attention, Perception, Learning, Memory and Forgetting](https://ankitvrsharma.github.io/NET-Psychology/chapters/5-attention-perception-learning-memory-and-forgetting/)
+- [Chapter 6: Thinking, Intelligence and Creativity](https://ankitvrsharma.github.io/NET-Psychology/chapters/6-thinking-intelligence-and-creativity/)
+- [Chapter 7: Personality, Motivation, Emotion, Stress and Coping](https://ankitvrsharma.github.io/NET-Psychology/chapters/7-personality-motivation-emotion-stress-and-coping/)
+- [Chapter 8: Social Psychology](https://ankitvrsharma.github.io/NET-Psychology/chapters/8-social-psychology/)
+- [Chapter 9: Human Development and Interventions](https://ankitvrsharma.github.io/NET-Psychology/chapters/9-human-development-and-interventions/)
+- [Chapter 10: Emerging Areas](https://ankitvrsharma.github.io/NET-Psychology/chapters/10-emerging-areas/)
+
+Lesson pages are static HTML under /lessons/<slug>/ with summary first, definitions, tables, worked examples and questions and answers.
