@@ -20,6 +20,8 @@ EXPLANATION_PREFIX_RE=re.compile(r"^\s*Correct answer:\s*([A-Da-d])(?:[.)]|\b)")
 VERIFY_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
 PACKAGE_OPS={"package_rewrite","unit_rewrite"}
 PRACTICE_GEN_OP="practice_mcq_generation"
+PYQ_SYLLABUS_MAPPING_OP="pyq_syllabus_mapping"
+PROTECTED_PYQ_FIELDS=frozenset({"question","q","options","o","answer","correct_answer","session","year","question_number","explanation","provenance","source","type","kind"})
 
 def fail(message): raise SystemExit("ChatGPT response rejected: "+message)
 def published(mid):
@@ -267,7 +269,7 @@ def load_ledger_entries():
     entries=data.get("entries") if isinstance(data,dict) else {}
     return entries if isinstance(entries,dict) else {}
 
-def validate_record_updates(raw,operation,request):
+def validate_record_updates(raw,operation,request,verification=None):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")
@@ -417,23 +419,88 @@ def validate_practice_mcq_response(raw,request,refs,verification):
     if requested and "__ALL__" not in requested and requested-seen: errors.append("missing requested practice packages: "+", ".join(sorted(requested-seen)))
     return cleaned,errors
 
+def validate_pyq_syllabus_mapping_response(raw,request,refs,verification=None):
+    mappings=raw.get("pyq_mappings") if isinstance(raw,dict) else None
+    if not isinstance(mappings,list) or not mappings:
+        fail("response must contain a non-empty pyq_mappings array")
+    qstore=stc.load(stc.QUESTIONS) if stc.QUESTIONS.exists() else {}
+    pyq_rows=records_in(qstore,"pyq")
+    pyq_by_id={str(x.get("id","")).strip():x for x in pyq_rows if isinstance(x,dict) and str(x.get("id","")).strip()}
+    ledger_entries=load_ledger_entries()
+    requested_records={str(x).strip() for x in request.get("target_record_ids",[]) if str(x).strip()}
+    target_session=str(request.get("target_session") or request.get("session") or "").strip()
+    verify_items=((verification or {}).get("items") or {}).get("questions") or {}
+    allowed_keys={"id","microtopic_id","rationale"}
+    seen=set(); cleaned=[]; errors=[]
+    for i,item in enumerate(mappings):
+        label=f"pyq_mappings[{i}]"
+        if not isinstance(item,dict):
+            errors.append(label+" must be an object"); continue
+        extra_keys=set(item)-allowed_keys
+        if extra_keys:
+            protected_hit=sorted(extra_keys&PROTECTED_PYQ_FIELDS)
+            if protected_hit:
+                errors.append(f"{label}: cannot modify protected PYQ fields: {', '.join(protected_hit)}")
+            else:
+                errors.append(f"{label}: unsupported keys (only id, microtopic_id, rationale allowed): {', '.join(sorted(extra_keys))}")
+            continue
+        raw_id=item.get("id")
+        if not isinstance(raw_id,(str,int)) or isinstance(raw_id,bool) or not str(raw_id).strip():
+            errors.append(label+": id must be a non-empty string"); continue
+        rid=str(raw_id).strip()
+        if rid in seen:
+            errors.append("duplicate PYQ mapping ID "+rid); continue
+        seen.add(rid)
+        if str(verify_items.get(rid,""))=="EXPERT VERIFIED":
+            errors.append(f"{rid}: record is EXPERT VERIFIED and cannot be overwritten"); continue
+        current=pyq_by_id.get(rid)
+        if not current:
+            errors.append("unknown PYQ ID "+rid); continue
+        if requested_records and rid not in requested_records:
+            errors.append("PYQ ID "+rid+" was not requested"); continue
+        if target_session and str(current.get("session","")).strip().lower()!=target_session.lower():
+            errors.append(f"{rid}: PYQ session {current.get('session')!r} does not match requested session {target_session!r}"); continue
+        mid=str(item.get("microtopic_id") or "").strip()
+        if not mid or mid not in refs:
+            errors.append(f"{rid}: non-canonical microtopic_id {mid!r} not found in data/syllabus-index.json"); continue
+        rationale=item.get("rationale")
+        if not isinstance(rationale,str) or len(rationale.strip())<10:
+            errors.append(f"{rid}: rationale must be a concise non-empty explanation (at least 10 characters)"); continue
+        ledger_entry=ledger_entries.get(rid)
+        if isinstance(ledger_entry,dict) and current.get("answer")!=ledger_entry.get("answer"):
+            errors.append(f"{rid}: answer-key parity mismatch against data/pyq-answer-key-ledger.json (current={current.get('answer')} ledger={ledger_entry.get('answer')})"); continue
+        ref=refs[mid]
+        cleaned.append({
+            "id":rid,
+            "microtopic_id":mid,
+            "unit":int(ref["unit"]),
+            "topic":int(ref["topic"]),
+            "micro":int(ref["micro"]),
+            "rationale":rationale.strip(),
+        })
+    if errors: return [],errors
+    return cleaned,[]
+
 def main():
     if not RESPONSE.exists(): fail("missing "+str(RESPONSE.relative_to(ROOT)))
     raw=stc.load(RESPONSE)
     if not isinstance(raw,dict): fail("response must be a JSON object")
     request=stc.load(REQUEST) if REQUEST.exists() else {}
+    packet=stc.load(PACKET) if PACKET.exists() else {}
     response_request_id=str(raw.get("request_id") or "")
     response_operation=str(raw.get("operation") or "")
     if not response_request_id or not response_operation: fail("response must include the exact packet request_id and operation")
     if response_request_id=="source-triggered":
         request={**request,"request_id":"source-triggered","operation":response_operation,"target_microtopics":raw.get("target_microtopics",[]),"target_record_ids":raw.get("target_record_ids",[]),"target_unit_id":raw.get("target_unit_id","")}
+    elif isinstance(packet,dict) and isinstance(packet.get("request"),dict) and str(packet["request"].get("request_id") or "")==response_request_id and str(packet.get("operation") or packet["request"].get("operation") or "")==response_operation:
+        request={**request,**packet["request"],"operation":response_operation}
     elif response_request_id!=str(request.get("request_id") or ""):
         fail("response request_id does not match the current Admin request; use the matching packet")
     operation=str(request.get("operation") or "package_rewrite")
     if response_operation!=operation: fail("response operation does not match the packet request")
     refs=stc.canonical(stc.load(stc.SYLLABUS))
     verification=stc.load(VERIFICATION) if VERIFICATION.exists() else {"items":{}}
-    approved={"schema_version":2,"operation":operation,"packages":[],"practice_packages":[],"quick_cards":[],"question_updates":[]}
+    approved={"schema_version":2,"operation":operation,"packages":[],"practice_packages":[],"quick_cards":[],"question_updates":[],"pyq_mappings":[]}
     errors=[]
     if operation in PACKAGE_OPS:
         approved["packages"],errors=validate_package_response(raw,request,refs,verification)
@@ -446,8 +513,10 @@ def main():
             if expected and actual!=expected: errors.append("whole-unit rewrite must return every requested canonical micro-topic in the selected unit; missing: "+", ".join(sorted(expected-actual)))
     elif operation==PRACTICE_GEN_OP:
         approved["practice_packages"],errors=validate_practice_mcq_response(raw,request,refs,verification)
+    elif operation==PYQ_SYLLABUS_MAPPING_OP:
+        approved["pyq_mappings"],errors=validate_pyq_syllabus_mapping_response(raw,request,refs,verification)
     elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
-        result,errors=validate_record_updates(raw,operation,request)
+        result,errors=validate_record_updates(raw,operation,request,verification)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
         else: approved["question_updates"]=result
     else: fail("unsupported operation "+operation)
@@ -458,7 +527,7 @@ def main():
         fail(f"{len(errors)} validation issue(s); see {REPORT.relative_to(ROOT)}")
     APPROVED.parent.mkdir(parents=True,exist_ok=True)
     APPROVED.write_text(json.dumps(approved,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    REPORT.write_text(json.dumps({"ok":True,"operation":operation,"packages":len(approved["packages"]),"practice_packages":len(approved["practice_packages"]),"quick_cards":len(approved["quick_cards"]),"question_updates":len(approved["question_updates"]),"expert_verified_components_preserved":True,"ai_api_used":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    REPORT.write_text(json.dumps({"ok":True,"operation":operation,"packages":len(approved["packages"]),"practice_packages":len(approved["practice_packages"]),"quick_cards":len(approved["quick_cards"]),"question_updates":len(approved["question_updates"]),"pyq_mappings":len(approved["pyq_mappings"]),"expert_verified_components_preserved":True,"ai_api_used":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("ChatGPT response validated for "+operation+"; staged for deterministic publication checks.")
 
 if __name__=="__main__": main()

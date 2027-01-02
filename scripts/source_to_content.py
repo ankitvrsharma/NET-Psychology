@@ -21,7 +21,8 @@ MICRO=ROOT/"content/microtopics/micro_topics.json"
 STAGING=ROOT/"content-staging"
 VERIFICATION=ROOT/"data/verification-state.json"
 LEDGER=ROOT/"data/pyq-answer-key-ledger.json"
-VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice"}
+MCQ_MAPPING=ROOT/"data/mcq_mapping.json"
+VERIFICATION_KEYS={"microtopic":"microtopics","deep_dive":"deepDive","active_recall":"activeRecall","revision":"revision","practice":"practice","quickCards":"quickCards","questions":"questions"}
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p,o):
@@ -301,6 +302,7 @@ def main():
     parser=argparse.ArgumentParser(description="Extract/cache approved repository sources or apply validated ChatGPT content.")
     parser.add_argument("--prepare-source-cache",action="store_true",help="Extract/cache repository sources; no content generation.")
     parser.add_argument("--apply-staged",action="store_true",help="Apply the validated manual ChatGPT response.")
+    parser.add_argument("--record-overrides",action="store_true",help="Also record applied pyq_syllabus_mapping items in data/mcq_mapping.json question_overrides.")
     args=parser.parse_args()
     if args.prepare_source_cache:
         _,_,stats=load_source_library()
@@ -308,26 +310,32 @@ def main():
         return 0
     if not args.apply_staged:
         raise SystemExit("Choose --prepare-source-cache or --apply-staged. Automated model generation is no longer supported.")
-    _,source_meta,stats=load_source_library()
     approved_path=STAGING/"canonical-content-approved.json"
     if not approved_path.exists(): raise SystemExit("Missing validated content-staging/canonical-content-approved.json.")
     staged=load(approved_path)
     if isinstance(staged,list):
-        packages=staged; practice_packages=[]; quick_updates=[]; question_updates=[]; operation="package_rewrite"
+        packages=staged; practice_packages=[]; quick_updates=[]; question_updates=[]; pyq_mappings=[]; operation="package_rewrite"
     elif isinstance(staged,dict):
         packages=staged.get("packages") or []; practice_packages=staged.get("practice_packages") or []
         quick_updates=staged.get("quick_cards") or []
-        question_updates=staged.get("question_updates") or []; operation=staged.get("operation","package_rewrite")
+        question_updates=staged.get("question_updates") or []
+        pyq_mappings=staged.get("pyq_mappings") or []
+        operation=staged.get("operation","package_rewrite")
     else: raise SystemExit("Validated staged content has an invalid root shape.")
+    if operation=="pyq_syllabus_mapping":
+        source_meta,stats=[],{"files":0,"chunks":0,"characters":0,"cache_hits":0,"cache_misses":0}
+    else:
+        _,source_meta,stats=load_source_library()
     micro_pool=load(MICRO); deep_pool=load(ROOT/"content/deep-dive/deep_dive.json")
     recall_pool=load(ROOT/"content/active-recall/active_recall.json"); revision_pool=load(REVISION)
     practice_path=ROOT/"content/practice/practice_mcqs.json"
     practice_pool=load(practice_path) if practice_path.exists() else {}
     verification=load(VERIFICATION) if VERIFICATION.exists() else {"schema_version":3,"items":{},"updated_at":""}
     verification.setdefault("items",{})
-    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_key_corrections":[]}
+    applied={"packages":0,"practice_packages":0,"quick_cards":0,"question_updates":0,"pyq_mappings":0,"skipped_locked":0,"pyq_key_corrections":[]}
     def is_locked(component,mid):
-        return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
+        bucket=VERIFICATION_KEYS.get(component,component)
+        return str(verification.setdefault("items",{}).setdefault(bucket,{}).get(mid,""))=="EXPERT VERIFIED"
     if practice_packages:
         for item in practice_packages:
             mid=str(item.get("microtopic_id",""))
@@ -389,6 +397,41 @@ def main():
                 current["explanation_status"]="verified"
             applied["question_updates"]+=1
         save(QUESTIONS,qstore)
+    if pyq_mappings:
+        refs=canonical(load(SYLLABUS))
+        qstore=load(QUESTIONS)
+        pyq_rows=qstore if isinstance(qstore,list) else (qstore.get("pyq",[]) if isinstance(qstore,dict) else [])
+        pyq_by_id={str(q.get("id","")).strip():q for q in pyq_rows if isinstance(q,dict) and str(q.get("id","")).strip()}
+        record_overrides=bool(args.record_overrides or (isinstance(staged,dict) and staged.get("record_overrides")))
+        mapping_data=load(MCQ_MAPPING) if record_overrides and MCQ_MAPPING.exists() else None
+        for row in pyq_mappings:
+            rid=str(row.get("id","")).strip()
+            mid=str(row.get("microtopic_id","")).strip()
+            if is_locked("questions",rid):
+                applied["skipped_locked"]+=1
+                print(f"Skipping EXPERT VERIFIED PYQ {rid}")
+                continue
+            if mid not in refs:
+                raise SystemExit("Non-canonical micro-topic key in staged pyq_mappings: "+mid)
+            current=pyq_by_id.get(rid)
+            if current is None:
+                raise SystemExit("PYQ disappeared after validation: "+rid)
+            ref=refs[mid]
+            current["unit"]=int(ref["unit"])
+            current["topic"]=int(ref["topic"])
+            current["micro"]=int(ref["micro"])
+            applied["pyq_mappings"]+=1
+            if isinstance(mapping_data,dict):
+                overrides=mapping_data.setdefault("question_overrides",{})
+                overrides[rid]={
+                    "target":mid,
+                    "topic":str(ref.get("title","")),
+                    "sources":["PYQ","CHATGPT_REVIEWED"],
+                    "rationale":str(row.get("rationale","")).strip(),
+                }
+        save(QUESTIONS,qstore)
+        if isinstance(mapping_data,dict):
+            save(MCQ_MAPPING,mapping_data)
     if packages:
         def locked(component,mid):
             return str(verification.setdefault("items",{}).setdefault(VERIFICATION_KEYS[component],{}).get(mid,""))=="EXPERT VERIFIED"
