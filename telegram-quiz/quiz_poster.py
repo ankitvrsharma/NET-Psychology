@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Post five UGC NET Psychology quiz polls from the existing Excel question bank."""
-import html, json, os, random, re, sys, time, urllib.parse, urllib.request
+import html, json, os, random, re, sys, time, unicodedata, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -13,13 +13,20 @@ from question_loader import (
 ROOT = Path(__file__).resolve().parent
 BOOK = ROOT / "data" / "question_bank.xlsx"
 QUESTIONS_JSON = ROOT.parent / "content" / "questions" / "questions.json"
+SYLLABUS_INDEX_JSON = ROOT.parent / "data" / "syllabus-index.json"
 STATE = ROOT / "posted_ids.json"
-DAILY_COUNT = int(os.getenv("DAILY_QUESTION_COUNT", "3"))
+DEFAULT_DAILY_QUESTION_COUNT = 5
+DAILY_COUNT = int(os.getenv("DAILY_QUESTION_COUNT", str(DEFAULT_DAILY_QUESTION_COUNT)))
 DEFAULT_WEB_APP_BASE_URL = "https://ankitvrsharma.github.io/NET-Psychology/"
+TELEGRAM_POLL_QUESTION_LIMIT = 300
+TELEGRAM_POLL_OPTION_LIMIT = 100
 TELEGRAM_POLL_SOLUTION_LIMIT = 200
+TELEGRAM_POLL_SOLUTION_MAX_NEWLINES = 2
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 API = f"https://api.telegram.org/bot{BOT_TOKEN}/"
+
+_MICROTOPIC_PATHS_CACHE = {}
 
 
 def get_web_app_base_url(base_url=None):
@@ -43,8 +50,165 @@ def build_web_url(path="", params=None, *, utm_medium="quiz_post", utm_campaign=
     return f"{target}?{urllib.parse.urlencode(query)}"
 
 
+def slugify(value):
+    """Match scripts/generate-static-pages.mjs slugify() for canonical static paths."""
+    text = unicodedata.normalize("NFKD", str("" if value is None else value).lower())
+    text = "".join(ch for ch in text if not (0x0300 <= ord(ch) <= 0x036F))
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    text = text[:80].rstrip("-")
+    return text or "item"
+
+
+def load_microtopic_paths(syllabus_path=SYLLABUS_INDEX_JSON):
+    """Build a {(unit, topic, micro): 'micro-topics/{u}-{t}-{m}-{slug}/'} map from syllabus-index.json."""
+    path = Path(syllabus_path) if syllabus_path is not None else None
+    if not path or not path.exists():
+        return {}
+    try:
+        cache_key = (str(path.resolve()), path.stat().st_mtime_ns)
+    except OSError:
+        return {}
+    cached = _MICROTOPIC_PATHS_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    paths = {}
+    for unit in (payload.get("units", []) if isinstance(payload, dict) else []):
+        if not isinstance(unit, dict):
+            continue
+        u_id = unit.get("id")
+        if u_id is None or str(u_id).strip() == "":
+            continue
+        for topic in (unit.get("topics", []) or []):
+            if not isinstance(topic, dict):
+                continue
+            t_id = topic.get("id")
+            if t_id is None or str(t_id).strip() == "":
+                continue
+            for micro in (topic.get("microtopics", []) or []):
+                if not isinstance(micro, dict):
+                    continue
+                m_id = micro.get("id")
+                if m_id is None or str(m_id).strip() == "":
+                    continue
+                key = (str(u_id).strip(), str(t_id).strip(), str(m_id).strip())
+                paths[key] = f"micro-topics/{key[0]}-{key[1]}-{key[2]}-{slugify(micro.get('title'))}/"
+    _MICROTOPIC_PATHS_CACHE[cache_key] = paths
+    return paths
+
+
+def has_microtopic_ids(q):
+    if not isinstance(q, dict):
+        return False
+    return all(q.get(k) is not None and str(q.get(k)).strip() != "" for k in ("unit", "topic", "micro"))
+
+
+def build_question_url(q, base_url=None, utm_medium="quiz_poll", microtopic_paths=None):
+    if has_microtopic_ids(q):
+        paths = load_microtopic_paths() if microtopic_paths is None else microtopic_paths
+        key = (str(q["unit"]).strip(), str(q["topic"]).strip(), str(q["micro"]).strip())
+        static_path = paths.get(key)
+        if static_path:
+            return build_web_url(static_path, utm_medium=utm_medium, base_url=base_url)
+        return build_web_url(
+            "microtopic.html",
+            {"unit": key[0], "topic": key[1], "micro": key[2]},
+            utm_medium=utm_medium,
+            base_url=base_url,
+        )
+    return build_web_url("daily-practice.html", utm_medium=utm_medium, base_url=base_url)
+
+
 def telegram_length(text):
     return len(text.encode("utf-16-le")) // 2
+
+
+def split_telegram_text(text, limit=3500):
+    """Split long material at paragraph/sentence/word boundaries, with a hard fallback."""
+    if telegram_length(text) <= limit:
+        return [text]
+    chunks = []
+    current = ""
+    segments = []
+    for paragraph in text.split("\n"):
+        if telegram_length(paragraph) <= limit:
+            segments.append(paragraph)
+            continue
+        sentence_parts = re.split(r"(?<=[?.;])\s+", paragraph)
+        for sentence in sentence_parts:
+            if telegram_length(sentence) <= limit:
+                segments.append(sentence)
+                continue
+            words = sentence.split()
+            piece = ""
+            for word in words:
+                candidate = (piece + " " + word).strip()
+                if telegram_length(candidate) > limit and piece:
+                    segments.append(piece)
+                    piece = word
+                else:
+                    piece = candidate
+            if piece:
+                if telegram_length(piece) <= limit:
+                    segments.append(piece)
+                else:
+                    # Handles a single unusually long token (e.g. an unbroken URL).
+                    hard_piece = ""
+                    for char in piece:
+                        if telegram_length(hard_piece + char) > limit and hard_piece:
+                            segments.append(hard_piece)
+                            hard_piece = char
+                        else:
+                            hard_piece += char
+                    if hard_piece:
+                        segments.append(hard_piece)
+    for segment in segments:
+        candidate = (current + "\n" + segment).strip()
+        if telegram_length(candidate) > limit and current:
+            chunks.append(current)
+            current = segment
+        else:
+            current = candidate
+    if current:
+        chunks.append(current)
+    if any(telegram_length(chunk) > limit for chunk in chunks):
+        raise RuntimeError("A question text part still exceeds the safe Telegram message size.")
+    return chunks
+
+
+def _question_source(q):
+    return q.get("source") or " · ".join(x for x in (q.get("session"), q.get("paper")) if x)
+
+
+def numbered_poll_question(q, index, count):
+    """Give every native poll a consistent visible position in the daily sequence."""
+    source = _question_source(q)
+    question_text = f"{index + 1:02d}/{count:02d}  •  {q['question']}"
+    if source:
+        question_text += f"\n\n📚 {source}"
+    return question_text
+
+
+def poll_can_carry_full_content(q, index, count):
+    """Bot API polls allow 300 UTF-16 units for the question and 100 per option."""
+    return (
+        telegram_length(numbered_poll_question(q, index, count)) <= TELEGRAM_POLL_QUESTION_LIMIT
+        and all(telegram_length(option) <= TELEGRAM_POLL_OPTION_LIMIT for option in q["options"])
+    )
+
+
+def question_material(q, index, count):
+    """Fallback text contains the complete stem and options when poll limits are exceeded."""
+    if poll_can_carry_full_content(q, index, count):
+        return []
+    source_str = _question_source(q)
+    source = f"\n\n📚 Source: {source_str}" if source_str else ""
+    options = "\n".join(f"{label}. {option}" for label, option in zip("ABCD", q["options"]))
+    full = f"🧠 QUESTION {index + 1}/{count}\n\n{q['question']}\n\n{options}{source}"
+    return split_telegram_text(full)
 
 
 def truncate_utf16(text, max_units):
@@ -109,19 +273,10 @@ def load_pyq_index(questions_path=QUESTIONS_JSON):
     return by_stem, by_sq
 
 
-def build_poll_explanation_html(q, base_url=None):
-    has_micro = all(q.get(k) is not None and str(q.get(k)).strip() != "" for k in ("unit", "topic", "micro"))
-    if has_micro:
-        url = build_web_url(
-            "microtopic.html",
-            {"unit": q["unit"], "topic": q["topic"], "micro": q["micro"]},
-            utm_medium="quiz_poll",
-            base_url=base_url,
-        )
-        cta = "📖 Study this concept →"
-    else:
-        url = build_web_url("daily-practice.html", utm_medium="quiz_poll", base_url=base_url)
-        cta = "📝 Practice daily PYQs →"
+def build_poll_explanation_html(q, base_url=None, microtopic_paths=None):
+    has_micro = has_microtopic_ids(q)
+    url = build_question_url(q, base_url=base_url, utm_medium="quiz_poll", microtopic_paths=microtopic_paths)
+    cta = "📖 Study this concept →" if has_micro else "📝 Practice daily PYQs →"
     correct_idx = q["correct"]
     fallback = f"Correct answer: {chr(65 + correct_idx)}. {q['options'][correct_idx]}"
     raw_expl = str(q.get("explanation") or "").strip()
@@ -157,14 +312,9 @@ def telegram(method, payload, bot_token=None):
         raise RuntimeError(f"Telegram API error in {method}: {result}")
     return result["result"]
 
+
 def load_questions(questions_path=QUESTIONS_JSON, **kwargs):
-    records = load_shared_questions(
-        BOOK,
-        max_poll_question_len=300,
-        max_poll_option_len=100,
-        poll_question_overhead=12,
-        **kwargs,
-    )
+    records = load_shared_questions(BOOK, **kwargs)
     by_stem, by_sq = load_pyq_index(questions_path)
     for rec in records:
         id_parts = str(rec.get("id") or "").split("|")
@@ -193,29 +343,38 @@ def load_questions(questions_path=QUESTIONS_JSON, **kwargs):
         rec.setdefault("pyq_answer", matched.get("answer") if matched else None)
     return records
 
+
 def read_state():
     return read_posted_ids(STATE)
 
+
 def save_state(ids):
     save_posted_ids(ids, STATE)
+
 
 def main():
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
     if not bot_token or not chat_id:
         raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables are required.")
+    raw_count = os.getenv("DAILY_QUESTION_COUNT")
+    daily_count = int(raw_count) if raw_count is not None and raw_count.strip() else DAILY_COUNT
+    if daily_count < 1:
+        raise RuntimeError("DAILY_QUESTION_COUNT must be positive.")
+
     all_questions = load_questions()
     posted = read_state()
     unused = [q for q in all_questions if q["id"] not in set(posted)]
-    if len(unused) < DAILY_COUNT:
+    if len(unused) < daily_count:
         posted, unused = [], all_questions[:]
-    if len(unused) < DAILY_COUNT:
-        raise RuntimeError(f"Only {len(unused)} eligible questions; {DAILY_COUNT} required.")
+    if len(unused) < daily_count:
+        raise RuntimeError(f"Only {len(unused)} eligible questions; {daily_count} required.")
 
-    selected = random.SystemRandom().sample(unused, DAILY_COUNT)
+    selected = random.SystemRandom().sample(unused, daily_count)
     today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%A, %d %B %Y")
     home_url = html.escape(build_web_url("index.html", utm_medium="quiz_post"), quote=True)
     practice_url = html.escape(build_web_url("daily-practice.html", utm_medium="quiz_post"), quote=True)
+    microtopic_paths = load_microtopic_paths()
     telegram("sendMessage", {
         "chat_id": chat_id,
         "parse_mode": "HTML",
@@ -232,20 +391,37 @@ def main():
             "👇 <b>Let’s begin — your daily practice starts here!</b>"
         ),
     }, bot_token=bot_token)
-    for index, q in enumerate(selected, start=1):
-        source = " · ".join(x for x in [q["session"], q["paper"]] if x)
-        question_text = f"{index:02d}/{len(selected):02d}  •  {q['question']}"
-        if source:
-            question_text += f"\n\n📚 {source}"
-        if len(question_text) > 300:
-            raise RuntimeError(f"Question {q['id']} exceeds Telegram's 300-character poll limit.")
+    count = len(selected)
+    for index, q in enumerate(selected):
+        chunks = question_material(q, index, count)
+        for part_no, chunk in enumerate(chunks, start=1):
+            suffix = f"\n\n(Part {part_no}/{len(chunks)})" if len(chunks) > 1 else ""
+            telegram("sendMessage", {
+                "chat_id": chat_id,
+                "text": chunk + suffix,
+                "disable_web_page_preview": "true",
+            }, bot_token=bot_token)
+            time.sleep(0.5)
+        full_content_in_poll = poll_can_carry_full_content(q, index, count)
+        poll_question = (
+            numbered_poll_question(q, index, count)
+            if full_content_in_poll
+            else f"QUESTION {index + 1}/{count} — select the correct option"
+        )
+        poll_options = (
+            q["options"]
+            if full_content_in_poll
+            else [f"Option {label}" for label in "ABCD"]
+        )
         telegram("sendPoll", {
-            "chat_id": chat_id, "question": question_text,
-            "options": json.dumps(q["options"], ensure_ascii=False),
-            "type": "quiz", "correct_option_id": str(q["correct"]),
+            "chat_id": chat_id,
+            "question": poll_question,
+            "options": json.dumps(poll_options, ensure_ascii=False),
+            "type": "quiz",
+            "correct_option_id": str(q["correct"]),
             "is_anonymous": "true",
             "explanation_parse_mode": "HTML",
-            "explanation": build_poll_explanation_html(q),
+            "explanation": build_poll_explanation_html(q, microtopic_paths=microtopic_paths),
         }, bot_token=bot_token)
         posted.append(q["id"])
         save_state(posted)  # Persist after each successful poll, including partial-run recovery.

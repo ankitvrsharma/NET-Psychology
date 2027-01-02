@@ -341,12 +341,211 @@ class TestIntroOutroAndScheduling(unittest.TestCase):
             "micro": 2,
             "pyq_answer": 2,
         })
-        self.assertIn("microtopic.html?unit=5&amp;topic=4&amp;micro=2", html_expl)
+        self.assertIn("micro-topics/5-4-2-figure-and-ground/?", html_expl)
+        self.assertNotIn("microtopic.html", html_expl)
         self.assertIn("utm_source=telegram", html_expl)
+        self.assertIn("utm_medium=quiz_poll", html_expl)
+        self.assertIn("utm_campaign=daily_quiz", html_expl)
         # Strip HTML tags and verify visible text fits Telegram's 200 UTF-16 limit.
         visible = html.unescape(re.sub(r"<[^>]+>", "", html_expl))
         self.assertLessEqual(quiz_poster.telegram_length(visible), 200)
         self.assertLessEqual(visible.count("\n"), 2)
+
+
+class TestQuizPosterBotApi(unittest.TestCase):
+    def test_slugify_and_canonical_microtopic_urls(self):
+        self.assertEqual(quiz_poster.slugify("Bhagavad Gita: Karma Yoga and Equanimity"), "bhagavad-gita-karma-yoga-and-equanimity")
+        self.assertEqual(quiz_poster.slugify("Café & Naïve — Test"), "cafe-naive-test")
+        self.assertEqual(quiz_poster.slugify("   "), "item")
+
+        paths = quiz_poster.load_microtopic_paths()
+        self.assertGreater(len(paths), 500)
+        self.assertEqual(paths[("1", "1", "1")], "micro-topics/1-1-1-bhagavad-gita-karma-yoga-and-equanimity/")
+        self.assertEqual(paths[("5", "4", "2")], "micro-topics/5-4-2-figure-and-ground/")
+
+        url = quiz_poster.build_question_url(
+            {"unit": 5, "topic": 4, "micro": 2},
+            base_url="https://ankitvrsharma.github.io/NET-Psychology/",
+            microtopic_paths=paths,
+        )
+        parsed = urlparse(url)
+        self.assertEqual(parsed.path, "/NET-Psychology/micro-topics/5-4-2-figure-and-ground/")
+        params = parse_qs(parsed.query)
+        self.assertEqual(params["utm_source"], ["telegram"])
+        self.assertEqual(params["utm_medium"], ["quiz_poll"])
+        self.assertEqual(params["utm_campaign"], ["daily_quiz"])
+
+    def test_fallback_urls_for_unmapped_or_missing_syllabus(self):
+        unmapped_url = quiz_poster.build_question_url({"unit": None, "topic": 1, "micro": 1})
+        self.assertEqual(urlparse(unmapped_url).path, "/NET-Psychology/daily-practice.html")
+
+        missing_map_url = quiz_poster.build_question_url(
+            {"unit": 99, "topic": 99, "micro": 99},
+            microtopic_paths={},
+        )
+        self.assertEqual(urlparse(missing_map_url).path, "/NET-Psychology/microtopic.html")
+
+    def test_real_workbook_retains_long_questions_and_uses_canonical_links(self):
+        records = quiz_poster.load_questions(log_summary=False)
+        self.assertEqual(len(records), 1387)
+        paths = quiz_poster.load_microtopic_paths()
+        long_questions = [q for q in records if not quiz_poster.poll_can_carry_full_content(q, 0, 5)]
+        self.assertGreater(len(long_questions), 0)
+
+        for q in long_questions[:25]:
+            chunks = quiz_poster.question_material(q, 0, 5)
+            self.assertGreater(len(chunks), 0)
+            for chunk in chunks:
+                self.assertLessEqual(quiz_poster.telegram_length(chunk), 3500)
+
+        mapped = [q for q in records if quiz_poster.has_microtopic_ids(q)]
+        self.assertGreaterEqual(len(mapped), 780)
+        for q in mapped:
+            html_expl = quiz_poster.build_poll_explanation_html(q, microtopic_paths=paths)
+            self.assertIn("/micro-topics/", html_expl)
+            self.assertNotIn("microtopic.html", html_expl)
+            visible = html.unescape(re.sub(r"<[^>]+>", "", html_expl))
+            self.assertLessEqual(quiz_poster.telegram_length(visible), 200)
+            self.assertLessEqual(visible.count("\n"), 2)
+
+    def test_long_question_fallback_and_posted_ids_persistence(self):
+        short_q = {
+            "id": "June 2024|Paper II|1",
+            "question": "Short question?",
+            "options": ["Pavlov", "Skinner", "Bandura", "Piaget"],
+            "correct": 0,
+            "source": "June 2024 · Paper II",
+            "session": "June 2024",
+            "paper": "Paper II",
+            "explanation": "Pavlov proposed classical conditioning.",
+            "unit": 5,
+            "topic": 4,
+            "micro": 2,
+            "pyq_answer": 0,
+        }
+        long_q = {
+            "id": "June 2024|Paper II|2",
+            "question": "Read the passage (p < 0.05 & alpha = 0.01): " + ("detailed cognitive psychology stem " * 140),
+            "options": ["Option alpha " * 10, "Beta", "Gamma", "Delta"],
+            "correct": 2,
+            "source": "June 2024 · Paper II",
+            "session": "June 2024",
+            "paper": "Paper II",
+            "explanation": "",
+            "unit": None,
+            "topic": None,
+            "micro": None,
+            "pyq_answer": None,
+        }
+        calls = []
+
+        def fake_telegram(method, payload, bot_token=None):
+            calls.append((method, dict(payload)))
+            return {"message_id": len(calls)}
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "posted_ids.json"
+            state_path.write_text("[]\n", encoding="utf-8")
+
+            env = {
+                "TELEGRAM_BOT_TOKEN": "123456:fake-token",
+                "TELEGRAM_CHAT_ID": "@testchannel",
+                "DAILY_QUESTION_COUNT": "2",
+            }
+            with mock.patch.dict(os.environ, env, clear=False), \
+                 mock.patch.object(quiz_poster, "STATE", state_path), \
+                 mock.patch.object(quiz_poster, "load_questions", return_value=[short_q, long_q]), \
+                 mock.patch.object(quiz_poster.random.SystemRandom, "sample", return_value=[short_q, long_q]), \
+                 mock.patch.object(quiz_poster, "telegram", side_effect=fake_telegram), \
+                 mock.patch.object(quiz_poster.time, "sleep"):
+                quiz_poster.main()
+
+            persisted = quiz_poster.read_posted_ids(state_path)
+            self.assertEqual(persisted, [short_q["id"], long_q["id"]])
+
+        # Intro + short poll + long fallback part(s) + compact long poll + outro
+        self.assertEqual(calls[0][0], "sendMessage")
+        self.assertIn("DAILY QUIZ CHALLENGE", calls[0][1]["text"])
+
+        self.assertEqual(calls[1][0], "sendPoll")
+        self.assertIn("Short question?", calls[1][1]["question"])
+        self.assertIn("micro-topics/5-4-2-figure-and-ground/", calls[1][1]["explanation"])
+
+        fallback_msgs = [p for m, p in calls[2:-2] if m == "sendMessage"]
+        self.assertGreaterEqual(len(fallback_msgs), 2)
+        self.assertTrue(all("parse_mode" not in p for p in fallback_msgs))
+        self.assertIn("(Part 1/", fallback_msgs[0]["text"])
+        combined_fallback = "\n".join(p["text"] for p in fallback_msgs)
+        self.assertIn("p < 0.05 & alpha = 0.01", combined_fallback)
+        self.assertTrue(all(quiz_poster.telegram_length(p["text"]) <= 4096 for p in fallback_msgs))
+
+        long_poll_method, long_poll_payload = calls[-2]
+        self.assertEqual(long_poll_method, "sendPoll")
+        self.assertEqual(long_poll_payload["question"], "QUESTION 2/2 — select the correct option")
+        self.assertEqual(long_poll_payload["options"], '["Option A", "Option B", "Option C", "Option D"]')
+        self.assertIn("daily-practice.html", long_poll_payload["explanation"])
+
+        self.assertEqual(calls[-1][0], "sendMessage")
+        self.assertIn("Quiz completed!", calls[-1][1]["text"])
+
+    def test_partial_run_persists_posted_ids_before_failure(self):
+        q1 = {
+            "id": "June 2024|Paper II|10",
+            "question": "First question?",
+            "options": ["A", "B", "C", "D"],
+            "correct": 1,
+            "source": "June 2024 · Paper II",
+            "session": "June 2024",
+            "paper": "Paper II",
+            "explanation": "Explanation 1.",
+            "unit": 1,
+            "topic": 1,
+            "micro": 1,
+            "pyq_answer": 1,
+        }
+        q2 = {
+            "id": "June 2024|Paper II|11",
+            "question": "Second question?",
+            "options": ["A", "B", "C", "D"],
+            "correct": 2,
+            "source": "June 2024 · Paper II",
+            "session": "June 2024",
+            "paper": "Paper II",
+            "explanation": "Explanation 2.",
+            "unit": 1,
+            "topic": 1,
+            "micro": 2,
+            "pyq_answer": 2,
+        }
+        poll_attempts = {"count": 0}
+
+        def failing_telegram(method, payload, bot_token=None):
+            if method == "sendPoll":
+                poll_attempts["count"] += 1
+                if poll_attempts["count"] == 2:
+                    raise RuntimeError("Simulated Telegram API failure on poll 2")
+            return {"message_id": 1}
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "posted_ids.json"
+            state_path.write_text("[]\n", encoding="utf-8")
+
+            env = {
+                "TELEGRAM_BOT_TOKEN": "123456:fake-token",
+                "TELEGRAM_CHAT_ID": "@testchannel",
+                "DAILY_QUESTION_COUNT": "2",
+            }
+            with mock.patch.dict(os.environ, env, clear=False), \
+                 mock.patch.object(quiz_poster, "STATE", state_path), \
+                 mock.patch.object(quiz_poster, "load_questions", return_value=[q1, q2]), \
+                 mock.patch.object(quiz_poster.random.SystemRandom, "sample", return_value=[q1, q2]), \
+                 mock.patch.object(quiz_poster, "telegram", side_effect=failing_telegram), \
+                 mock.patch.object(quiz_poster.time, "sleep"):
+                with self.assertRaises(RuntimeError):
+                    quiz_poster.main()
+
+            persisted = quiz_poster.read_posted_ids(state_path)
+            self.assertEqual(persisted, [q1["id"]])
 
 
 if __name__ == "__main__":
