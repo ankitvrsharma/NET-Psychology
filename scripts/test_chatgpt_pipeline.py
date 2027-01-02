@@ -61,10 +61,12 @@ class ChatGPTPacketTests(unittest.TestCase):
     def test_legacy_gemini_api_code_is_removed(self):
         source = (ROOT / "scripts/source_to_content.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github/workflows/source-to-content.yml").read_text(encoding="utf-8")
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        admin = admin_path.read_text(encoding="utf-8") if admin_path.exists() else ""
         self.assertNotIn("GEMINI_API_KEY", source + workflow + admin)
         self.assertNotIn("generateContent", source + workflow + admin)
-        self.assertNotIn("Gemini", admin)
+        if admin:
+            self.assertNotIn("Gemini", admin)
 
     def test_pyq_update_cannot_rewrite_authentic_question(self):
         qstore = {"pyq": [{"id": "PYQ-1", "question": "Which theory explains learning?", "options": ["A", "B", "C", "D"], "answer": "A", "year": 2024, "explanation": "Old explanation."}]}
@@ -92,11 +94,14 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertTrue(any("cannot update question field correct_answer" in e for e in errors))
 
     def test_admin_exposes_all_requested_content_operations(self):
-        admin = (ROOT / "admin.js").read_text(encoding="utf-8")
+        admin_path = ROOT / "admin.js"
+        if not admin_path.exists():
+            self.skipTest("Legacy admin.js removed on main")
+        admin = admin_path.read_text(encoding="utf-8")
         for operation in ("unit_rewrite", "practice_mcq_generation", "quick_cards_rewrite", "mcq_improvement", "pyq_improvement"):
             self.assertIn(operation, admin)
 
-    def _sample_package(self, mid, core, detailed, prompt_text):
+    def _sample_alignment_package(self, mid, core, detailed, prompt_text):
         return {
             "microtopic_id": mid,
             "core_explanation": core,
@@ -120,6 +125,8 @@ class ChatGPTPacketTests(unittest.TestCase):
                     "explanation": "Option A accurately reflects the canonical concept.",
                 }
             ],
+            "sources": ["aron-statistics-6e"],
+            "citations": [{"source_id": "aron-statistics-6e", "pages": "10", "scope": "core_explanation"}],
         }
 
     def test_package_response_rejects_duplicate_explanation(self):
@@ -128,13 +135,13 @@ class ChatGPTPacketTests(unittest.TestCase):
             "Signal detection theory separates sensory sensitivity from response bias under uncertainty "
             "using noise and signal-plus-noise distributions across detection trials."
         )
-        pkg1 = self._sample_package(
+        pkg1 = self._sample_alignment_package(
             "5-7-1",
             shared_core,
             "Detailed explanation of assumptions of signal detection theory including Gaussian noise distributions and criterion placement.",
             "Explain Assumptions of signal detection theory.",
         )
-        pkg2 = self._sample_package(
+        pkg2 = self._sample_alignment_package(
             "5-7-2",
             shared_core,
             "Detailed explanation of applications of signal detection theory in medical radiology, vigilance monitoring, and memory tasks.",
@@ -150,7 +157,7 @@ class ChatGPTPacketTests(unittest.TestCase):
 
     def test_package_response_rejects_prompt_and_opening_title_mismatch(self):
         refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
-        bad_pkg = self._sample_package(
+        bad_pkg = self._sample_alignment_package(
             "6-4-5",
             "Decision-making models describe how alternatives are evaluated and selected under varying levels of risk, uncertainty, and bounded rationality.",
             "Decision-making models contrast normative expected-utility rules with heuristic and satisficing strategies in choice behavior.",
@@ -698,6 +705,64 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertIn("admin-content/", edge)
         self.assertIn("'content/microtopics/micro_topics.json'", edge)
         self.assertIn("'content/questions/questions.json'", edge)
+
+    def test_package_response_rejects_boilerplate_across_all_pools(self):
+        refs = importer.stc.canonical(importer.stc.load(importer.stc.SYLLABUS))
+        pkg = {
+            "microtopic_id": "2-2-6",
+            "core_explanation": (
+                "Types of variables is a source-grounded UGC NET Psychology micro-topic. "
+                "Identify its defining construct, mechanism or classification and distinguish it clearly."
+            ),
+            "detailed_explanation": (
+                "Variables are classified by experimental role. "
+                "Use source terminology and do not infer beyond the study material. "
+                "This extra sentence ensures the explanation exceeds the minimum length requirement."
+            ),
+            "recall_prompts": [
+                {
+                    "type": "MULTI-SOURCE",
+                    "prompt": "What does the multi-source comparison add to Types of variables?",
+                    "answer": "The NET source supplies the exam framework; additional uploaded textbooks provide complementary definitions.",
+                },
+                {
+                    "type": "FREE RECALL",
+                    "prompt": "How should the uploaded sources be used for Types of variables?",
+                    "answer": "definition/core construct",
+                },
+            ],
+            "cross_references": [],
+            "revision_guidance": {
+                "recall_before_review": "Recall Types of variables from memory.",
+                "self_check": "Use source terminology and do not infer beyond the study material.",
+                "weak_point_prompt": "Check weak points for Types of variables.",
+                "rating_instruction": "Again/Hard/Good/Easy",
+            },
+            "practice_mcqs": [
+                {
+                    "id": "2-2-6-Q1",
+                    "question": "Which variable is manipulated?",
+                    "options": ["Independent variable", "Dependent variable", "Control variable", "Attribute variable"],
+                    "correct_answer": "Independent variable",
+                    "explanation": "The independent variable is manipulated by the experimenter.",
+                }
+            ],
+            "sources": ["powerwithin"],
+            "citations": [{"source_id": "powerwithin", "pages": "10", "scope": "unit2"}],
+        }
+        _, errors = importer.validate_package_response(
+            {"target_microtopics": ["2-2-6"], "packages": [pkg]},
+            {"target_microtopics": ["2-2-6"]},
+            refs,
+            {"items": {}},
+        )
+        self.assertTrue(any("microtopics core_explanation" in e for e in errors), errors)
+        self.assertTrue(any("deepDive detailed_explanation" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[0].prompt" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[0].answer" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[1].prompt" in e for e in errors), errors)
+        self.assertTrue(any("activeRecall recall_prompts[1].answer" in e for e in errors), errors)
+        self.assertTrue(any("revisionGuidance self_check" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

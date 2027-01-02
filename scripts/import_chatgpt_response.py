@@ -127,11 +127,23 @@ def validate_package_response(raw,request,refs,verification,registry=None,packet
         if mid in seen: errors.append("duplicate package for "+mid); continue
         seen.add(mid)
         if not isinstance(g.get("core_explanation"),str) or len(g["core_explanation"].strip())<120: errors.append(mid+": core_explanation must be at least 120 characters")
+        else:
+            matched=vc.find_boilerplate_match(g["core_explanation"],include_meta_pipeline=True)
+            if matched: errors.append(f"{mid}: microtopics core_explanation contains boilerplate/editorial rule ({matched})")
         if not isinstance(g.get("detailed_explanation"),str) or len(g["detailed_explanation"].strip())<120: errors.append(mid+": detailed_explanation must be at least 120 characters")
+        else:
+            matched=vc.find_boilerplate_match(g["detailed_explanation"],include_meta_pipeline=True)
+            if matched: errors.append(f"{mid}: deepDive detailed_explanation contains boilerplate/editorial rule ({matched})")
         if not isinstance(g.get("recall_prompts"),list) or not g["recall_prompts"]: errors.append(mid+": recall_prompts must be non-empty")
         else:
             for j,p in enumerate(g["recall_prompts"]):
                 if not isinstance(p,dict) or not all(isinstance(p.get(k),str) and p[k].strip() for k in ("type","prompt","answer")): errors.append(f"{mid}: recall_prompts[{j}] needs type, prompt and answer")
+                else:
+                    p_match=vc.find_boilerplate_match(p["prompt"],include_meta_pipeline=True)
+                    if p_match: errors.append(f"{mid}: activeRecall recall_prompts[{j}].prompt contains boilerplate/editorial rule ({p_match})")
+                    a_match=vc.find_boilerplate_match(p["answer"],include_meta_pipeline=True)
+                    if a_match: errors.append(f"{mid}: activeRecall recall_prompts[{j}].answer contains boilerplate/editorial rule ({a_match})")
+                    elif vc.is_boilerplate_recall_answer(p["answer"],refs[mid].get("title","")): errors.append(f"{mid}: activeRecall recall_prompts[{j}].answer matches boilerplate recall template")
         if not isinstance(g.get("cross_references"),list): errors.append(mid+": cross_references must be an array")
         else:
             for j,x in enumerate(g["cross_references"]):
@@ -139,6 +151,12 @@ def validate_package_response(raw,request,refs,verification,registry=None,packet
                 elif x["id"] not in refs or x["id"]==mid: errors.append(f"{mid}: invalid/self cross-reference {x.get('id')}")
         rg=g.get("revision_guidance")
         if not isinstance(rg,dict) or not all(isinstance(rg.get(k),str) and rg[k].strip() for k in ("recall_before_review","self_check","weak_point_prompt","rating_instruction")): errors.append(mid+": revision_guidance needs all four fields")
+        else:
+            for rk in ("recall_before_review","self_check","weak_point_prompt","rating_instruction"):
+                r_match=vc.find_boilerplate_match(rg[rk],include_meta_pipeline=True)
+                if r_match: errors.append(f"{mid}: revisionGuidance {rk} contains boilerplate/editorial rule ({r_match})")
+            if vc.is_generic_revision_check(rg.get("self_check")):
+                errors.append(f"{mid}: revisionGuidance self_check matches generic boilerplate template")
         qs=g.get("practice_mcqs")
         if not isinstance(qs,list) or not qs: errors.append(mid+": practice_mcqs must be non-empty")
         else:
@@ -267,7 +285,7 @@ def load_ledger_entries():
     entries=data.get("entries") if isinstance(data,dict) else {}
     return entries if isinstance(entries,dict) else {}
 
-def validate_record_updates(raw,operation,request):
+def validate_record_updates(raw,operation,request,verification=None):
     key="quick_cards" if operation=="quick_cards_rewrite" else "question_updates"
     updates=raw.get(key) if isinstance(raw,dict) else None
     if not isinstance(updates,list) or not updates: fail("response must contain a non-empty "+key+" array")
@@ -447,7 +465,7 @@ def main():
     elif operation==PRACTICE_GEN_OP:
         approved["practice_packages"],errors=validate_practice_mcq_response(raw,request,refs,verification)
     elif operation in {"quick_cards_rewrite","mcq_improvement","pyq_improvement","pyq_key_correction"}:
-        result,errors=validate_record_updates(raw,operation,request)
+        result,errors=validate_record_updates(raw,operation,request,verification)
         if operation=="quick_cards_rewrite": approved["quick_cards"]=result
         else: approved["question_updates"]=result
     else: fail("unsupported operation "+operation)
