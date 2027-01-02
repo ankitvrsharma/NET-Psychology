@@ -193,12 +193,15 @@ function page({title, desc, canonical, body, jsonld, base='../../', ogType='webs
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-<meta property="og:image" content="${SITE}/assets/og-image.svg">
+<meta property="og:image" content="${SITE}/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="UGC NET Psychology — lessons and previous-year questions">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${SITE}/assets/og-image.svg">
+<meta name="twitter:image" content="${SITE}/assets/og-image.png">
 <link rel="icon" href="${base}assets/icons/icon.svg" type="image/svg+xml">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>

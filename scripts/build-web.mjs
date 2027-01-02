@@ -30,6 +30,11 @@ async function copyTree(from, to, isRoot = true) {
 
 await rm(out, { recursive: true, force: true });
 await copyTree(root, out, true);
+/* Social-preview PNG is committed as base64 text (binary cannot go through
+   the GitHub connector); decode it into the deploy artifact. */
+await mkdir(join(out, 'assets'), { recursive: true });
+await writeFile(join(out, 'assets', 'og-image.png'),
+  Buffer.from(await readFile(join(root, 'assets', 'og-image.png.b64'), 'utf8'), 'base64'));
 console.log('Prepared static web assets in www/ (no legacy shards)');
 
 const summary = { totalStaticPages: 0, unitCount: 0, topicCount: 0, microCount: 0, sitemapCount: 0 }; // committed static tree copied above; legacy generator disabled
